@@ -1,0 +1,186 @@
+# BUILD.md: how Amara Guest is built, and the order of work
+
+Written 2026-12-13. `PLAN.md` says what the product does. This file says how
+the code is shaped and in which order it is built. An agent that wakes up
+to continue the work reads `docs/state/OPEN.md`, then the first unticked
+step in section 9, and does it.
+
+## 1. Goals, in Anthony's words (2026-12-13)
+
+"Easy to add features, it's light, it's well built with no bugs." "Even
+when 10,000 people are using it at once, the only thing that might be
+issue is ... we don't have subscription." "We get the most we can get at a
+free tier before we upgrade." At least 50 hotels' staff on the free tiers.
+
+## 2. The parts
+
+| Folder | What it is | Runs on |
+|---|---|---|
+| `web/` | Next.js, TypeScript, static export. Landing, app, TV page, opinions page. | Cloudflare (files) |
+| `worker/` | One Cloudflare Worker: `/api/*`, the TV's live line, the webhook, uploads, scheduled messages | Cloudflare Workers |
+| `worker/src/rooms/` | The Durable Object, one per venue, holding each TV's live line | Cloudflare Durable Objects (SQLite, free plan) |
+| `supabase/migrations/` | Every database change, with its undo in `supabase/rollbacks/` and tests in `supabase/tests/` | Supabase |
+| `android-tv/` | The TV app (Kotlin): launcher, screensaver, normal app around the TV page | Android TV |
+| `scripts/` | Checks that run locally and in CI | Node |
+| `.claude/skills/` | How to do repeated jobs | Agents |
+
+Parts never import from inside each other. `web/lib/` holds what screens
+share. `shared/` holds types and rules that both `web/` and `worker/` use
+(for example the visit greeting rules), so they cannot drift.
+
+## 3. Inside `web/`
+
+One folder per screen under `web/app/`, one folder per feature under
+`web/lib/`. A screen file renders; a `lib` file fetches, saves and checks.
+No file over 500 lines (`scripts/check-size.mjs` fails the build).
+
+Screens, first version:
+- `/` landing (a simple one until the Scrollcraft one)
+- `/sign-in/` email code, then PIN on the device
+- `/app/` overview, `/app/rooms/`, `/app/check-ins/`, `/app/gold-list/`,
+  `/app/opinions/`, `/app/concierge/`, `/app/requests/`, `/app/pictures/`,
+  `/app/settings/` (owner only: venue details, staff, keys for the webhook)
+- `/app/services/` ask us to build or connect a website
+- `/tv/` the TV page (served on tv.amaraguest.com)
+- `/o/` Private Opinions on the guest's phone
+- `/privacy/`, `/terms/`, `/acceptable-use/`
+
+Feels like an app: after sign in the app prefetches every screen the role
+can open; data shows from the device cache at once and refreshes behind;
+changes show on screen before the save finishes and roll back if it fails.
+
+## 4. Inside `worker/`
+
+`worker/src/index.ts` only routes. Each route is its own file:
+- `tv-pair.ts` a TV asks for a code, staff confirm it, the TV gets a key
+- `tv-state.ts` a TV with its key asks what to show
+- `tv-live.ts` the TV's live line, handed to the venue's Durable Object
+- `checkin-hook.ts` the webhook for other check-in systems
+- `opinions.ts` a guest's opinion, from the QR code
+- `pictures.ts` signed uploads to R2, and serving pictures
+- `messages.ts` the morning thank you and the paid follow up (cron)
+- `notify.ts` tells the venue's Durable Object that a room changed
+
+The Worker talks to Supabase with the service key only inside these files,
+and only after checking the caller (a staff member's session, a TV's key,
+a hotel's webhook key, or a guest's opinion token).
+
+## 5. Security, built in from the first commit
+
+1. **Venue isolation in the database.** RLS on every table, checked through
+   one function, `is_member(venue_id)`. A test generator makes a "hotel A
+   cannot see hotel B" test for every table; a new table without one fails
+   CI.
+2. **New tables start closed.** Supabase is set so: RLS on by default, no
+   automatic grants (checked 2026-12-13 on both projects).
+3. **Keys stored as hashes only:** TV keys, webhook keys. Revocable.
+4. **Opinion links are signed.** The QR code carries a token for that stay,
+   signed by the Worker, so nobody can post opinions to a hotel they never
+   stayed in, and one stay gives one opinion thread.
+5. **Rate limits** on every public route with Cloudflare's Rate Limiting
+   binding (opinions, pairing, sign in, webhook), plus the double-action
+   guard in the database for money and messages.
+6. **Turnstile** (Cloudflare's free bot check) on sign in and opinions.
+7. **Headers:** a strict Content Security Policy, HSTS, no framing except
+   the TV app, checked by a script on every build.
+8. **No guest data in logs.** Logs name the record, never the guest.
+9. **Dependencies audited** (`npm audit`, high and critical fail).
+10. **Secrets** only in GitHub secrets, Cloudflare secrets, or this
+    session's network secrets. A scan for secrets runs on every build.
+
+## 6. Holding the load on free tiers
+
+| Limit (free) | How we stay under it |
+|---|---|
+| Workers: 100,000 requests a day | Screens are static files (not counted). TVs keep one hibernated live line; pings are answered by the Durable Object's auto response, which does not wake it. |
+| Durable Objects: SQLite only, 5 GB | One object per venue, holding only who is connected. |
+| Supabase: 200 live connections, 500 MB, 5 GB traffic a month | Staff screens read through the cache; live updates only on Check-Ins and Requests, closed when the screen closes. TVs never connect to Supabase. Pictures are on R2, never in Supabase. |
+| R2: 10 GB, free downloads | Pictures resized to WebP before upload. |
+| Supabase pauses after 7 days idle | A daily keep awake ping, as in Rhema. |
+
+Numbers checked 2026-12-13 against Cloudflare's and Supabase's pages;
+check again before launch. A load test (k6, as in Rhema) runs on testing
+before the first hotel.
+
+Moving a project to a paid Supabase organisation later is a project
+transfer between organisations, which Supabase supports. Check the steps
+on the day.
+
+## 7. Checks and going live (Rhema's way, improved)
+
+Kept from Rhema: `npm run verify` (audit, format, lint, types, unit tests,
+database tests, build) runs locally before every push; testing first;
+live at 21:00 West African time with the checks run once; a smoke test
+against the address just deployed; old versions kept for rollback.
+
+Improved:
+1. **One workflow, three jobs** in place of many: `verify`, then
+   `deploy-testing`, then `deploy-live` (only on `main`). Cached installs;
+   a newer push cancels an older run; jobs skip when their files did not
+   change. Fewer GitHub minutes.
+2. **A preview address for every branch** with `wrangler versions upload`,
+   free, so a change can be seen before it reaches testing.
+3. **Gradual deploys on live**: the new version takes a small share of
+   traffic first, then all, using Cloudflare's gradual deployments. A bad
+   version is rolled back in one command.
+4. **Database tests on a throwaway Postgres** in CI, with the venue
+   isolation tests generated per table.
+5. **The page weight is checked**: the TV page and opinions page have a size
+   budget, so they stay fast on a cheap Android stick.
+6. **Screens checked by script** at phone, tablet, desktop and 1920 by 1080
+   TV sizes, light and dark: overflow, alignment, contrast, every button.
+7. **When GitHub Actions cannot run** (billing, outage), the same steps run
+   from the agent's session with the same scripts, and the result is
+   written in `docs/state/SESSIONS.md`.
+
+## 8. Copyright and licence
+
+All code, designs and text belong to StellaXafe Technologies Limited
+(RC 8354207, Port Harcourt, Nigeria). The repository is private and
+carries a proprietary licence (`LICENSE`). Every source file carries a
+one-line copyright header. Third-party code keeps its own licence, listed
+in `THIRD-PARTY.md`; only permissive licences (MIT, Apache 2.0, BSD, ISC)
+are used, so nothing forces our code open.
+
+## 9. The order of work
+
+Tick each step only when it is built, used, attacked and verified.
+
+### Phase 1: the foundation
+- [ ] 1.1 Repository shape: workspaces, TypeScript strict, lint, format,
+      `npm run verify`, size check, secret scan, licence headers.
+- [ ] 1.2 `web/` Next.js static export with the brand (deep emerald, ivory,
+      charcoal, champagne gold; Playfair and Plus Jakarta Sans).
+- [ ] 1.3 `worker/` with routing, headers, rate limits, and wrangler config
+      for testing and live.
+- [ ] 1.4 First deploy to a free workers.dev testing address.
+- [ ] 1.5 Database: venues, venue_members, `is_member`, activity_log, with
+      tests, on a local Postgres, then on Supabase testing.
+
+### Phase 2: rooms and check in
+- [ ] 2.1 Sign in by email code, then PIN.
+- [ ] 2.2 Venue setup and Rooms.
+- [ ] 2.3 Guests and stays: check in, check out, visit counting, Gold List.
+- [ ] 2.4 TV pairing with a 6 letter code.
+
+### Phase 3: the TV
+- [ ] 3.1 The TV page: welcome (three visit kinds), ribbons and sound.
+- [ ] 3.2 The picture show, and picture upload with clean up.
+- [ ] 3.3 The live line (Durable Object), wake and idle behaviour.
+- [ ] 3.4 The Private Opinions card after 24 hours.
+
+### Phase 4: guests and staff
+- [ ] 4.1 Private Opinions on the phone (chat-like, emoji first).
+- [ ] 4.2 Concierge on the TV, and Requests for staff.
+- [ ] 4.3 The check-in webhook and its keys.
+- [ ] 4.4 Services tab. Legal pages and FAQ.
+
+### Phase 5: messages and the TV app
+- [ ] 5.1 Morning thank you, WhatsApp then SMS (reusing Amara's WhatsApp).
+- [ ] 5.2 The paid follow up for unhappy guests.
+- [ ] 5.3 Sign in by WhatsApp code (Supabase Send SMS hook).
+- [ ] 5.4 The Android TV app.
+
+### Phase 6: launch
+- [ ] 6.1 Load test, security pass, every screen checked.
+- [ ] 6.2 The Scrollcraft landing page.

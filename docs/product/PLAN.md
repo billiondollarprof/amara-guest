@@ -128,11 +128,11 @@ room's state anyway, so a missed message never matters. The TV also says
 when each was last seen.
 
 Why not Supabase's live updates, which Rhema uses: the free plan allows 200
-open connections, and every TV switched on is one. Durable Objects need
-Cloudflare's Workers paid plan ($5 a month, check on the day). **This costs
-money, so it waits for Anthony's yes.** Decided: the free plan while building.
-The TV asks every 30 seconds until the paid plan is on, which the free plan
-covers for testing.
+open connections, and every TV switched on is one. Durable Objects with
+SQLite are on Cloudflare's free plan (checked 2026-12-13), and a sleeping
+live line costs nothing until a message passes, so the TVs stay on the free
+plan while we build and test. The $5 Workers plan comes before launch, when
+the daily free request limit gets close.
 
 ## 7. The concierge on the TV
 
