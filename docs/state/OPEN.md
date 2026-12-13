@@ -77,6 +77,8 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
   database step and the 06:00 go live all run on GitHub. Fix: GitHub,
   Settings, Billing and plans, update the payment method or the spending
   limit for Actions.
+  Anthony, 2026-12-13: "the payment will go once it is time." Do not
+  remind him; keep building, and the first deploy runs once it is paid.
 
 1. **GitHub Actions is blocked on his account** (2026-12-13): "The job was
    not started because recent account payments have failed or your
