@@ -21,7 +21,8 @@
     "check:types": "npm run typecheck --workspace shared && npm run typecheck --workspace web && npm run typecheck --workspace worker",
     "check:tests": "npm run test --workspace shared && npm run test --workspace worker",
     "build": "npm run build --workspace web",
-    "verify": "npm run check:audit && npm run check:repo && npm run check:format && npm run check:lint && npm run check:types && npm run check:tests && npm run build"
+    "verify": "npm run check:audit && npm run check:repo && npm run check:format && npm run check:lint && npm run check:types && npm run check:tests && npm run check:db && npm run build",
+    "check:db": "bash scripts/local-db.sh"
   },
   "devDependencies": {
     "prettier": "^3.6.2",

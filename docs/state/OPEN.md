@@ -104,6 +104,21 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 - Cloudflare: his usual account, token with Workers Scripts, Workers R2
   Storage and Workers KV Storage at Edit, Account Settings at Read. Domain
   permissions get added to the same token when amaraguest.com is bought.
+- Database on Supabase testing (2026-12-13): venues, venue_members,
+  activity_log, and the helpers is_member and has_role in a private schema.
+  Put there by `scripts/supabase-migrate.mjs`, which also runs every
+  database test there and undoes what the tests made. Live gets the same
+  at the 06:00 go live, and refuses anything testing does not have.
+
+### Accepted warnings (Supabase security advisor)
+
+- `authenticated_security_definer_function_executable` on
+  `public.create_venue` and `public.log_activity`. On purpose: these are
+  the actions the app calls when signed in, and each checks the caller
+  inside (create_venue needs a signed in person and caps 20 venues each;
+  log_activity refuses anyone not in the venue and always writes the real
+  caller). Tested in `supabase/tests/002_foundation.sql`. Accepted
+  2026-12-13 under Anthony's full autonomy rule; he can overrule it.
 
 ## Decided
 

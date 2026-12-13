@@ -1,0 +1,91 @@
+-- Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
+-- =============================================================================
+-- 001_isolation.sql: hotel A can never reach hotel B, on every table.
+--
+-- The check walks every table in public by itself, so a new table is
+-- covered the day it is made. For each table:
+--   1. hotel B must have at least one row in it (seed it below, or this
+--      fails, so the check can never pass by having nothing to look at);
+--   2. hotel A's owner sees none of hotel B's rows;
+--   3. hotel A's owner changes none of hotel B's rows.
+--
+-- Everything is rolled back at the end. The people are made up.
+-- =============================================================================
+\set ON_ERROR_STOP on
+begin;
+
+-- ===== Setup: two hotels, each with its owner ================================
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-0000000000a1', 'owner-a@test.amara'),
+  ('00000000-0000-0000-0000-0000000000b1', 'owner-b@test.amara');
+
+set local role authenticated;
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1"}';
+select set_config('test.venue_a', public.create_venue('Hotel A')::text, true);
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000b1"}';
+select set_config('test.venue_b', public.create_venue('Hotel B')::text, true);
+reset role;
+
+-- Seed rows for hotel B in later tables here, as each table is added.
+
+-- ===== The check, on every table =============================================
+do $$
+declare
+  t        record;
+  col      text;
+  venue_b  uuid := current_setting('test.venue_b')::uuid;
+  seen     bigint;
+  changed  bigint;
+begin
+  for t in select tablename from pg_tables where schemaname = 'public' order by tablename loop
+    col := case when t.tablename = 'venues' then 'id' else 'venue_id' end;
+
+    -- 1. Hotel B has rows here (as the database owner, who sees everything).
+    execute format('select count(*) from public.%I where %I = $1', t.tablename, col)
+      into seen using venue_b;
+    if seen = 0 then
+      raise exception 'FAIL: no hotel B rows seeded in %, so isolation is untested', t.tablename;
+    end if;
+
+    -- 2 and 3. As hotel A's owner.
+    perform set_config('role', 'authenticated', true);
+    perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1"}', true);
+
+    begin
+      execute format('select count(*) from public.%I where %I = $1', t.tablename, col)
+        into seen using venue_b;
+    exception when insufficient_privilege then
+      seen := 0;
+    end;
+    if seen <> 0 then
+      raise exception 'FAIL: hotel A can see % rows of hotel B in %', seen, t.tablename;
+    end if;
+
+    begin
+      execute format('update public.%I set %I = %I where %I = $1', t.tablename, col, col, col)
+        using venue_b;
+      get diagnostics changed = row_count;
+    exception when insufficient_privilege then
+      changed := 0;
+    end;
+    if changed <> 0 then
+      raise exception 'FAIL: hotel A changed % rows of hotel B in %', changed, t.tablename;
+    end if;
+
+    begin
+      execute format('delete from public.%I where %I = $1', t.tablename, col) using venue_b;
+      get diagnostics changed = row_count;
+    exception when insufficient_privilege then
+      changed := 0;
+    end;
+    if changed <> 0 then
+      raise exception 'FAIL: hotel A deleted % rows of hotel B in %', changed, t.tablename;
+    end if;
+
+    perform set_config('role', 'postgres', true);
+    raise notice 'PASS: % keeps hotel B away from hotel A', t.tablename;
+  end loop;
+end $$;
+\echo 'PASS: every table keeps hotel A and hotel B apart'
+
+rollback;
