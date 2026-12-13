@@ -72,13 +72,6 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 
 ## Waiting on Anthony
 
-- **GitHub Actions billing blocks the first deploy** (2026-12-13). Every
-  run ends "action_required" after the failed payment. The deploy, the
-  database step and the 06:00 go live all run on GitHub. Fix: GitHub,
-  Settings, Billing and plans, update the payment method or the spending
-  limit for Actions.
-  Anthony, 2026-12-13: "the payment will go once it is time." Do not
-  remind him; keep building, and the first deploy runs once it is paid.
 
 1. **GitHub Actions is blocked on his account** (2026-12-13): "The job was
    not started because recent account payments have failed or your
@@ -122,6 +115,10 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
   Put there by `scripts/supabase-migrate.mjs`, which also runs every
   database test there and undoes what the tests made. Live gets the same
   at the 06:00 go live, and refuses anything testing does not have.
+
+- Testing address, live since 2026-12-13 19:45 UTC:
+  https://amara-guest-testing.billiondollarprof.workers.dev (Anthony paid
+  for GitHub Actions the same evening). Live comes at the 06:00 go live.
 
 ### Accepted warnings (Supabase security advisor)
 

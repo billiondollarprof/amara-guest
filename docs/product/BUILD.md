@@ -156,10 +156,9 @@ Tick each step only when it is built, used, attacked and verified.
       charcoal, champagne gold; Playfair and Plus Jakarta Sans).
 - [x] 1.3 `worker/` with routing, headers, rate limits, and wrangler config
       for testing and live.
-- [ ] 1.4 First deploy to a free workers.dev testing address.
-      Ready: `.github/workflows/deploy.yml` (deploy, database, smoke test).
-      Cannot run from the agent's machine (the proxy replaces Cloudflare's
-      upload pass). Waits on GitHub Actions billing.
+- [x] 1.4 First deploy to a free workers.dev testing address, through
+      `.github/workflows/deploy.yml` (the agent's machine cannot upload to
+      Cloudflare: the proxy replaces the upload pass).
 - [x] 1.5 Database: venues, venue_members, `is_member`, activity_log, with
       tests, on a local Postgres, then on Supabase testing.
 
