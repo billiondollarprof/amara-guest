@@ -10,7 +10,7 @@
  *
  * Never: edit web/public/_headers by hand. It is rewritten on each build.
  */
-import { writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 // Node 22 reads TypeScript directly, so this is the Worker's own list.
 import { SECURITY_HEADERS } from '../worker/src/headers.ts'
 
@@ -19,5 +19,7 @@ const lines = ['/*']
 for (const [name, value] of Object.entries(SECURITY_HEADERS)) lines.push(`  ${name}: ${value}`)
 
 // 2. Write it where Next.js copies public files into the build.
+// A fresh clone has no web/public yet: everything in it is generated.
+mkdirSync(new URL('../web/public/', import.meta.url), { recursive: true })
 writeFileSync(new URL('../web/public/_headers', import.meta.url), lines.join('\n') + '\n')
 console.log(`write-headers: ${lines.length - 1} headers written to web/public/_headers`)
