@@ -1,0 +1,46 @@
+// Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
+/*
+ * headers.ts: the security headers every response from Amara Guest carries.
+ *
+ * Why: a strict Content Security Policy stops injected scripts, HSTS keeps
+ * every visit on HTTPS, and no other site may frame our pages (BUILD.md
+ * section 5, point 7).
+ *
+ * Never: loosen the policy for one page without writing why here.
+ */
+
+// 1. Where the pages may load things from. Supabase for data, Cloudflare's
+//    Turnstile for the bot check, and our own address for everything else.
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+  'frame-src https://challenges.cloudflare.com',
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+].join('; ')
+
+// 2. The full set, applied to every response.
+export const SECURITY_HEADERS: Record<string, string> = {
+  'Content-Security-Policy': CONTENT_SECURITY_POLICY,
+  'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+}
+
+// 3. Copies a response with the headers added. Responses from the static
+//    files are read-only, so they are copied rather than changed.
+export function withSecurityHeaders(response: Response): Response {
+  const copy = new Response(response.body, response)
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+    copy.headers.set(name, value)
+  }
+  return copy
+}

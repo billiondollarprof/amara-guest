@@ -1,0 +1,30 @@
+{
+  "name": "amara-guest",
+  "private": true,
+  "description": "Amara Guest: luxury in-room TV displays, Concierge and Private Opinions for hotels and restaurants. Copyright StellaXafe Technologies Limited.",
+  "license": "SEE LICENSE IN LICENSE",
+  "workspaces": [
+    "shared",
+    "web",
+    "worker"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "npm run dev --workspace web",
+    "format": "prettier --write .",
+    "check:audit": "npm audit --audit-level=high",
+    "check:format": "prettier --check .",
+    "check:repo": "node scripts/check-repo.mjs",
+    "check:lint": "npm run lint --workspace web",
+    "check:types": "npm run typecheck --workspace shared && npm run typecheck --workspace web && npm run typecheck --workspace worker",
+    "check:tests": "npm run test --workspace shared && npm run test --workspace worker",
+    "build": "npm run build --workspace web",
+    "verify": "npm run check:audit && npm run check:repo && npm run check:format && npm run check:lint && npm run check:types && npm run check:tests && npm run build"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2",
+    "wrangler": "^4.154.0"
+  }
+}

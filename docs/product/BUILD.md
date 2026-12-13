@@ -150,9 +150,9 @@ are used, so nothing forces our code open.
 Tick each step only when it is built, used, attacked and verified.
 
 ### Phase 1: the foundation
-- [ ] 1.1 Repository shape: workspaces, TypeScript strict, lint, format,
+- [x] 1.1 Repository shape: workspaces, TypeScript strict, lint, format,
       `npm run verify`, size check, secret scan, licence headers.
-- [ ] 1.2 `web/` Next.js static export with the brand (deep emerald, ivory,
+- [x] 1.2 `web/` Next.js static export with the brand (deep emerald, ivory,
       charcoal, champagne gold; Playfair and Plus Jakarta Sans).
 - [ ] 1.3 `worker/` with routing, headers, rate limits, and wrangler config
       for testing and live.

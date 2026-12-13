@@ -1,0 +1,31 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/* page.module.css: the plain first landing page. */
+.page {
+  min-height: 100dvh;
+  display: grid;
+  align-content: center;
+  gap: 20px;
+  padding: 48px 24px;
+  max-width: 760px;
+  margin: 0 auto;
+}
+.mark {
+  margin: 0;
+  color: var(--gold-ink);
+  letter-spacing: 0.3em;
+  font-size: 13px;
+  font-weight: 600;
+}
+.title {
+  margin: 0;
+  font-size: clamp(32px, 6vw, 56px);
+  line-height: 1.1;
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 500;
+}
+.line {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.6;
+  color: rgba(30, 33, 36, 0.78);
+}

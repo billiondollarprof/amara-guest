@@ -1,0 +1,33 @@
+// Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
+/*
+ * layout.tsx: the frame around every Amara Guest screen.
+ *
+ * Why: loads the two brand typefaces once and sets the page language and
+ * title, so each screen only draws its own content.
+ *
+ * Never: fetch data here. Every screen loads its own.
+ */
+import type { Metadata, Viewport } from 'next'
+import { Playfair_Display, Plus_Jakarta_Sans } from 'next/font/google'
+import './globals.css'
+
+// 1. Playfair for statements, Plus Jakarta Sans for everything else.
+const serif = Playfair_Display({ subsets: ['latin'], variable: '--font-serif' })
+const sans = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-sans' })
+
+// 2. What the browser and search engines see.
+export const metadata: Metadata = {
+  title: 'Amara Guest',
+  description: 'Luxury in-room TV displays, Concierge and Private Opinions for hotels.',
+}
+
+export const viewport: Viewport = { themeColor: '#0f3b2e' }
+
+// 3. The frame itself.
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en-GB" className={`${serif.variable} ${sans.variable}`}>
+      <body>{children}</body>
+    </html>
+  )
+}

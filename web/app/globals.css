@@ -1,0 +1,52 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * globals.css: the Amara Guest look, shared by every screen.
+ *
+ * Why: one place for the brand colours and type, so every screen and the TV
+ * agree. Deep emerald, warm ivory, charcoal, restrained champagne gold
+ * (Amara's standard, Rule 6-B).
+ *
+ * Never: loud gradients, colour emoji in the interface, or a second accent.
+ */
+
+/* 1. Brand colours. */
+:root {
+  --emerald: #0f3b2e;
+  --emerald-deep: #082a20;
+  --ivory: #f7f3ea;
+  --charcoal: #1e2124;
+  --gold: #c9a84c;
+  /* Gold for text on ivory: the bright gold is too faint to read there. */
+  --gold-ink: #7a5f17;
+  --gold-soft: rgba(201, 168, 76, 0.35);
+  --line: rgba(30, 33, 36, 0.12);
+  --ink: var(--charcoal);
+  --page: var(--ivory);
+}
+
+/* 2. The page. */
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+.statement {
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}

@@ -1,0 +1,32 @@
+# Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
+# ci.yml: the one GitHub check, run once a day at the 06:00 go live.
+#
+# Why: GitHub minutes cost money (Anthony, 2026-12-13). During the day the
+# agent runs the same `npm run verify` on its own machine. This runs only
+# when started by hand or by the daily go-live task.
+#
+# Never: add a push trigger, or switch off or narrow a step to get green.
+name: CI
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-fund
+      - run: npm run verify

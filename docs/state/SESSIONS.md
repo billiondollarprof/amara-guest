@@ -3,3 +3,4 @@
 One dated line per finished piece of work.
 
 - 2026-12-13: repository, rules, plan, TV research, build plan, licence; Supabase and Cloudflare set up with Anthony; scheduled wake-ups on.
+- 2026-12-13: BUILD 1.1 and 1.2 done. Workspaces (shared, web, worker), npm run verify green (audit, repo rules, format, lint, types, 12 tests, build). Repo check proven to catch a missing copyright line, an em dash, a Supabase token, an access code and a 501 line file. Security headers reach static files free through _headers. First page checked at 360, 1280 and 1920 wide, no overflow; gold text deepened to 5.45 contrast.

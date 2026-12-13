@@ -1,0 +1,19 @@
+# Installed packages and build output. These are rebuilt, never committed.
+node_modules/
+web/.next/
+web/out/
+.wrangler/
+*.tsbuildinfo
+next-env.d.ts
+
+# Secrets. Keys live in GitHub secrets, Cloudflare secrets or the agent's
+# network secrets, never here.
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# System files
+.DS_Store
+web/public/version.json
+web/public/_headers
