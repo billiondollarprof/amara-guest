@@ -72,11 +72,30 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 
 ## Waiting on Anthony
 
-1. A new Supabase account with two projects, Amara Guest testing and Amara
-   Guest live, and the keys in GitHub secrets (steps given in the chat
-   2026-12-13).
-2. A Cloudflare token for GitHub deploys, in GitHub secrets.
-3. Buying amaraguest.com when ready. Real sign in emails need the domain.
+1. **GitHub Actions is blocked on his account** (2026-12-13): "The job was
+   not started because recent account payments have failed or your
+   spending limit needs to be increased." This stops every GitHub check
+   on every repository in his account, Rhema's 21:00 run included. Until
+   it is fixed, this session builds and deploys directly: Cloudflare
+   through its connection, Supabase through its management API (the token
+   is a network secret on the "StellaXafe live" environment, never in the
+   repo). `.github/workflows/check-secrets.yml` checks which saved
+   password opens which project; run it once Actions works.
+2. Buying amaraguest.com when ready. Real sign in emails need the domain.
+
+## Set up (2026-12-13)
+
+- Supabase, new account: `amara-guest-testing` (ref nohdmnlvvadxcrfmyomi)
+  and `amara-guest-live` (ref vsfrgbvcqcuhljdlwjze), both eu-west-1.
+  Checked from here: both have row level security switched on for new
+  tables, and new tables give the public roles no read or write until we
+  grant it. The same on both.
+- GitHub secrets saved by Anthony: SUPABASE_ACCESS_TOKEN, two Supabase
+  database passwords (names start AMARA_GUEST), CLOUDFLARE_API_TOKEN,
+  CLOUDFLARE_ACCOUNT_ID.
+- Cloudflare: his usual account, token with Workers Scripts, Workers R2
+  Storage and Workers KV Storage at Edit, Account Settings at Read. Domain
+  permissions get added to the same token when amaraguest.com is bought.
 
 ## Decided
 
