@@ -72,6 +72,12 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 
 ## Waiting on Anthony
 
+- **GitHub Actions billing blocks the first deploy** (2026-12-13). Every
+  run ends "action_required" after the failed payment. The deploy, the
+  database step and the 06:00 go live all run on GitHub. Fix: GitHub,
+  Settings, Billing and plans, update the payment method or the spending
+  limit for Actions.
+
 1. **GitHub Actions is blocked on his account** (2026-12-13): "The job was
    not started because recent account payments have failed or your
    spending limit needs to be increased." This stops every GitHub check

@@ -1,0 +1,75 @@
+# Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
+# deploy.yml: put Amara Guest on Cloudflare, check it answers, and put the
+# database changes on the matching Supabase project.
+#
+# Why here and not from the agent's machine: Cloudflare's file upload step
+# uses its own one-time pass in the Authorization header, and the agent's
+# network proxy replaces that header with the account key, so the upload is
+# refused (found 2026-12-13). GitHub sends the headers as they are.
+#
+# Run once a day by the 06:00 go live: testing from `testing`, live from
+# `main`. Never: deploy live from any other branch, or skip the checks.
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: testing or live
+        required: true
+        default: testing
+        type: choice
+        options: [testing, live]
+
+concurrency:
+  group: deploy-${{ inputs.target }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Live only from main, testing only from testing
+        run: |
+          want=$([ "${{ inputs.target }}" = live ] && echo main || echo testing)
+          [ "${{ github.ref_name }}" = "$want" ] || { echo "FAIL: ${{ inputs.target }} deploys only from $want"; exit 1; }
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-fund
+      - run: npm run verify
+      - name: Database changes (live refuses anything testing does not have)
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          if [ "${{ inputs.target }}" = live ]; then
+            node scripts/supabase-migrate.mjs live --live
+          else
+            node scripts/supabase-migrate.mjs testing
+          fi
+      - name: Deploy the Worker and the screens
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          if [ "${{ inputs.target }}" = live ]; then npx wrangler deploy
+          else npx wrangler deploy --env testing; fi
+      - name: Smoke test, the address just deployed
+        run: |
+          name=$([ "${{ inputs.target }}" = live ] && echo amara-guest || echo amara-guest-testing)
+          base="https://$name.billiondollarprof.workers.dev"
+          for i in 1 2 3 4 5 6; do
+            curl -fsS "$base/api/health" | grep -q '"ok":true' && break
+            [ $i = 6 ] && { echo "FAIL: $base/api/health did not answer"; exit 1; }
+            sleep 10
+          done
+          curl -fsS "$base/" | grep -q 'before they unpack' || { echo "FAIL: home page"; exit 1; }
+          curl -fsSI "$base/" | grep -qi 'content-security-policy' || { echo "FAIL: no CSP"; exit 1; }
+          echo "Smoke test passed on $base"
