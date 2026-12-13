@@ -81,12 +81,9 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
    is a network secret on the "StellaXafe live" environment, never in the
    repo). `.github/workflows/check-secrets.yml` checks which saved
    password opens which project; run it once Actions works.
-2. **The check run waits for him** (2026-12-13): GitHub shows the second
-   secrets check as "action required". Link:
-   https://github.com/billiondollarprof/amara-guest/actions/runs/49140756414
-3. **The address of the TV display on Vercel** he mentioned, so it can be
+2. **The address of the TV display on Vercel** he mentioned, so it can be
    studied. Not found in the repositories or in Drive.
-4. Buying amaraguest.com when ready. Real sign in emails need the domain.
+3. Buying amaraguest.com when ready. Real sign in emails need the domain.
 
 ## Set up (2026-12-13)
 
@@ -98,6 +95,9 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
   Checked from here: both have row level security switched on for new
   tables, and new tables give the public roles no read or write until we
   grant it. The same on both.
+- Anthony checked the two database passwords went into the right boxes
+  (2026-12-13, from the order he copied them). Believed correct; the
+  secrets check confirms it at the first 06:00 run.
 - GitHub secrets saved by Anthony: SUPABASE_ACCESS_TOKEN, two Supabase
   database passwords (names start AMARA_GUEST), CLOUDFLARE_API_TOKEN,
   CLOUDFLARE_ACCOUNT_ID.
@@ -127,5 +127,7 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 - 2026-12-13. Google Play: his existing developer account.
 - 2026-12-13. B2B: email code sign in, WhatsApp code later. No Google
   sign in.
+- 2026-12-13. Go live once a day at 06:00 West African time. GitHub checks
+  only then; during the day, checks on the agent's machine.
 - 2026-12-13. Only deleting needs his yes. Everything else is done, tested
   and attacked without asking.

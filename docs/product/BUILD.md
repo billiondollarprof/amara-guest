@@ -110,26 +110,29 @@ on the day.
 
 Kept from Rhema: `npm run verify` (audit, format, lint, types, unit tests,
 database tests, build) runs locally before every push; testing first;
-live at 21:00 West African time with the checks run once; a smoke test
+live once a day at 06:00 West African time with the GitHub checks run once; a smoke test
 against the address just deployed; old versions kept for rollback.
 
 Improved:
-1. **One workflow, three jobs** in place of many: `verify`, then
+1. **GitHub checks do not run on every push.** They run once a day, at the
+   06:00 go live, started by hand (`workflow_dispatch`). During the day the
+   same `npm run verify` runs on the agent's machine.
+2. **One workflow, three jobs** in place of many: `verify`, then
    `deploy-testing`, then `deploy-live` (only on `main`). Cached installs;
    a newer push cancels an older run; jobs skip when their files did not
    change. Fewer GitHub minutes.
-2. **A preview address for every branch** with `wrangler versions upload`,
+3. **A preview address for every branch** with `wrangler versions upload`,
    free, so a change can be seen before it reaches testing.
-3. **Gradual deploys on live**: the new version takes a small share of
+4. **Gradual deploys on live**: the new version takes a small share of
    traffic first, then all, using Cloudflare's gradual deployments. A bad
    version is rolled back in one command.
-4. **Database tests on a throwaway Postgres** in CI, with the venue
+5. **Database tests on a throwaway Postgres** in CI, with the venue
    isolation tests generated per table.
-5. **The page weight is checked**: the TV page and opinions page have a size
+6. **The page weight is checked**: the TV page and opinions page have a size
    budget, so they stay fast on a cheap Android stick.
-6. **Screens checked by script** at phone, tablet, desktop and 1920 by 1080
+7. **Screens checked by script** at phone, tablet, desktop and 1920 by 1080
    TV sizes, light and dark: overflow, alignment, contrast, every button.
-7. **When GitHub Actions cannot run** (billing, outage), the same steps run
+8. **When GitHub Actions cannot run** (billing, outage), the same steps run
    from the agent's session with the same scripts, and the result is
    written in `docs/state/SESSIONS.md`.
 

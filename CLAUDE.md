@@ -48,8 +48,15 @@ to get green; a force push or rewritten history on `main` or `testing`;
 spending money he has not agreed to.
 
 **Everything else, do it**: SQL that adds or changes, migrations, Worker
-and edge function changes, tests, deploys to testing, the daily go live at
-21:00 West African time. Plan, keep working, and come back only when a
+and edge function changes, tests, deploys to testing, the daily go live.
+
+**Go live once a day, at 06:00 West African time** (Anthony, 2026-12-13;
+Rhema uses 21:00, this project uses the morning). During the day: check on
+this machine (`npm run verify`, the screen checks), push to `testing`, and
+do not run GitHub checks per push, to save GitHub minutes. At 06:00 a
+scheduled task runs the GitHub checks once on `testing`; if all are green,
+`testing` merges into `main`, `main` merges back into `testing`, and a
+short report is written. Plan, keep working, and come back only when a
 person must act (a login in his name, a secret, a payment, a deletion).
 Record each step in `docs/state/OPEN.md` as you go.
 
