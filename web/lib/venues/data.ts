@@ -1,0 +1,137 @@
+// Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
+/*
+ * lib/venues/data.ts: reading and saving venues and rooms.
+ *
+ * Why: one place for every query the venue screens make, so the screens
+ * only draw. Each function returns the data, or a sentence in plain words
+ * for the screen to show.
+ *
+ * Never: filter by venue here as a safety measure. RLS in the database is
+ * what keeps venues apart; the venue_id here only says which one we mean.
+ */
+import type { SupabaseClient } from '@supabase/supabase-js'
+
+// ===== 1. Shapes =============================================================
+export type Role = 'owner' | 'manager' | 'front_desk'
+export type VenueKind = 'hotel' | 'restaurant'
+
+export type Venue = {
+  id: string
+  name: string
+  kind: VenueKind
+  timezone: string
+  wifi_name: string | null
+  wifi_password: string | null
+  breakfast_from: string | null
+  breakfast_to: string | null
+  checkout_time: string
+}
+
+export type MyVenue = { role: Role; venue: Venue }
+
+export type Room = {
+  id: string
+  number: string
+  floor: string | null
+  name: string | null
+  archived_at: string | null
+}
+
+type Answer<T> = { data: T; problem: null } | { data: null; problem: string }
+
+function problem(error: { message?: string; code?: string }): string {
+  const m = (error.message ?? '').toLowerCase()
+  if (error.code === '23505') return 'That number is already in use here.'
+  if (error.code === '54000') return 'That is more than one venue may hold.'
+  if (m.includes('timezone')) return 'Please pick the time zone from the list.'
+  if (m.includes('fetch') || m.includes('network'))
+    return 'No connection. Check the internet, then try again.'
+  if (error.code === '42501') return 'Only the owner or a manager can change this.'
+  return 'That did not save. Please try again.'
+}
+
+// ===== 2. Venues =============================================================
+const VENUE_FIELDS =
+  'id, name, kind, timezone, wifi_name, wifi_password, breakfast_from, breakfast_to, checkout_time'
+
+export async function myVenues(db: SupabaseClient, userId: string): Promise<Answer<MyVenue[]>> {
+  const { data, error } = await db
+    .from('venue_members')
+    .select(`role, venue:venues(${VENUE_FIELDS})`)
+    .eq('user_id', userId)
+    .order('created_at')
+  if (error) return { data: null, problem: problem(error) }
+  return { data: (data ?? []) as unknown as MyVenue[], problem: null }
+}
+
+export async function createVenue(
+  db: SupabaseClient,
+  name: string,
+  kind: VenueKind,
+  timezone: string,
+): Promise<Answer<string>> {
+  const { data, error } = await db.rpc('create_venue', {
+    p_name: name,
+    p_kind: kind,
+    p_timezone: timezone,
+  })
+  if (error) return { data: null, problem: problem(error) }
+  return { data: data as string, problem: null }
+}
+
+export type VenueChanges = Partial<Omit<Venue, 'id'>>
+
+export async function saveVenue(
+  db: SupabaseClient,
+  id: string,
+  changes: VenueChanges,
+): Promise<Answer<Venue>> {
+  const { data, error } = await db
+    .from('venues')
+    .update(changes)
+    .eq('id', id)
+    .select(VENUE_FIELDS)
+    .single()
+  if (error) return { data: null, problem: problem(error) }
+  return { data: data as Venue, problem: null }
+}
+
+// ===== 3. Rooms ==============================================================
+export async function listRooms(db: SupabaseClient, venueId: string): Promise<Answer<Room[]>> {
+  const { data, error } = await db
+    .from('rooms')
+    .select('id, number, floor, name, archived_at')
+    .eq('venue_id', venueId)
+  if (error) return { data: null, problem: problem(error) }
+  return { data: (data ?? []) as Room[], problem: null }
+}
+
+export async function addRooms(
+  db: SupabaseClient,
+  venueId: string,
+  numbers: string[],
+  floor: string | null,
+): Promise<Answer<Room[]>> {
+  const rows = numbers.map((number) => ({ venue_id: venueId, number, floor }))
+  const { data, error } = await db
+    .from('rooms')
+    .insert(rows)
+    .select('id, number, floor, name, archived_at')
+  if (error) return { data: null, problem: problem(error) }
+  return { data: (data ?? []) as Room[], problem: null }
+}
+
+export async function saveRoom(
+  db: SupabaseClient,
+  id: string,
+  changes: Partial<Pick<Room, 'number' | 'floor' | 'name' | 'archived_at'>>,
+): Promise<Answer<Room>> {
+  const { data, error } = await db
+    .from('rooms')
+    .update(changes)
+    .eq('id', id)
+    .select('id, number, floor, name, archived_at')
+    .single()
+  if (error) return { data: null, problem: problem(error) }
+  return { data: data as Room, problem: null }
+}

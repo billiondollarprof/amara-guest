@@ -2,3 +2,4 @@
 // index.ts: what web/ and worker/ may import from shared/.
 export * from './greeting'
 export * from './sign-in'
+export * from './rooms'

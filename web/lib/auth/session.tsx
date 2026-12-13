@@ -39,6 +39,8 @@ export type UnlockResult = 'ok' | 'wrong' | 'locked' | 'offline'
 type AuthState = {
   status: AuthStatus
   email: string
+  // The signed in person's id, or '' when nobody is.
+  userId: string
   // A short line for the sign in page, such as why somebody was signed out.
   notice: string | null
   client: SupabaseClient | null
@@ -95,6 +97,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const client = supabase()
   const [status, setStatus] = useState<AuthStatus>(client ? 'loading' : 'not-configured')
   const [email, setEmail] = useState('')
+  const [userId, setUserId] = useState('')
   const [notice, setNoticeNow] = useState<string | null>(savedNotice)
   const setNotice = useCallback((line: string | null) => {
     saveNotice(line)
@@ -109,6 +112,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { data } = await client.auth.getSession()
     const session = data.session
     setEmail(session?.user.email ?? rememberedEmail())
+    setUserId(session?.user.id ?? '')
     let pin: PinState = 'none'
     let fresh = false
     if (session) {
@@ -269,6 +273,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       value={{
         status,
         email,
+        userId,
         notice,
         client,
         requestCode,

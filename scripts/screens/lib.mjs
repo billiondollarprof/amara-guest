@@ -1,0 +1,90 @@
+// Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
+/*
+ * screens/lib.mjs: what the screen checks share: serving the built site as
+ * Cloudflare does, a made up signed in person, and PASS and FAIL lines.
+ *
+ * Never: point at a real database. Everything Supabase answers is stood in.
+ */
+import { createServer } from 'node:http'
+import { readFileSync, existsSync, statSync, mkdirSync } from 'node:fs'
+import { join, extname } from 'node:path'
+import { createRequire } from 'node:module'
+
+export const { chromium } = createRequire(import.meta.url)('playwright')
+export const SUPA = 'https://nohdmnlvvadxcrfmyomi.supabase.co'
+export const USER = {
+  id: '00000000-0000-0000-0000-0000000000a1',
+  email: 'owner@hotel.test',
+  aud: 'authenticated',
+  role: 'authenticated',
+}
+
+// ===== 1. PASS and FAIL ======================================================
+let failures = 0
+export function check(ok, what) {
+  console.log(`${ok ? 'PASS' : 'FAIL'}: ${what}`)
+  if (!ok) failures++
+}
+export function finish(name) {
+  console.log(failures ? `${failures} failed` : `every ${name} check passed`)
+  process.exit(failures ? 1 : 0)
+}
+export function shotsFolder() {
+  const folder = process.argv[2] || '/tmp/amara-shots'
+  mkdirSync(folder, { recursive: true })
+  return folder
+}
+
+// ===== 2. The built site, served as Cloudflare does ==========================
+const TYPES = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.woff2': 'font/woff2',
+}
+export function serve() {
+  const out = new URL('../../web/out/', import.meta.url).pathname
+  const server = createServer((req, res) => {
+    let path = join(out, decodeURIComponent(req.url.split('?')[0]))
+    if (existsSync(path) && statSync(path).isDirectory()) path = join(path, 'index.html')
+    if (!existsSync(path)) path = join(out, '404.html')
+    res.writeHead(200, { 'content-type': TYPES[extname(path)] || 'application/octet-stream' })
+    res.end(readFileSync(path))
+  }).listen(0)
+  return { base: `http://127.0.0.1:${server.address().port}`, close: () => server.close() }
+}
+
+// ===== 3. A made up session ==================================================
+export function token(user = USER, signedInAt = Math.floor(Date.now() / 1000)) {
+  const part = (o) => Buffer.from(JSON.stringify(o)).toString('base64url')
+  const now = Math.floor(Date.now() / 1000)
+  return `${part({ alg: 'HS256', typ: 'JWT' })}.${part({ sub: user.id, email: user.email, exp: now + 3600, role: 'authenticated', amr: [{ method: 'otp', timestamp: signedInAt }] })}.sig`
+}
+export function session(user = USER) {
+  const now = Math.floor(Date.now() / 1000)
+  return {
+    access_token: token(user),
+    refresh_token: 'r1',
+    expires_in: 3600,
+    expires_at: now + 3600,
+    token_type: 'bearer',
+    user,
+  }
+}
+
+// Open the app already signed in and unlocked, as after the PIN.
+export async function signedIn(context, base, user = USER) {
+  await context.addInitScript(
+    ([s]) => {
+      if (!localStorage.getItem('amara-guest-auth'))
+        localStorage.setItem('amara-guest-auth', JSON.stringify(s))
+      localStorage.setItem('amara-guest-last-use', String(Date.now()))
+      sessionStorage.setItem('amara-guest-unlocked', '1')
+    },
+    [session(user)],
+  )
+}
+
+export function json(route, data, status = 200) {
+  return route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(data) })
+}

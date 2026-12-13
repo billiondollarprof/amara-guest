@@ -82,6 +82,7 @@ async function supabase(route) {
     })
   }
   if (url.pathname === '/auth/v1/user') return json(USER)
+  if (url.pathname === '/rest/v1/venue_members') return json([])
   if (url.pathname === '/auth/v1/logout') return route.fulfill({ status: 204 })
   if (url.pathname === '/rest/v1/rpc/my_pin_state')
     return json(db.pin === null ? 'none' : db.fails >= 5 ? 'locked' : 'set')

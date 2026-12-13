@@ -42,6 +42,8 @@ h2,
   font-family: var(--font-serif), Georgia, serif;
   font-weight: 500;
   letter-spacing: -0.01em;
+  /* Playfair's old style figures make 105 read like 1o5: straight numbers. */
+  font-variant-numeric: lining-nums;
 }
 a {
   color: inherit;

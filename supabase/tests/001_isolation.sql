@@ -27,6 +27,7 @@ select set_config('test.venue_b', public.create_venue('Hotel B')::text, true);
 reset role;
 
 -- Seed rows for hotel B in later tables here, as each table is added.
+insert into public.rooms (venue_id, number) values (current_setting('test.venue_b')::uuid, '101');
 
 -- ===== The check, on every table =============================================
 do $$

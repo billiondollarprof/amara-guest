@@ -13,6 +13,7 @@
 --   7. is_member and has_role sit in private, out of the web API's reach.
 --   8. No security definer function in public (the app's doors are invoker).
 --   9. No private table can be read by anon or authenticated.
+--  10. Nobody signed in can change venue_id on any table.
 -- =============================================================================
 \set ON_ERROR_STOP on
 begin;
@@ -132,5 +133,18 @@ begin
   if bad is not null then raise exception 'FAIL 9: readable private tables: %', bad; end if;
 end $$;
 \echo 'PASS 9: private tables are closed'
+
+-- ===== 10. Nothing moves to another venue ===================================
+-- Even somebody who runs two venues cannot move a row from one to the other.
+do $$
+declare bad text;
+begin
+  select string_agg(distinct table_name, ', ') into bad
+  from information_schema.column_privileges
+  where table_schema = 'public' and column_name = 'venue_id'
+    and grantee in ('authenticated', 'anon', 'PUBLIC') and privilege_type = 'UPDATE';
+  if bad is not null then raise exception 'FAIL 10: venue_id can be changed on: %', bad; end if;
+end $$;
+\echo 'PASS 10: no row can be moved to another venue'
 
 rollback;

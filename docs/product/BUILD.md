@@ -166,7 +166,8 @@ Tick each step only when it is built, used, attacked and verified.
 - [ ] 2.1 Sign in by email code, then PIN. Built and checked
       (`scripts/screens/sign-in.mjs`, database tests 003). Ticked once a
       real email sign in works on the testing address.
-- [ ] 2.2 Venue setup and Rooms.
+- [ ] 2.2 Venue setup and Rooms. Built and checked (`scripts/screens/venue.mjs`,
+      database tests 004). Ticked with 2.1 once used for real on testing.
 - [ ] 2.3 Guests and stays: check in, check out, visit counting, Gold List.
 - [ ] 2.4 TV pairing with a 6 letter code.
 
