@@ -1,7 +1,7 @@
 # PLAN.md: Amara Guest
 
 Written 2026-12-13 from Anthony's brief that day (his words are in
-`docs/state/OPEN.md`). Nothing is built yet. Waiting for his yes.
+`docs/state/OPEN.md`). Nothing is built yet. He answered its questions and gave full autonomy on 2026-12-13; his changes are in `docs/state/OPEN.md`.
 
 ## 1. What Amara Guest is
 
@@ -25,7 +25,7 @@ What the hotel buys is the feeling of a premium hotel. Everything else
 | Live updates to the TV | A Cloudflare Durable Object (a tiny always-on room on Cloudflare) per hotel | See section 6. |
 | Database | A new Supabase project | Hotels, rooms, stays, opinions. RLS on every table. |
 | Pictures | Cloudflare R2 (file storage) | No charge for people downloading them, which matters for TVs showing pictures all day. |
-| Sign in | Email code, then a PIN on the device | No passwords, the same as Rhema. |
+| Sign in | A code by email, or by WhatsApp, then a PIN on the device | No passwords, no Google sign in. The WhatsApp code goes through Supabase's Send SMS hook, which the free plan has, and the WhatsApp setup from Amara. |
 | TV app | A small Android TV app around the TV page | `docs/product/TV-APP.md`. |
 
 **Feels like an app.** After sign in, while the device is idle, the app
@@ -44,7 +44,10 @@ lines.**
 ## 3. Addresses
 
 Anthony buys `amaraguest.com`. Until then, everything runs on Cloudflare's
-free testing addresses.
+free testing addresses. Every room in every hotel has its own TV address,
+for example `tv.amaraguest.com/<hotel>/<room>`. The address alone shows
+nothing private: a TV must be paired to that room before it shows a
+guest's name.
 
 | Address | What is there |
 |---|---|
@@ -127,8 +130,9 @@ when each was last seen.
 Why not Supabase's live updates, which Rhema uses: the free plan allows 200
 open connections, and every TV switched on is one. Durable Objects need
 Cloudflare's Workers paid plan ($5 a month, check on the day). **This costs
-money, so it waits for Anthony's yes.** Until then the TV asks every 30
-seconds, which the free plan covers for the first few hotels.
+money, so it waits for Anthony's yes.** Decided: the free plan while building.
+The TV asks every 30 seconds until the paid plan is on, which the free plan
+covers for testing.
 
 ## 7. The concierge on the TV
 
@@ -171,7 +175,28 @@ A restaurant is a venue with screens in place of rooms. No check in. The
 screen shows pictures, the menu and the Private Opinions QR code. Priced
 per screen.
 
-## 11. The first 3 days
+## 11. Services
+
+A Services tab where a hotel asks us for work we do for them: building
+their website with booking, or joining the booking website they already
+have to Amara Guest. The request lands with Anthony. The platform keeps an
+open door for anything a hotel wants connected: the webhook and an API with
+a key per hotel.
+
+## 12. Legal pages
+
+Privacy policy, terms of service and acceptable use, from the first
+release. They cover guests' names, phones and opinions under the Nigeria
+Data Protection Act 2023. The FAQ and the legal pages change together, in
+the same commit (Amara Rule 6-D).
+
+## 13. The spoken welcome
+
+One female voice, recorded once with ElevenLabs. A fixed recording cannot
+say each guest's name, so the voice says the hotel's welcome and the
+screen shows the name.
+
+## 14. The first 3 days
 
 Day 1: the repository in Rhema's shape, `npm run verify`, sign in, venues,
 rooms, the first migrations with RLS and tests.
@@ -185,14 +210,10 @@ concierge first version, the webhook.
 Then: the Android TV app, morning messages, the paid follow-up, the landing
 page.
 
-## 12. Needs Anthony
+## 15. Needs Anthony
 
 1. **His yes** to this plan.
-2. **Supabase.** The account I can reach already has its 2 free projects
-   (Rhema testing and Rhema live), and Supabase allows 2 free projects per
-   person across all their organisations. So the new project needs either
-   Supabase Pro ($25 a month, check on the day) or a separate account.
+2. **Supabase.** Decided: a new account with two free projects.
 3. **Buying amaraguest.com**, when he is ready. Building does not wait for it.
-4. **Later, costs:** Cloudflare Workers paid ($5 a month), WhatsApp
-   messages, an SMS provider, a Google Play developer account (a one-off fee,
-   check on the day), and a voice for the spoken welcome if he wants one.
+4. **Before launch, costs:** Cloudflare Workers paid ($5 a month), WhatsApp
+   messages, an SMS provider.

@@ -30,7 +30,65 @@ particular to Amara Guest. Where this file is stricter, this file wins.
 - **No hyphen as a dash in copy, no em dashes.** Amara's Rule 6-A carries
   over: a hyphen only where the word needs one.
 
-## 3. Start of every session
+## 3. Full autonomy, and the one thing that needs Anthony's yes
+
+Anthony's rule for this project (2026-12-13): "I'm giving you full autonomy
+in this project." This replaces Rhema's "must ask first" list here, except
+for what follows.
+
+**Needs his yes, every time:** anything that deletes. A database, a
+project, a table, a column, rows of real data, a bucket, a Worker, a
+branch someone may need, a file he made. Say in plain words what goes and
+what is lost, then wait.
+
+**Still never, whatever the autonomy:** a secret in the code, the docs or
+the chat; real guest data in the repo, a test, a log or a screenshot; one
+venue's data where another can reach it; a check switched off or narrowed
+to get green; a force push or rewritten history on `main` or `testing`;
+spending money he has not agreed to.
+
+**Everything else, do it**: SQL that adds or changes, migrations, Worker
+and edge function changes, tests, deploys to testing, the daily go live at
+21:00 West African time. Plan, keep working, and come back only when a
+person must act (a login in his name, a secret, a payment, a deletion).
+Record each step in `docs/state/OPEN.md` as you go.
+
+## 4. Build, then attack your own work
+
+How Anthony builds Rhema, and the rule here (2026-12-13):
+
+1. Build it.
+2. Use it as the person who will use it: click every button, type the
+   wrong thing, cancel, refresh, and check it saved.
+3. Look at it: screenshots at phone, tablet and desktop widths, and on a
+   TV-sized screen (1920 by 1080) for anything the TV shows.
+4. Attack it. Try to break it the way a careless guest, a bored teenager
+   or another hotel would: another venue's id in the address, a TV key
+   from another room, the same check in twice, an opinion sent 100 times,
+   a picture that is 40 MB, a name with an emoji, the network cut halfway.
+5. Read the diff back and ask of every change: what did this break that
+   worked before? Run everything again after each fix.
+6. Repeat until a full pass finds nothing. Then `npm run verify`. Then say
+   what you checked.
+
+## 5. When you do not know how, research until you do
+
+Anthony's rule (2026-12-13). Use skill `research` in `.claude/skills/`.
+
+1. Search the web. If the first search does not find it, search again
+   with other words, then again.
+2. If a site will not load, try another way in: its docs, its GitHub, a
+   cached copy, an article about it.
+3. Study how the best do it: the top platforms, open source repositories,
+   public code, articles. For looks and design, study the best image-led
+   brands that sell an experience.
+4. A primary source (the company's own docs or code) beats a secondary one.
+   Several secondary sources that agree give a direction.
+5. Never copy and paste. Read it, weigh it, then build a better version.
+6. Write what you learned into the skill it belongs to, with the date. A
+   skill is never finished: improve it every time it misses something.
+
+## 6. Start of every session
 
 1. Read `docs/state/OPEN.md`. It holds what Anthony asked for and decided.
 2. Open `docs/product/PLAN.md` when the work touches how the product works.
@@ -39,7 +97,7 @@ particular to Amara Guest. Where this file is stricter, this file wins.
 4. Keep `OPEN.md` current as you go. The chat is summarised from time to
    time and the file is what survives.
 
-## 4. Also kept in Drive
+## 7. Also kept in Drive
 
 Folder "Amara Guest" in Anthony's Drive holds a copy of the plan, so any
 agent can pick the work up. The repository is the source of truth. When the

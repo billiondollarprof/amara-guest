@@ -11,7 +11,8 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
    you can think of, and it can easily be integrated with a booking
    platform." "We are rebranding it as a luxury platform, and later we are
    going to host it on Amara Guest." Status: plan written
-   (`docs/product/PLAN.md`), waiting for his yes.
+   (`docs/product/PLAN.md`). He answered its questions and gave full
+   autonomy on 2026-12-13, so building starts.
 2. **2026-12-13. Use Rhema's shape.** "Study the structure, we are using
    TypeScript, Next.js, instant clicking, simplicity over everything." Most
    of the backend on Cloudflare, Supabase for the database.
@@ -53,6 +54,29 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     luxury images, video. Study the best image-led experience brands.
 16. **2026-12-13. Record in the repository and in a Drive folder "Amara
     Guest"**, so any agent can pick it up.
+17. **2026-12-13. Privacy policy and every legal page** there from the start.
+18. **2026-12-13. A Services tab** where a hotel can ask us to build their
+    website (for booking and more) and join it to Amara Guest, or to connect
+    their own booking website. "Make available the environment to be able
+    to integrate anything for anybody that requests."
+19. **2026-12-13. Sign in with email or WhatsApp**, a code each time. No
+    Google sign in. Phone or WhatsApp codes must not need a paid Supabase
+    plan.
+20. **2026-12-13. Full autonomy, test and attack your own work, research
+    until found, skills always improving.** Written into `CLAUDE.md`
+    sections 3 to 5, and skill `research`.
+21. **2026-12-13. Spoken welcome.** Anthony records one female voice with
+    his ElevenLabs credit.
+22. **2026-12-13. Build it once, properly.** "I will not be telling myself,
+    had I known." The app first; the landing page is quick after.
+
+## Waiting on Anthony
+
+1. A new Supabase account with two projects, Amara Guest testing and Amara
+   Guest live, and the keys in GitHub secrets (steps given in the chat
+   2026-12-13).
+2. A Cloudflare token for GitHub deploys, in GitHub secrets.
+3. Buying amaraguest.com when ready. Real sign in emails need the domain.
 
 ## Decided
 
@@ -66,3 +90,15 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 - 2026-12-13. Not a booking system for now. Booking tracking is later.
 - 2026-12-13. The app first, the landing page after.
 - 2026-12-13. Old amara.ng stays untouched while this is built.
+- 2026-12-13. Domain amaraguest.com, TVs on tv.amaraguest.com. Every room
+  in every hotel has its own TV address.
+- 2026-12-13. Cloudflare free plan while building and testing. Workers paid
+  ($5 a month, one plan for every project in the account) before launch.
+- 2026-12-13. The same Cloudflare account as his other projects.
+- 2026-12-13. Supabase: a new account, two projects (testing and live).
+- 2026-12-13. WhatsApp: reuse the WhatsApp setup from Amara.
+- 2026-12-13. Google Play: his existing developer account.
+- 2026-12-13. B2B: email code sign in, WhatsApp code later. No Google
+  sign in.
+- 2026-12-13. Only deleting needs his yes. Everything else is done, tested
+  and attacked without asking.
