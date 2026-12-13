@@ -81,9 +81,17 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
    is a network secret on the "StellaXafe live" environment, never in the
    repo). `.github/workflows/check-secrets.yml` checks which saved
    password opens which project; run it once Actions works.
-2. Buying amaraguest.com when ready. Real sign in emails need the domain.
+2. **The check run waits for him** (2026-12-13): GitHub shows the second
+   secrets check as "action required". Link:
+   https://github.com/billiondollarprof/amara-guest/actions/runs/49140756414
+3. **The address of the TV display on Vercel** he mentioned, so it can be
+   studied. Not found in the repositories or in Drive.
+4. Buying amaraguest.com when ready. Real sign in emails need the domain.
 
 ## Set up (2026-12-13)
+
+- A scheduled task, "Amara Guest: keep building", wakes this session every
+  2 hours to take the next step in `docs/product/BUILD.md` section 9.
 
 - Supabase, new account: `amara-guest-testing` (ref nohdmnlvvadxcrfmyomi)
   and `amara-guest-live` (ref vsfrgbvcqcuhljdlwjze), both eu-west-1.
