@@ -4,30 +4,44 @@
  * own file (BUILD.md section 4).
  *
  * Why: one small program on Cloudflare handles everything a static page
- * cannot do alone. The screens themselves are served as files.
+ * cannot do alone. Screen files are served by Cloudflare without running
+ * this Worker (wrangler.jsonc, run_worker_first only for /api/*).
  *
- * Never: talk to Supabase with the service key before the caller is checked.
+ * Never: talk to Supabase with the service key before the caller is checked,
+ * or send an error's details to the caller.
  */
 import { withSecurityHeaders } from './headers'
+import { checkLimit, type LimitBindings } from './limits'
 
 // 1. What the Worker is given by Cloudflare (wrangler.jsonc).
-export interface Env {
+export interface Env extends LimitBindings {
   ASSETS: Fetcher
 }
 
-// 2. The routes. Anything not under /api/ is a screen file.
-async function route(request: Request, env: Env): Promise<Response> {
-  const url = new URL(request.url)
+// 2. The API routes. Each new route gets its own file and one line here.
+async function api(request: Request, url: URL): Promise<Response> {
   if (url.pathname === '/api/health') {
     return Response.json({ ok: true })
   }
-  if (url.pathname.startsWith('/api/')) {
-    return Response.json({ error: 'not_found' }, { status: 404 })
-  }
-  return env.ASSETS.fetch(request)
+  return Response.json({ error: 'not_found' }, { status: 404 })
 }
 
-// 3. Every response leaves with the security headers.
+// 3. Every request: screen files go straight to the files; API calls are
+//    capped first. Any unexpected error becomes a plain 500 with no detail.
+async function route(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url)
+  if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request)
+  const limited = await checkLimit(env, request, url.pathname)
+  if (limited) return limited
+  try {
+    return await api(request, url)
+  } catch (error) {
+    console.error('api error', url.pathname, error instanceof Error ? error.name : 'unknown')
+    return Response.json({ error: 'server_error' }, { status: 500 })
+  }
+}
+
+// 4. Every response leaves with the security headers.
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     return withSecurityHeaders(await route(request, env))

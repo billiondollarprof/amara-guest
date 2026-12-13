@@ -1,31 +1,81 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 import { describe, expect, it } from 'vitest'
 import worker, { type Env } from './index'
+import { limitKindFor } from './limits'
 
-// A stand-in for Cloudflare's static files: answers every path with "page".
-const env: Env = {
-  ASSETS: { fetch: async () => new Response('page') } as unknown as Fetcher,
+// A stand-in limiter that allows a set number of calls per key.
+function limiter(max: number): RateLimit {
+  const counts = new Map<string, number>()
+  return {
+    limit: async ({ key }: { key: string }) => {
+      const n = (counts.get(key) ?? 0) + 1
+      counts.set(key, n)
+      return { success: n <= max }
+    },
+  } as RateLimit
 }
+// A stand-in for Cloudflare's static files: answers every path with "page".
+function makeEnv(max = 100): Env {
+  return {
+    ASSETS: { fetch: async () => new Response('page') } as unknown as Fetcher,
+    LIMIT_GENERAL: limiter(max),
+    LIMIT_PAIRING: limiter(max),
+    LIMIT_OPINIONS: limiter(max),
+  }
+}
+const from = (path: string, ip = '203.0.113.1') =>
+  new Request(`https://x${path}`, { headers: { 'CF-Connecting-IP': ip } })
 
 describe('worker routes', () => {
   it('answers the health check', async () => {
-    const res = await worker.fetch(new Request('https://x/api/health'), env)
+    const res = await worker.fetch(from('/api/health'), makeEnv())
     expect(await res.json()).toEqual({ ok: true })
   })
   it('refuses an unknown api route', async () => {
-    const res = await worker.fetch(new Request('https://x/api/nope'), env)
+    const res = await worker.fetch(from('/api/nope'), makeEnv())
     expect(res.status).toBe(404)
   })
   it('serves screens from the static files', async () => {
-    const res = await worker.fetch(new Request('https://x/app/'), env)
+    const res = await worker.fetch(from('/app/'), makeEnv())
     expect(await res.text()).toBe('page')
   })
   it('puts the security headers on every response', async () => {
     for (const path of ['/api/health', '/api/nope', '/']) {
-      const res = await worker.fetch(new Request(`https://x${path}`), env)
+      const res = await worker.fetch(from(path), makeEnv())
       expect(res.headers.get('Content-Security-Policy')).toContain("frame-ancestors 'none'")
       expect(res.headers.get('Strict-Transport-Security')).toContain('max-age=')
       expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff')
     }
+  })
+})
+
+describe('rate limits', () => {
+  it('sends each route to its own limiter', () => {
+    expect(limitKindFor('/api/tv/pair/start')).toBe('pairing')
+    expect(limitKindFor('/api/opinions')).toBe('opinions')
+    expect(limitKindFor('/api/health')).toBe('general')
+  })
+  it('answers 429 once an address uses up its cap, with the headers on', async () => {
+    const env = makeEnv(2)
+    expect((await worker.fetch(from('/api/health'), env)).status).toBe(200)
+    expect((await worker.fetch(from('/api/health'), env)).status).toBe(200)
+    const third = await worker.fetch(from('/api/health'), env)
+    expect(third.status).toBe(429)
+    expect(third.headers.get('Retry-After')).toBe('60')
+    expect(third.headers.get('X-Content-Type-Options')).toBe('nosniff')
+  })
+  it('counts each address on its own', async () => {
+    const env = makeEnv(1)
+    expect((await worker.fetch(from('/api/health', '1.1.1.1'), env)).status).toBe(200)
+    expect((await worker.fetch(from('/api/health', '2.2.2.2'), env)).status).toBe(200)
+  })
+  it('never limits screen files', async () => {
+    const env = makeEnv(0)
+    expect((await worker.fetch(from('/'), env)).status).toBe(200)
+  })
+  it('lets calls through if the limiter itself fails', async () => {
+    const env = makeEnv()
+    env.LIMIT_GENERAL = { limit: async () => Promise.reject(new Error('down')) } as RateLimit
+    expect((await worker.fetch(from('/api/health'), env)).status).toBe(200)
   })
 })

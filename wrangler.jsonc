@@ -1,7 +1,8 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 // wrangler.jsonc: how Cloudflare runs Amara Guest. The top level is live; the
 // "testing" environment is the testing site. Both on the free workers.dev
-// addresses until amaraguest.com is bought.
+// addresses until amaraguest.com is bought. Rate limits are per address, per
+// minute, counted per Cloudflare location (worker/src/limits.ts).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "amara-guest",
@@ -15,6 +16,11 @@
   },
   "workers_dev": true,
   "observability": { "enabled": true },
+  "ratelimits": [
+    { "name": "LIMIT_GENERAL", "namespace_id": "4101", "simple": { "limit": 120, "period": 60 } },
+    { "name": "LIMIT_PAIRING", "namespace_id": "4102", "simple": { "limit": 10, "period": 60 } },
+    { "name": "LIMIT_OPINIONS", "namespace_id": "4103", "simple": { "limit": 6, "period": 60 } },
+  ],
   "env": {
     "testing": {
       "name": "amara-guest-testing",
@@ -26,6 +32,23 @@
         "not_found_handling": "404-page",
         "run_worker_first": ["/api/*"],
       },
+      "ratelimits": [
+        {
+          "name": "LIMIT_GENERAL",
+          "namespace_id": "4201",
+          "simple": { "limit": 120, "period": 60 },
+        },
+        {
+          "name": "LIMIT_PAIRING",
+          "namespace_id": "4202",
+          "simple": { "limit": 10, "period": 60 },
+        },
+        {
+          "name": "LIMIT_OPINIONS",
+          "namespace_id": "4203",
+          "simple": { "limit": 6, "period": 60 },
+        },
+      ],
     },
   },
 }

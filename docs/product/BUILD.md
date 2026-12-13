@@ -154,7 +154,7 @@ Tick each step only when it is built, used, attacked and verified.
       `npm run verify`, size check, secret scan, licence headers.
 - [x] 1.2 `web/` Next.js static export with the brand (deep emerald, ivory,
       charcoal, champagne gold; Playfair and Plus Jakarta Sans).
-- [ ] 1.3 `worker/` with routing, headers, rate limits, and wrangler config
+- [x] 1.3 `worker/` with routing, headers, rate limits, and wrangler config
       for testing and live.
 - [ ] 1.4 First deploy to a free workers.dev testing address.
 - [ ] 1.5 Database: venues, venue_members, `is_member`, activity_log, with
