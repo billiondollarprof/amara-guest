@@ -110,6 +110,11 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 - Cloudflare: his usual account, token with Workers Scripts, Workers R2
   Storage and Workers KV Storage at Edit, Account Settings at Read. Domain
   permissions get added to the same token when amaraguest.com is bought.
+- A second Cloudflare token, for this session only (2026-12-13): made by
+  Anthony with the same rights, 7 day expiry (ends about 2026-12-20). It
+  does not replace the GitHub one. It reads Cloudflare from here; it cannot
+  deploy from here (the proxy replaces the upload pass), so deploys stay on
+  GitHub. When it expires, nothing breaks.
 - Database on Supabase testing (2026-12-13): venues, venue_members,
   activity_log, and the helpers is_member and has_role in a private schema.
   Put there by `scripts/supabase-migrate.mjs`, which also runs every
