@@ -12,7 +12,7 @@ Copilot and whatever comes next. `AGENTS.md` only points here.
 Read `billiondollarprof/rhema`, file `CLAUDE.md`. How to talk to Anthony,
 he is in charge, what an agent may do, must ask and must never do, one task
 at a time, nothing is done until it has been used, the database rules, the
-daily go live at 21:00 West African time. Also Anthony's Drive, folder of
+daily go live (here at 06:00, section 3). Also Anthony's Drive, folder of
 standing instructions, files 00 and 08. This file only adds what is
 particular to Amara Guest. Where this file is stricter, this file wins.
 

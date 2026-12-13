@@ -38,7 +38,7 @@ means wrapping the same files.
 **Rules from Rhema carried over:** one folder per part, a header on every
 file, `npm run verify` checks everything, a migration with an undo file and
 a test for every database change, the double-action guard in the database,
-testing first and live at 21:00 West African time. **No file over 500
+testing first and live once a day at 06:00 West African time. **No file over 500
 lines.**
 
 ## 3. Addresses
