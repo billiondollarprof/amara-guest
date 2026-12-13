@@ -163,7 +163,9 @@ Tick each step only when it is built, used, attacked and verified.
       tests, on a local Postgres, then on Supabase testing.
 
 ### Phase 2: rooms and check in
-- [ ] 2.1 Sign in by email code, then PIN.
+- [ ] 2.1 Sign in by email code, then PIN. Built and checked
+      (`scripts/screens/sign-in.mjs`, database tests 003). Ticked once a
+      real email sign in works on the testing address.
 - [ ] 2.2 Venue setup and Rooms.
 - [ ] 2.3 Guests and stays: check in, check out, visit counting, Gold List.
 - [ ] 2.4 TV pairing with a 6 letter code.

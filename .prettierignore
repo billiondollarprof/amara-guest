@@ -5,3 +5,6 @@ web/out
 .claude/skills
 package-lock.json
 *.md
+
+# The sign in email: its layout is for email clients, kept as written.
+supabase/templates/

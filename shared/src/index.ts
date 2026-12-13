@@ -1,3 +1,4 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 // index.ts: what web/ and worker/ may import from shared/.
 export * from './greeting'
+export * from './sign-in'

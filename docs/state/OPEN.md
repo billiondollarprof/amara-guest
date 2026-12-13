@@ -72,6 +72,13 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 
 ## Waiting on Anthony
 
+- **RESEND_API_KEY as a GitHub secret** (2026-12-13). Supabase's free plan
+  only lets the sign in email show the code when it is sent through our own
+  sender. With the key, the deploy points Supabase at StellaXafe's Resend
+  (`noreply@mail.stellaxafe.com`). Until then the email carries a sign in
+  link (which works), is limited to 2 an hour, and reaches only emails on
+  the Supabase account's team.
+
 
 1. **GitHub Actions is blocked on his account** (2026-12-13): "The job was
    not started because recent account payments have failed or your
@@ -122,13 +129,9 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 
 ### Accepted warnings (Supabase security advisor)
 
-- `authenticated_security_definer_function_executable` on
-  `public.create_venue` and `public.log_activity`. On purpose: these are
-  the actions the app calls when signed in, and each checks the caller
-  inside (create_venue needs a signed in person and caps 20 venues each;
-  log_activity refuses anyone not in the venue and always writes the real
-  caller). Tested in `supabase/tests/002_foundation.sql`. Accepted
-  2026-12-13 under Anthony's full autonomy rule; he can overrule it.
+- None since 2026-12-13 21:00 UTC. The app's actions are thin public doors
+  into the private schema. One INFO note stays on purpose: `private.user_pins`
+  has RLS and no read rule, because nobody may read it.
 
 ## Decided
 

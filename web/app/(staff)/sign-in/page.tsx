@@ -1,0 +1,57 @@
+// Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
+/*
+ * sign-in/page.tsx: the one page for signing in, choosing a PIN and
+ * unlocking. It shows the step that fits the person's status.
+ *
+ * Why: one address for every sign in step, so a refresh at any point lands
+ * on the right step, and nothing is ever half signed in.
+ *
+ * Never: hold any venue or guest data. Once ready, it moves on to /home/.
+ */
+'use client'
+
+import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { useAuth } from '@/lib/auth/session'
+import { EmailStep } from './EmailStep'
+import { ChoosePin, EnterPin } from './PinStep'
+import styles from './sign-in.module.css'
+
+export default function SignInPage() {
+  const { status } = useAuth()
+  const router = useRouter()
+
+  useEffect(() => {
+    if (status === 'ready') router.replace('/home/')
+  }, [status, router])
+
+  return (
+    <main className={styles.page}>
+      <section className={styles.card} aria-busy={status === 'loading' || status === 'ready'}>
+        <p className={styles.mark}>Amara Guest</p>
+        <h1 className={styles.title}>{TITLES[status]}</h1>
+        {status === 'not-configured' && (
+          <p className={styles.lead}>Sign in is not switched on for this copy of the app.</p>
+        )}
+        {status === 'signed-out' && (
+          <EmailStep intro="We will email you a code. No password to remember." />
+        )}
+        {status === 'confirm-email' && (
+          <EmailStep intro="To choose a new PIN, first confirm it is you with a code sent to your email." />
+        )}
+        {status === 'needs-pin' && <ChoosePin />}
+        {status === 'locked' && <EnterPin />}
+      </section>
+    </main>
+  )
+}
+
+const TITLES: Record<ReturnType<typeof useAuth>['status'], string> = {
+  loading: 'One moment',
+  'not-configured': 'Sign in',
+  'signed-out': 'Sign in',
+  'confirm-email': 'Confirm it is you',
+  'needs-pin': 'Choose your PIN',
+  locked: 'Unlock',
+  ready: 'Welcome',
+}

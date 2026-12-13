@@ -11,6 +11,8 @@
 --      (Supabase's rls_auto_enable instead must be closed to every user).
 --   6. authenticated cannot delete from any table, or truncate one.
 --   7. is_member and has_role sit in private, out of the web API's reach.
+--   8. No security definer function in public (the app's doors are invoker).
+--   9. No private table can be read by anon or authenticated.
 -- =============================================================================
 \set ON_ERROR_STOP on
 begin;
@@ -104,5 +106,31 @@ begin
   end if;
 end $$;
 \echo 'PASS 7: the helpers are private'
+
+-- ===== 8. No security definer function in public ============================
+-- The app's actions are invoker doors in public that call the real function
+-- in private, which the web API does not serve.
+do $$
+declare bad text;
+begin
+  select string_agg(p.proname, ', ') into bad
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and p.prosecdef and p.proname <> 'rls_auto_enable';
+  if bad is not null then raise exception 'FAIL 8: security definer in public: %', bad; end if;
+end $$;
+\echo 'PASS 8: no security definer function in public'
+
+-- ===== 9. Nobody signed in can read a private table =========================
+do $$
+declare bad text;
+begin
+  select string_agg(c.relname, ', ') into bad
+  from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'private' and c.relkind = 'r'
+    and (has_table_privilege('authenticated', c.oid, 'select')
+         or has_table_privilege('anon', c.oid, 'select'));
+  if bad is not null then raise exception 'FAIL 9: readable private tables: %', bad; end if;
+end $$;
+\echo 'PASS 9: private tables are closed'
 
 rollback;

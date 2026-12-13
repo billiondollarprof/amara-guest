@@ -1,0 +1,151 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * sign-in.module.css: the sign in card. Ivory page, white card with a gold
+ * top line, emerald for the one main button. Large touch targets (48px).
+ */
+
+/* 1. Page and card. */
+.page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+.card {
+  width: 100%;
+  max-width: 420px;
+  background: #fff;
+  border-top: 3px solid var(--gold);
+  box-shadow:
+    0 1px 0 var(--line),
+    0 18px 40px rgba(15, 59, 46, 0.08);
+  padding: 36px 28px 28px;
+}
+.mark {
+  margin: 0 0 6px;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+}
+.title {
+  margin: 0 0 20px;
+  font-size: 30px;
+  color: var(--emerald);
+}
+
+/* 2. Words. */
+.lead {
+  margin: 0 0 20px;
+  line-height: 1.55;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.problem {
+  margin: 14px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #8a2a1d;
+}
+
+/* 3. Fields and buttons. */
+.form {
+  display: flex;
+  flex-direction: column;
+}
+.field {
+  height: 48px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 16px;
+  border: 1px solid rgba(30, 33, 36, 0.25);
+  border-radius: 2px;
+  background: #fff;
+  color: var(--ink);
+}
+.field:focus {
+  border-color: var(--emerald);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--gold-soft);
+}
+.primary {
+  margin-top: 20px;
+  height: 48px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--emerald);
+  color: var(--ivory);
+  font: inherit;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+.primary:hover {
+  background: var(--emerald-deep);
+}
+.primary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.links {
+  margin-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.link {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--emerald);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.link:disabled {
+  color: #6b6f73;
+  text-decoration: none;
+  cursor: default;
+}
+
+/* 4. The digit boxes: one real input laid over the boxes. */
+.digits {
+  position: relative;
+  display: flex;
+  gap: 10px;
+}
+.digitsInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  font-size: 16px;
+  cursor: text;
+}
+.box {
+  flex: 1;
+  max-width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(30, 33, 36, 0.25);
+  border-radius: 2px;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--emerald);
+}
+.digits:focus-within .boxNext {
+  border-color: var(--emerald);
+  box-shadow: 0 0 0 3px var(--gold-soft);
+}
