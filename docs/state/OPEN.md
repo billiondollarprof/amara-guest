@@ -1,0 +1,68 @@
+# OPEN.md
+
+What Anthony has asked for and decided. Finished items leave this file the
+same day, as one dated line in `docs/state/SESSIONS.md`.
+
+## Anthony's requests
+
+1. **2026-12-13. Rebuild Amara as Amara Guest, a luxury TV display platform
+   for hotels.** His words: "we are going to restructure Amara to a TV
+   display platform. Yes, which has a concierge, every possible concierge
+   you can think of, and it can easily be integrated with a booking
+   platform." "We are rebranding it as a luxury platform, and later we are
+   going to host it on Amara Guest." Status: plan written
+   (`docs/product/PLAN.md`), waiting for his yes.
+2. **2026-12-13. Use Rhema's shape.** "Study the structure, we are using
+   TypeScript, Next.js, instant clicking, simplicity over everything." Most
+   of the backend on Cloudflare, Supabase for the database.
+3. **2026-12-13. No file over 500 lines.** Each part in its own folder.
+4. **2026-12-13. Feels like an app.** Once the landing page loads, the app
+   loads too, so sign in and every screen are instant. A PWA first, easy to
+   turn into a desktop or mobile app later.
+5. **2026-12-13. The TV display** on its own address
+   (tv.amaraguest.com). Greets the guest by name on check in, about 3
+   minutes, then shows the hotel's own pictures. Comes back when the TV is
+   idle. After 24 hours in the stay, a Private Opinions card with a QR code,
+   about 3 minutes.
+6. **2026-12-13. Returning guests.** First visit: welcome, with a ribbon
+   falling and a soft sound, maybe a voice. Second visit: "Welcome back, it
+   is nice to see you again." Third visit and after: thanks for their
+   loyalty, and the guest joins the Gold List.
+7. **2026-12-13. Private Opinions.** "We need private opinions for hotel."
+   The guest scans the QR code on the TV with their phone. A chat-like
+   screen, not a form: pick an emoji, then write a note. Reply changes with
+   the emoji: thanks, or a short apology. Not for emergencies.
+8. **2026-12-13. Morning after checkout message.** 7:00 or 7:30 the next
+   morning. WhatsApp first, SMS if WhatsApp fails. Thanks them. If they did
+   not drop an opinion, reminds them gently.
+9. **2026-12-13. Paid add-on: follow up on unhappy guests** 24 hours later,
+   asking if they would like the hotel to reach out. Those who say yes show
+   on the dashboard as people the hotel may want to call.
+10. **2026-12-13. Own check-in system**, plus an API and webhook for hotels
+    that already use another one. Booking tracking and a full booking
+    system come later.
+11. **2026-12-13. Rooms.** Each room registered, each with its own TV.
+12. **2026-12-13. Restaurants** pay by the number of TVs.
+13. **2026-12-13. Hotel pictures.** Staff upload and delete them. The
+    system cleans them up so they stay high quality on a TV.
+14. **2026-12-13. Android TV app**, in the Play Store. Runs as the
+    screensaver and opens when the TV wakes, so we do not depend on Projectivy
+    or TV Bro. Samsung and LG later. Research first: "Do not just take my
+    word for it." Findings: `docs/product/TV-APP.md`.
+15. **2026-12-13. Landing page later.** Scrollcraft, layers, 3D, generated
+    luxury images, video. Study the best image-led experience brands.
+16. **2026-12-13. Record in the repository and in a Drive folder "Amara
+    Guest"**, so any agent can pick it up.
+
+## Decided
+
+- 2026-12-13. New repository `billiondollarprof/amara-guest`, private.
+- 2026-12-13. New Supabase project, not the old Amara one.
+- 2026-12-13. Multi-tenant (one app for every hotel). Amara Private comes
+  later in Rhema's shape, one private copy per hotel.
+- 2026-12-13. The TV shows only a greeting and a QR code for opinions. The
+  guest writes on their own phone.
+- 2026-12-13. Gold List starts at the third visit.
+- 2026-12-13. Not a booking system for now. Booking tracking is later.
+- 2026-12-13. The app first, the landing page after.
+- 2026-12-13. Old amara.ng stays untouched while this is built.

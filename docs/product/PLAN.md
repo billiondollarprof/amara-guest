@@ -1,0 +1,198 @@
+# PLAN.md: Amara Guest
+
+Written 2026-12-13 from Anthony's brief that day (his words are in
+`docs/state/OPEN.md`). Nothing is built yet. Waiting for his yes.
+
+## 1. What Amara Guest is
+
+A luxury TV display platform for hotels and restaurants. When a guest is
+checked in, the TV in their room greets them by name. Then the TV shows the
+hotel's own pictures, a concierge the guest works with the remote, and,
+after the first day, a QR code that opens Private Opinions on the guest's
+phone. The morning after checkout, the guest gets a thank you on WhatsApp,
+or by SMS if WhatsApp fails.
+
+What the hotel buys is the feeling of a premium hotel. Everything else
+(check in, the Gold List, Private Opinions) hangs off the TV.
+
+## 2. The shape, copied from Rhema
+
+| Part | Choice | Why |
+|---|---|---|
+| Screens | Next.js, TypeScript, built as plain static files (`output: 'export'`) | The same as Rhema. Cloudflare serves the files, so the screens hold any number of people. |
+| Joining the code together | Next.js itself | Anthony asked whether to use Vite. Next.js already bundles (joins every file into what the browser loads), so Vite would be a second tool doing the same job. Rhema works this way. |
+| Server jobs | One Cloudflare Worker (a small program that runs on Cloudflare's servers) | The TV's link, the webhook, picture uploads, the morning messages. |
+| Live updates to the TV | A Cloudflare Durable Object (a tiny always-on room on Cloudflare) per hotel | See section 6. |
+| Database | A new Supabase project | Hotels, rooms, stays, opinions. RLS on every table. |
+| Pictures | Cloudflare R2 (file storage) | No charge for people downloading them, which matters for TVs showing pictures all day. |
+| Sign in | Email code, then a PIN on the device | No passwords, the same as Rhema. |
+| TV app | A small Android TV app around the TV page | `docs/product/TV-APP.md`. |
+
+**Feels like an app.** After sign in, while the device is idle, the app
+fetches every screen the person may open, so each tap opens at once
+(Drive file 06, section 9). The landing page loads the app's files in the
+background too, so signing in is instant. It installs as a PWA (a website
+that installs like an app). Turning it into a desktop or phone app later
+means wrapping the same files.
+
+**Rules from Rhema carried over:** one folder per part, a header on every
+file, `npm run verify` checks everything, a migration with an undo file and
+a test for every database change, the double-action guard in the database,
+testing first and live at 21:00 West African time. **No file over 500
+lines.**
+
+## 3. Addresses
+
+Anthony buys `amaraguest.com`. Until then, everything runs on Cloudflare's
+free testing addresses.
+
+| Address | What is there |
+|---|---|
+| amaraguest.com | The landing page, and the app behind sign in |
+| tv.amaraguest.com | The TV display. Each TV is paired to one room. |
+| amaraguest.com/o/... | Private Opinions, on the guest's phone, from the QR code |
+| api.amaraguest.com | The Worker: the webhook, the TV's link, uploads |
+
+## 4. Multi-tenant
+
+One app, one database, every hotel. Every table that holds a hotel's data
+has `venue_id` (venue is a hotel or a restaurant). RLS lets a staff member
+see only the venues they belong to. A TV sees only its own room, through
+the Worker, never the database directly. Tests prove that hotel A cannot
+read hotel B, for every table.
+
+The tables, first version:
+
+| Table | Holds |
+|---|---|
+| venues | A hotel or restaurant: name, kind, logo, timezone, Wi-Fi, breakfast and checkout times |
+| venue_members | Who works where, and their role (owner, manager, front desk) |
+| rooms | Room number, floor, name. Restaurants have "screens" in place of rooms. |
+| tv_devices | Each TV: which room, when it was last seen, its key (stored as a hash) |
+| guests | Name, phone, how many visits. The same phone at the same hotel is the same guest. |
+| stays | Guest, room, check in, check out, source (front desk or webhook), whether the welcome was shown |
+| opinions | Emoji, note, which stay, when |
+| venue_photos | The hotel's pictures in R2, in order |
+| concierge_items | What the concierge offers at this hotel |
+| concierge_requests | What a guest asked for from the TV, and whether staff handled it |
+| outbound_messages | Every WhatsApp or SMS sent, so nothing goes twice |
+| webhook_keys | Keys for other check-in systems, stored as hashes |
+| activity_log | Every staff action, naming the record, never the guest |
+
+## 5. What happens, in order
+
+1. **Pairing a TV, once.** The TV shows a 6 letter code. Staff open Rooms,
+   pick the room, type the code. The TV now belongs to that room.
+2. **Check in.** The front desk checks the guest in: name, phone, room.
+   Or the hotel's own system sends it to our webhook. The system counts the
+   guest's visits at this hotel.
+3. **The welcome.** If the TV is on, it changes at once (section 6). If it
+   is off, nothing is lost: the stay is saved, and when the guest switches
+   the TV on, the TV asks "who is in my room?" and shows the welcome then.
+   This answers Anthony's question about the TV being off: we never need to
+   reach a TV that is off, because the TV asks when it wakes.
+   - First visit: "Welcome, Mr Anthony", ribbons falling, a soft sound.
+   - Second visit: "Welcome back, Mr Anthony. It is nice to see you again."
+   - Third visit and after: thanks for their loyalty, a small celebration,
+     and they join the Gold List.
+   - It holds about 3 minutes (the hotel can set it). One press of the
+     remote closes it. It shows once per stay.
+4. **The rest of the stay.** When the TV is idle, the hotel's pictures play
+   (pool, restaurant, rooms), slow and full screen. The concierge is one
+   press away.
+5. **After 24 hours.** The next time the TV wakes or goes idle, it shows
+   the Private Opinions card: a short, warm question and a QR code, about 3
+   minutes. Not again once the guest has dropped an opinion.
+6. **Private Opinions on the phone.** Looks like a chat, not a form. A
+   question, then emoji to tap. A reply that fits the emoji, then a box for
+   the note. A thank you at the end. A sad emoji gets one short apology,
+   never a promise that someone is coming: this is not for emergencies.
+7. **Checkout.** The TV goes back to the hotel's pictures, ready for the
+   next guest, who gets their own name.
+8. **The next morning, 7:30 hotel time.** A thank you on WhatsApp, SMS if
+   WhatsApp fails. If no opinion came in, it gently invites one.
+9. **Paid add-on.** 24 hours after an unhappy opinion, a message asks if
+   they would like the hotel to reach out. Those who say yes appear on the
+   dashboard as guests the hotel may want to call.
+
+## 6. How the TV hears about a check in
+
+A TV that is on keeps one open line to Cloudflare, one Durable Object per
+hotel. A check in sends "room 204 changed" down that line, and the TV
+redraws in under a second. When the TV wakes, it asks the Worker for its
+room's state anyway, so a missed message never matters. The TV also says
+"I am on" every few minutes, so the dashboard shows which TVs are on, and
+when each was last seen.
+
+Why not Supabase's live updates, which Rhema uses: the free plan allows 200
+open connections, and every TV switched on is one. Durable Objects need
+Cloudflare's Workers paid plan ($5 a month, check on the day). **This costs
+money, so it waits for Anthony's yes.** Until then the TV asks every 30
+seconds, which the free plan covers for the first few hotels.
+
+## 7. The concierge on the TV
+
+Worked with the remote's arrows and OK. The hotel switches items on and
+off and fills in its own details. The first list:
+
+- Wi-Fi name and password, with a QR code that joins the phone to it
+- Breakfast, lunch and dinner times, and where
+- Room service menu, with a request button
+- Housekeeping: towels, cleaning, do not disturb, extra pillows
+- Laundry
+- Late checkout request
+- A taxi or airport transfer request
+- Wake up call request
+- Restaurant, bar, pool, gym, spa: hours and where
+- Places near the hotel
+- Hotel phone numbers, and emergency numbers
+- Checkout time, and a checkout reminder on the last morning
+
+A request from the TV lands on the dashboard for staff, with a sound.
+
+## 8. The hotel's pictures
+
+Staff upload, reorder and delete them. Before upload, the browser:
+straightens the picture by its camera data, removes the location data,
+resizes it to 3840 pixels wide at most (4K TV), and saves it as WebP (a
+smaller picture format at the same quality). A picture smaller than 1920
+pixels wide gets a plain warning that it will look soft on a big TV.
+
+## 9. Check-ins from other systems
+
+The same design as the old Amara `checkin-webhook`, which was proven end to
+end: a key per hotel, stored only as a hash; the hotel's own reservation id
+so a retry never makes a second stay; a name and a valid phone required;
+plus the room number, which the TV needs. Booking tracking comes later.
+
+## 10. Restaurants
+
+A restaurant is a venue with screens in place of rooms. No check in. The
+screen shows pictures, the menu and the Private Opinions QR code. Priced
+per screen.
+
+## 11. The first 3 days
+
+Day 1: the repository in Rhema's shape, `npm run verify`, sign in, venues,
+rooms, the first migrations with RLS and tests.
+
+Day 2: check in and check out, TV pairing, the TV page with the welcome
+(all three visit kinds) and the picture show.
+
+Day 3: Private Opinions on the phone, the opinions card on the TV, the
+concierge first version, the webhook.
+
+Then: the Android TV app, morning messages, the paid follow-up, the landing
+page.
+
+## 12. Needs Anthony
+
+1. **His yes** to this plan.
+2. **Supabase.** The account I can reach already has its 2 free projects
+   (Rhema testing and Rhema live), and Supabase allows 2 free projects per
+   person across all their organisations. So the new project needs either
+   Supabase Pro ($25 a month, check on the day) or a separate account.
+3. **Buying amaraguest.com**, when he is ready. Building does not wait for it.
+4. **Later, costs:** Cloudflare Workers paid ($5 a month), WhatsApp
+   messages, an SMS provider, a Google Play developer account (a one-off fee,
+   check on the day), and a voice for the spoken welcome if he wants one.
