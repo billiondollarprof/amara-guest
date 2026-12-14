@@ -10,6 +10,7 @@
  * and last seen, through room_tvs.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { keepAnswer } from '@/lib/early/kept'
 
 export type RoomTv = { room_id: string; paired_at: string; last_seen_at: string | null }
 
@@ -27,7 +28,7 @@ function problem(error: { message?: string; code?: string }): string {
 export async function roomTvs(db: SupabaseClient, venueId: string): Promise<Answer<RoomTv[]>> {
   const { data, error } = await db.rpc('room_tvs', { p_venue_id: venueId })
   if (error) return { data: null, problem: problem(error) }
-  return { data: (data ?? []) as RoomTv[], problem: null }
+  return keepAnswer('tvs', venueId, { data: (data ?? []) as RoomTv[], problem: null })
 }
 
 // The database answers 'ok', 'wrong_code' or 'too_many_tries'.

@@ -20,11 +20,12 @@ import { AddDish } from './AddDish'
 import { DishWindow } from './DishWindow'
 import panels from '@/lib/ui/panels.module.css'
 import styles from './menu.module.css'
+import { keptNow } from '@/lib/early/kept'
 
 type Props = { db: SupabaseClient; venueId: string; currency: string; canEdit: boolean }
 
 export function MenuPanel({ db, venueId, currency, canEdit }: Props) {
-  const [dishes, setDishes] = useState<Dish[] | null>(null)
+  const [dishes, setDishes] = useState<Dish[] | null>(() => keptNow<Dish[]>('dishes', venueId))
   const [problem, setProblem] = useState<string | null>(null)
   const [open, setOpen] = useState<Dish | null>(null)
   const [showOff, setShowOff] = useState(false)

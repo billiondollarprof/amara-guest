@@ -31,6 +31,7 @@ import {
   savedNotice,
   setUnlocked,
 } from './use-times'
+import { forgetKept } from '@/lib/early/kept'
 
 // ===== 1. Shapes =============================================================
 export type AuthStatus = 'loading' | 'not-configured' | Exclude<SignInStatus, 'expired'>
@@ -141,6 +142,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (next === 'expired') {
       await client.auth.signOut({ scope: 'local' })
       forgetDevice()
+      forgetKept()
       setNotice('You were signed out after a day away. Sign in again with your email.')
       setStatus('signed-out')
       return
@@ -263,6 +265,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOut = useCallback(async () => {
     if (client) await client.auth.signOut({ scope: 'local' })
     forgetDevice()
+    forgetKept()
     forgetting.current = false
     setNotice(null)
     setStatus('signed-out')

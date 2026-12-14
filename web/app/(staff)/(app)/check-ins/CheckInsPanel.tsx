@@ -18,6 +18,7 @@ import { listRooms, type Room, type Venue } from '@/lib/venues/data'
 import { StayWindow } from './StayWindow'
 import styles from '@/lib/ui/panels.module.css'
 import own from './stays.module.css'
+import { keptNow } from '@/lib/early/kept'
 
 type Props = { db: SupabaseClient; venue: Venue }
 
@@ -25,8 +26,12 @@ export function CheckInsPanel({ db, venue }: Props) {
   const venueId = venue.id
   const kind = venue.kind
   const word = placeWord(kind)
-  const [rooms, setRooms] = useState<Room[] | null>(null)
-  const [stays, setStays] = useState<OpenStay[]>([])
+  // What was loaded already shows at once; a fresh copy follows.
+  const [rooms, setRooms] = useState<Room[] | null>(() => {
+    const early = keptNow<Room[]>('rooms', venueId)
+    return early && keptNow('stays', venueId) ? early.filter((room) => !room.archived_at) : null
+  })
+  const [stays, setStays] = useState<OpenStay[]>(() => keptNow<OpenStay[]>('stays', venueId) ?? [])
   const [problem, setProblem] = useState<string | null>(null)
   const [open, setOpen] = useState<Room | null>(null)
   const [saved, setSaved] = useState<string | null>(null)

@@ -11,6 +11,7 @@
  * knows its price. The database has no delete grant either.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { keepAnswer } from '@/lib/early/kept'
 
 // ===== 1. Shapes =============================================================
 export type RoomType = {
@@ -54,7 +55,7 @@ export async function listRoomTypes(
     .order('sort_order')
     .order('name')
   if (error) return { data: null, problem: problem(error) }
-  return { data: (data ?? []) as RoomType[], problem: null }
+  return keepAnswer('types', venueId, { data: (data ?? []) as RoomType[], problem: null })
 }
 
 // ===== 3. Write ==============================================================

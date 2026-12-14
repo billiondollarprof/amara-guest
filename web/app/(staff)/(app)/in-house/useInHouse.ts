@@ -17,6 +17,7 @@ import { openStays, type OpenStay } from '@/lib/stays/data'
 import { paymentsFor, type Payment } from '@/lib/stays/payments'
 import { listRooms, type Room, type Venue } from '@/lib/venues/data'
 import { listRoomTypes, type RoomType } from '@/lib/venues/roomTypes'
+import { keep, keptNow } from '@/lib/early/kept'
 
 export type GuestInHouse = {
   stay: OpenStay
@@ -32,10 +33,14 @@ export type GuestInHouse = {
 }
 
 export function useInHouse(db: SupabaseClient, venue: Venue) {
-  const [stays, setStays] = useState<OpenStay[] | null>(null)
-  const [rooms, setRooms] = useState<Room[]>([])
-  const [types, setTypes] = useState<RoomType[]>([])
-  const [payments, setPayments] = useState<Payment[]>([])
+  // What was loaded already shows at once; a fresh copy follows.
+  const early = keptNow<Payment[]>('payments', venue.id)
+  const [stays, setStays] = useState<OpenStay[] | null>(() =>
+    early ? keptNow<OpenStay[]>('stays', venue.id) : null,
+  )
+  const [rooms, setRooms] = useState<Room[]>(() => keptNow<Room[]>('rooms', venue.id) ?? [])
+  const [types, setTypes] = useState<RoomType[]>(() => keptNow<RoomType[]>('types', venue.id) ?? [])
+  const [payments, setPayments] = useState<Payment[]>(() => early ?? [])
   const [problem, setProblem] = useState<string | null>(null)
 
   const load = useCallback(async () => {
@@ -54,7 +59,7 @@ export function useInHouse(db: SupabaseClient, venue: Venue) {
     setStays(s.data)
     setRooms(r.data ?? [])
     setTypes(t.data ?? [])
-    setPayments(p.data)
+    setPayments(keep('payments', venue.id, p.data))
   }, [db, venue.id])
 
   useEffect(() => {

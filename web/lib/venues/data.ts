@@ -10,6 +10,7 @@
  * what keeps venues apart; the venue_id here only says which one we mean.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { keepAnswer } from '@/lib/early/kept'
 
 // ===== 1. Shapes =============================================================
 export type Role = 'owner' | 'manager' | 'supervisor' | 'front_desk'
@@ -121,7 +122,7 @@ const ROOM_FIELDS = 'id, number, floor, name, room_type_id, archived_at'
 export async function listRooms(db: SupabaseClient, venueId: string): Promise<Answer<Room[]>> {
   const { data, error } = await db.from('rooms').select(ROOM_FIELDS).eq('venue_id', venueId)
   if (error) return { data: null, problem: problem(error) }
-  return { data: (data ?? []) as Room[], problem: null }
+  return keepAnswer('rooms', venueId, { data: (data ?? []) as Room[], problem: null })
 }
 
 export async function addRooms(

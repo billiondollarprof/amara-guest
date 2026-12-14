@@ -10,6 +10,7 @@
  * grant either.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { keepAnswer } from '@/lib/early/kept'
 
 // ===== 1. Shapes =============================================================
 export type Dish = {
@@ -48,7 +49,7 @@ export async function listDishes(db: SupabaseClient, venueId: string): Promise<A
     .eq('venue_id', venueId)
     .order('sort_order')
   if (error) return { data: null, problem: problem(error) }
-  return { data: (data ?? []) as Dish[], problem: null }
+  return keepAnswer('dishes', venueId, { data: (data ?? []) as Dish[], problem: null })
 }
 
 // ===== 3. Write ==============================================================

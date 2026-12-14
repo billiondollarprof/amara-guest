@@ -21,6 +21,7 @@ import { AddRooms } from './AddRooms'
 import { RoomTypes } from './RoomTypes'
 import { RoomWindow } from './RoomWindow'
 import styles from '@/lib/ui/panels.module.css'
+import { keptNow } from '@/lib/early/kept'
 
 type Props = {
   db: SupabaseClient
@@ -32,12 +33,14 @@ type Props = {
 
 export function RoomsPanel({ db, venueId, kind, currency, canEdit }: Props) {
   const word = placeWord(kind)
-  const [rooms, setRooms] = useState<Room[] | null>(null)
+  const [rooms, setRooms] = useState<Room[] | null>(() => keptNow<Room[]>('rooms', venueId))
   const [problem, setProblem] = useState<string | null>(null)
   const [open, setOpen] = useState<Room | null>(null)
   const [showArchived, setShowArchived] = useState(false)
-  const [tvs, setTvs] = useState<Map<string, RoomTv>>(new Map())
-  const [types, setTypes] = useState<RoomType[]>([])
+  const [tvs, setTvs] = useState<Map<string, RoomTv>>(
+    () => new Map((keptNow<RoomTv[]>('tvs', venueId) ?? []).map((t) => [t.room_id, t])),
+  )
+  const [types, setTypes] = useState<RoomType[]>(() => keptNow<RoomType[]>('types', venueId) ?? [])
   const hotel = kind === 'hotel'
 
   // ===== 1. Load =============================================================

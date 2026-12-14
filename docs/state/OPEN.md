@@ -158,7 +158,13 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 30. **2026-12-14. Premium layouts and speed.** Buttons sit well on desktop,
     phone and tablet; take time to look. Load what staff need up front, as
     Rhema keeps the last 7 days' files open: for a hotel, everyone checked
-    in now. Status: waiting for his yes on the plan.
+    in now. Status 2026-12-14: loading built and on testing. As soon as
+    staff are in a venue, the app loads the rooms, everyone in house with
+    their payments, the Gold List, room types and TVs (a restaurant: the
+    screens, TVs and menu). Every screen opens with them at once and a
+    fresh copy follows. Kept in memory only, never on the device, and
+    cleared on sign out. Premium layouts (the first half) are open, with
+    the menu icon (request 35). Not yet used by hand on the testing site.
 31. **2026-12-14. Guests in house, with their stay and payments.** Search
     the guests checked in now; Home shows a few with "See all"; tap one to
     see phone, check in time, expected checkout; change the checkout;

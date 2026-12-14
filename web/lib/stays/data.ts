@@ -12,6 +12,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { MealTimes } from '@/lib/venues/meals'
+import { keepAnswer } from '@/lib/early/kept'
 
 // ===== 1. Shapes =============================================================
 export type OpenStay = {
@@ -64,7 +65,10 @@ export async function openStays(db: SupabaseClient, venueId: string): Promise<An
     .eq('venue_id', venueId)
     .is('checked_out_at', null)
   if (error) return { data: null, problem: problem(error) }
-  return { data: (data ?? []) as unknown as OpenStay[], problem: null }
+  return keepAnswer('stays', venueId, {
+    data: (data ?? []) as unknown as OpenStay[],
+    problem: null,
+  })
 }
 
 // ===== 3. Check in and out ===================================================
@@ -104,5 +108,5 @@ export async function goldList(db: SupabaseClient, venueId: string): Promise<Ans
     .not('gold_since', 'is', null)
     .order('visit_count', { ascending: false })
   if (error) return { data: null, problem: problem(error) }
-  return { data: (data ?? []) as GoldGuest[], problem: null }
+  return keepAnswer('gold', venueId, { data: (data ?? []) as GoldGuest[], problem: null })
 }

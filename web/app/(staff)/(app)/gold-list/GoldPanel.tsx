@@ -16,6 +16,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { goldList, type GoldGuest } from '@/lib/stays/data'
 import styles from '@/lib/ui/panels.module.css'
 import own from './gold.module.css'
+import { keptNow } from '@/lib/early/kept'
 
 type Props = { db: SupabaseClient; venueId: string; timezone: string }
 
@@ -27,7 +28,9 @@ function day(iso: string | null, timezone: string): string {
 }
 
 export function GoldPanel({ db, venueId, timezone }: Props) {
-  const [guests, setGuests] = useState<GoldGuest[] | null>(null)
+  const [guests, setGuests] = useState<GoldGuest[] | null>(() =>
+    keptNow<GoldGuest[]>('gold', venueId),
+  )
   const [problem, setProblem] = useState<string | null>(null)
 
   const load = useCallback(async () => {

@@ -18,6 +18,7 @@ import { listDishes, type Dish } from '@/lib/menu/data'
 import { goldList, openStays, type GoldGuest, type OpenStay } from '@/lib/stays/data'
 import { listRooms, type Room } from '@/lib/venues/data'
 import { roomTvs, type RoomTv } from '@/lib/venues/tvs'
+import { keptNow } from '@/lib/early/kept'
 
 export type Today = {
   rooms: Room[]
@@ -28,8 +29,25 @@ export type Today = {
   dishes: Dish[]
 }
 
+// What was loaded already (at sign in, or by another screen), if all of it is.
+function keptToday(venueId: string, restaurant: boolean): Today | null {
+  const rooms = keptNow<Room[]>('rooms', venueId)
+  const tvs = keptNow<RoomTv[]>('tvs', venueId)
+  const stays = restaurant ? [] : keptNow<OpenStay[]>('stays', venueId)
+  const gold = restaurant ? [] : keptNow<GoldGuest[]>('gold', venueId)
+  const dishes = restaurant ? keptNow<Dish[]>('dishes', venueId) : []
+  if (!rooms || !tvs || !stays || !gold || !dishes) return null
+  return {
+    rooms: rooms.filter((room) => !room.archived_at),
+    stays,
+    gold,
+    tvs,
+    dishes: dishes.filter((dish) => !dish.archived_at),
+  }
+}
+
 export function useToday(db: SupabaseClient, venueId: string, restaurant = false) {
-  const [today, setToday] = useState<Today | null>(null)
+  const [today, setToday] = useState<Today | null>(() => keptToday(venueId, restaurant))
   const [problem, setProblem] = useState<string | null>(null)
 
   const load = useCallback(async () => {

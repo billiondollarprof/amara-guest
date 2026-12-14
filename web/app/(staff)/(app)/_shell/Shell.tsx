@@ -12,10 +12,12 @@
  */
 'use client'
 
+import { useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useAuth } from '@/lib/auth/session'
 import { useVenue } from '@/lib/venues/context'
+import { warm } from '@/lib/early/warm'
 import { Icon } from '@/lib/ui/Icon'
 import { navItems } from './nav'
 import styles from './shell.module.css'
@@ -29,8 +31,13 @@ const ROLE_WORDS = {
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const { lock, signOut, email } = useAuth()
-  const { venue, venues, role, choose } = useVenue()
+  const { db, venue, venues, role, choose } = useVenue()
   const path = usePathname()
+
+  // Load what staff need once they are in a venue (request 30).
+  useEffect(() => {
+    void warm(db, venue)
+  }, [db, venue])
   const items = navItems(venue.kind)
   const initial = (email || venue.name).trim().charAt(0).toUpperCase()
 
