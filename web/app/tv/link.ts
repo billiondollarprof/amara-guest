@@ -122,3 +122,30 @@ export function nextAskIn(state: TvState): number {
   if (state.kind === 'paired') return 60
   return 5
 }
+
+// ===== 5. "What do I show between welcomes?" =================================
+// A restaurant's TV: its menu, and how often to thank the room. A hotel's
+// TV gets kind 'hotel' and no dishes (its picture show comes in BUILD 3.2).
+export type Show = {
+  kind: 'hotel' | 'restaurant'
+  thankYouMinutes: number
+  currency: string
+  dishes: { section: string; name: string; priceMinor: number | null; note: string | null }[]
+}
+
+// Null when there is nothing new to show (no secret, the network is down,
+// or the TV was unpaired); the page keeps what it last had.
+export async function askShow(): Promise<Show | null> {
+  const token = localStorage.getItem(TOKEN_KEY)
+  if (!token) return null
+  try {
+    const res = await fetch('/api/tv/show', {
+      headers: { authorization: `Bearer ${token}` },
+      cache: 'no-store',
+    })
+    if (!res.ok) return null
+    return (await res.json()) as Show
+  } catch {
+    return null
+  }
+}

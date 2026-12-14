@@ -2,8 +2,9 @@
 /*
  * tv/page.tsx: what a room's TV shows. Before pairing: a 6 letter code for
  * staff to type on the room. After: the room it belongs to, and when a
- * guest checks in, their welcome, once (Welcome.tsx). The picture show
- * replaces the "ready" screen in BUILD 3.2.
+ * guest checks in, their welcome, once (Welcome.tsx). A restaurant's
+ * screen shows its menu and the hourly thank-you (RestaurantShow.tsx).
+ * The picture show replaces a hotel's "ready" screen in BUILD 3.2.
  *
  * Why: tv.amaraguest.com is opened once on each TV and left there; it must
  * look after itself, with nobody to press anything.
@@ -14,7 +15,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { ask, markSeen, nextAskIn, seenHere, type TvState } from './link'
+import { ask, askShow, markSeen, nextAskIn, seenHere, type Show, type TvState } from './link'
+import { RestaurantShow } from './RestaurantShow'
 import { Welcome } from './Welcome'
 import styles from './tv.module.css'
 
@@ -40,7 +42,25 @@ export default function TvPage() {
     }
   }, [])
 
-  // ===== 2. A welcome due here, unless this TV has already shown it ==========
+  // ===== 2. What to show between welcomes, asked once a minute =============
+  const paired = state.kind === 'paired'
+  const [show, setShow] = useState<Show | null>(null)
+  useEffect(() => {
+    if (!paired) return
+    let stopped = false
+    const run = async () => {
+      const next = await askShow()
+      if (!stopped && next) setShow(next)
+    }
+    void run()
+    const timer = setInterval(() => void run(), 60_000)
+    return () => {
+      stopped = true
+      clearInterval(timer)
+    }
+  }, [paired])
+
+  // ===== 3. A welcome due here, unless this TV has already shown it ==========
   const due = state.kind === 'paired' ? state.welcome : null
   const shownHere = due !== null && (due.stayId === closed || seenHere(due.stayId))
   useEffect(() => {
@@ -61,7 +81,10 @@ export default function TvPage() {
       />
     )
 
-  // ===== 3. The screen =======================================================
+  if (state.kind === 'paired' && show?.kind === 'restaurant')
+    return <RestaurantShow venue={state.venue} show={show} />
+
+  // ===== 4. The screen =======================================================
   return (
     <main className={styles.screen}>
       <p className={styles.mark}>Amara Guest</p>

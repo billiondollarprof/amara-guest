@@ -1,0 +1,292 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * show.module.css: a restaurant's screen, in Anthony's TV design (TV-APP.md
+ * section 6). Warm brown-black and gold over a slow photograph, Cormorant
+ * for titles and dishes, Cinzel for the name, Jost for the small words.
+ * Sized from the screen (vw, vh) so 720p, 1080p and 4K look the same, and
+ * read from across a dining room.
+ */
+
+/* 1. The whole screen, and the photograph behind it. */
+.show {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #14100c;
+  color: #f6f1e7;
+  font-family: var(--tv-sans), system-ui, sans-serif;
+  cursor: none;
+}
+.photo {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(20, 16, 12, 0.94) 0%,
+      rgba(20, 16, 12, 0.78) 45%,
+      rgba(20, 16, 12, 0.35) 100%
+    ),
+    linear-gradient(0deg, rgba(20, 16, 12, 0.85), transparent 45%),
+    url('/img/dining.webp') center / cover no-repeat;
+  transform: scale(1.05);
+  animation: drift 60s ease-in-out infinite alternate;
+  transition: filter 1.2s ease;
+}
+.blurred {
+  filter: blur(14px) brightness(0.7);
+}
+.corner {
+  position: absolute;
+  top: 5vh;
+  left: 5vw;
+  margin: 0;
+  font-family: var(--tv-caps), serif;
+  font-size: max(13px, 1.05vw);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: rgba(246, 241, 231, 0.85);
+}
+
+/* 2. The restaurant's name, in a gold ring. */
+.brand {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  animation: rise 1.4s ease-out both;
+}
+.ring {
+  display: grid;
+  place-items: center;
+  width: 13vw;
+  height: 13vw;
+  min-width: 96px;
+  min-height: 96px;
+  border: 1px solid rgba(201, 168, 76, 0.8);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 0.6vw rgba(201, 168, 76, 0.08),
+    inset 0 0 0 0.5vw rgba(20, 16, 12, 0.6);
+  font-family: var(--tv-serif), serif;
+  font-size: max(48px, 6.4vw);
+  color: #d9bd6a;
+}
+.name {
+  margin: 4vh 0 0;
+  padding: 1.6vh 3vw;
+  border-top: 1px solid rgba(201, 168, 76, 0.55);
+  border-bottom: 1px solid rgba(201, 168, 76, 0.55);
+  font-family: var(--tv-caps), serif;
+  font-weight: 400;
+  font-size: max(24px, 3.4vw);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  max-width: 80vw;
+  overflow-wrap: anywhere;
+}
+.motto {
+  margin: 2.4vh 0 0;
+  font-size: max(12px, 1vw);
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: #c9a84c;
+}
+
+/* 3. A page of the menu: the section, then its dishes like a printed card. */
+.menu {
+  position: absolute;
+  left: 6vw;
+  bottom: 13vh;
+  width: min(58vw, 1400px);
+  animation: rise 1.1s ease-out both;
+}
+.eyebrow {
+  margin: 0 0 1.2vh;
+  font-size: max(12px, 0.95vw);
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: #c9a84c;
+}
+.title {
+  margin: 0 0 3.4vh;
+  font-family: var(--tv-serif), serif;
+  font-weight: 500;
+  font-size: max(40px, 5.6vw);
+  line-height: 1;
+}
+.part {
+  margin-left: 1.6vw;
+  font-family: var(--tv-sans), sans-serif;
+  font-size: max(12px, 1vw);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(246, 241, 231, 0.6);
+  vertical-align: middle;
+}
+.dishes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2.4vh;
+}
+.dish {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  /* A long name wraps: the leader and price sit on its last line. */
+  align-items: last baseline;
+  column-gap: 1vw;
+}
+.dishName {
+  font-family: var(--tv-serif), serif;
+  font-size: max(20px, 2.1vw);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.leader {
+  align-self: end;
+  margin-bottom: 0.9vh;
+  border-bottom: 1px dotted rgba(201, 168, 76, 0.45);
+  min-width: 2vw;
+}
+.price {
+  font-family: var(--tv-serif), serif;
+  font-size: max(20px, 2.1vw);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: #d9bd6a;
+  white-space: nowrap;
+}
+.note {
+  grid-column: 1 / -1;
+  margin-top: 0.4vh;
+  font-weight: 300;
+  font-size: max(13px, 1.1vw);
+  color: rgba(246, 241, 231, 0.72);
+  overflow-wrap: anywhere;
+}
+
+/* 4. The thank-you: the words on the left, the QR code on an ivory card. */
+.thanks {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6vw;
+  padding: 0 8vw;
+  animation: rise 1.2s ease-out both;
+}
+.thanksWords {
+  max-width: 46vw;
+}
+.thanksTitle {
+  margin: 0;
+  font-family: var(--tv-serif), serif;
+  font-weight: 500;
+  font-style: italic;
+  font-size: max(32px, 4.2vw);
+  line-height: 1.08;
+  background: linear-gradient(180deg, #f0d98c, #c9a84c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.thanksLine {
+  margin: 3vh 0 0;
+  font-weight: 300;
+  font-size: max(16px, 1.55vw);
+  line-height: 1.5;
+  color: rgba(246, 241, 231, 0.88);
+}
+.small {
+  margin: 3.4vh 0 0;
+  font-size: max(11px, 0.9vw);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(246, 241, 231, 0.6);
+}
+.card {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 2vh;
+  padding: 3vw;
+  background: #f7f3ea;
+  border-radius: 1.2vw;
+  box-shadow:
+    0 0 0 1px #c9a84c,
+    0 0 0 0.8vw rgba(247, 243, 234, 0.12),
+    0 3vh 8vh rgba(0, 0, 0, 0.45);
+  color: #1b1611;
+}
+.card svg {
+  display: block;
+  width: 22vw;
+  height: 22vw;
+  min-width: 160px;
+  min-height: 160px;
+}
+.card figcaption {
+  font-size: max(12px, 1vw);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #6b5a2e;
+}
+
+/* 5. The progress dashes, bottom left. */
+.dashes {
+  position: absolute;
+  left: 6vw;
+  bottom: 6vh;
+  margin: 0;
+  display: flex;
+  gap: 0.6vw;
+}
+.dash,
+.dashOn {
+  width: 2.4vw;
+  min-width: 18px;
+  height: 2px;
+  background: rgba(246, 241, 231, 0.3);
+  transition: background 0.6s;
+}
+.dashOn {
+  background: #c9a84c;
+}
+
+.count {
+  font-size: max(12px, 0.95vw);
+  letter-spacing: 0.24em;
+  color: rgba(246, 241, 231, 0.6);
+}
+
+/* 6. Movement, and none for a TV that asks for less. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(2vh);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes drift {
+  from {
+    transform: scale(1.05);
+  }
+  to {
+    transform: scale(1.12) translateX(-1.5vw);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .photo,
+  .brand,
+  .menu,
+  .thanks {
+    animation: none;
+  }
+}

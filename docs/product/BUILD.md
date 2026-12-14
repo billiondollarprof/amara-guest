@@ -190,7 +190,11 @@ hour by default (a setting), the thank-you with the QR code.
       (`scripts/screens/restaurant.mjs`, 68 checks; restaurant screens in
       the align walk). Ticked once a real restaurant has used it on testing.
 - [ ] R.4 The restaurant TV: dishes in turn, the hourly thank-you with the
-      QR code, in Anthony's design (TV-APP.md section 6).
+      QR code, in Anthony's design (TV-APP.md section 6). Built and checked
+      (`scripts/screens/tv-restaurant.mjs`, at 720p, 1080p and 4K, with a
+      fake clock). The QR code leads to /o/, which says Private Opinions
+      opens soon, until BUILD 4.1 builds it. Ticked once a real restaurant
+      screen has run it on testing.
 
 ### Phase 3: the TV
 - [ ] 3.1 The TV page: welcome (three visit kinds), ribbons and sound.
