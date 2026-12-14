@@ -80,18 +80,9 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
   the Supabase account's team.
 
 
-1. **GitHub Actions is blocked on his account** (2026-12-13): "The job was
-   not started because recent account payments have failed or your
-   spending limit needs to be increased." This stops every GitHub check
-   on every repository in his account, Rhema's 21:00 run included. Until
-   it is fixed, this session builds and deploys directly: Cloudflare
-   through its connection, Supabase through its management API (the token
-   is a network secret on the "StellaXafe live" environment, never in the
-   repo). `.github/workflows/check-secrets.yml` checks which saved
-   password opens which project; run it once Actions works.
-2. **The address of the TV display on Vercel** he mentioned, so it can be
+1. **The address of the TV display on Vercel** he mentioned, so it can be
    studied. Not found in the repositories or in Drive.
-3. Buying amaraguest.com when ready. Real sign in emails need the domain.
+2. Buying amaraguest.com when ready. Real sign in emails need the domain.
 
 ## Set up (2026-12-13)
 
@@ -130,8 +121,27 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 ### Accepted warnings (Supabase security advisor)
 
 - None since 2026-12-13 21:00 UTC. The app's actions are thin public doors
-  into the private schema. One INFO note stays on purpose: `private.user_pins`
-  has RLS and no read rule, because nobody may read it.
+  into the private schema. Three INFO notes stay on purpose:
+  `private.user_pins`, `private.tv_devices` and `private.tv_pair_tries` have
+  RLS and no read rule, because nobody may read them.
+
+### Keys and why each has its rights
+
+- The Worker holds the Supabase **secret key** (Worker secret
+  `SUPABASE_SECRET_KEY`, put there by the deploy, never in the repo), so a
+  TV, which has nobody signed in, can ask for a code and its room. It calls
+  only `tv_start` and `tv_whoami`, the two functions granted to the
+  Worker's role alone (2026-12-14).
+
+### To handle in Phase 3 (found while building 2.4)
+
+- Every TV in a hotel shares the hotel's one internet address. The general
+  limit is 120 calls a minute per address, and a paired TV asks once a
+  minute, so about 100 TVs per hotel before the limit bites. The live line
+  (3.3) replaces the asking; until then this is enough for a first hotel.
+- A TV that asks for a code and is never paired leaves a small row. The
+  deploy's smoke test adds one a day. Tidy unpaired rows older than a day
+  once the nightly job exists (Phase 5).
 
 ## Decided
 

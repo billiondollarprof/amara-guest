@@ -171,7 +171,9 @@ Tick each step only when it is built, used, attacked and verified.
 - [ ] 2.3 Guests and stays: check in, check out, visit counting, Gold List.
       Built and checked (`supabase/tests/005_check_ins.sql`,
       `scripts/screens/check-ins.mjs`). Ticked once used for real on testing.
-- [ ] 2.4 TV pairing with a 6 letter code.
+- [ ] 2.4 TV pairing with a 6 letter code. Built and checked
+      (`supabase/tests/006_tv_pairing.sql`, `worker/src/tv.test.ts`,
+      `scripts/screens/tv.mjs`). Ticked once a real TV pairs on testing.
 
 ### Phase 3: the TV
 - [ ] 3.1 The TV page: welcome (three visit kinds), ribbons and sound.

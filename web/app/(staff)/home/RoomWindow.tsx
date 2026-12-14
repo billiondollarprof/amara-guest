@@ -1,7 +1,7 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
  * RoomWindow.tsx: the floating window for one room: rename it, change its
- * floor, archive it (or bring it back).
+ * floor, archive it (or bring it back), and pair its TV.
  *
  * Why: Rhema's rule (2026-12-02): anything that asks "are you sure" is a
  * window in the middle that blocks the page, says what will happen, then
@@ -15,18 +15,33 @@ import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { cleanRoomNumber } from '@amara/shared'
 import { saveRoom, type Room } from '@/lib/venues/data'
+import type { RoomTv } from '@/lib/venues/tvs'
+import { TvSection } from './TvSection'
 import styles from './home.module.css'
 
 type Props = {
   db: SupabaseClient
+  venueId: string
   room: Room
+  tv: RoomTv | null
+  onTvChanged: () => void
   word: string
   canEdit: boolean
   onSaved: (room: Room) => void
   onClose: () => void
 }
 
-export function RoomWindow({ db, room, word, canEdit, onSaved, onClose }: Props) {
+export function RoomWindow({
+  db,
+  venueId,
+  room,
+  tv,
+  onTvChanged,
+  word,
+  canEdit,
+  onSaved,
+  onClose,
+}: Props) {
   const [number, setNumber] = useState(room.number)
   const [name, setName] = useState(room.name ?? '')
   const [floor, setFloor] = useState(room.floor ?? '')
@@ -166,6 +181,16 @@ export function RoomWindow({ db, room, word, canEdit, onSaved, onClose }: Props)
               )}
             </div>
           </form>
+        )}
+        {!confirming && !archived && (
+          <TvSection
+            db={db}
+            venueId={venueId}
+            roomId={room.id}
+            tv={tv}
+            canEdit={canEdit}
+            onChanged={onTvChanged}
+          />
         )}
       </div>
     </div>

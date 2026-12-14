@@ -12,17 +12,20 @@
  */
 import { withSecurityHeaders } from './headers'
 import { checkLimit, type LimitBindings } from './limits'
+import { tvRoute, type TvEnv } from './tv'
 
 // 1. What the Worker is given by Cloudflare (wrangler.jsonc).
-export interface Env extends LimitBindings {
+export interface Env extends LimitBindings, TvEnv {
   ASSETS: Fetcher
 }
 
 // 2. The API routes. Each new route gets its own file and one line here.
-async function api(request: Request, url: URL): Promise<Response> {
+async function api(request: Request, url: URL, env: Env): Promise<Response> {
   if (url.pathname === '/api/health') {
     return Response.json({ ok: true })
   }
+  const tv = await tvRoute(request, url, env)
+  if (tv) return tv
   return Response.json({ error: 'not_found' }, { status: 404 })
 }
 
@@ -34,7 +37,7 @@ async function route(request: Request, env: Env): Promise<Response> {
   const limited = await checkLimit(env, request, url.pathname)
   if (limited) return limited
   try {
-    return await api(request, url)
+    return await api(request, url, env)
   } catch (error) {
     console.error('api error', url.pathname, error instanceof Error ? error.name : 'unknown')
     return Response.json({ error: 'server_error' }, { status: 500 })

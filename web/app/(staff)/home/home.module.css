@@ -272,3 +272,26 @@
     font-size: 14px;
   }
 }
+
+/* 8. The TV part of a room's window. */
+.tvBox {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.tvRow {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.tvRow input {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+.tvRow button {
+  flex: none;
+  margin-top: 0;
+}

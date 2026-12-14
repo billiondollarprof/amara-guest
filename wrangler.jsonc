@@ -16,6 +16,9 @@
   },
   "workers_dev": true,
   "observability": { "enabled": true },
+  // The database the TV calls go to. The secret key is a Worker secret,
+  // set by .github/workflows/deploy.yml, never here.
+  "vars": { "SUPABASE_URL": "https://vsfrgbvcqcuhljdlwjze.supabase.co" },
   "ratelimits": [
     { "name": "LIMIT_GENERAL", "namespace_id": "4101", "simple": { "limit": 120, "period": 60 } },
     { "name": "LIMIT_PAIRING", "namespace_id": "4102", "simple": { "limit": 10, "period": 60 } },
@@ -26,6 +29,7 @@
       "name": "amara-guest-testing",
       "workers_dev": true,
       "observability": { "enabled": true },
+      "vars": { "SUPABASE_URL": "https://nohdmnlvvadxcrfmyomi.supabase.co" },
       "assets": {
         "directory": "web/out",
         "binding": "ASSETS",
