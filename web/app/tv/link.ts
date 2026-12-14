@@ -141,6 +141,11 @@ export type Details = {
   wifiPassword: string | null
   breakfastFrom: string | null
   breakfastTo: string | null
+  // Older Workers did not send lunch and dinner.
+  lunchFrom?: string | null
+  lunchTo?: string | null
+  dinnerFrom?: string | null
+  dinnerTo?: string | null
   checkoutTime: string | null
   dial: { number: string; label: string }[]
 }

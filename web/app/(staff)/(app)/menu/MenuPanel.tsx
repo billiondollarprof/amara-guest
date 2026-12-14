@@ -102,7 +102,7 @@ export function MenuPanel({ db, venueId, currency, canEdit }: Props) {
               ? 'Nothing taken off.'
               : canEdit
                 ? 'No dishes yet. Add the first one above.'
-                : 'No dishes yet. The owner or a manager adds them.'}
+                : 'No dishes yet. The owner, a manager or a supervisor adds them.'}
           </p>
         )}
         {groups.map(([section, list]) => (

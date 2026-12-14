@@ -170,6 +170,10 @@ tv.details = {
   wifiPassword: 'sunshine-test',
   breakfastFrom: '06:30',
   breakfastTo: '10:30',
+  lunchFrom: '12:00',
+  lunchTo: '15:00',
+  dinnerFrom: '19:00',
+  dinnerTo: '00:30',
   checkoutTime: '12:00',
   dial: [
     { number: '0', label: 'Front Desk' },
@@ -210,10 +214,12 @@ for (const [w, h, name] of [
   const foot = await page.locator('dl[aria-label="Good to know"]').innerText()
   check(
     foot.includes('PalmCourt-Guest') &&
-      foot.includes('6:30 am to 10:30 am') &&
+      foot.includes('Breakfast  6:30 am to 10:30 am') &&
+      foot.includes('Lunch  12 noon to 3 pm') &&
+      foot.includes('Dinner  7 pm to 12:30 am') &&
       foot.includes('By 12 noon') &&
       foot.includes('Room Service'),
-    `Wi-Fi, breakfast, checkout and the numbers show at ${name}`,
+    `Wi-Fi, the three meals, checkout and the numbers show at ${name} (${foot.replace(/\n/g, ' | ')})`,
   )
   const text = await page.locator('body').innerText()
   check(!/\+?\d{10,}/.test(text), `no phone number on the TV at ${name}`)

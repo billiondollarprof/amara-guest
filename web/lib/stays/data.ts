@@ -11,6 +11,7 @@
  * check_in and check_out do the locking, the visit count and the log.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import type { MealTimes } from '@/lib/venues/meals'
 
 // ===== 1. Shapes =============================================================
 export type OpenStay = {
@@ -40,6 +41,7 @@ function problem(error: { message?: string; code?: string }): string {
   if (m === 'just_checked_in') return 'That guest was checked in a moment ago.'
   if (m.includes('needs a name')) return 'Please give the guest’s name.'
   if (m.includes('phone number')) return 'That phone number does not look right.'
+  if (m.includes('meal times')) return 'Please check the meal times, then try again.'
   if (m.includes('not available')) return 'That room cannot take a guest right now.'
   if (m.includes('not open')) return 'That guest has already checked out.'
   if (m.toLowerCase().includes('fetch') || m.toLowerCase().includes('network'))
@@ -66,12 +68,14 @@ export async function checkIn(
   roomId: string,
   name: string,
   phone: string,
+  meals: MealTimes = {},
 ): Promise<Answer<CheckedIn>> {
   const { data, error } = await db.rpc('check_in', {
     p_venue_id: venueId,
     p_room_id: roomId,
     p_name: name,
     p_phone: phone.trim() === '' ? null : phone,
+    p_meals: meals,
   })
   if (error) return { data: null, problem: problem(error) }
   const row = (Array.isArray(data) ? data[0] : data) as CheckedIn | undefined

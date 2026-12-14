@@ -98,7 +98,7 @@ export function RoomsPanel({ db, venueId, kind, canEdit }: Props) {
               ? `No archived ${word}.`
               : canEdit
                 ? `No ${word} yet. Add them above.`
-                : `No ${word} yet. The owner or a manager adds them.`}
+                : `No ${word} yet. The owner, a manager or a supervisor adds them.`}
           </p>
         )}
         {groups.map(([floor, list]) => (

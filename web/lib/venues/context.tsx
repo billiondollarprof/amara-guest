@@ -16,7 +16,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useAuth } from '@/lib/auth/session'
-import { myVenues, type MyVenue, type Role, type Venue } from './data'
+import { ADMIN_ROLES, myVenues, type MyVenue, type Role, type Venue } from './data'
 
 const CHOSEN_KEY = 'amara-guest-venue'
 
@@ -90,7 +90,7 @@ export function useVenueLoad(): VenueLoad {
         venues,
         venue: mine.venue,
         role: mine.role,
-        canEdit: mine.role === 'owner' || mine.role === 'manager',
+        canEdit: ADMIN_ROLES.includes(mine.role),
         choose,
         replace,
         reload,

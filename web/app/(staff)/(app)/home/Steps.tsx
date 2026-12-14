@@ -27,7 +27,7 @@ export function Steps({ today, canEdit, word, restaurant = false }: Props) {
 type Step = { done: boolean; title: string; line: string; href: string; show: boolean }
 
 // A restaurant: its screens, then pairing them, then its menu. Only the
-// owner or a manager can do these, so front desk sees none.
+// owner, a manager or a supervisor can do these, so front desk sees none.
 function restaurantSteps(today: Today, canEdit: boolean): Step[] {
   return [
     {

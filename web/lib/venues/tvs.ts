@@ -3,7 +3,7 @@
  * lib/venues/tvs.ts: which rooms have a TV, and pairing or freeing one.
  *
  * Why: the room window shows its TV; these are the only three calls it
- * needs. The database decides who may pair (owner or manager) and counts
+ * needs. The database decides who may pair (admin access) and counts
  * wrong codes, so a screen cannot get round either.
  *
  * Never: read the TV table itself. Staff only ever see room, paired time
@@ -19,7 +19,7 @@ function problem(error: { message?: string; code?: string }): string {
   const m = (error.message ?? '').toLowerCase()
   if (m.includes('fetch') || m.includes('network'))
     return 'No connection. Check the internet, then try again.'
-  if (error.code === '42501') return 'Only the owner or a manager can change the TV.'
+  if (error.code === '42501') return 'Only the owner, a manager or a supervisor can change the TV.'
   if (m.includes('not available')) return 'This room cannot take a TV right now.'
   return 'That did not save. Please try again.'
 }

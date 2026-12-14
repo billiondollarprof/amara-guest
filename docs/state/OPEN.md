@@ -139,7 +139,11 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     typed on that device (not a standard), so they need not type it every
     time; it stays editable. Checkout and check in times are not learned.
     Front desk may also change the times in Details when the admin has not
-    set them.
+    set them. Status 2026-12-14: built and on testing (migration
+    20261214110000_admin_access). Supervisor role added with admin access;
+    lunch and dinner beside breakfast; the check in window asks for open
+    meals and the device remembers them; the TV shows the admin's time, else
+    the room's. Not yet used by hand on the testing site.
 29. **2026-12-14. A removed list for everything removed.** "Any data
     removed should go to remove list, of which they can go and recover
     it." Status: waiting for his yes on the plan.
@@ -229,6 +233,11 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
   into the private schema. Three INFO notes stay on purpose:
   `private.user_pins`, `private.tv_devices` and `private.tv_pair_tries` have
   RLS and no read rule, because nobody may read them.
+- 2026-12-14: one WARN, `auth_leaked_password_protection`, showed on testing
+  after the testing sign in was added. It checks passwords against stolen
+  lists; Amara Guest has no passwords (sign in is an email code), and the
+  check needs the paid plan. Left as it is, as Rhema accepted it
+  2026-10-29. Anthony can say otherwise.
 
 ### Keys and why each has its rights
 

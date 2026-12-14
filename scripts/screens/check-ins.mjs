@@ -88,6 +88,7 @@ async function supabase(route) {
     )
   if (path === '/rest/v1/rpc/check_in') {
     db.calls.check_in++
+    db.lastMeals = body.p_meals
     if (db.slow) await wait(db.slow)
     const phone = clean(body.p_phone)
     if (!body.p_name?.trim())
@@ -166,6 +167,13 @@ const callsBefore = db.calls.check_in
 await roomButton('101').click()
 await page.getByLabel('Guest’s name').fill('  Ada   Test ')
 await page.getByLabel(/WhatsApp number/).fill('0803 000 0001')
+// The admin set no meal times, so the window asks for them.
+check(
+  (await page.getByRole('dialog').getByText('Breakfast', { exact: true }).count()) === 1 &&
+    (await page.getByRole('dialog').getByText('Dinner', { exact: true }).count()) === 1,
+  'the check in window asks for meals the admin has not set',
+)
+await page.getByRole('dialog').getByRole('button', { name: '07:00 to 10:00' }).click()
 const button = page.getByRole('button', { name: 'Check in' })
 await button.click()
 await button.click({ force: true, timeout: 500 }).catch(() => {})
@@ -177,10 +185,25 @@ check(
 )
 check(db.guests[0]?.phone === '+2348030000001', 'the phone is saved the standard way')
 check(
+  JSON.stringify(db.lastMeals) === JSON.stringify({ breakfast: { from: '07:00', to: '10:00' } }),
+  `only whole meals are sent with the check in (${JSON.stringify(db.lastMeals)})`,
+)
+check(
   (await status()) === 'Ada Test is in 101. First visit.',
   'the desk is told who is in which room',
 )
 check((await roomButton('101').innerText()).includes('Ada Test'), 'room 101 shows the guest')
+
+// The next check in on this device starts with the same times.
+await roomButton('102').click()
+const pressed = (name) =>
+  page.getByRole('dialog').getByRole('button', { name }).getAttribute('aria-pressed')
+check(
+  (await pressed('07:00 to 10:00')) === 'true' && (await pressed('12:00 to 15:00')) === 'false',
+  'the next check in remembers the times typed on this device',
+)
+await shot('c2b-check-in-meals')
+await page.getByRole('button', { name: 'Cancel' }).click()
 
 // Check out asks first, and Keep them in changes nothing.
 await roomButton('101').click()

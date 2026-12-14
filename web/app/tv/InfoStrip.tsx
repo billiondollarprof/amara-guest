@@ -2,7 +2,7 @@
 /*
  * tv/InfoStrip.tsx: the small details along the foot of the TV, in
  * Anthony's design: Wi-Fi, the numbers to dial from the room phone,
- * breakfast, checkout. A small gold label over each, a hairline above.
+ * breakfast, lunch and dinner, checkout. A small gold label over each, a hairline above.
  * Only what the hotel has filled in shows; nothing at all if none is.
  *
  * Why: he asked for this information "smaller and at the bottom", so the
@@ -27,9 +27,19 @@ export function clockWords(hhmm: string | null): string {
 
 // True when the hotel has filled in anything a guest would be told.
 export function hasDetails(d: Details | undefined): boolean {
-  return (
-    !!d && !!(d.wifiName || d.dial.length || (d.breakfastFrom && d.breakfastTo) || d.checkoutTime)
-  )
+  return !!d && !!(d.wifiName || d.dial.length || mealLines(d).length || d.checkoutTime)
+}
+
+// Each meal with both times, as "Breakfast" and "6:30 am to 10:30 am".
+function mealLines(d: Details): { meal: string; hours: string }[] {
+  const meals: [string, string | null | undefined, string | null | undefined][] = [
+    ['Breakfast', d.breakfastFrom, d.breakfastTo],
+    ['Lunch', d.lunchFrom, d.lunchTo],
+    ['Dinner', d.dinnerFrom, d.dinnerTo],
+  ]
+  return meals
+    .filter(([, from, to]) => from && to)
+    .map(([meal, from, to]) => ({ meal, hours: `${clockWords(from!)} to ${clockWords(to!)}` }))
 }
 
 type Props = { details: Details | undefined; inline?: boolean }
@@ -50,11 +60,11 @@ export function InfoStrip({ details, inline = false }: Props) {
       label: 'Dial from your room phone',
       lines: details.dial.map((d) => `${d.number}  ${d.label}`),
     })
-  if (details.breakfastFrom && details.breakfastTo)
-    columns.push({
-      label: 'Breakfast',
-      lines: [`${clockWords(details.breakfastFrom)} to ${clockWords(details.breakfastTo)}`],
-    })
+  // One meal keeps its own name as the label; two or three share "Meals".
+  const meals = mealLines(details)
+  if (meals.length === 1) columns.push({ label: meals[0]!.meal, lines: [meals[0]!.hours] })
+  if (meals.length > 1)
+    columns.push({ label: 'Meals', lines: meals.map((m) => `${m.meal}  ${m.hours}`) })
   if (details.checkoutTime)
     columns.push({ label: 'Checkout', lines: [`By ${clockWords(details.checkoutTime)}`] })
   if (!columns.length) return null

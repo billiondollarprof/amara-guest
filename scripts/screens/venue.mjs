@@ -227,9 +227,22 @@ await page.keyboard.press('Escape')
 // Details.
 await page.getByRole('link', { name: 'Details', exact: true }).click()
 await page.getByLabel('Wi-Fi name').fill('PalmCourt-Guest')
-await page.getByRole('button', { name: '07:00' }).click()
-await page.getByRole('button', { name: '10:30' }).click()
-await page.getByRole('button', { name: '11:00' }).click()
+await page.getByRole('button', { name: '07:00 to 10:00' }).click()
+await page.getByRole('button', { name: '11:00', exact: true }).click()
+// Lunch typed with Other; dinner may end after midnight; a half filled meal is refused.
+await page.getByRole('button', { name: 'Other lunch hours' }).click()
+await page.getByLabel('Lunch starts').fill('12:30')
+await page.getByRole('button', { name: 'Save' }).click()
+check(
+  (await page.locator('main').getByRole('alert').innerText()).includes(
+    'Lunch: please give when it starts and when it ends',
+  ),
+  'a meal with only a start is refused, naming it',
+)
+await page.getByLabel('Lunch ends').fill('15:00')
+await page.getByRole('button', { name: 'Other dinner hours' }).click()
+await page.getByLabel('Dinner starts').fill('19:00')
+await page.getByLabel('Dinner ends').fill('00:30')
 // The room phone numbers: two picked, then one with a name and no number.
 await page.getByRole('button', { name: '+ Front Desk' }).click()
 await page.getByRole('button', { name: '+ Room Service' }).click()
@@ -254,8 +267,18 @@ await page.getByRole('button', { name: 'Save' }).click()
 await page.getByText('Saved.').waitFor()
 const v = db.venues[0]
 check(
-  v.wifi_name === 'PalmCourt-Guest' && v.breakfast_from === '07:00' && v.checkout_time === '11:00',
+  v.wifi_name === 'PalmCourt-Guest' &&
+    v.breakfast_from === '07:00' &&
+    v.breakfast_to === '10:00' &&
+    v.checkout_time === '11:00',
   'details saved with one tap times',
+)
+check(
+  v.lunch_from === '12:30' &&
+    v.lunch_to === '15:00' &&
+    v.dinner_from === '19:00' &&
+    v.dinner_to === '00:30',
+  `lunch and dinner saved, dinner past midnight (${v.lunch_from} ${v.lunch_to} ${v.dinner_from} ${v.dinner_to})`,
 )
 check(
   JSON.stringify(v.dial_numbers) ===
@@ -302,10 +325,56 @@ await page.getByRole('button', { name: 'Close' }).click()
 await page.getByRole('link', { name: 'Details', exact: true }).click()
 await page.getByRole('heading', { level: 1, name: 'Details' }).waitFor()
 check(
-  await page.getByText('Only the owner or a manager').isVisible(),
-  'front desk is told details are for managers',
+  await page.getByText('Only the owner, a manager or a supervisor').isVisible(),
+  'front desk is told who can change details',
 )
-check(!(await page.getByRole('button', { name: 'Save' }).isVisible()), 'front desk has no Save')
+check(await page.getByLabel('Wi-Fi name').isDisabled(), 'front desk sees the Wi-Fi read only')
+check(
+  (await page.getByText('Set by the admin', { exact: true }).count()) === 3 &&
+    (await page.getByText('07:00 to 10:00', { exact: true }).isVisible()) &&
+    (await page.getByRole('button', { name: 'Other breakfast hours' }).count()) === 0,
+  'meals the admin set are words only for front desk, and say so',
+)
+// The admin clears breakfast: now front desk may fill it in, on this device.
+db.venues[0].breakfast_from = null
+db.venues[0].breakfast_to = null
+await page.reload()
+await page.getByRole('heading', { level: 1, name: 'Details' }).waitFor()
+check(
+  (await page.getByRole('button', { name: 'Other breakfast hours' }).isEnabled()) &&
+    (await page.getByRole('button', { name: 'Other lunch hours' }).count()) === 0 &&
+    (await page.getByText('Set by the admin', { exact: true }).count()) === 2,
+  'a meal the admin left open is open to front desk',
+)
+const patches = []
+page.on('request', (r) => r.method() === 'PATCH' && patches.push(r.url()))
+await page.getByRole('button', { name: '06:30 to 10:30' }).click()
+await page.getByRole('button', { name: 'Save' }).click()
+await page.getByText('Saved on this device.').waitFor()
+check(
+  patches.length === 0 && db.venues[0].breakfast_from === null,
+  'front desk times stay on the device',
+)
+await page.reload()
+await page.getByRole('heading', { level: 1, name: 'Details' }).waitFor()
+check(
+  (await page.getByRole('button', { name: '06:30 to 10:30' }).getAttribute('aria-pressed')) ===
+    'true',
+  'after a refresh this device remembers the times',
+)
+await shot('v6-details-front-desk')
+
+// A supervisor has admin access.
+db.role = 'supervisor'
+await page.reload()
+await page.getByRole('heading', { level: 1, name: 'Details' }).waitFor()
+check(
+  !(await page.getByLabel('Wi-Fi name').isDisabled()) &&
+    (await page.getByLabel('Lunch starts').isEnabled()) &&
+    (await page.getByText('Only the owner, a manager or a supervisor').count()) === 0 &&
+    (await page.getByText('Supervisor').count()) > 0,
+  'a supervisor can change the details',
+)
 
 check(errors.length === 0, `no page errors (${errors.join(' | ')})`)
 

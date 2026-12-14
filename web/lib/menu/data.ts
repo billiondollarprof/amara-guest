@@ -32,7 +32,8 @@ const FIELDS = 'id, section, name, price_minor, note, sold_out, sort_order, arch
 function problem(error: { message?: string; code?: string }): string {
   const m = (error.message ?? '').toLowerCase()
   if (error.code === '54000') return 'A menu can hold 500 dishes. Remove some first.'
-  if (error.code === '42501') return 'Only the owner or a manager can change the menu.'
+  if (error.code === '42501')
+    return 'Only the owner, a manager or a supervisor can change the menu.'
   if (m.includes('fetch') || m.includes('network'))
     return 'No connection. Check the internet, then try again.'
   if (error.code === '23514') return 'Please check the name, section and price.'

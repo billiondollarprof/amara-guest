@@ -22,7 +22,7 @@ export default function CheckInsPage() {
         title="Check-Ins"
         line="Tap a free room to welcome a guest. Their TV greets them by name."
       />
-      <CheckInsPanel key={venue.id} db={db} venueId={venue.id} kind={venue.kind} />
+      <CheckInsPanel key={venue.id} db={db} venue={venue} />
     </OnlyFor>
   )
 }

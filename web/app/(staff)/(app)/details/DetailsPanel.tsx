@@ -11,8 +11,12 @@
  * Why: the welcome and the concierge read these. Times are picked from the
  * usual ones with one tap, or typed in the time box.
  *
- * Never: let front desk change these (the database refuses; the screen
- * shows them read only so nobody types for nothing).
+ * Meal times: the admin's are the standard and locked for front desk. A
+ * meal the admin has not set, front desk may fill in here; it is kept on
+ * this device only and offered at check in (lib/venues/meals.ts).
+ *
+ * Never: let front desk change the venue's own settings (the database
+ * refuses; the screen shows them read only so nobody types for nothing).
  */
 'use client'
 
@@ -20,58 +24,22 @@ import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { everyWords, THANK_YOU_CHOICES, THANK_YOU_MAX, THANK_YOU_MIN } from '@amara/shared'
 import { saveVenue, type Venue, type VenueChanges } from '@/lib/venues/data'
+import {
+  adminMeal,
+  hhmm,
+  MEALS,
+  mealProblem,
+  openMeals,
+  rememberedMeals,
+  rememberMeals,
+  type MealTimes as Times,
+} from '@/lib/venues/meals'
 import { DialNumbers, readyDial } from './DialNumbers'
+import { MealTimes } from './MealTimes'
+import { TimePick } from './TimePick'
 import styles from '@/lib/ui/panels.module.css'
 
 type Props = { db: SupabaseClient; venue: Venue; canEdit: boolean; onSaved: (v: Venue) => void }
-
-// "07:00:00" from the database shows as "07:00" in the time box.
-const hhmm = (t: string | null) => (t ? t.slice(0, 5) : '')
-
-function TimePick({
-  id,
-  label,
-  value,
-  usual,
-  disabled,
-  onChange,
-}: {
-  id: string
-  label: string
-  value: string
-  usual: string[]
-  disabled: boolean
-  onChange: (v: string) => void
-}) {
-  return (
-    <div>
-      <label className={styles.label} htmlFor={id}>
-        {label}
-      </label>
-      <div className={styles.choices}>
-        {usual.map((t) => (
-          <button
-            key={t}
-            type="button"
-            disabled={disabled}
-            className={`${styles.choice} ${value === t ? styles.choiceOn : ''}`}
-            onClick={() => onChange(t)}
-          >
-            {t}
-          </button>
-        ))}
-        <input
-          id={id}
-          type="time"
-          className={`${styles.field} ${styles.floorField}`}
-          value={value}
-          disabled={disabled}
-          onChange={(e) => onChange(e.target.value)}
-        />
-      </div>
-    </div>
-  )
-}
 
 // How often a restaurant's screens thank the room: the usual choices as
 // buttons, or any number of minutes from 15 to 720 typed in Other.
@@ -119,12 +87,26 @@ function ThankYouPick({
   )
 }
 
+// Admin: the venue's own times. Front desk: the admin's, and for any meal
+// the admin left open, what this device remembers.
+function startingMeals(venue: Venue, canEdit: boolean): Times {
+  const remembered = canEdit ? {} : rememberedMeals(venue.id)
+  const out: Times = {}
+  for (const m of MEALS) {
+    const set = adminMeal(venue, m.key)
+    const t = set ?? remembered[m.key]
+    if (t) out[m.key] = t
+  }
+  return out
+}
+
 export function DetailsPanel({ db, venue, canEdit, onSaved }: Props) {
   const [name, setName] = useState(venue.name)
   const [wifiName, setWifiName] = useState(venue.wifi_name ?? '')
   const [wifiPassword, setWifiPassword] = useState(venue.wifi_password ?? '')
-  const [breakfastFrom, setBreakfastFrom] = useState(hhmm(venue.breakfast_from))
-  const [breakfastTo, setBreakfastTo] = useState(hhmm(venue.breakfast_to))
+  // The admin's meal times; for front desk, a meal the admin left open
+  // starts from what this device remembers.
+  const [meals, setMeals] = useState<Times>(() => startingMeals(venue, canEdit))
   const [checkout, setCheckout] = useState(hhmm(venue.checkout_time))
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
@@ -132,13 +114,28 @@ export function DetailsPanel({ db, venue, canEdit, onSaved }: Props) {
   const [dial, setDial] = useState(venue.dial_numbers ?? [])
   const [thankYou, setThankYou] = useState(String(venue.thank_you_minutes))
   const isHotel = venue.kind === 'hotel'
+  // Meals the admin has not set: front desk may fill these in.
+  const open = canEdit ? [] : openMeals(venue)
 
   async function save(event: React.FormEvent) {
     event.preventDefault()
     const tidy = name.replace(/\s+/g, ' ').trim()
     if (!tidy) return setProblem('Please keep a name.')
-    if (breakfastFrom && breakfastTo && breakfastTo <= breakfastFrom)
-      return setProblem('Breakfast should end after it starts.')
+    for (const m of MEALS) {
+      const wrong = mealProblem(m.label, meals[m.key] ?? { from: '', to: '' }, m.pastMidnight)
+      if (isHotel && wrong) return setProblem(wrong)
+    }
+    // Front desk: the open meals are kept on this device, nothing else.
+    if (!canEdit) {
+      const kept: Times = {}
+      for (const m of openMeals(venue)) {
+        const t = meals[m.key]
+        if (t?.from && t.to) kept[m.key] = t
+      }
+      rememberMeals(venue.id, kept)
+      setProblem(null)
+      return setSaved(true)
+    }
     const minutes = Number(thankYou)
     if (!isHotel && !(minutes >= THANK_YOU_MIN && minutes <= THANK_YOU_MAX))
       return setProblem('Please pick how often, from 15 minutes to 12 hours (720 minutes).')
@@ -157,8 +154,10 @@ export function DetailsPanel({ db, venue, canEdit, onSaved }: Props) {
         return setProblem(lines)
       }
       changes.dial_numbers = lines
-      changes.breakfast_from = breakfastFrom || null
-      changes.breakfast_to = breakfastTo || null
+      for (const m of MEALS) {
+        changes[`${m.key}_from`] = meals[m.key]?.from || null
+        changes[`${m.key}_to`] = meals[m.key]?.to || null
+      }
       changes.checkout_time = checkout || '12:00'
     } else {
       changes.thank_you_minutes = minutes
@@ -173,7 +172,9 @@ export function DetailsPanel({ db, venue, canEdit, onSaved }: Props) {
   return (
     <form className={styles.panel} onSubmit={save} noValidate>
       <h2 className={styles.panelTitle}>What guests are told</h2>
-      {!canEdit && <p className={styles.quiet}>Only the owner or a manager can change these.</p>}
+      {!canEdit && (
+        <p className={styles.quiet}>Only the owner, a manager or a supervisor can change these.</p>
+      )}
       <label className={styles.label} htmlFor="venue-name">
         Name
       </label>
@@ -216,21 +217,18 @@ export function DetailsPanel({ db, venue, canEdit, onSaved }: Props) {
       </div>
       {isHotel && (
         <>
-          <TimePick
-            id="breakfast-from"
-            label="Breakfast starts"
-            value={breakfastFrom}
-            usual={['06:30', '07:00']}
-            disabled={!canEdit}
-            onChange={setBreakfastFrom}
-          />
-          <TimePick
-            id="breakfast-to"
-            label="Breakfast ends"
-            value={breakfastTo}
-            usual={['10:00', '10:30']}
-            disabled={!canEdit}
-            onChange={setBreakfastTo}
+          <h3 className={styles.subTitle}>Meal times</h3>
+          {!canEdit && open.length > 0 && (
+            <p className={styles.quiet}>
+              Meals not set by the admin can be filled in here. They are kept on this device and
+              offered at each check in.
+            </p>
+          )}
+          <MealTimes
+            meals={MEALS.map((m) => m.key)}
+            times={meals}
+            locked={canEdit ? [] : MEALS.filter((m) => adminMeal(venue, m.key)).map((m) => m.key)}
+            onChange={setMeals}
           />
           <TimePick
             id="checkout"
@@ -251,10 +249,10 @@ export function DetailsPanel({ db, venue, canEdit, onSaved }: Props) {
       )}
       {saved && (
         <p className={styles.saved} role="status">
-          Saved.
+          {canEdit ? 'Saved.' : 'Saved on this device.'}
         </p>
       )}
-      {canEdit && (
+      {(canEdit || open.length > 0) && (
         <button className={styles.primary} type="submit" disabled={busy}>
           {busy ? 'Saving…' : 'Save'}
         </button>

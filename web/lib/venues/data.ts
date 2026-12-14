@@ -12,7 +12,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 // ===== 1. Shapes =============================================================
-export type Role = 'owner' | 'manager' | 'front_desk'
+export type Role = 'owner' | 'manager' | 'supervisor' | 'front_desk'
+
+// Admin access: these roles set up the venue (rooms, prices, times, TVs).
+export const ADMIN_ROLES: Role[] = ['owner', 'manager', 'supervisor']
 export type VenueKind = 'hotel' | 'restaurant'
 
 export type Venue = {
@@ -24,6 +27,10 @@ export type Venue = {
   wifi_password: string | null
   breakfast_from: string | null
   breakfast_to: string | null
+  lunch_from: string | null
+  lunch_to: string | null
+  dinner_from: string | null
+  dinner_to: string | null
   checkout_time: string
   // Restaurants: how often the TV shows the thank-you with the QR code.
   thank_you_minutes: number
@@ -56,13 +63,13 @@ function problem(error: { message?: string; code?: string }): string {
   if (m.includes('timezone')) return 'Please pick the time zone from the list.'
   if (m.includes('fetch') || m.includes('network'))
     return 'No connection. Check the internet, then try again.'
-  if (error.code === '42501') return 'Only the owner or a manager can change this.'
+  if (error.code === '42501') return 'Only the owner, a manager or a supervisor can change this.'
   return 'That did not save. Please try again.'
 }
 
 // ===== 2. Venues =============================================================
 const VENUE_FIELDS =
-  'id, name, kind, timezone, wifi_name, wifi_password, breakfast_from, breakfast_to, checkout_time, thank_you_minutes, currency, dial_numbers'
+  'id, name, kind, timezone, wifi_name, wifi_password, breakfast_from, breakfast_to, lunch_from, lunch_to, dinner_from, dinner_to, checkout_time, thank_you_minutes, currency, dial_numbers'
 
 export async function myVenues(db: SupabaseClient, userId: string): Promise<Answer<MyVenue[]>> {
   const { data, error } = await db

@@ -1,8 +1,9 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
  * StayWindow.tsx: the floating window for one room on Check-Ins. A free
- * room asks for the guest's name and phone; a room with a guest asks to
- * confirm Check out.
+ * room asks for the guest's name and phone, and the times of any meal the
+ * admin has not set (this device remembers the last ones typed); a room
+ * with a guest asks to confirm Check out.
  *
  * Why: Rhema's rule (2026-12-02): anything that asks "are you sure" is a
  * window in the middle that blocks the page, says what will happen, then
@@ -17,12 +18,21 @@ import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { visitWords } from '@amara/shared'
 import { checkIn, checkOut, type CheckedIn, type OpenStay } from '@/lib/stays/data'
-import type { Room } from '@/lib/venues/data'
+import type { Room, Venue } from '@/lib/venues/data'
+import {
+  MEALS,
+  mealProblem,
+  mealsToSend,
+  openMeals,
+  rememberedMeals,
+  rememberMeals,
+} from '@/lib/venues/meals'
+import { MealTimes } from '../details/MealTimes'
 import styles from '@/lib/ui/panels.module.css'
 
 type Props = {
   db: SupabaseClient
-  venueId: string
+  venue: Venue
   room: Room
   stay: OpenStay | null
   onCheckedIn: (name: string, done: CheckedIn) => void
@@ -30,9 +40,13 @@ type Props = {
   onClose: () => void
 }
 
-export function StayWindow({ db, venueId, room, stay, onCheckedIn, onCheckedOut, onClose }: Props) {
+export function StayWindow({ db, venue, room, stay, onCheckedIn, onCheckedOut, onClose }: Props) {
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
+  // Meals the admin has not set: typed here, starting from what this
+  // device remembers from the last check in.
+  const open = openMeals(venue)
+  const [meals, setMeals] = useState(() => rememberedMeals(venue.id))
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
 
@@ -48,11 +62,17 @@ export function StayWindow({ db, venueId, room, stay, onCheckedIn, onCheckedOut,
     event.preventDefault()
     const tidy = name.trim().replace(/\s+/g, ' ')
     if (!tidy) return setProblem('Please give the guest’s name.')
+    for (const m of MEALS.filter((x) => open.some((o) => o.key === x.key))) {
+      const wrong = mealProblem(m.label, meals[m.key] ?? { from: '', to: '' }, m.pastMidnight)
+      if (wrong) return setProblem(wrong)
+    }
+    const typed = mealsToSend(venue, meals)
     setBusy(true)
     setProblem(null)
-    const answer = await checkIn(db, venueId, room.id, tidy, phone)
+    const answer = await checkIn(db, venue.id, room.id, tidy, phone, typed)
     setBusy(false)
     if (answer.problem !== null) return setProblem(answer.problem)
+    rememberMeals(venue.id, typed)
     onCheckedIn(tidy, answer.data)
   }
 
@@ -135,6 +155,14 @@ export function StayWindow({ db, venueId, room, stay, onCheckedIn, onCheckedOut,
               placeholder="0803 123 4567"
               onChange={(e) => setPhone(e.target.value)}
             />
+            {open.length > 0 && (
+              <MealTimes
+                meals={open.map((m) => m.key)}
+                times={meals}
+                idPrefix="stay-"
+                onChange={setMeals}
+              />
+            )}
             {problem && (
               <p className={styles.problem} role="alert">
                 {problem}

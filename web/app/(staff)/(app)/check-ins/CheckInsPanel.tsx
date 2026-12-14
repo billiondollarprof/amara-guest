@@ -14,14 +14,16 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { checkedInLine, compareRooms, placeWord, visitWords } from '@amara/shared'
 import { openStays, type OpenStay } from '@/lib/stays/data'
-import { listRooms, type Room, type VenueKind } from '@/lib/venues/data'
+import { listRooms, type Room, type Venue } from '@/lib/venues/data'
 import { StayWindow } from './StayWindow'
 import styles from '@/lib/ui/panels.module.css'
 import own from './stays.module.css'
 
-type Props = { db: SupabaseClient; venueId: string; kind: VenueKind }
+type Props = { db: SupabaseClient; venue: Venue }
 
-export function CheckInsPanel({ db, venueId, kind }: Props) {
+export function CheckInsPanel({ db, venue }: Props) {
+  const venueId = venue.id
+  const kind = venue.kind
   const word = placeWord(kind)
   const [rooms, setRooms] = useState<Room[] | null>(null)
   const [stays, setStays] = useState<OpenStay[]>([])
@@ -134,7 +136,7 @@ export function CheckInsPanel({ db, venueId, kind }: Props) {
       {open && (
         <StayWindow
           db={db}
-          venueId={venueId}
+          venue={venue}
           room={open}
           stay={byRoom.get(open.id) ?? null}
           onCheckedIn={(name, d) =>

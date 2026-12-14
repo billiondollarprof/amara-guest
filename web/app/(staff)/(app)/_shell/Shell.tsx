@@ -20,7 +20,12 @@ import { Icon } from '@/lib/ui/Icon'
 import { navItems } from './nav'
 import styles from './shell.module.css'
 
-const ROLE_WORDS = { owner: 'Owner', manager: 'Manager', front_desk: 'Front desk' } as const
+const ROLE_WORDS = {
+  owner: 'Owner',
+  manager: 'Manager',
+  supervisor: 'Supervisor',
+  front_desk: 'Front desk',
+} as const
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const { lock, signOut, email } = useAuth()
