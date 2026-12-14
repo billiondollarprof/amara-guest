@@ -189,6 +189,27 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     its database, so the agent can sign in for real checks with a one-time
     link from Supabase. Status: done.
 
+34. **2026-12-14. Removed things go after 30 days.** "Things in the
+    removed list ... disappear after 30 days, except they are put back
+    into the system before the 30 days expiry period." Status: plan sent,
+    waiting for his yes (it deletes data, and payments are money records).
+35. **2026-12-14. A menu icon, and the main things as buttons.** "Use
+    hamburger menu and put some things behind the menu icon to keep the
+    screen simple. And keep the major things as visible buttons across
+    screens just as in Rhema." Status: plan sent, waiting for his yes on
+    which go where.
+36. **2026-12-14. A simple stock tracker for the store, kitchen and bar.**
+    Toward a full hotel management system, gradually. The kitchen and bar
+    ask for what they need; the store keeper or admin gives it out; what
+    was cooked and what was sold is recorded through the day (scanners
+    later, as in the Rhema pharmacy); what is left is carried into the
+    next day (500 drinks out, 450 sold, 50 carried; the next day's 500
+    adds to the 50). Easy for management to follow. The real aim: the
+    owner should not need to trust staff to know what happened (barmen
+    selling their own drinks first; food taken home and recorded as
+    something else). Start simple and valuable, improve until hotels rely
+    on it. Status: research done and a plan sent, waiting for his yes.
+
 ## Waiting on Anthony
 
 - **RESEND_API_KEY as a GitHub secret** (2026-12-13). Supabase's free plan
