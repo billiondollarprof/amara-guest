@@ -166,9 +166,10 @@ check(
 )
 await shot('r1-home-phone')
 for (const [label, where] of [
-  ['Add a dish', '/menu/'],
+  ['The menu', '/menu/'],
   ['Pair a screen', '/rooms/'],
   ['Thank-you timing', '/details/'],
+  ['Your ordering website', '/services/'],
 ]) {
   await page.goto(`${site.base}/home/`)
   await page

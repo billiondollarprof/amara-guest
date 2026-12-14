@@ -16,17 +16,27 @@ import styles from './home.module.css'
 
 // ===== 1. The four big buttons ==============================================
 export function RestaurantActions({ canEdit }: { canEdit: boolean }) {
+  // One button for each place (Anthony, 2026-12-14: no redundant buttons).
   const tiles = canEdit
     ? [
-        { href: '/menu/', label: 'Add a dish', icon: 'plus', tone: styles.toneEmerald },
-        { href: '/menu/', label: 'Mark sold out', icon: 'dish', tone: styles.toneCharcoal },
-        { href: '/rooms/', label: 'Pair a screen', icon: 'tv', tone: styles.toneGold },
-        { href: '/details/', label: 'Thank-you timing', icon: 'sliders', tone: styles.toneWine },
+        { href: '/menu/', label: 'The menu', icon: 'dish', tone: styles.toneEmerald },
+        { href: '/rooms/', label: 'Pair a screen', icon: 'tv', tone: styles.toneOnyx },
+        {
+          href: '/details/',
+          label: 'Thank-you timing',
+          icon: 'sliders',
+          tone: styles.toneChampagne,
+        },
+        {
+          href: '/services/',
+          label: 'Your ordering website',
+          icon: 'briefcase',
+          tone: styles.toneIvory,
+        },
       ]
     : [
         { href: '/menu/', label: 'See the menu', icon: 'dish', tone: styles.toneEmerald },
-        { href: '/rooms/', label: 'See the screens', icon: 'tv', tone: styles.toneCharcoal },
-        { href: '/details/', label: 'See the details', icon: 'sliders', tone: styles.toneGold },
+        { href: '/rooms/', label: 'See the screens', icon: 'tv', tone: styles.toneOnyx },
       ]
   return (
     <nav className={styles.actions} aria-label="Quick actions">

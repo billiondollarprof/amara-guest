@@ -19,7 +19,7 @@ export function Counts({ today, word }: { today: Today | null; word: string }) {
   const n = (value: number | undefined) => (today ? String(value ?? 0) : '…')
   const occupied = new Set(today?.stays.map((s) => s.room_id) ?? [])
   const tiles = [
-    { label: 'Guests in house', value: n(today?.stays.length), icon: 'users', href: '/check-ins/' },
+    { label: 'Guests in house', value: n(today?.stays.length), icon: 'users', href: '/in-house/' },
     {
       label: `${word.charAt(0).toUpperCase() + word.slice(1)} free`,
       value: n(today ? today.rooms.filter((r) => !occupied.has(r.id)).length : undefined),

@@ -10,7 +10,9 @@
  * what is owed) and for an extra; a double tap takes one payment; a
  * repeat within 3 minutes is refused in plain words; no amount or no
  * method is refused; Cancel takes nothing; a refresh keeps it; a guest
- * with no price says where to set it; widths 320 to 1920.
+ * with no price says where to set it; checking out from the guest's window
+ * (a warning when the room is unpaid; Keep them in sends nothing); widths
+ * 320 to 1920.
  *
  * The names are made up. Never a real guest here.
  *
@@ -105,6 +107,12 @@ async function supabase(route) {
       route,
       db.payments.filter((p) => ids.includes(p.stay_id)),
     )
+  }
+  if (path === '/rest/v1/rpc/check_out') {
+    db.checkouts = (db.checkouts ?? 0) + 1
+    const s = db.stays.find((x) => x.id === body.p_stay_id)
+    s.checked_out_at = new Date().toISOString()
+    return json(route, null)
   }
   if (path === '/rest/v1/rpc/set_checkout') {
     const s = db.stays.find((x) => x.id === body.p_stay_id)
@@ -324,6 +332,27 @@ check(
   'no price says where it is set; no phone says so',
 )
 await win().getByRole('button', { name: 'Close' }).click()
+
+// Check out from the guest's window: it warns about an unpaid room, Keep
+// them in sends nothing, Check out takes them off the list.
+await row('Chi Test').click()
+await win().getByRole('button', { name: 'Check out', exact: true }).click()
+const leaving = win().getByRole('group', { name: 'Check out' })
+check(
+  (await leaving.innerText()).includes('₦120,000 is still to pay'),
+  'checking out a guest who owes says how much first',
+)
+await leaving.getByRole('button', { name: 'Keep them in' }).click()
+check(!db.checkouts && !db.stays[2].checked_out_at, 'Keep them in sends nothing')
+await win().getByRole('button', { name: 'Check out', exact: true }).click()
+await leaving.getByRole('button', { name: 'Check out', exact: true }).click()
+await page.getByText('Chi Test is checked out. The room is free.').waitFor()
+check(db.checkouts === 1 && !!db.stays[2].checked_out_at, 'Check out checks the guest out once')
+check(
+  (await win().count()) === 0 && (await row('Chi Test').count()) === 0,
+  'the window shuts and Chi leaves the list',
+)
+db.stays[2].checked_out_at = null
 check(errors.length === 0, `no page errors (${errors.join(' | ')})`)
 
 // ===== 3. Widths =============================================================

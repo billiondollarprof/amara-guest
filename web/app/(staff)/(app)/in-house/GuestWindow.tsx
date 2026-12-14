@@ -10,6 +10,8 @@
  * Admin access may also take a wrong payment off the bill, after asking; it
  * goes to the Removed list and can be put back (request 29).
  *
+ * Check out happens here too, with a warning when the room is not paid.
+ *
  * Never: take a payment twice for one tap (the database refuses a repeat
  * within 3 minutes too); change a stay of a guest who has left.
  */
@@ -18,6 +20,7 @@
 import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { dayIn, formatPrice, nightWords } from '@amara/shared'
+import { checkOut } from '@/lib/stays/data'
 import { METHODS, removePayment, setCheckout, type Payment } from '@/lib/stays/payments'
 import type { Venue } from '@/lib/venues/data'
 import { PaymentForm } from './PaymentForm'
@@ -32,6 +35,8 @@ type Props = {
   // Admin access: may take a wrong payment off the bill.
   canEdit: boolean
   onChanged: () => void
+  // The guest has left: the list says so and drops them.
+  onCheckedOut: (name: string) => void
   onClose: () => void
 }
 
@@ -42,7 +47,15 @@ function plusNights(day: string, nights: number): string {
   return d.toISOString().slice(0, 10)
 }
 
-export function GuestWindow({ db, venue, guest, canEdit, onChanged, onClose }: Props) {
+export function GuestWindow({
+  db,
+  venue,
+  guest,
+  canEdit,
+  onChanged,
+  onCheckedOut,
+  onClose,
+}: Props) {
   const { stay, bill, nights } = guest
   const money = (minor: number | null) => formatPrice(minor ?? 0, venue.currency) || '0'
   const came = dayIn(new Date(stay.checked_in_at), venue.timezone)
@@ -51,6 +64,17 @@ export function GuestWindow({ db, venue, guest, canEdit, onChanged, onClose }: P
   const [problem, setProblem] = useState<string | null>(null)
   const [saved, setSaved] = useState<string | null>(null)
   const [removing, setRemoving] = useState<Payment | null>(null)
+  const [leaving, setLeaving] = useState(false)
+
+  // Check out from here (request: one place for a guest's whole stay).
+  async function leave() {
+    setBusy(true)
+    setProblem(null)
+    const answer = await checkOut(db, stay.id)
+    setBusy(false)
+    if (answer.problem !== null) return setProblem(answer.problem)
+    onCheckedOut(stay.guest.name)
+  }
 
   async function remove(p: Payment) {
     setBusy(true)
@@ -137,7 +161,7 @@ export function GuestWindow({ db, venue, guest, canEdit, onChanged, onClose }: P
         {!paying && (
           <>
             <span className={styles.label} id="due-out-pick">
-              Change the checkout
+              Extend or shorten the stay
             </span>
             <div className={styles.choices} role="group" aria-labelledby="due-out-pick">
               {[1, 2, 3, 7].map((n) => {
@@ -238,6 +262,7 @@ export function GuestWindow({ db, venue, guest, canEdit, onChanged, onClose }: P
                       onClick={() => {
                         setSaved(null)
                         setPaying(false)
+                        setLeaving(false)
                         setRemoving(p)
                       }}
                     >
@@ -261,7 +286,39 @@ export function GuestWindow({ db, venue, guest, canEdit, onChanged, onClose }: P
           </p>
         )}
 
-        {removing ? (
+        {leaving ? (
+          <div className={own.confirm} role="group" aria-label="Check out">
+            <h3 className={styles.subTitle}>Check out {stay.guest.name}?</h3>
+            {bill.owedMinor ? (
+              <p className={`${styles.lead} ${own.warn}`}>
+                {money(bill.owedMinor)} is still to pay for the room. Take the payment first, or
+                check out anyway.
+              </p>
+            ) : null}
+            <p className={styles.lead}>
+              {guest.room?.number ?? 'The room'} becomes free and its TV goes back to the welcome
+              screen.
+            </p>
+            <div className={styles.windowActions}>
+              <button
+                type="button"
+                className={styles.link}
+                disabled={busy}
+                onClick={() => setLeaving(false)}
+              >
+                Keep them in
+              </button>
+              <button
+                type="button"
+                className={styles.primary}
+                disabled={busy}
+                onClick={() => void leave()}
+              >
+                {busy ? 'Checking out…' : 'Check out'}
+              </button>
+            </div>
+          </div>
+        ) : removing ? (
           <div className={own.confirm} role="group" aria-label="Remove a payment">
             <h3 className={styles.subTitle}>Take {money(removing.amount_minor)} off the bill?</h3>
             <p className={styles.lead}>
@@ -301,9 +358,20 @@ export function GuestWindow({ db, venue, guest, canEdit, onChanged, onClose }: P
             onCancel={() => setPaying(false)}
           />
         ) : (
-          <div className={styles.windowActions}>
+          <div className={`${styles.windowActions} ${own.mainActions}`}>
             <button type="button" className={styles.link} disabled={busy} onClick={onClose}>
               Close
+            </button>
+            <button
+              type="button"
+              className={own.secondary}
+              disabled={busy}
+              onClick={() => {
+                setSaved(null)
+                setLeaving(true)
+              }}
+            >
+              Check out
             </button>
             <button
               type="button"

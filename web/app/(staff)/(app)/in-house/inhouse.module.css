@@ -191,3 +191,40 @@
 .confirm {
   margin-top: 8px;
 }
+/* Check out, beside Take a payment: outlined, so the payment stays the
+   main action. */
+.secondary {
+  margin-top: 18px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--emerald);
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--emerald);
+  cursor: pointer;
+}
+.secondary:disabled {
+  opacity: 0.6;
+}
+.warn {
+  color: #8a2a1a;
+  font-weight: 600;
+}
+/* Close, Check out and Take a payment on one line, their middles level. */
+.mainActions {
+  margin-top: 18px;
+}
+.mainActions > button {
+  margin-top: 0;
+}
+/* On a phone the three do not fit on one line: Take a payment goes on top,
+   full width, with Close and Check out under it. */
+@media (max-width: 599px) {
+  .mainActions > button:last-child {
+    order: -1;
+    flex: 1 1 100%;
+  }
+}

@@ -34,6 +34,7 @@ export function InHousePanel({ db, venue, canEdit }: Props) {
   const { loading, problem, guests, reload } = useInHouse(db, venue)
   const [search, setSearch] = useState('')
   const [openId, setOpenId] = useState<string | null>(null)
+  const [left, setLeft] = useState<string | null>(null)
 
   // Home links here with ?stay=<id> to open one guest straight away.
   useEffect(() => {
@@ -86,6 +87,11 @@ export function InHousePanel({ db, venue, canEdit }: Props) {
             <span className={own.figureLabel}>still to pay</span>
           </div>
         </div>
+        {left && (
+          <p className={styles.saved} role="status">
+            {left}
+          </p>
+        )}
         <label className={styles.label} htmlFor="in-house-search">
           Find a guest
         </label>
@@ -107,7 +113,14 @@ export function InHousePanel({ db, venue, canEdit }: Props) {
             const money = owedWords(g, venue.currency)
             return (
               <li key={g.stay.id}>
-                <button type="button" className={own.guest} onClick={() => setOpenId(g.stay.id)}>
+                <button
+                  type="button"
+                  className={own.guest}
+                  onClick={() => {
+                    setLeft(null)
+                    setOpenId(g.stay.id)
+                  }}
+                >
                   <span className={own.room}>{g.room?.number ?? '?'}</span>
                   <span className={own.main}>
                     <span className={own.name}>{g.stay.guest.name}</span>
@@ -131,6 +144,12 @@ export function InHousePanel({ db, venue, canEdit }: Props) {
           guest={open}
           canEdit={canEdit}
           onChanged={() => void reload()}
+          onCheckedOut={(name) => {
+            setOpenId(null)
+            setLeft(`${name} is checked out. The room is free.`)
+            if (window.location.search) window.history.replaceState(null, '', '/in-house/')
+            void reload()
+          }}
           onClose={() => {
             setOpenId(null)
             if (window.location.search) window.history.replaceState(null, '', '/in-house/')

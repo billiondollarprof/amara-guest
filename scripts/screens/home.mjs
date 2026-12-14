@@ -74,7 +74,7 @@ await shot('h1-home-phone')
 // Each big button lands where it says.
 for (const [label, where] of [
   ['Check a guest in', '/check-ins/'],
-  ['Check a guest out', '/check-ins/'],
+  ['Guests in house', '/in-house/'],
   ['Pair a TV', '/rooms/'],
 ]) {
   await page.goto(`${site.base}/home/`)
@@ -92,6 +92,17 @@ await page
   .click()
 await page.waitForURL('**/gold-list/')
 check(true, 'Gold List opens /gold-list/')
+// No two big buttons go to the same place (Anthony, 2026-12-14).
+await page.goto(`${site.base}/home/`)
+await page.getByRole('link', { name: 'Guests in house', exact: true }).waitFor()
+const bigHrefs = await page
+  .getByRole('navigation', { name: 'Quick actions' })
+  .getByRole('link')
+  .evaluateAll((links) => links.map((l) => l.getAttribute('href')))
+check(
+  bigHrefs.length === 4 && new Set(bigHrefs).size === 4,
+  `the four big buttons go to four different places (${bigHrefs.join(' ')})`,
+)
 
 // The menu reaches every screen with no page reload.
 await page.evaluate(() => (window.__noReload = true))
