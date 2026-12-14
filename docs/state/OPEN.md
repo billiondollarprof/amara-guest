@@ -187,8 +187,10 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 32. **2026-12-14. Some movement, not too much.** "I would even love us to
     have some places where you have animation ... maybe at the top where
     you have those images ... over design is not good too." A slow moving
-    picture in the photo headers, and on the landing page later. Status:
-    open.
+    picture in the photo headers, and on the landing page later. Status
+    2026-12-14: the photo headers built and on testing: the picture
+    drifts a little closer and to the side over 40 seconds, then back;
+    still on devices set to reduce motion. The landing page later.
 33. **2026-12-14. A sign in for checking the app.** myamarabusiness@gmail.com
     added as a user on the testing site (confirmed, no password; sign in is
     the email code). The session's network now allows the testing site and

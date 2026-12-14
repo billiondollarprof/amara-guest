@@ -2,7 +2,8 @@
 /*
  * pagehead.module.css: a photograph with an emerald veil that deepens to
  * the left, where the words sit, so they read on any picture. Rounded,
- * with a gold hairline at the top, like Amara's cards.
+ * with a gold hairline at the top, like Amara's cards. The photograph
+ * drifts slowly (request 32).
  */
 .head {
   position: relative;
@@ -15,6 +16,30 @@
   justify-content: flex-end;
   border-radius: 18px;
   color: #f7f3ea;
+  background: var(--emerald-deep);
+  box-shadow: 0 6px 16px rgba(8, 42, 32, 0.12);
+}
+.head::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold), transparent 70%);
+}
+.head > * {
+  position: relative;
+  z-index: 1;
+}
+/* The photograph, under its veil, drifts very slowly: a little closer and
+   a little to the side over 40 seconds, then back. Gentle on purpose
+   (Anthony, 2026-12-14: "some movement ... over design is not good").
+   Still for anyone whose device asks for less motion. */
+.head::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: 0;
   background:
     linear-gradient(
       100deg,
@@ -22,16 +47,23 @@
       rgba(8, 42, 32, 0.78) 45%,
       rgba(8, 42, 32, 0.2) 100%
     ),
-    var(--picture) center 45% / cover no-repeat,
-    var(--emerald-deep);
-  box-shadow: 0 6px 16px rgba(8, 42, 32, 0.12);
+    var(--picture) center 45% / cover no-repeat;
+  transform-origin: 70% 50%;
+  animation: drift 40s ease-in-out infinite alternate;
+  will-change: transform;
 }
-.head::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 2px;
-  background: linear-gradient(90deg, var(--gold), transparent 70%);
+@keyframes drift {
+  from {
+    transform: scale(1) translateX(0);
+  }
+  to {
+    transform: scale(1.08) translateX(-1.5%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .head::after {
+    animation: none;
+  }
 }
 .eyebrow {
   margin: 0 0 6px;

@@ -215,7 +215,15 @@ const other = await context.newPage()
 await other.route(`${SUPA}/**`, supabase)
 await other.goto(`${BASE}/home/`)
 await other.waitForURL('**/sign-in/')
-check((await other.locator('h1').innerText()) === 'Unlock', 'a new tab asks for the PIN')
+// The heading can still be the loading one at the moment the address
+// changes, so wait for it to settle; the check is still that it says Unlock.
+const firstHeading = await other.locator('h1').innerText()
+const unlocks = await other
+  .getByRole('heading', { level: 1, name: 'Unlock', exact: true })
+  .waitFor({ timeout: 5000 })
+  .then(() => true)
+  .catch(() => false)
+check(unlocks, `a new tab asks for the PIN (first showed "${firstHeading}")`)
 await other.close()
 
 // Five wrong PINs lock it; an email code then lets a new PIN be chosen.
