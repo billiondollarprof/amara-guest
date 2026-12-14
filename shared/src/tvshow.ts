@@ -29,6 +29,8 @@ export type MenuPage = { section: string; dishes: ShowDish[]; part: number; part
 export const BRAND_SECONDS = 8
 export const PAGE_SECONDS = 12
 export const THANK_YOU_SECONDS = 45
+// The hotel's Private Opinions card holds about 3 minutes (PLAN.md item 5).
+export const STAY_CARD_SECONDS = 180
 export const DISHES_PER_PAGE = 5
 
 // ===== 2. The menu, as pages =================================================
@@ -61,5 +63,13 @@ export const THANK_YOU_WORDS = {
   eyebrow: 'Private Opinions',
   title: 'We appreciate your personal opinions.',
   line: 'It helps us improve how we serve you. If you have anything to let us know, any concerns, please scan the QR code on the screen.',
+  small: 'Private · Takes under a minute · No app needed',
+}
+
+// The hotel TV's card, once a stay is 24 hours old (TV-APP.md loop item 4).
+export const STAY_CARD_WORDS = {
+  eyebrow: 'Private Opinions',
+  title: 'How is your stay so far?',
+  line: 'If there is anything we can do better, please scan the QR code on the screen and let us know.',
   small: 'Private · Takes under a minute · No app needed',
 }

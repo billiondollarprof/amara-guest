@@ -92,6 +92,7 @@ export default function TvPage() {
         venue={state.venue}
         room={state.roomName ?? `Room ${state.room}`}
         details={show.details}
+        opinionsDue={show.opinionsDue === true}
       />
     )
 

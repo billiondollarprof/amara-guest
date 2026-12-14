@@ -130,6 +130,9 @@ export type Show = {
   kind: 'hotel' | 'restaurant'
   thankYouMinutes: number
   currency: string
+  // A hotel stay in this room is 24 hours old: show the Private Opinions
+  // card. Only a yes or no; older Workers did not send it.
+  opinionsDue?: boolean
   // What guests are told: shown small under the welcome, and on its own
   // page of a hotel's loop. Times are "HH:MM"; anything not set is null.
   details?: Details

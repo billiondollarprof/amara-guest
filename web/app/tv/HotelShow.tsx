@@ -11,14 +11,22 @@
  * its own (BUILD 3.2), Amara's own pictures play, with titles that claim
  * nothing about the hotel (no "our pool" over a pool it may not have).
  *
+ * Once the stay in the room is 24 hours old (opinionsDue), the next time
+ * the TV wakes, or the loop comes round, it shows the Private Opinions card
+ * for about 3 minutes (BUILD 3.4): the question, and a QR code to /o/ on an
+ * ivory card with a gold frame, over a blurred photo. Once per wake, then
+ * the loop carries on.
+ *
  * Never: show a guest's name here; stop on a page forever.
  */
 'use client'
 
 import { useEffect, useState } from 'react'
-import { BRAND_SECONDS, PAGE_SECONDS } from '@amara/shared'
+import { BRAND_SECONDS, PAGE_SECONDS, STAY_CARD_SECONDS, STAY_CARD_WORDS } from '@amara/shared'
 import type { Details } from './link'
 import { hasDetails, InfoStrip } from './InfoStrip'
+import { Qr } from './Qr'
+import { OPINIONS_PATH } from './RestaurantShow'
 import { tvFonts } from './fonts'
 import styles from './show.module.css'
 
@@ -29,40 +37,65 @@ export const DEFAULT_SLIDES = [
   { picture: '/img/reception.webp', eyebrow: 'At your service', title: 'We are here for you' },
 ]
 
-type Props = { venue: string; room: string; details: Details | undefined }
+type Props = {
+  venue: string
+  room: string
+  details: Details | undefined
+  opinionsDue?: boolean
+}
 
-export function HotelShow({ venue, room, details }: Props) {
+export function HotelShow({ venue, room, details, opinionsDue = false }: Props) {
   // 0 is the name; then each picture; the last page is "Good to know",
   // when the hotel has told guests anything.
   const count = DEFAULT_SLIDES.length + (hasDetails(details) ? 2 : 1)
   const [at, setAt] = useState(0)
+  // The Private Opinions card: showing now, and shown already this wake.
+  const [asking, setAsking] = useState(opinionsDue)
+  const [asked, setAsked] = useState(false)
+  const [url, setUrl] = useState('')
 
   useEffect(() => {
+    void Promise.resolve().then(() => setUrl(`${location.origin}${OPINIONS_PATH}`))
+  }, [])
+
+  // ===== 1. Move on when the page's time is up ===============================
+  useEffect(() => {
+    if (asking) {
+      const timer = setTimeout(() => {
+        setAsking(false)
+        setAsked(true)
+      }, STAY_CARD_SECONDS * 1000)
+      return () => clearTimeout(timer)
+    }
     const timer = setTimeout(
-      () => setAt((now) => (now + 1) % count),
+      () => {
+        // The stay turned 24 hours old while the loop played: ask now.
+        if (opinionsDue && !asked) setAsking(true)
+        else setAt((now) => (now + 1) % count)
+      },
       (at === 0 ? BRAND_SECONDS : PAGE_SECONDS) * 1000,
     )
     return () => clearTimeout(timer)
-  }, [at, count])
+  }, [at, count, asking, asked, opinionsDue])
 
-  const slide = at > 0 && at <= DEFAULT_SLIDES.length ? DEFAULT_SLIDES[at - 1] : null
-  const info = at === DEFAULT_SLIDES.length + 1
+  const slide = !asking && at > 0 && at <= DEFAULT_SLIDES.length ? DEFAULT_SLIDES[at - 1] : null
+  const info = !asking && at === DEFAULT_SLIDES.length + 1
   const picture = slide?.picture ?? '/img/lamp.webp'
 
   return (
     <main className={`${styles.show} ${tvFonts}`}>
       <div
         key={picture}
-        className={`${styles.photo} ${info ? styles.blurred : ''}`}
+        className={`${styles.photo} ${info || asking ? styles.blurred : ''}`}
         style={{
           backgroundImage: `linear-gradient(90deg, rgba(20, 16, 12, 0.88), rgba(20, 16, 12, 0.35) 70%), linear-gradient(0deg, rgba(20, 16, 12, 0.85), transparent 45%), url('${picture}')`,
         }}
         aria-hidden="true"
       />
-      {at !== 0 && <p className={styles.corner}>{venue}</p>}
+      {(at !== 0 || asking) && <p className={styles.corner}>{venue}</p>}
       <p className={styles.room}>{room}</p>
 
-      {at === 0 && (
+      {at === 0 && !asking && (
         <section key="brand" className={styles.brand} aria-label="Welcome">
           <span className={styles.ring} aria-hidden="true">
             {venue.trim().charAt(0).toUpperCase()}
@@ -91,7 +124,22 @@ export function HotelShow({ venue, room, details }: Props) {
         </section>
       )}
 
-      {!info && (
+      {asking && (
+        <section key="opinions" className={styles.thanks} aria-label="Private Opinions">
+          <div className={styles.thanksWords}>
+            <p className={styles.eyebrow}>{STAY_CARD_WORDS.eyebrow}</p>
+            <h1 className={styles.thanksTitle}>{STAY_CARD_WORDS.title}</h1>
+            <p className={styles.thanksLine}>{STAY_CARD_WORDS.line}</p>
+            <p className={styles.small}>{STAY_CARD_WORDS.small}</p>
+          </div>
+          <figure className={styles.card}>
+            {url && <Qr value={url} label="QR code for Private Opinions" />}
+            <figcaption>Scan with your phone camera</figcaption>
+          </figure>
+        </section>
+      )}
+
+      {!info && !asking && (
         <p className={styles.dashes} aria-hidden="true">
           {Array.from({ length: count }, (_, i) => (
             <span key={i} className={i === at ? styles.dashOn : styles.dash} />

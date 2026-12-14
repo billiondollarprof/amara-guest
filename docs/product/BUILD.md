@@ -211,7 +211,13 @@ hour by default (a setting), the thank-you with the QR code.
       (`supabase/tests/009_tv_details.sql`, `scripts/screens/tv-welcome.mjs`).
       Still to do: each hotel's own picture upload, and clean up.
 - [ ] 3.3 The live line (Durable Object), wake and idle behaviour.
-- [ ] 3.4 The Private Opinions card after 24 hours.
+- [ ] 3.4 The Private Opinions card after 24 hours. Built 2026-12-14: once
+      the open stay in a room is 24 hours old, tv_show says opinionsDue (a
+      yes or no only), and the room's TV wakes on "How is your stay so far?"
+      with a QR code to /o/ on the ivory card, about 3 minutes, once per
+      wake (`supabase/tests/016_tv_opinions_card.sql`,
+      `scripts/screens/tv-opinions.mjs`). Still to do with 4.1: not again
+      once the guest has dropped an opinion. Ticked once seen on a real TV.
 
 ### Phase 4: guests and staff
 - [ ] 4.1 Private Opinions on the phone (chat-like, emoji first).

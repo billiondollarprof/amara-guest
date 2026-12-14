@@ -106,8 +106,10 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     Worker, staff screens and the restaurant TV built (R.1 to R.4, on
     testing). The TV's QR code opens /o/, which says Private Opinions opens
     soon, until BUILD 4.1. The hotel TV now follows his design too
-    (welcome restyled, details at the foot, idle loop). Next: each venue's
-    own picture upload (3.2), then the Private Opinions card (3.4).
+    (welcome restyled, details at the foot, idle loop). The hotel TV's
+    Private Opinions card after 24 hours (3.4) is built, 2026-12-14. Next:
+    each venue's own picture upload (3.2, needs R2 checked on Cloudflare
+    with Anthony there), then the /o/ page itself (4.1).
 
 26. **2026-12-14. Home shows analytics, not the Gold List.** "The home
     screen shouldn't have too much ... gold list already has a button of
