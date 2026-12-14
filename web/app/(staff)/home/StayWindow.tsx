@@ -1,0 +1,156 @@
+// Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
+/*
+ * StayWindow.tsx: the floating window for one room on Check-Ins. A free
+ * room asks for the guest's name and phone; a room with a guest asks to
+ * confirm Check out.
+ *
+ * Why: Rhema's rule (2026-12-02): anything that asks "are you sure" is a
+ * window in the middle that blocks the page, says what will happen, then
+ * asks. Checking in is a small form, so it lives in the same window.
+ *
+ * Never: show another guest's details in this room's window, or check in
+ * twice on a double tap (the button is busy, and the database refuses it).
+ */
+'use client'
+
+import { useEffect, useState } from 'react'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { visitWords } from '@amara/shared'
+import { checkIn, checkOut, type CheckedIn, type OpenStay } from '@/lib/stays/data'
+import type { Room } from '@/lib/venues/data'
+import styles from './home.module.css'
+
+type Props = {
+  db: SupabaseClient
+  venueId: string
+  room: Room
+  stay: OpenStay | null
+  onCheckedIn: (name: string, done: CheckedIn) => void
+  onCheckedOut: (name: string) => void
+  onClose: () => void
+}
+
+export function StayWindow({ db, venueId, room, stay, onCheckedIn, onCheckedOut, onClose }: Props) {
+  const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [problem, setProblem] = useState<string | null>(null)
+
+  // Escape closes the window, as people expect.
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && !busy && onClose()
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [onClose, busy])
+
+  // ===== 1. Check in =========================================================
+  async function submitIn(event: React.FormEvent) {
+    event.preventDefault()
+    const tidy = name.trim().replace(/\s+/g, ' ')
+    if (!tidy) return setProblem('Please give the guest’s name.')
+    setBusy(true)
+    setProblem(null)
+    const answer = await checkIn(db, venueId, room.id, tidy, phone)
+    setBusy(false)
+    if (answer.problem !== null) return setProblem(answer.problem)
+    onCheckedIn(tidy, answer.data)
+  }
+
+  // ===== 2. Check out ========================================================
+  async function submitOut() {
+    if (!stay) return
+    setBusy(true)
+    setProblem(null)
+    const answer = await checkOut(db, stay.id)
+    setBusy(false)
+    if (answer.problem !== null) return setProblem(answer.problem)
+    onCheckedOut(stay.guest.name)
+  }
+
+  return (
+    <div className={styles.backdrop} onClick={() => !busy && onClose()}>
+      <div
+        className={styles.window}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="stay-window-title"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {stay ? (
+          <>
+            <h2 id="stay-window-title" className={styles.panelTitle}>
+              Check out {stay.guest.name}?
+            </h2>
+            <p className={styles.lead}>
+              {room.number} becomes free and its TV goes back to the welcome screen.{' '}
+              {visitWords(stay.visit_number)}.
+            </p>
+            {problem && (
+              <p className={styles.problem} role="alert">
+                {problem}
+              </p>
+            )}
+            <div className={styles.windowActions}>
+              <button type="button" className={styles.link} disabled={busy} onClick={onClose}>
+                Keep them in
+              </button>
+              <button
+                type="button"
+                className={styles.primary}
+                disabled={busy}
+                onClick={() => void submitOut()}
+              >
+                {busy ? 'Checking out…' : 'Check out'}
+              </button>
+            </div>
+          </>
+        ) : (
+          <form onSubmit={submitIn} noValidate>
+            <h2 id="stay-window-title" className={styles.panelTitle}>
+              Check in to {room.number}
+            </h2>
+            <label className={styles.label} htmlFor="guest-name">
+              Guest’s name
+            </label>
+            <input
+              id="guest-name"
+              className={styles.field}
+              value={name}
+              maxLength={80}
+              autoComplete="off"
+              autoFocus
+              onChange={(e) => setName(e.target.value)}
+            />
+            <label className={styles.label} htmlFor="guest-phone">
+              WhatsApp number (so we know them next time)
+            </label>
+            <input
+              id="guest-phone"
+              className={styles.field}
+              value={phone}
+              type="tel"
+              inputMode="tel"
+              maxLength={24}
+              autoComplete="off"
+              placeholder="0803 123 4567"
+              onChange={(e) => setPhone(e.target.value)}
+            />
+            {problem && (
+              <p className={styles.problem} role="alert">
+                {problem}
+              </p>
+            )}
+            <div className={styles.windowActions}>
+              <button type="button" className={styles.link} disabled={busy} onClick={onClose}>
+                Cancel
+              </button>
+              <button type="submit" className={styles.primary} disabled={busy}>
+                {busy ? 'Checking in…' : 'Check in'}
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  )
+}

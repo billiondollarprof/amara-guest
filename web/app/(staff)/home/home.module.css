@@ -54,12 +54,16 @@
 .tabs {
   display: flex;
   gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
   border-bottom: 1px solid var(--line);
   margin-bottom: 20px;
 }
 .tab {
+  flex: none;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0 12px;
+  white-space: nowrap;
   border: 0;
   border-bottom: 2px solid transparent;
   background: none;
@@ -256,4 +260,15 @@
 .floorField {
   flex: 1 1 140px;
   width: auto;
+}
+
+/* 7. Four tabs fit a 320 screen without hiding the last one. */
+@media (max-width: 380px) {
+  .tabs {
+    gap: 0;
+  }
+  .tab {
+    padding: 0 6px;
+    font-size: 14px;
+  }
 }

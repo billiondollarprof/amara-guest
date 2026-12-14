@@ -3,3 +3,4 @@
 export * from './greeting'
 export * from './sign-in'
 export * from './rooms'
+export * from './stays'

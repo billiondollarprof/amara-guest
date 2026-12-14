@@ -16,12 +16,23 @@ import { useRouter } from 'next/navigation'
 import { placeWord } from '@amara/shared'
 import { useAuth } from '@/lib/auth/session'
 import { myVenues, type MyVenue } from '@/lib/venues/data'
+import { CheckInsPanel } from './CheckInsPanel'
 import { DetailsPanel } from './DetailsPanel'
+import { GoldPanel } from './GoldPanel'
 import { RoomsPanel } from './RoomsPanel'
 import { SetupVenue } from './SetupVenue'
 import styles from './home.module.css'
 
-type Tab = 'rooms' | 'details'
+type Tab = 'checkins' | 'rooms' | 'gold' | 'details'
+
+// The tab names staff see. Rooms reads "Tables" at a restaurant.
+function tabName(tab: Tab, kind: MyVenue['venue']['kind']): string {
+  if (tab === 'checkins') return 'Check-Ins'
+  if (tab === 'gold') return 'Gold List'
+  if (tab === 'details') return 'Details'
+  const word = placeWord(kind)
+  return word.charAt(0).toUpperCase() + word.slice(1)
+}
 
 export default function HomePage() {
   const { status, client, userId, lock, signOut } = useAuth()
@@ -29,7 +40,7 @@ export default function HomePage() {
   const [venues, setVenues] = useState<MyVenue[] | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   const [chosen, setChosen] = useState(0)
-  const [tab, setTab] = useState<Tab>('rooms')
+  const [tab, setTab] = useState<Tab>('checkins')
 
   useEffect(() => {
     if (status !== 'ready' && status !== 'loading') router.replace('/sign-in/')
@@ -81,7 +92,15 @@ export default function HomePage() {
           </p>
         )}
         {!venues && !problem && <p className={styles.quiet}>Loading…</p>}
-        {venues && venues.length === 0 && <SetupVenue db={client} onCreated={() => void load()} />}
+        {venues && venues.length === 0 && (
+          <SetupVenue
+            db={client}
+            onCreated={() => {
+              setTab('rooms')
+              void load()
+            }}
+          />
+        )}
         {venues && venues.length > 1 && (
           <div className={styles.choices} role="radiogroup" aria-label="Venue">
             {venues.map((v, i) => (
@@ -101,7 +120,7 @@ export default function HomePage() {
         {mine && (
           <>
             <nav className={styles.tabs} aria-label="Venue sections">
-              {(['rooms', 'details'] as const).map((t) => (
+              {(['checkins', 'rooms', 'gold', 'details'] as const).map((t) => (
                 <button
                   key={t}
                   type="button"
@@ -109,13 +128,26 @@ export default function HomePage() {
                   className={`${styles.tab} ${tab === t ? styles.tabOn : ''}`}
                   onClick={() => setTab(t)}
                 >
-                  {t === 'rooms'
-                    ? placeWord(mine.venue.kind)[0]?.toUpperCase() +
-                      placeWord(mine.venue.kind).slice(1)
-                    : 'Details'}
+                  {tabName(t, mine.venue.kind)}
                 </button>
               ))}
             </nav>
+            {tab === 'checkins' && (
+              <CheckInsPanel
+                key={mine.venue.id}
+                db={client}
+                venueId={mine.venue.id}
+                kind={mine.venue.kind}
+              />
+            )}
+            {tab === 'gold' && (
+              <GoldPanel
+                key={mine.venue.id}
+                db={client}
+                venueId={mine.venue.id}
+                timezone={mine.venue.timezone}
+              />
+            )}
             {tab === 'rooms' && (
               <RoomsPanel
                 key={mine.venue.id}

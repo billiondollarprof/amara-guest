@@ -59,6 +59,7 @@ async function supabase(route) {
     Object.assign(venue, body)
     return json(route, single ? venue : [venue])
   }
+  if (path === '/rest/v1/stays' && req.method() === 'GET') return json(route, [])
   if (path === '/rest/v1/rooms' && req.method() === 'GET')
     return json(
       route,
@@ -234,14 +235,18 @@ check(
 )
 await shot('v4-details')
 
-// Refresh keeps everything, and comes back to Rooms.
+// Refresh keeps everything. It opens on Check-Ins; Rooms is one tap.
 await page.reload()
+await page.getByRole('heading', { name: /Check-Ins/ }).waitFor()
+check(true, 'a refresh opens on Check-Ins')
+await page.getByRole('button', { name: 'Rooms', exact: true }).click()
 await page.getByRole('heading', { name: /Your rooms \(13\)/ }).waitFor()
 check(true, 'a refresh shows the venue and its 13 rooms')
 
 // ===== 3. As front desk ======================================================
 db.role = 'front_desk'
 await page.reload()
+await page.getByRole('button', { name: 'Rooms', exact: true }).click()
 await page.getByRole('heading', { name: /Your rooms/ }).waitFor()
 check(
   !(await page.getByRole('heading', { name: 'Add rooms' }).isVisible()),
@@ -271,6 +276,7 @@ db.role = 'owner'
 for (const width of [320, 360, 390, 768, 1280, 1920]) {
   await page.setViewportSize({ width, height: 900 })
   await page.goto(`${site.base}/home/`)
+  await page.getByRole('button', { name: 'Rooms', exact: true }).click()
   await page.getByRole('heading', { name: /Your rooms/ }).waitFor()
   const wide = await page.evaluate(() => document.documentElement.scrollWidth)
   check(wide <= width, `no sideways scroll at ${width} (${wide})`)

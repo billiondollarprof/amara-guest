@@ -28,6 +28,10 @@ reset role;
 
 -- Seed rows for hotel B in later tables here, as each table is added.
 insert into public.rooms (venue_id, number) values (current_setting('test.venue_b')::uuid, '101');
+insert into public.guests (venue_id, name, phone) values (current_setting('test.venue_b')::uuid, 'Guest B', '+2348030000002');
+insert into public.stays (venue_id, guest_id, room_id, visit_number)
+select g.venue_id, g.id, r.id, 1 from public.guests g join public.rooms r on r.venue_id = g.venue_id
+where g.venue_id = current_setting('test.venue_b')::uuid;
 
 -- ===== The check, on every table =============================================
 do $$
