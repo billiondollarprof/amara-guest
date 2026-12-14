@@ -50,6 +50,7 @@ async function supabase(route) {
       checkout_time: '12:00:00',
       thank_you_minutes: 60,
       currency: 'NGN',
+      dial_numbers: [],
     }
     db.venues.push(venue)
     db.members.push({ venue_id: venue.id, user_id: USER.id })
@@ -229,6 +230,26 @@ await page.getByLabel('Wi-Fi name').fill('PalmCourt-Guest')
 await page.getByRole('button', { name: '07:00' }).click()
 await page.getByRole('button', { name: '10:30' }).click()
 await page.getByRole('button', { name: '11:00' }).click()
+// The room phone numbers: two picked, then one with a name and no number.
+await page.getByRole('button', { name: '+ Front Desk' }).click()
+await page.getByRole('button', { name: '+ Room Service' }).click()
+check(
+  (await page.getByLabel('Number for Room Service').inputValue()) === '1',
+  'a picked line starts with the next number',
+)
+check(
+  (await page.getByRole('button', { name: '+ Front Desk' }).count()) === 0,
+  'a line already added is not offered again',
+)
+await page.getByRole('button', { name: '+ Other' }).click()
+await page.getByLabel('Name of line 3').fill('Pool bar')
+await page.getByLabel('Number for Pool bar').fill('')
+await page.getByRole('button', { name: 'Save' }).click()
+check(
+  (await page.locator('main').getByRole('alert').innerText()).includes('Pool bar'),
+  'a line with no number is refused, naming it',
+)
+await page.getByLabel('Number for Pool bar').fill('5')
 await page.getByRole('button', { name: 'Save' }).click()
 await page.getByText('Saved.').waitFor()
 const v = db.venues[0]
@@ -236,12 +257,25 @@ check(
   v.wifi_name === 'PalmCourt-Guest' && v.breakfast_from === '07:00' && v.checkout_time === '11:00',
   'details saved with one tap times',
 )
+check(
+  JSON.stringify(v.dial_numbers) ===
+    JSON.stringify([
+      { number: '0', label: 'Front Desk' },
+      { number: '1', label: 'Room Service' },
+      { number: '5', label: 'Pool bar' },
+    ]),
+  `the room phone numbers are saved (${JSON.stringify(v.dial_numbers)})`,
+)
 await shot('v4-details')
 
 // Refresh keeps everything, and stays on the screen it was on.
 await page.reload()
 await page.getByRole('heading', { level: 1, name: 'Details' }).waitFor()
 check(page.url().endsWith('/details/'), 'a refresh stays on Details')
+check(
+  (await page.getByLabel('Number for Pool bar').inputValue()) === '5',
+  'after a refresh the room phone numbers are still there',
+)
 await page.getByRole('link', { name: 'Rooms', exact: true }).click()
 await page.getByRole('heading', { name: /Your rooms \(13\)/ }).waitFor()
 check(true, 'a refresh shows the venue and its 13 rooms')

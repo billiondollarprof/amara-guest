@@ -21,6 +21,7 @@ export const VENUE = {
   checkout_time: '12:00:00',
   thank_you_minutes: 60,
   currency: 'NGN',
+  dial_numbers: [],
 }
 const id = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`
 export const rooms = [101, 102, 103, 104, 105, 106, 201, 202].map((n, i) => ({

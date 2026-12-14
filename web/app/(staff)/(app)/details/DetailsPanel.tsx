@@ -6,6 +6,8 @@
  * A restaurant also sets how often its screens show the thank-you with the
  * QR code: every hour unless changed (Anthony, 2026-12-14).
  *
+ * A hotel also lists the numbers to dial from the room phone.
+ *
  * Why: the welcome and the concierge read these. Times are picked from the
  * usual ones with one tap, or typed in the time box.
  *
@@ -18,6 +20,7 @@ import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { everyWords, THANK_YOU_CHOICES, THANK_YOU_MAX, THANK_YOU_MIN } from '@amara/shared'
 import { saveVenue, type Venue, type VenueChanges } from '@/lib/venues/data'
+import { DialNumbers, readyDial } from './DialNumbers'
 import styles from '@/lib/ui/panels.module.css'
 
 type Props = { db: SupabaseClient; venue: Venue; canEdit: boolean; onSaved: (v: Venue) => void }
@@ -126,6 +129,7 @@ export function DetailsPanel({ db, venue, canEdit, onSaved }: Props) {
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
+  const [dial, setDial] = useState(venue.dial_numbers ?? [])
   const [thankYou, setThankYou] = useState(String(venue.thank_you_minutes))
   const isHotel = venue.kind === 'hotel'
 
@@ -147,6 +151,12 @@ export function DetailsPanel({ db, venue, canEdit, onSaved }: Props) {
       wifi_password: wifiPassword.trim() || null,
     }
     if (isHotel) {
+      const lines = readyDial(dial)
+      if (typeof lines === 'string') {
+        setBusy(false)
+        return setProblem(lines)
+      }
+      changes.dial_numbers = lines
       changes.breakfast_from = breakfastFrom || null
       changes.breakfast_to = breakfastTo || null
       changes.checkout_time = checkout || '12:00'
@@ -230,6 +240,7 @@ export function DetailsPanel({ db, venue, canEdit, onSaved }: Props) {
             disabled={!canEdit}
             onChange={setCheckout}
           />
+          <DialNumbers rows={dial} disabled={!canEdit} onChange={setDial} />
         </>
       )}
       {!isHotel && <ThankYouPick value={thankYou} disabled={!canEdit} onChange={setThankYou} />}

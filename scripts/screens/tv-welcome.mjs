@@ -22,7 +22,9 @@ const TOKEN = 'tv1'.padEnd(43, 'x')
 // welcome: what /api/tv/me says is due. seen: the stays the TV reported.
 // The stand-in never clears welcome by itself, so a TV that shows it twice
 // would be caught.
-const tv = { welcome: null, seen: [], seenStatus: 200 }
+// details: what /api/tv/show gives (null: the show is not stood in, as on an
+// older Worker; the welcome must still work).
+const tv = { welcome: null, seen: [], seenStatus: 200, details: null }
 async function worker(route) {
   const req = route.request()
   const path = new URL(req.url()).pathname
@@ -32,6 +34,14 @@ async function worker(route) {
       venue: { name: 'The Palm Court' },
       room: { number: '101', name: null },
       welcome: tv.welcome,
+    })
+  if (path === '/api/tv/show' && tv.details)
+    return json(route, {
+      kind: 'hotel',
+      thankYouMinutes: 60,
+      currency: 'NGN',
+      details: tv.details,
+      dishes: [],
     })
   if (path === '/api/tv/welcome/seen') {
     tv.seen.push(req.postDataJSON().stayId)
@@ -154,7 +164,19 @@ check(
 tv.seenStatus = 200
 await context.close()
 
-// ===== 5. A long name with an emoji, on every TV size ========================
+// ===== 5. A long name with an emoji, on every TV size, with the details =====
+tv.details = {
+  wifiName: 'PalmCourt-Guest',
+  wifiPassword: 'sunshine-test',
+  breakfastFrom: '06:30',
+  breakfastTo: '10:30',
+  checkoutTime: '12:00',
+  dial: [
+    { number: '0', label: 'Front Desk' },
+    { number: '1', label: 'Room Service' },
+    { number: '2', label: 'Housekeeping' },
+  ],
+}
 tv.welcome = {
   stayId: stay(6),
   name: 'Chiamaka Oluwaseun 🌴 Adebayo Okonkwo Test',
@@ -178,6 +200,21 @@ for (const [w, h, name] of [
     `a long name fits a ${name} TV`,
   )
   check(box.height > h * 0.08, `the name is large enough to read from the bed at ${name}`)
+  const strip = page.getByRole('definition').first()
+  await strip.waitFor()
+  const info = await page.locator('dl[aria-label="Good to know"]').boundingBox()
+  check(
+    info && box.y + box.height <= info.y && info.y + info.height <= h && info.x + info.width <= w,
+    `the details sit below the name and on screen at ${name}`,
+  )
+  const foot = await page.locator('dl[aria-label="Good to know"]').innerText()
+  check(
+    foot.includes('PalmCourt-Guest') &&
+      foot.includes('6:30 am to 10:30 am') &&
+      foot.includes('By 12 noon') &&
+      foot.includes('Room Service'),
+    `Wi-Fi, breakfast, checkout and the numbers show at ${name}`,
+  )
   const text = await page.locator('body').innerText()
   check(!/\+?\d{10,}/.test(text), `no phone number on the TV at ${name}`)
   if (name === '720p') {
@@ -186,6 +223,44 @@ for (const [w, h, name] of [
   }
   await context.close()
 }
+
+// ===== 6. No welcome due: the hotel's own loop ===============================
+tv.welcome = null
+;({ context, page } = await openTv({ clock: true }))
+await page.getByRole('region', { name: 'Welcome' }).waitFor()
+check(
+  (await page.getByRole('heading', { level: 1 }).innerText()).toLowerCase() === 'the palm court',
+  "an idle TV opens on the hotel's name",
+)
+check(
+  (await page.locator('main').innerText()).toLowerCase().includes('room 101'),
+  'it says which room, quietly',
+)
+const pages = []
+for (let i = 0; i < 4; i++) {
+  await page.clock.runFor((i === 0 ? 8.5 : 12.5) * 1000)
+  pages.push(await page.getByRole('region').first().getAttribute('aria-label'))
+  if (i === 0) {
+    await page.waitForTimeout(1200)
+    await shot(page, 'w4-hotel-slide-1080')
+  }
+}
+check(
+  pages.join(',') === 'Make yourself at home,Take your time,We are here for you,Good to know page',
+  `the pictures, then Good to know (${pages.join(',')})`,
+)
+await page.waitForTimeout(1200)
+await shot(page, 'w5-good-to-know-1080')
+check(
+  (await page.locator('main').innerText()).includes('sunshine-test'),
+  'Good to know shows the Wi-Fi password',
+)
+await page.clock.runFor(12.5 * 1000)
+check(
+  (await page.getByRole('region').first().getAttribute('aria-label')) === 'Welcome',
+  'and the loop goes round again',
+)
+await context.close()
 
 check(errors.length === 0, `no page errors (${errors.join(' | ')})`)
 await browser.close()

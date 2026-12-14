@@ -130,7 +130,19 @@ export type Show = {
   kind: 'hotel' | 'restaurant'
   thankYouMinutes: number
   currency: string
+  // What guests are told: shown small under the welcome, and on its own
+  // page of a hotel's loop. Times are "HH:MM"; anything not set is null.
+  details?: Details
   dishes: { section: string; name: string; priceMinor: number | null; note: string | null }[]
+}
+
+export type Details = {
+  wifiName: string | null
+  wifiPassword: string | null
+  breakfastFrom: string | null
+  breakfastTo: string | null
+  checkoutTime: string | null
+  dial: { number: string; label: string }[]
 }
 
 // Null when there is nothing new to show (no secret, the network is down,

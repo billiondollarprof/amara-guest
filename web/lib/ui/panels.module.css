@@ -243,3 +243,25 @@
 .windowActions .primary {
   margin-top: 0;
 }
+
+/* 9. One line of the room phone numbers: a short number, then its name. */
+.dialRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.dialRow .field {
+  margin: 0;
+  min-width: 0;
+}
+.dialNumber {
+  flex: 0 0 72px;
+  text-align: center;
+}
+.dialRow .field:not(.dialNumber) {
+  flex: 1 1 auto;
+}
+.dialRow .link {
+  flex: none;
+}

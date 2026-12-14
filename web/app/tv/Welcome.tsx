@@ -10,6 +10,9 @@
  * It holds for WELCOME_SECONDS. Any button on the remote (any key, or a tap)
  * closes it sooner. Either way onDone runs once.
  *
+ * Its look is Anthony's TV design (TV-APP.md section 6): the venue at the
+ * top, the name in gold italic, the details small along the foot.
+ *
  * Never: show a phone number, or a title (Mr, Mrs) the front desk did not
  * type. Never stay up forever.
  */
@@ -19,7 +22,9 @@ import { useEffect, useRef } from 'react'
 import { isGold, welcomeKind, welcomeLines, GOLD_LIST_FROM_VISIT } from '@amara/shared'
 import { startRibbons } from './ribbons'
 import { playChime } from './chime'
-import type { Welcome as Due } from './link'
+import type { Details, Welcome as Due } from './link'
+import { InfoStrip } from './InfoStrip'
+import { tvFonts } from './fonts'
 import styles from './welcome.module.css'
 
 // About 3 minutes (PLAN.md). A venue setting for this comes with Details.
@@ -28,15 +33,21 @@ export const WELCOME_SECONDS = 180
 export function Welcome({
   welcome,
   venue,
+  details,
   onDone,
 }: {
   welcome: Due
   venue: string
+  details?: Details
   onDone: () => void
 }) {
   const kind = welcomeKind(welcome.visit)
   const words = welcomeLines(kind, welcome.name, venue)
   const gold = isGold(welcome.visit)
+  // "Welcome, " in white and the name below it in gold, as in Anthony's
+  // design. With no name, the greeting stands alone.
+  const name = welcome.name.trim()
+  const greeting = name ? words.title.slice(0, words.title.length - name.length) : words.title
   const canvas = useRef<HTMLCanvasElement>(null)
   const done = useRef(onDone)
   useEffect(() => {
@@ -74,12 +85,23 @@ export function Welcome({
 
   // ===== 2. The screen =======================================================
   return (
-    <section className={`${styles.welcome} ${gold ? styles.gold : ''}`} aria-label="Welcome">
+    <section
+      className={`${styles.welcome} ${gold ? styles.gold : ''} ${tvFonts}`}
+      aria-label="Welcome"
+    >
       <div className={styles.photo} aria-hidden="true" />
       <canvas ref={canvas} className={styles.ribbons} aria-hidden="true" />
-      <div className={styles.words}>
+      <header className={styles.top}>
+        <span className={styles.ring} aria-hidden="true">
+          {venue.trim().charAt(0).toUpperCase()}
+        </span>
         <p className={styles.venue}>{venue}</p>
-        <h1 className={styles.title}>{words.title}</h1>
+      </header>
+      <div className={styles.words}>
+        <h1 className={styles.title}>
+          <span className={styles.greet}>{greeting}</span>
+          {name && <span className={styles.name}>{name}</span>}
+        </h1>
         <p className={styles.line}>{words.line}</p>
         {gold && (
           <p className={styles.badge}>
@@ -89,6 +111,7 @@ export function Welcome({
           </p>
         )}
       </div>
+      <InfoStrip details={details} />
       <p className={styles.hint}>Press any button to continue</p>
     </section>
   )

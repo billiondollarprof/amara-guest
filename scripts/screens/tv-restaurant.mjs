@@ -217,8 +217,12 @@ await context.close()
 // ===== 6. A hotel's TV is not given the menu ==================================
 tv.kind = 'hotel'
 ;({ context, page } = await openTv())
-await page.getByRole('region', { name: 'This TV is ready' }).waitFor()
-check(true, "a hotel's TV keeps its own screen")
+await region(page, 'Welcome').waitFor()
+check(
+  (await page.locator('main').innerText()).toLowerCase().includes('main hall') &&
+    !(await page.locator('main').innerText()).toLowerCase().includes('menu'),
+  "a hotel's TV plays its own loop, with no menu",
+)
 await context.close()
 
 // ===== 7. Where the QR code leads, on a phone ================================

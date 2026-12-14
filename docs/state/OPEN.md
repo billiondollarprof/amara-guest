@@ -105,8 +105,9 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     the restaurant's admin, every 1 hour by default. Status: database,
     Worker, staff screens and the restaurant TV built (R.1 to R.4, on
     testing). The TV's QR code opens /o/, which says Private Opinions opens
-    soon, until BUILD 4.1. Next: the hotel TV in his design (3.1 restyle
-    and 3.2 picture show).
+    soon, until BUILD 4.1. The hotel TV now follows his design too
+    (welcome restyled, details at the foot, idle loop). Next: each venue's
+    own picture upload (3.2), then the Private Opinions card (3.4).
 
 26. **2026-12-14. Home shows analytics, not the Gold List.** "The home
     screen shouldn't have too much ... gold list already has a button of

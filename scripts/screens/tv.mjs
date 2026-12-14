@@ -41,6 +41,7 @@ const VENUE = {
   checkout_time: '12:00:00',
   thank_you_minutes: 60,
   currency: 'NGN',
+  dial_numbers: [],
 }
 const staff = { role: 'owner', tv: null, pairCalls: 0 }
 

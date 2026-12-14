@@ -4,7 +4,8 @@
  * staff to type on the room. After: the room it belongs to, and when a
  * guest checks in, their welcome, once (Welcome.tsx). A restaurant's
  * screen shows its menu and the hourly thank-you (RestaurantShow.tsx).
- * The picture show replaces a hotel's "ready" screen in BUILD 3.2.
+ * A hotel's screen, between welcomes, plays its loop (HotelShow.tsx); its
+ * own pictures come in BUILD 3.2.
  *
  * Why: tv.amaraguest.com is opened once on each TV and left there; it must
  * look after itself, with nobody to press anything.
@@ -16,6 +17,7 @@
 
 import { useEffect, useState } from 'react'
 import { ask, askShow, markSeen, nextAskIn, seenHere, type Show, type TvState } from './link'
+import { HotelShow } from './HotelShow'
 import { RestaurantShow } from './RestaurantShow'
 import { Welcome } from './Welcome'
 import styles from './tv.module.css'
@@ -74,6 +76,7 @@ export default function TvPage() {
         key={due.stayId}
         welcome={due}
         venue={state.venue}
+        details={show?.details}
         onDone={() => {
           setClosed(due.stayId)
           void markSeen(due.stayId)
@@ -83,6 +86,14 @@ export default function TvPage() {
 
   if (state.kind === 'paired' && show?.kind === 'restaurant')
     return <RestaurantShow venue={state.venue} show={show} />
+  if (state.kind === 'paired' && show?.kind === 'hotel')
+    return (
+      <HotelShow
+        venue={state.venue}
+        room={state.roomName ?? `Room ${state.room}`}
+        details={show.details}
+      />
+    )
 
   // ===== 4. The screen =======================================================
   return (

@@ -202,7 +202,14 @@ hour by default (a setting), the thank-you with the QR code.
       `worker/src/tv.test.ts`, `scripts/screens/tv-welcome.mjs`). Ticked once
       a real check in welcomes a guest on a real TV on testing. Until 3.3,
       a TV that is on notices a check in within a minute.
-- [ ] 3.2 The picture show, and picture upload with clean up.
+- [ ] 3.2 The picture show, and picture upload with clean up. Part built
+      (2026-12-14): an idle hotel TV plays Anthony's loop (the name in a
+      gold ring, Amara's own pictures with titles that claim nothing about
+      the hotel, a Good to know page), and the welcome takes his layout
+      with Wi-Fi, room phone numbers (venues.dial_numbers, set in
+      Details), breakfast and checkout small at the foot
+      (`supabase/tests/009_tv_details.sql`, `scripts/screens/tv-welcome.mjs`).
+      Still to do: each hotel's own picture upload, and clean up.
 - [ ] 3.3 The live line (Durable Object), wake and idle behaviour.
 - [ ] 3.4 The Private Opinions card after 24 hours.
 

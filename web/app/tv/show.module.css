@@ -290,3 +290,20 @@
     animation: none;
   }
 }
+
+/* 7. A hotel room's TV: which room, quietly, top right. */
+.room {
+  position: absolute;
+  top: 5vh;
+  right: 5vw;
+  margin: 0;
+  font-size: max(11px, 0.85vw);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(246, 241, 231, 0.5);
+}
+
+/* A page that needs the full width (Good to know, in four columns). */
+.wide {
+  width: 88vw;
+}
