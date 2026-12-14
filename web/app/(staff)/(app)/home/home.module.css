@@ -251,8 +251,16 @@
   padding: 8px 0;
   border-top: 1px solid var(--line);
 }
-.rows .row:first-child {
+.rows .row:first-child,
+.rows li:first-child .row {
   border-top: 0;
+}
+.rowLink {
+  color: var(--ink);
+  text-decoration: none;
+}
+.rowLink:hover .rowName {
+  text-decoration: underline;
 }
 .step {
   color: var(--ink);

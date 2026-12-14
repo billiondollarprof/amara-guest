@@ -34,6 +34,8 @@ const SCREENS = [
   { path: '/check-ins/', ready: 'rooms in use', press: '101', as: 'check out window' },
   { path: '/rooms/', ready: 'Add rooms' },
   { path: '/rooms/', ready: 'Add rooms', press: '101', as: 'room window' },
+  { path: '/in-house/', ready: 'Find a guest' },
+  { path: '/in-house/', ready: 'Find a guest', press: '103', as: 'guest window' },
   { path: '/gold-list/', ready: '2 guests' },
   { path: '/details/', ready: 'What guests are told' },
   // A restaurant's own screens, as The Saffron Table.

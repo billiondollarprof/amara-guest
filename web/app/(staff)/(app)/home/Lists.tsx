@@ -9,6 +9,8 @@
  *
  * Never: show phone numbers on Home; it is the screen most often seen over
  * a shoulder.
+ *
+ * Each guest opens their stay on In house (Anthony, 2026-12-14).
  */
 import Link from 'next/link'
 import { compareRooms, visitWords } from '@amara/shared'
@@ -38,8 +40,8 @@ export function Lists({ today }: { today: Today }) {
           <h2 id="in-house" className={styles.cardTitle}>
             In house now
           </h2>
-          <Link href="/check-ins/" className={styles.more}>
-            Check-Ins <Icon name="arrow" size={16} />
+          <Link href="/in-house/" className={styles.more}>
+            See all <Icon name="arrow" size={16} />
           </Link>
         </div>
         {inHouse.length === 0 ? (
@@ -47,21 +49,26 @@ export function Lists({ today }: { today: Today }) {
         ) : (
           <ul className={styles.rows}>
             {inHouse.slice(0, SHOW).map((s) => (
-              <li key={s.id} className={styles.row}>
-                <span className={styles.roomPill}>{number.get(s.room_id) ?? '?'}</span>
-                <span className={styles.rowMain}>
-                  <span className={styles.rowName}>{s.guest.name}</span>
-                  <span className={styles.rowMeta}>{since(s.checked_in_at)}</span>
-                </span>
-                <span className={s.guest.gold_since ? styles.badgeGold : styles.badge}>
-                  {s.guest.gold_since ? 'Gold List' : visitWords(s.visit_number)}
-                </span>
+              <li key={s.id}>
+                <Link
+                  href={`/in-house/?stay=${s.id}`}
+                  className={`${styles.row} ${styles.rowLink}`}
+                >
+                  <span className={styles.roomPill}>{number.get(s.room_id) ?? '?'}</span>
+                  <span className={styles.rowMain}>
+                    <span className={styles.rowName}>{s.guest.name}</span>
+                    <span className={styles.rowMeta}>{since(s.checked_in_at)}</span>
+                  </span>
+                  <span className={s.guest.gold_since ? styles.badgeGold : styles.badge}>
+                    {s.guest.gold_since ? 'Gold List' : visitWords(s.visit_number)}
+                  </span>
+                </Link>
               </li>
             ))}
           </ul>
         )}
         {inHouse.length > SHOW && (
-          <p className={styles.rowMeta}>and {inHouse.length - SHOW} more on Check-Ins</p>
+          <p className={styles.rowMeta}>and {inHouse.length - SHOW} more under See all</p>
         )}
       </section>
 

@@ -19,6 +19,10 @@ export type OpenStay = {
   room_id: string
   visit_number: number
   checked_in_at: string
+  // The day they are due out (YYYY-MM-DD), once somebody sets it.
+  expected_checkout: string | null
+  // The room type's price a night when they checked in, in kobo.
+  night_price_minor: number | null
   guest: { name: string; phone: string | null; gold_since: string | null }
 }
 
@@ -54,7 +58,9 @@ function problem(error: { message?: string; code?: string }): string {
 export async function openStays(db: SupabaseClient, venueId: string): Promise<Answer<OpenStay[]>> {
   const { data, error } = await db
     .from('stays')
-    .select('id, room_id, visit_number, checked_in_at, guest:guests(name, phone, gold_since)')
+    .select(
+      'id, room_id, visit_number, checked_in_at, expected_checkout, night_price_minor, guest:guests(name, phone, gold_since)',
+    )
     .eq('venue_id', venueId)
     .is('checked_out_at', null)
   if (error) return { data: null, problem: problem(error) }

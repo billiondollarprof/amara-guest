@@ -33,12 +33,23 @@ export const rooms = [101, 102, 103, 104, 105, 106, 201, 202].map((n, i) => ({
   archived_at: null,
 }))
 export const ago = (h) => new Date(Date.now() - h * 3_600_000).toISOString()
+// One room type, so In house has a bill to show.
+export const SUITE = {
+  id: 'type-suite',
+  name: 'Suite',
+  price_minor: 12000000,
+  sort_order: 0,
+  archived_at: null,
+}
+
 export const stays = [
   {
     id: id(1),
     room_id: rooms[2].id,
     visit_number: 1,
     checked_in_at: ago(2),
+    expected_checkout: null,
+    night_price_minor: 12000000,
     guest: { name: 'Ada Test', phone: '+2348030000001', gold_since: null },
   },
   {
@@ -46,6 +57,8 @@ export const stays = [
     room_id: rooms[0].id,
     visit_number: 4,
     checked_in_at: ago(30),
+    expected_checkout: null,
+    night_price_minor: null,
     guest: { name: 'Bola Test', phone: '+2348030000002', gold_since: ago(900) },
   },
   {
@@ -53,6 +66,8 @@ export const stays = [
     room_id: rooms[6].id,
     visit_number: 2,
     checked_in_at: ago(0.2),
+    expected_checkout: null,
+    night_price_minor: 12000000,
     guest: { name: 'Chidi Test', phone: null, gold_since: null },
   },
 ]
@@ -96,6 +111,8 @@ export function newHotel() {
     if (path === '/rest/v1/stays') return json(route, db.stays)
     if (path === '/rest/v1/guests') return json(route, db.gold)
     if (path === '/rest/v1/rpc/room_tvs') return json(route, db.tvs)
+    if (path === '/rest/v1/room_types') return json(route, [SUITE])
+    if (path === '/rest/v1/payments') return json(route, db.payments ?? [])
     return json(route, { message: `not stood in: ${req.method()} ${path}` }, 404)
   }
   return db

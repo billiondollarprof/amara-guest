@@ -164,8 +164,12 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     from a booking or from a check in sent by the hotel's system (API).
     Status 2026-12-14: room types and prices built and on testing
     (migration 20261214130000_room_types; Rooms screen: Room types and
-    prices, and each room's type in its window). Still to do: guests in
-    house, the stay, payments and the amount collected.
+    prices, and each room's type in its window). Guests in house built
+    and on testing the same day (migration 20261214150000_payments; the
+    In house screen): search, the stay, change the checkout, take
+    payments for the room or an extra, paid, still to pay and collected.
+    Not yet used by hand on the testing site. Later: the hotel's POS and
+    the booking site; removing a payment goes with the Removed list.
 32. **2026-12-14. Some movement, not too much.** "I would even love us to
     have some places where you have animation ... maybe at the top where
     you have those images ... over design is not good too." A slow moving

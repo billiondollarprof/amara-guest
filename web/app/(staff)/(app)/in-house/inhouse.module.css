@@ -1,0 +1,177 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/* inhouse.module.css: the In house screen and a guest's window. */
+
+/* 1. Three figures across the top: guests in, collected, still to pay. */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.figure {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--emerald);
+  font-variant-numeric: lining-nums tabular-nums;
+  overflow-wrap: anywhere;
+}
+.figureLabel {
+  font-size: 13px;
+  color: #5a5f63;
+}
+.due {
+  color: #8a5a00;
+}
+
+/* 2. One guest a row: room, name and due out, then the money. */
+.list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.guest {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 4px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.list li:first-child .guest {
+  border-top: 0;
+}
+.guest:hover {
+  background: rgba(15, 59, 46, 0.03);
+}
+.room {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  height: 40px;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: rgba(15, 59, 46, 0.07);
+  color: var(--emerald);
+  font-weight: 700;
+  font-variant-numeric: lining-nums;
+}
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.meta {
+  font-size: 13px;
+  color: #5a5f63;
+}
+.owes,
+.paid,
+.noPrice {
+  flex: none;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+.owes {
+  color: #8a5a00;
+}
+.paid {
+  color: var(--emerald);
+}
+.noPrice {
+  font-weight: 500;
+  color: #5a5f63;
+}
+
+/* 3. The guest's facts, two across. */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  margin: 0 0 4px;
+}
+.facts dt,
+.bill dt {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: #5a5f63;
+}
+.facts dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.facts a {
+  color: var(--emerald);
+}
+
+/* 4. The bill: words on the left, money on the right. */
+.bill {
+  margin: 8px 0 0;
+}
+.bill div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 6px 0;
+}
+.bill dt {
+  font-size: 14px;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.bill dd {
+  margin: 0;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+.total {
+  border-top: 1px solid var(--line);
+  font-weight: 700;
+}
+.total dt {
+  font-weight: 700;
+}
+
+/* 5. Each payment: when, how, what for, and the amount. */
+.payments {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  font-size: 13px;
+  color: #5a5f63;
+}
+.payments li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px dashed var(--line);
+}
+.amount {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+.total .owes,
+.total .paid {
+  font-size: 16px;
+}
