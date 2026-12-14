@@ -146,7 +146,15 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     the room's. Not yet used by hand on the testing site.
 29. **2026-12-14. A removed list for everything removed.** "Any data
     removed should go to remove list, of which they can go and recover
-    it." Status: waiting for his yes on the plan.
+    it." Status 2026-12-14: built and on testing (migration
+    20261214170000_remove_payments; the Removed screen, opened from
+    Details). Removed rooms, screens, room types, dishes and payments are
+    listed with when, and Put back returns each; a room whose number is in
+    use again is refused in plain words. Admin access only; front desk sees
+    who can. An admin can now remove a payment from a guest's window (it
+    asks first). Not yet: the room phone numbers in Details (removed lines
+    are dropped, not kept), and guests on the Gold List. Not yet used by
+    hand on the testing site.
 30. **2026-12-14. Premium layouts and speed.** Buttons sit well on desktop,
     phone and tablet; take time to look. Load what staff need up front, as
     Rhema keeps the last 7 days' files open: for a hotel, everyone checked
@@ -169,7 +177,7 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     In house screen): search, the stay, change the checkout, take
     payments for the room or an extra, paid, still to pay and collected.
     Not yet used by hand on the testing site. Later: the hotel's POS and
-    the booking site; removing a payment goes with the Removed list.
+    the booking site. Removing a payment is built (request 29).
 32. **2026-12-14. Some movement, not too much.** "I would even love us to
     have some places where you have animation ... maybe at the top where
     you have those images ... over design is not good too." A slow moving

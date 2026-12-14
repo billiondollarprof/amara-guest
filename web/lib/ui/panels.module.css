@@ -311,3 +311,18 @@
   font-size: 15px;
   color: var(--emerald);
 }
+
+/* 11. A way to another screen, drawn as a quiet outlined button. */
+.goTo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0 18px;
+  border: 1px solid var(--emerald);
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--emerald);
+  text-decoration: none;
+}

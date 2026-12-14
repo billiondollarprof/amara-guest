@@ -96,3 +96,70 @@ export async function setCheckout(
   if (error) return { data: null, problem: problem(error) }
   return { data: true, problem: null }
 }
+
+// ===== 4. Removing a payment, and the Removed list ===========================
+// Admin access only (the database checks it). The payment is kept, marked
+// removed, and can be put back from the Removed list.
+export async function removePayment(db: SupabaseClient, paymentId: string): Promise<Answer<true>> {
+  const { error } = await db.rpc('remove_payment', { p_payment_id: paymentId })
+  if (error)
+    return {
+      data: null,
+      problem:
+        error.code === '42501'
+          ? 'Only the owner, a manager or a supervisor can remove a payment.'
+          : problem(error),
+    }
+  return { data: true, problem: null }
+}
+
+export async function restorePayment(db: SupabaseClient, paymentId: string): Promise<Answer<true>> {
+  const { error } = await db.rpc('restore_payment', { p_payment_id: paymentId })
+  if (error)
+    return {
+      data: null,
+      problem:
+        error.code === '42501'
+          ? 'Only the owner, a manager or a supervisor can put a payment back.'
+          : problem(error),
+    }
+  return { data: true, problem: null }
+}
+
+export type RemovedPayment = Payment & {
+  archived_at: string
+  guestName: string
+  roomId: string | null
+}
+
+// Every removed payment at the venue, newest first, with whose stay it was.
+export async function removedPayments(
+  db: SupabaseClient,
+  venueId: string,
+): Promise<Answer<RemovedPayment[]>> {
+  const { data, error } = await db
+    .from('payments')
+    .select(`${FIELDS}, archived_at`)
+    .eq('venue_id', venueId)
+    .not('archived_at', 'is', null)
+    .order('archived_at', { ascending: false })
+  if (error) return { data: null, problem: problem(error) }
+  const rows = (data ?? []) as (Payment & { archived_at: string })[]
+  const ids = [...new Set(rows.map((p) => p.stay_id))]
+  if (ids.length === 0) return { data: [], problem: null }
+  const stays = await db.from('stays').select('id, room_id, guest:guests(name)').in('id', ids)
+  if (stays.error) return { data: null, problem: problem(stays.error) }
+  const byId = new Map(
+    (
+      (stays.data ?? []) as unknown as { id: string; room_id: string; guest: { name: string } }[]
+    ).map((s) => [s.id, s]),
+  )
+  return {
+    data: rows.map((p) => ({
+      ...p,
+      guestName: byId.get(p.stay_id)?.guest.name ?? 'A guest',
+      roomId: byId.get(p.stay_id)?.room_id ?? null,
+    })),
+    problem: null,
+  }
+}

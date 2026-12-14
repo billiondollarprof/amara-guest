@@ -7,6 +7,9 @@
  * Why: Anthony, 2026-12-14 (request 31), as Rhema shows a patient's bill:
  * what it costs, what was paid, what is left, and who took each payment.
  *
+ * Admin access may also take a wrong payment off the bill, after asking; it
+ * goes to the Removed list and can be put back (request 29).
+ *
  * Never: take a payment twice for one tap (the database refuses a repeat
  * within 3 minutes too); change a stay of a guest who has left.
  */
@@ -15,7 +18,7 @@
 import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { dayIn, formatPrice, nightWords } from '@amara/shared'
-import { METHODS, setCheckout } from '@/lib/stays/payments'
+import { METHODS, removePayment, setCheckout, type Payment } from '@/lib/stays/payments'
 import type { Venue } from '@/lib/venues/data'
 import { PaymentForm } from './PaymentForm'
 import { dayWords, type GuestInHouse } from './useInHouse'
@@ -26,6 +29,8 @@ type Props = {
   db: SupabaseClient
   venue: Venue
   guest: GuestInHouse
+  // Admin access: may take a wrong payment off the bill.
+  canEdit: boolean
   onChanged: () => void
   onClose: () => void
 }
@@ -37,7 +42,7 @@ function plusNights(day: string, nights: number): string {
   return d.toISOString().slice(0, 10)
 }
 
-export function GuestWindow({ db, venue, guest, onChanged, onClose }: Props) {
+export function GuestWindow({ db, venue, guest, canEdit, onChanged, onClose }: Props) {
   const { stay, bill, nights } = guest
   const money = (minor: number | null) => formatPrice(minor ?? 0, venue.currency) || '0'
   const came = dayIn(new Date(stay.checked_in_at), venue.timezone)
@@ -45,6 +50,20 @@ export function GuestWindow({ db, venue, guest, onChanged, onClose }: Props) {
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const [saved, setSaved] = useState<string | null>(null)
+  const [removing, setRemoving] = useState<Payment | null>(null)
+
+  async function remove(p: Payment) {
+    setBusy(true)
+    setProblem(null)
+    const answer = await removePayment(db, p.id)
+    setBusy(false)
+    setRemoving(null)
+    if (answer.problem !== null) return setProblem(answer.problem)
+    setSaved(
+      `${money(p.amount_minor)} taken off the bill. It is under Removed if you need it back.`,
+    )
+    onChanged()
+  }
 
   // Escape closes the window, as people expect.
   useEffect(() => {
@@ -208,7 +227,24 @@ export function GuestWindow({ db, venue, guest, onChanged, onClose }: Props) {
                   {methodWord.get(p.method)}
                   {p.purpose === 'extra' ? ` · ${p.note ?? 'Extra'}` : ''}
                 </span>
-                <span className={own.amount}>{money(p.amount_minor)}</span>
+                <span className={own.amount}>
+                  {money(p.amount_minor)}
+                  {canEdit && (
+                    <button
+                      type="button"
+                      className={own.remove}
+                      disabled={busy}
+                      aria-label={`Remove the payment of ${money(p.amount_minor)}`}
+                      onClick={() => {
+                        setSaved(null)
+                        setPaying(false)
+                        setRemoving(p)
+                      }}
+                    >
+                      Remove
+                    </button>
+                  )}
+                </span>
               </li>
             ))}
           </ul>
@@ -225,7 +261,33 @@ export function GuestWindow({ db, venue, guest, onChanged, onClose }: Props) {
           </p>
         )}
 
-        {paying ? (
+        {removing ? (
+          <div className={own.confirm} role="group" aria-label="Remove a payment">
+            <h3 className={styles.subTitle}>Take {money(removing.amount_minor)} off the bill?</h3>
+            <p className={styles.lead}>
+              It no longer counts as paid. It goes to Removed, where the owner, a manager or a
+              supervisor can put it back.
+            </p>
+            <div className={styles.windowActions}>
+              <button
+                type="button"
+                className={styles.link}
+                disabled={busy}
+                onClick={() => setRemoving(null)}
+              >
+                Keep it
+              </button>
+              <button
+                type="button"
+                className={styles.primary}
+                disabled={busy}
+                onClick={() => void remove(removing)}
+              >
+                {busy ? 'Removing…' : 'Remove payment'}
+              </button>
+            </div>
+          </div>
+        ) : paying ? (
           <PaymentForm
             db={db}
             stayId={stay.id}

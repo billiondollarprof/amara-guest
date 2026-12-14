@@ -21,7 +21,7 @@ import { dayWords, useInHouse, type GuestInHouse } from './useInHouse'
 import styles from '@/lib/ui/panels.module.css'
 import own from './inhouse.module.css'
 
-type Props = { db: SupabaseClient; venue: Venue }
+type Props = { db: SupabaseClient; venue: Venue; canEdit: boolean }
 
 // What a guest's row says about money.
 function owedWords(g: GuestInHouse, currency: string) {
@@ -30,7 +30,7 @@ function owedWords(g: GuestInHouse, currency: string) {
   return { text: `${formatPrice(g.bill.owedMinor, currency)} to pay`, look: own.owes }
 }
 
-export function InHousePanel({ db, venue }: Props) {
+export function InHousePanel({ db, venue, canEdit }: Props) {
   const { loading, problem, guests, reload } = useInHouse(db, venue)
   const [search, setSearch] = useState('')
   const [openId, setOpenId] = useState<string | null>(null)
@@ -129,6 +129,7 @@ export function InHousePanel({ db, venue }: Props) {
           db={db}
           venue={venue}
           guest={open}
+          canEdit={canEdit}
           onChanged={() => void reload()}
           onClose={() => {
             setOpenId(null)

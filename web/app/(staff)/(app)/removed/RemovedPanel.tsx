@@ -1,0 +1,214 @@
+// Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
+/*
+ * removed/RemovedPanel.tsx: what was removed at the venue, newest first in
+ * each group, each with Put back.
+ *
+ * Groups: payments and room types (hotel), dishes (restaurant), rooms or
+ * screens (both). Nothing here is ever deleted for good: removing only
+ * marks a row, so putting it back is the same row, whole.
+ *
+ * Why: request 29 (Anthony, 2026-12-14).
+ *
+ * Never: show the list to front desk (putting back is admin access, and the
+ * database refuses it); put a room back over a live room with its number
+ * (the database refuses it and the screen says so).
+ */
+'use client'
+
+import { useCallback, useEffect, useState } from 'react'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { formatPrice, placeWord } from '@amara/shared'
+import { listDishes, saveDish, type Dish } from '@/lib/menu/data'
+import { removedPayments, restorePayment, type RemovedPayment } from '@/lib/stays/payments'
+import { listRooms, saveRoom, type Room, type Venue } from '@/lib/venues/data'
+import { listRoomTypes, saveRoomType, type RoomType } from '@/lib/venues/roomTypes'
+import styles from '@/lib/ui/panels.module.css'
+import own from './removed.module.css'
+
+type Props = { db: SupabaseClient; venue: Venue; canEdit: boolean }
+
+type Line = {
+  key: string
+  what: string
+  detail: string
+  when: string
+  back: () => Promise<string | null>
+}
+
+const newestFirst = <T extends { archived_at: string | null }>(rows: T[]) =>
+  rows
+    .filter((r) => r.archived_at)
+    .sort((a, b) => (b.archived_at ?? '').localeCompare(a.archived_at ?? ''))
+
+export function RemovedPanel({ db, venue, canEdit }: Props) {
+  const hotel = venue.kind === 'hotel'
+  const [rooms, setRooms] = useState<Room[]>([])
+  const [types, setTypes] = useState<RoomType[]>([])
+  const [dishes, setDishes] = useState<Dish[]>([])
+  const [payments, setPayments] = useState<RemovedPayment[]>([])
+  const [loaded, setLoaded] = useState(false)
+  const [problem, setProblem] = useState<string | null>(null)
+  const [saved, setSaved] = useState<string | null>(null)
+  const [busy, setBusy] = useState<string | null>(null)
+
+  const load = useCallback(async () => {
+    const [r, t, d, p] = await Promise.all([
+      listRooms(db, venue.id),
+      hotel ? listRoomTypes(db, venue.id) : null,
+      hotel ? null : listDishes(db, venue.id),
+      hotel ? removedPayments(db, venue.id) : null,
+    ])
+    const first = [r, t, d, p].find((a) => a && a.problem !== null)
+    if (first?.problem) return setProblem(first.problem)
+    setRooms(r.data ?? [])
+    setTypes(t?.data ?? [])
+    setDishes(d?.data ?? [])
+    setPayments(p?.data ?? [])
+    setLoaded(true)
+  }, [db, venue.id, hotel])
+
+  useEffect(() => {
+    if (canEdit) void Promise.resolve().then(load)
+  }, [load, canEdit])
+
+  if (!canEdit)
+    return (
+      <p className={styles.quiet}>
+        The Removed list is for the owner, a manager or a supervisor. Ask one of them to put
+        anything back.
+      </p>
+    )
+  if (problem && !loaded)
+    return (
+      <p className={styles.problem} role="alert">
+        {problem}
+      </p>
+    )
+  if (!loaded) return <p className={styles.quiet}>Loading…</p>
+
+  // ===== The groups ==========================================================
+  const roomNumber = new Map(rooms.map((r) => [r.id, r.number]))
+  const when = (iso: string) =>
+    `Removed ${new Date(iso).toLocaleString('en-GB', {
+      timeZone: venue.timezone,
+      day: 'numeric',
+      month: 'short',
+      hour: 'numeric',
+      minute: '2-digit',
+    })}`
+  const answerOf = (a: { problem: string | null }) => a.problem
+  const groups: { title: string; lines: Line[] }[] = []
+  if (hotel)
+    groups.push({
+      title: 'Payments',
+      lines: payments.map((p) => ({
+        key: p.id,
+        what: `${formatPrice(p.amount_minor, venue.currency)} from ${p.guestName}`,
+        detail: [p.roomId && roomNumber.get(p.roomId), p.purpose === 'extra' ? p.note : 'Room']
+          .filter(Boolean)
+          .join(' · '),
+        when: when(p.archived_at),
+        back: async () => answerOf(await restorePayment(db, p.id)),
+      })),
+    })
+  groups.push({
+    title: hotel ? 'Rooms' : 'Screens',
+    lines: newestFirst(rooms).map((r) => ({
+      key: r.id,
+      what: r.number,
+      detail: r.name ?? (r.floor ? `${hotel ? 'Floor' : 'Area'} ${r.floor}` : ''),
+      when: when(r.archived_at!),
+      back: async () => answerOf(await saveRoom(db, r.id, { archived_at: null })),
+    })),
+  })
+  if (hotel)
+    groups.push({
+      title: 'Room types',
+      lines: newestFirst(types).map((t) => ({
+        key: t.id,
+        what: t.name,
+        detail:
+          t.price_minor === null
+            ? 'No price'
+            : `${formatPrice(t.price_minor, venue.currency)} a night`,
+        when: when(t.archived_at!),
+        back: async () => answerOf(await saveRoomType(db, t.id, { archived_at: null })),
+      })),
+    })
+  else
+    groups.push({
+      title: 'Dishes',
+      lines: newestFirst(dishes).map((d) => ({
+        key: d.id,
+        what: d.name,
+        detail: d.section,
+        when: when(d.archived_at!),
+        back: async () => answerOf(await saveDish(db, d.id, { archived_at: null })),
+      })),
+    })
+
+  async function putBack(line: Line) {
+    setBusy(line.key)
+    setProblem(null)
+    setSaved(null)
+    const wrong = await line.back()
+    setBusy(null)
+    if (wrong) return setProblem(`${line.what} could not go back. ${wrong}`)
+    setSaved(`${line.what} is back.`)
+    await load()
+  }
+
+  const total = groups.reduce((n, g) => n + g.lines.length, 0)
+  return (
+    <section className={styles.panel} aria-label="Removed">
+      <h2 className={styles.panelTitle}>Removed ({total})</h2>
+      {total === 0 && (
+        <p className={styles.quiet}>
+          Nothing removed. Anything taken off later shows here, ready to put back.
+        </p>
+      )}
+      {problem && (
+        <p className={styles.problem} role="alert">
+          {problem}
+        </p>
+      )}
+      {saved && (
+        <p className={styles.saved} role="status">
+          {saved}
+        </p>
+      )}
+      {groups
+        .filter((g) => g.lines.length > 0)
+        .map((g) => (
+          <div key={g.title}>
+            <p className={styles.floor}>{g.title}</p>
+            <ul className={own.lines}>
+              {g.lines.map((line) => (
+                <li key={line.key} className={own.line}>
+                  <span className={own.main}>
+                    <span className={own.what}>{line.what}</span>
+                    <span className={own.meta}>
+                      {[line.detail, line.when].filter(Boolean).join(' · ')}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    className={own.back}
+                    disabled={busy !== null}
+                    aria-label={`Put back ${line.what}`}
+                    onClick={() => void putBack(line)}
+                  >
+                    {busy === line.key ? 'Putting back…' : 'Put back'}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      <p className={own.note}>
+        Nothing is ever lost: a removed {placeWord(venue.kind, false)}, type, dish or payment is
+        kept, and the activity log says who removed it and when.
+      </p>
+    </section>
+  )
+}
