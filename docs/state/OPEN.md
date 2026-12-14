@@ -85,6 +85,42 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     drift walk). Waiting for Anthony to look at testing and say what to
     change.
 
+24. **2026-12-14. The TV is the hallmark, not the opinions.** "What we are
+    going to be focusing on selling is the screen display ... they will
+    already just see it as premium product. But we are going to make it
+    affordable." Pictures: rooms and classy restaurants with a TV showing
+    the display, high quality. Make them with Canva (connected to this
+    environment), or use good free pictures found online. Status: said
+    back, waiting for his yes.
+
+25. **2026-12-14. Restaurants as their own kind of venue (if included).**
+    Choosing "restaurant" at sign up gives a different app: no rooms. The
+    restaurant uploads its dishes and cuisines with prices and changes them;
+    the TV shows them in turn. One or many screens, each registered. When
+    idle, the TV thanks the room, once an hour, with no names: "We
+    appreciate your personal opinions. It helps us improve how we serve
+    you. If you have anything to let us know, any concerns, please scan the
+    QR code on the screen." A printed QR code is fine too. His words: "I
+    don't know if it's necessary for us to include restaurants." Status:
+    open decision.
+
+26. **2026-12-14. Home shows analytics, not the Gold List.** "The home
+    screen shouldn't have too much ... gold list already has a button of
+    its own. So there's no need putting it on the home screen." He wants
+    "actual real analytics", on Home or in a section of its own. Status:
+    said back, waiting for his yes.
+
+27. **2026-12-14. AI, switchable between vendors.** Start with Gemini's free
+    tier for a few clients, move to DeepSeek (cheaper) as we grow. Built
+    vendor agnostic, in the shape of StellaXafe's brain
+    (`Nwobosi/supabase/functions/_shared/brain.ts`: a level, a vendor per
+    venue, an adapter). Used where it helps, not everywhere: the Private
+    Opinions conversation starts in plain code, then hands to the assistant
+    so it feels human, with rules so it never says anything outside them.
+    Note to raise: Gemini's free tier lets Google use and have people read
+    what is sent, and its terms say not to send personal information.
+    Status: said back, waiting for his yes.
+
 ## Waiting on Anthony
 
 - **RESEND_API_KEY as a GitHub secret** (2026-12-13). Supabase's free plan
