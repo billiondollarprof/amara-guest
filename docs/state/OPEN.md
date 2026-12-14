@@ -130,11 +130,16 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     complete analytics in our own code; AI only on top. Status: decided,
     built with Phase 4.
 
-28. **2026-12-14. Times are samples; staff can type their own.** "Even
-    though you are putting samples there, the front desk can decide to
-    edit the time ... by themselves with their hand." Status: asked him
-    whether the front desk role itself may change Details (today only the
-    owner or a manager can).
+28. **2026-12-14. Meal times: the admin's are locked; otherwise the app
+    remembers.** Decided 2026-12-14: anybody with admin access (owner,
+    manager, and a new supervisor role) sets breakfast, lunch and dinner
+    times in Details; once set, they are the standard for everybody and
+    front desk cannot change them. Where the admin has not set one, the
+    front desk types it at check in, and the app remembers the last time
+    typed on that device (not a standard), so they need not type it every
+    time; it stays editable. Checkout and check in times are not learned.
+    Front desk may also change the times in Details when the admin has not
+    set them.
 29. **2026-12-14. A removed list for everything removed.** "Any data
     removed should go to remove list, of which they can go and recover
     it." Status: waiting for his yes on the plan.
@@ -148,7 +153,21 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     record payments and extra payments and see how much was collected, as
     in Rhema. Later: the hotel's POS (transfers appear by themselves) and
     the booking site (a paid booking shows on the room). Status: waiting
-    for his yes on the plan; POS and booking later.
+    for his yes on the plan; POS and booking later. Decided 2026-12-14:
+    yes. Every room has a price, one price per room type (Standard,
+    Executive, Suite as examples); set by admin access only (owner,
+    manager, supervisor), never front desk. Later, the price can be copied
+    from a booking or from a check in sent by the hotel's system (API).
+32. **2026-12-14. Some movement, not too much.** "I would even love us to
+    have some places where you have animation ... maybe at the top where
+    you have those images ... over design is not good too." A slow moving
+    picture in the photo headers, and on the landing page later. Status:
+    open.
+33. **2026-12-14. A sign in for checking the app.** myamarabusiness@gmail.com
+    added as a user on the testing site (confirmed, no password; sign in is
+    the email code). The session's network now allows the testing site and
+    its database, so the agent can sign in for real checks with a one-time
+    link from Supabase. Status: done.
 
 ## Waiting on Anthony
 
