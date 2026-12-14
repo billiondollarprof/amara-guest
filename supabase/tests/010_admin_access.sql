@@ -74,7 +74,7 @@ where id = current_setting('test.a')::uuid;
 reset role;
 do $$
 begin
-  if (select lunch_from from public.venues where id = current_setting('test.a')::uuid) <> '12:00'::time
+  if (select lunch_from from public.venues where id = current_setting('test.a')::uuid) is distinct from '12:00'::time
      or (select dinner_from from public.venues where id = current_setting('test.a')::uuid) is not null then
     raise exception 'FAIL 3: front desk changed the venue times';
   end if;
@@ -111,11 +111,11 @@ reset role;
 do $$
 begin
   if (select meal_times #>> '{dinner,to}' from public.stays s join public.rooms r on r.id = s.room_id
-      where r.number = '101') <> '22:30' then
+      where r.number = '101') is distinct from '22:30' then
     raise exception 'FAIL 4: the typed times were not kept';
   end if;
   if (select meal_times from public.stays s join public.rooms r on r.id = s.room_id
-      where r.number = '102') <> '{}'::jsonb then
+      where r.number = '102') is distinct from '{}'::jsonb then
     raise exception 'FAIL 4: a check in without times got times';
   end if;
 end $$;
@@ -138,17 +138,17 @@ do $$
 declare d jsonb; d2 jsonb;
 begin
   d := public.tv_show(repeat('1', 64))->'details';
-  if d->>'lunchFrom' <> '12:00' or d->>'lunchTo' <> '15:00' then
+  if d->>'lunchFrom' is distinct from '12:00' or d->>'lunchTo' is distinct from '15:00' then
     raise exception 'FAIL 5: the admin''s lunch did not win: %', d;
   end if;
-  if d->>'breakfastFrom' <> '07:00' or d->>'dinnerTo' <> '22:30' then
+  if d->>'breakfastFrom' is distinct from '07:00' or d->>'dinnerTo' is distinct from '22:30' then
     raise exception 'FAIL 5: the room''s own times did not show: %', d;
   end if;
   d2 := public.tv_show(repeat('2', 64))->'details';
   if d2->>'dinnerTo' is not null or d2->>'breakfastFrom' is not null then
     raise exception 'FAIL 5: room 102''s TV saw room 101''s times: %', d2;
   end if;
-  if d2->>'lunchFrom' <> '12:00' then
+  if d2->>'lunchFrom' is distinct from '12:00' then
     raise exception 'FAIL 5: room 102 did not get the admin''s lunch';
   end if;
 end $$;
@@ -164,9 +164,9 @@ do $$
 declare d jsonb;
 begin
   d := public.tv_show(repeat('1', 64))->'details';
-  if d->>'breakfastFrom' <> '06:00' or d->>'breakfastTo' <> '09:00'
-     or d->>'lunchFrom' <> '12:00' or d->>'lunchTo' <> '15:00'
-     or d->>'dinnerFrom' <> '18:00' or d->>'dinnerTo' <> '21:00' then
+  if d->>'breakfastFrom' is distinct from '06:00' or d->>'breakfastTo' is distinct from '09:00'
+     or d->>'lunchFrom' is distinct from '12:00' or d->>'lunchTo' is distinct from '15:00'
+     or d->>'dinnerFrom' is distinct from '18:00' or d->>'dinnerTo' is distinct from '21:00' then
     raise exception 'FAIL 5: the admin''s times did not win: %', d;
   end if;
 end $$;
