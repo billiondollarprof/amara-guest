@@ -1,0 +1,54 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/* rooms.module.css: the room types list on the Rooms screen. One row each:
+   the name, how many rooms, and the price a night at the right edge. */
+
+/* 1. The list. */
+.types {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+/* 2. One row: a button for admin access, plain for front desk. */
+.type {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'name price'
+    'rooms price';
+  align-items: center;
+  column-gap: 16px;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+}
+button.type {
+  cursor: pointer;
+}
+button.type:hover {
+  background: rgba(15, 59, 46, 0.03);
+}
+.typeName {
+  grid-area: name;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.typeRooms {
+  grid-area: rooms;
+  font-size: 13px;
+  color: #5a5f63;
+}
+.typePrice {
+  grid-area: price;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--emerald);
+  font-weight: 600;
+  text-align: right;
+}

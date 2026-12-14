@@ -1,7 +1,7 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
  * rooms/page.tsx: the Rooms screen (Screens at a restaurant). Add rooms,
- * change them, pair each one's TV.
+ * set room types and their prices, change rooms, pair each one's TV.
  *
  * Never: load data here; RoomsPanel does, for the venue on screen.
  */
@@ -27,7 +27,14 @@ export default function RoomsPage() {
             : 'Every room and its TV, floor by floor.'
         }
       />
-      <RoomsPanel key={venue.id} db={db} venueId={venue.id} kind={venue.kind} canEdit={canEdit} />
+      <RoomsPanel
+        key={venue.id}
+        db={db}
+        venueId={venue.id}
+        kind={venue.kind}
+        currency={venue.currency}
+        canEdit={canEdit}
+      />
     </>
   )
 }

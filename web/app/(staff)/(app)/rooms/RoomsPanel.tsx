@@ -1,7 +1,8 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
  * RoomsPanel.tsx: the venue's rooms, by floor, in corridor order. Tap one
- * to change it. Owners and managers also see Add rooms.
+ * to change it. Admin access also sees Add rooms; a hotel also sees its
+ * room types and their prices.
  *
  * Why: Rooms is where a TV is paired later (BUILD 2.4), so every room the
  * hotel has must be here, named the way the hotel names it.
@@ -14,20 +15,30 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { compareRooms, placeWord } from '@amara/shared'
 import { listRooms, type Room, type VenueKind } from '@/lib/venues/data'
+import { listRoomTypes, type RoomType } from '@/lib/venues/roomTypes'
 import { roomTvs, type RoomTv } from '@/lib/venues/tvs'
 import { AddRooms } from './AddRooms'
+import { RoomTypes } from './RoomTypes'
 import { RoomWindow } from './RoomWindow'
 import styles from '@/lib/ui/panels.module.css'
 
-type Props = { db: SupabaseClient; venueId: string; kind: VenueKind; canEdit: boolean }
+type Props = {
+  db: SupabaseClient
+  venueId: string
+  kind: VenueKind
+  currency: string
+  canEdit: boolean
+}
 
-export function RoomsPanel({ db, venueId, kind, canEdit }: Props) {
+export function RoomsPanel({ db, venueId, kind, currency, canEdit }: Props) {
   const word = placeWord(kind)
   const [rooms, setRooms] = useState<Room[] | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   const [open, setOpen] = useState<Room | null>(null)
   const [showArchived, setShowArchived] = useState(false)
   const [tvs, setTvs] = useState<Map<string, RoomTv>>(new Map())
+  const [types, setTypes] = useState<RoomType[]>([])
+  const hotel = kind === 'hotel'
 
   // ===== 1. Load =============================================================
   const loadTvs = useCallback(async () => {
@@ -36,11 +47,15 @@ export function RoomsPanel({ db, venueId, kind, canEdit }: Props) {
   }, [db, venueId])
 
   const load = useCallback(async () => {
-    const answer = await listRooms(db, venueId)
+    const [answer, typed] = await Promise.all([
+      listRooms(db, venueId),
+      hotel ? listRoomTypes(db, venueId) : Promise.resolve(null),
+    ])
     if (answer.problem !== null) setProblem(answer.problem)
     else setRooms(answer.data)
+    if (typed && typed.problem === null) setTypes(typed.data)
     await loadTvs()
-  }, [db, venueId, loadTvs])
+  }, [db, venueId, hotel, loadTvs])
 
   useEffect(() => {
     void Promise.resolve().then(load)
@@ -66,7 +81,21 @@ export function RoomsPanel({ db, venueId, kind, canEdit }: Props) {
       )
   }, [live, archived, showArchived])
 
+  const typeName = useMemo(() => new Map(types.map((t) => [t.id, t.name])), [types])
+  const inUse = useMemo(() => {
+    const count = new Map<string, number>()
+    for (const r of live)
+      if (r.room_type_id) count.set(r.room_type_id, (count.get(r.room_type_id) ?? 0) + 1)
+    return count
+  }, [live])
+
   // ===== 3. Keep the list in step with saves ================================
+  const typeChanged = (type: RoomType) =>
+    setTypes((now) =>
+      now.some((t) => t.id === type.id)
+        ? now.map((t) => (t.id === type.id ? type : t))
+        : [...now, type],
+    )
   const added = (more: Room[]) => setRooms((now) => [...(now ?? []), ...more])
   const saved = (room: Room) => {
     setRooms((now) => (now ?? []).map((r) => (r.id === room.id ? room : r)))
@@ -86,6 +115,17 @@ export function RoomsPanel({ db, venueId, kind, canEdit }: Props) {
     <>
       {canEdit && (
         <AddRooms db={db} venueId={venueId} kind={kind} floors={floors} onAdded={added} />
+      )}
+      {hotel && (
+        <RoomTypes
+          db={db}
+          venueId={venueId}
+          currency={currency}
+          canEdit={canEdit}
+          types={types}
+          inUse={inUse}
+          onChanged={typeChanged}
+        />
       )}
       <section className={styles.panel} aria-label={`Your ${word}`}>
         <h2 className={styles.panelTitle}>
@@ -120,6 +160,9 @@ export function RoomsPanel({ db, venueId, kind, canEdit }: Props) {
                 >
                   <span className={styles.roomNumber}>{room.number}</span>
                   {room.name && <span className={styles.roomName}>{room.name}</span>}
+                  {room.room_type_id && typeName.has(room.room_type_id) && (
+                    <span className={styles.roomName}>{typeName.get(room.room_type_id)}</span>
+                  )}
                   {tvs.has(room.id) && <span className={styles.roomName}>TV paired</span>}
                 </button>
               ))}
@@ -145,6 +188,7 @@ export function RoomsPanel({ db, venueId, kind, canEdit }: Props) {
           onTvChanged={() => void loadTvs()}
           word={placeWord(kind, false)}
           kind={kind}
+          types={types}
           canEdit={canEdit}
           onSaved={saved}
           onClose={() => setOpen(null)}

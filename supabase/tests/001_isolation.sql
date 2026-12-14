@@ -33,6 +33,7 @@ insert into public.stays (venue_id, guest_id, room_id, visit_number)
 select g.venue_id, g.id, r.id, 1 from public.guests g join public.rooms r on r.venue_id = g.venue_id
 where g.venue_id = current_setting('test.venue_b')::uuid;
 insert into public.dishes (venue_id, section, name, price_minor) values (current_setting('test.venue_b')::uuid, 'Mains', 'Dish B', 500000);
+insert into public.room_types (venue_id, name, price_minor) values (current_setting('test.venue_b')::uuid, 'Suite B', 9000000);
 
 -- ===== The check, on every table =============================================
 do $$

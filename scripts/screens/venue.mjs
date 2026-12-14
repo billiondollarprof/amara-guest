@@ -12,12 +12,13 @@
  * address, then: node scripts/screens/venue.mjs [folder for screenshots]
  */
 import { SUPA, USER, check, chromium, finish, json, serve, shotsFolder, signedIn } from './lib.mjs'
+import { roomTypeChecks } from './venue-types.mjs'
 
 const SHOTS = shotsFolder()
 const site = serve()
 
 // ===== 1. A stand-in database ================================================
-const db = { venues: [], members: [], rooms: [], role: 'owner' }
+const db = { venues: [], members: [], rooms: [], types: [], role: 'owner' }
 let nextId = 1
 const id = () => `00000000-0000-0000-0000-${String(nextId++).padStart(12, '0')}`
 const eq = (url, key) => url.searchParams.get(key)?.replace(/^eq\./, '')
@@ -62,6 +63,23 @@ async function supabase(route) {
     Object.assign(venue, body)
     return json(route, single ? venue : [venue])
   }
+  if (path === '/rest/v1/room_types' && req.method() === 'GET')
+    return json(
+      route,
+      db.types.filter((t) => t.venue_id === eq(url, 'venue_id')),
+    )
+  if (path === '/rest/v1/room_types' && req.method() === 'POST') {
+    if (db.role === 'front_desk')
+      return json(route, { code: '42501', message: 'row-level security' }, 403)
+    const made = { id: id(), archived_at: null, ...body }
+    db.types.push(made)
+    return json(route, single ? made : [made], 201)
+  }
+  if (path === '/rest/v1/room_types' && req.method() === 'PATCH') {
+    const type = db.types.find((t) => t.id === eq(url, 'id'))
+    Object.assign(type, body)
+    return json(route, single ? type : [type])
+  }
   if (path === '/rest/v1/stays' && req.method() === 'GET') return json(route, [])
   if (path === '/rest/v1/rpc/room_tvs') return json(route, [])
   if (path === '/rest/v1/rooms' && req.method() === 'GET')
@@ -77,7 +95,13 @@ async function supabase(route) {
       db.rooms.some((r) => !r.archived_at && r.number.toLowerCase() === n.toLowerCase())
     if (rows.some((r) => taken(r.number)))
       return json(route, { code: '23505', message: 'duplicate key' }, 409)
-    const made = rows.map((r) => ({ id: id(), name: null, archived_at: null, ...r }))
+    const made = rows.map((r) => ({
+      id: id(),
+      name: null,
+      room_type_id: null,
+      archived_at: null,
+      ...r,
+    }))
     db.rooms.push(...made)
     return json(route, made, 201)
   }
@@ -165,13 +189,13 @@ check(
     'true',
   'the floor just used stays picked for the next room',
 )
-await page.getByRole('button', { name: 'Add room' }).click()
+await page.getByRole('button', { name: 'Add room', exact: true }).click()
 await page.getByText('Garden Suite added.').waitFor()
 check(db.rooms.at(-1)?.floor === '1', 'the picked floor is saved with the room')
 
 // A duplicate is refused in plain words.
 await page.getByLabel('Room number or name').fill('garden suite')
-await page.getByRole('button', { name: 'Add room' }).click()
+await page.getByRole('button', { name: 'Add room', exact: true }).click()
 check(
   await page
     .locator('main [role=alert]')
@@ -223,6 +247,8 @@ await page.getByRole('button', { name: 'Bring it back' }).click()
 await page.getByRole('dialog').waitFor({ state: 'detached' })
 check(!db.rooms.find((r) => r.number === '105').archived_at, 'Bring it back restores it')
 await page.keyboard.press('Escape')
+
+await roomTypeChecks({ page, db, check, shot })
 
 // Details.
 await page.getByRole('link', { name: 'Details', exact: true }).click()
@@ -322,6 +348,12 @@ check(
   'front desk cannot archive',
 )
 await page.getByRole('button', { name: 'Close' }).click()
+const fdTypes = page.getByRole('region', { name: 'Room types and prices' })
+check(
+  (await fdTypes.innerText()).includes('₦120,000 a night') &&
+    (await fdTypes.getByRole('button').count()) === 0,
+  'front desk sees the prices and cannot change them',
+)
 await page.getByRole('link', { name: 'Details', exact: true }).click()
 await page.getByRole('heading', { level: 1, name: 'Details' }).waitFor()
 check(

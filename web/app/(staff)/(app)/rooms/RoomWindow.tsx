@@ -1,7 +1,8 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
  * RoomWindow.tsx: the floating window for one room: rename it, change its
- * floor, archive it (or bring it back), and pair its TV.
+ * floor and (at a hotel) its room type, archive it (or bring it back), and
+ * pair its TV.
  *
  * Why: Rhema's rule (2026-12-02): anything that asks "are you sure" is a
  * window in the middle that blocks the page, says what will happen, then
@@ -15,6 +16,7 @@ import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { cleanRoomNumber } from '@amara/shared'
 import { saveRoom, type Room, type VenueKind } from '@/lib/venues/data'
+import type { RoomType } from '@/lib/venues/roomTypes'
 import type { RoomTv } from '@/lib/venues/tvs'
 import { TvSection } from './TvSection'
 import styles from '@/lib/ui/panels.module.css'
@@ -27,9 +29,73 @@ type Props = {
   onTvChanged: () => void
   word: string
   kind: VenueKind
+  // The hotel's room types; empty at a restaurant.
+  types: RoomType[]
   canEdit: boolean
   onSaved: (room: Room) => void
   onClose: () => void
+}
+
+// The room's type: one tap on up to 8, a list with a search above 8. Only
+// live types are offered, plus the room's own if it was removed since.
+function TypePick({
+  types,
+  value,
+  disabled,
+  onChange,
+}: {
+  types: RoomType[]
+  value: string | null
+  disabled: boolean
+  onChange: (id: string | null) => void
+}) {
+  const offered = types.filter((t) => !t.archived_at || t.id === value)
+  if (offered.length === 0)
+    return (
+      <p className={styles.quiet}>
+        {disabled
+          ? 'No room types yet.'
+          : 'Add room types and their prices on this screen, then give this room its type.'}
+      </p>
+    )
+  return (
+    <>
+      <span className={styles.label} id="room-type-pick">
+        Room type
+      </span>
+      {offered.length <= 8 ? (
+        <div className={styles.choices} role="group" aria-labelledby="room-type-pick">
+          {offered.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              disabled={disabled}
+              aria-pressed={value === t.id}
+              className={`${styles.choice} ${value === t.id ? styles.choiceOn : ''}`}
+              onClick={() => onChange(t.id)}
+            >
+              {t.name}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <select
+          className={styles.field}
+          aria-labelledby="room-type-pick"
+          value={value ?? ''}
+          disabled={disabled}
+          onChange={(e) => onChange(e.target.value || null)}
+        >
+          <option value="">Pick a room type</option>
+          {offered.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.name}
+            </option>
+          ))}
+        </select>
+      )}
+    </>
+  )
 }
 
 export function RoomWindow({
@@ -40,6 +106,7 @@ export function RoomWindow({
   onTvChanged,
   word,
   kind,
+  types,
   canEdit,
   onSaved,
   onClose,
@@ -47,6 +114,7 @@ export function RoomWindow({
   const [number, setNumber] = useState(room.number)
   const [name, setName] = useState(room.name ?? '')
   const [floor, setFloor] = useState(room.floor ?? '')
+  const [typeId, setTypeId] = useState<string | null>(room.room_type_id)
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
@@ -72,7 +140,12 @@ export function RoomWindow({
     event.preventDefault()
     const tidy = cleanRoomNumber(number)
     if (!tidy) return setProblem(`Please give the ${word} its number or name.`)
-    void save({ number: tidy, name: name.trim() || null, floor: floor.trim() || null })
+    void save({
+      number: tidy,
+      name: name.trim() || null,
+      floor: floor.trim() || null,
+      ...(kind === 'hotel' ? { room_type_id: typeId } : {}),
+    })
   }
 
   const archived = room.archived_at !== null
@@ -158,6 +231,9 @@ export function RoomWindow({
               disabled={!canEdit}
               onChange={(e) => setFloor(e.target.value)}
             />
+            {!restaurant && (
+              <TypePick types={types} value={typeId} disabled={!canEdit} onChange={setTypeId} />
+            )}
             {problem && (
               <p className={styles.problem} role="alert">
                 {problem}

@@ -49,6 +49,8 @@ export type Room = {
   number: string
   floor: string | null
   name: string | null
+  // Which room type it is, for its price a night (lib/venues/roomTypes.ts).
+  room_type_id: string | null
   archived_at: string | null
 }
 
@@ -114,11 +116,10 @@ export async function saveVenue(
 }
 
 // ===== 3. Rooms ==============================================================
+const ROOM_FIELDS = 'id, number, floor, name, room_type_id, archived_at'
+
 export async function listRooms(db: SupabaseClient, venueId: string): Promise<Answer<Room[]>> {
-  const { data, error } = await db
-    .from('rooms')
-    .select('id, number, floor, name, archived_at')
-    .eq('venue_id', venueId)
+  const { data, error } = await db.from('rooms').select(ROOM_FIELDS).eq('venue_id', venueId)
   if (error) return { data: null, problem: problem(error) }
   return { data: (data ?? []) as Room[], problem: null }
 }
@@ -130,10 +131,7 @@ export async function addRooms(
   floor: string | null,
 ): Promise<Answer<Room[]>> {
   const rows = numbers.map((number) => ({ venue_id: venueId, number, floor }))
-  const { data, error } = await db
-    .from('rooms')
-    .insert(rows)
-    .select('id, number, floor, name, archived_at')
+  const { data, error } = await db.from('rooms').insert(rows).select(ROOM_FIELDS)
   if (error) return { data: null, problem: problem(error) }
   return { data: (data ?? []) as Room[], problem: null }
 }
@@ -141,13 +139,13 @@ export async function addRooms(
 export async function saveRoom(
   db: SupabaseClient,
   id: string,
-  changes: Partial<Pick<Room, 'number' | 'floor' | 'name' | 'archived_at'>>,
+  changes: Partial<Pick<Room, 'number' | 'floor' | 'name' | 'room_type_id' | 'archived_at'>>,
 ): Promise<Answer<Room>> {
   const { data, error } = await db
     .from('rooms')
     .update(changes)
     .eq('id', id)
-    .select('id, number, floor, name, archived_at')
+    .select(ROOM_FIELDS)
     .single()
   if (error) return { data: null, problem: problem(error) }
   return { data: data as Room, problem: null }

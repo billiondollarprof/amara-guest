@@ -162,6 +162,10 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     Executive, Suite as examples); set by admin access only (owner,
     manager, supervisor), never front desk. Later, the price can be copied
     from a booking or from a check in sent by the hotel's system (API).
+    Status 2026-12-14: room types and prices built and on testing
+    (migration 20261214130000_room_types; Rooms screen: Room types and
+    prices, and each room's type in its window). Still to do: guests in
+    house, the stay, payments and the amount collected.
 32. **2026-12-14. Some movement, not too much.** "I would even love us to
     have some places where you have animation ... maybe at the top where
     you have those images ... over design is not good too." A slow moving
