@@ -38,7 +38,7 @@ const SCREENS = [
   { path: '/in-house/', ready: 'Find a guest', press: '103', as: 'guest window' },
   { path: '/gold-list/', ready: '2 guests' },
   { path: '/details/', ready: 'What guests are told' },
-  { path: '/removed/', ready: 'Nothing is ever lost' },
+  { path: '/removed/', ready: 'then it goes for good' },
   { path: '/services/', ready: 'What we can build for you' },
   { path: '/automations/', ready: 'Coming soon' },
   // A restaurant's own screens, as The Saffron Table.
@@ -47,7 +47,7 @@ const SCREENS = [
   { path: '/menu/', ready: 'Add a dish', restaurant: true, press: 'Jollof', as: 'dish window' },
   { path: '/rooms/', ready: 'Add screens', restaurant: true, as: 'restaurant' },
   { path: '/details/', ready: 'Thank-you', restaurant: true, as: 'restaurant' },
-  { path: '/removed/', ready: 'Nothing is ever lost', restaurant: true, as: 'restaurant' },
+  { path: '/removed/', ready: 'then it goes for good', restaurant: true, as: 'restaurant' },
 ]
 const WIDTHS = [320, 390, 768, 1280, 1920]
 

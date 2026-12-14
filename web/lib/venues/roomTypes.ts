@@ -12,6 +12,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { keepAnswer } from '@/lib/early/kept'
+import { TOO_LATE } from './removed'
 
 // ===== 1. Shapes =============================================================
 export type RoomType = {
@@ -33,6 +34,7 @@ const FIELDS = 'id, name, price_minor, sort_order, archived_at'
 
 function problem(error: { message?: string; code?: string }): string {
   const m = (error.message ?? '').toLowerCase()
+  if (error.code === '55000') return TOO_LATE
   if (error.code === '23505') return 'There is already a room type with that name.'
   if (error.code === '54000') return 'A hotel can have 50 room types. Remove some first.'
   if (error.code === '42501')

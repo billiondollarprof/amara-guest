@@ -9,6 +9,7 @@
  * locks the stay, refuses a double tap within 3 minutes, and logs it.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { TOO_LATE } from '@/lib/venues/removed'
 
 // ===== 1. Shapes =============================================================
 export type Method = 'cash' | 'transfer' | 'pos' | 'card'
@@ -38,6 +39,7 @@ type Answer<T> = { data: T; problem: null } | { data: null; problem: string }
 
 function problem(error: { message?: string; code?: string }): string {
   const m = error.message ?? ''
+  if (error.code === '55000') return TOO_LATE
   if (m === 'just_recorded')
     return 'That payment was recorded a moment ago. If it really is a second one, wait 3 minutes.'
   if (m === 'checkout_day_out_of_range') return 'Please pick a day after they came, within a year.'

@@ -23,7 +23,7 @@ export default function RemovedPage() {
         picture="reception"
         eyebrow={venue.name}
         title="Removed"
-        line="Everything taken off, kept safe. Put back anything removed by mistake."
+        line="Everything taken off in the last 30 days. Put back anything removed by mistake."
       />
       <RemovedPanel key={venue.id} db={db} venue={venue} canEdit={canEdit} />
     </>

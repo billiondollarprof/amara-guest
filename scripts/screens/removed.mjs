@@ -10,6 +10,7 @@
  * Put back returns each, and the bill follows; a room whose number is now
  * used again is refused in plain words; a refresh keeps it. As front desk:
  * no Remove on payments, no way to Removed, and the page says who can.
+ * Days left show on each; anything removed over 30 days ago is not listed.
  * Widths 320 to 1920.
  *
  * The names are made up. Never a real guest here.
@@ -72,6 +73,14 @@ const db = {
       name: 'Old 101',
       room_type_id: null,
       archived_at: ago(5),
+    },
+    {
+      id: 'room-ancient',
+      number: '999',
+      floor: '9',
+      name: null,
+      room_type_id: null,
+      archived_at: ago(40),
     },
   ],
   stays: [
@@ -183,6 +192,10 @@ let text = await removedList().innerText()
 check(
   text.includes('Removed (3)') && text.includes('301') && text.includes('Garden'),
   'Removed lists the removed room and the removed type',
+)
+check(
+  text.includes('Goes for good in 25 days') && !text.includes('999'),
+  'each shows the days left, and anything over 30 days is gone from the list',
 )
 check(!/payments/i.test(text), 'no payments heading while none is removed')
 

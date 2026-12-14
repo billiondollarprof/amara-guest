@@ -202,7 +202,14 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     into the system before the 30 days expiry period." Status: recorded 2026-12-14, to build after the
     work in hand. Decided 2026-12-14: yes. Payments leave the list after 30
     days but their activity log line is kept ("keep the log, especially
-    for payments").
+    for payments"). Status 2026-12-14: built and on testing (migration
+    20261214210000_removed_expire). Put back works for 30 days and is
+    refused after; every night at 03:10 Lagos time the database deletes
+    payments and dishes removed over 30 days ago, and rooms and room types
+    nothing else points at (a room a past guest stayed in is kept, so
+    their history stays whole, but cannot come back). Each deletion leaves
+    a log line; a payment's line keeps its amount. The Removed screen
+    shows the days left on each.
 35. **2026-12-14. A menu icon, and the main things as buttons.** "Use
     hamburger menu and put some things behind the menu icon to keep the
     screen simple. And keep the major things as visible buttons across

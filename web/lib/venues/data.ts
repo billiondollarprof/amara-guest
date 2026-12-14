@@ -11,6 +11,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { keepAnswer } from '@/lib/early/kept'
+import { TOO_LATE } from './removed'
 
 // ===== 1. Shapes =============================================================
 export type Role = 'owner' | 'manager' | 'supervisor' | 'front_desk'
@@ -59,6 +60,7 @@ type Answer<T> = { data: T; problem: null } | { data: null; problem: string }
 
 function problem(error: { message?: string; code?: string }): string {
   const m = (error.message ?? '').toLowerCase()
+  if (error.code === '55000') return TOO_LATE
   if (error.code === '23505') return 'That number is already in use here.'
   if (error.code === '54000') return 'That is more than one venue may hold.'
   if (m.includes('dial_numbers')) return 'Please check the numbers: up to 6, each with a name.'

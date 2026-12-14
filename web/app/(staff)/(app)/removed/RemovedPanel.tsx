@@ -4,8 +4,9 @@
  * each group, each with Put back.
  *
  * Groups: payments and room types (hotel), dishes (restaurant), rooms or
- * screens (both). Nothing here is ever deleted for good: removing only
- * marks a row, so putting it back is the same row, whole.
+ * screens (both). Removing only marks a row, so putting it back is the same
+ * row, whole. After 30 days it leaves the list and the database deletes it
+ * (request 34; a room a past stay points at is kept but cannot come back).
  *
  * Why: request 29 (Anthony, 2026-12-14).
  *
@@ -17,11 +18,12 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { formatPrice, placeWord } from '@amara/shared'
+import { formatPrice } from '@amara/shared'
 import { listDishes, saveDish, type Dish } from '@/lib/menu/data'
 import { removedPayments, restorePayment, type RemovedPayment } from '@/lib/stays/payments'
 import { listRooms, saveRoom, type Room, type Venue } from '@/lib/venues/data'
 import { listRoomTypes, saveRoomType, type RoomType } from '@/lib/venues/roomTypes'
+import { daysLeft, daysLeftWords, KEEP_DAYS } from '@/lib/venues/removed'
 import styles from '@/lib/ui/panels.module.css'
 import own from './removed.module.css'
 
@@ -35,9 +37,12 @@ type Line = {
   back: () => Promise<string | null>
 }
 
+// Only what can still be put back: removed in the last 30 days.
+const stillHere = (archivedAt: string | null) => !!archivedAt && daysLeft(archivedAt) > 0
+
 const newestFirst = <T extends { archived_at: string | null }>(rows: T[]) =>
   rows
-    .filter((r) => r.archived_at)
+    .filter((r) => stillHere(r.archived_at))
     .sort((a, b) => (b.archived_at ?? '').localeCompare(a.archived_at ?? ''))
 
 export function RemovedPanel({ db, venue, canEdit }: Props) {
@@ -89,7 +94,7 @@ export function RemovedPanel({ db, venue, canEdit }: Props) {
   // ===== The groups ==========================================================
   const roomNumber = new Map(rooms.map((r) => [r.id, r.number]))
   const when = (iso: string) =>
-    `Removed ${new Date(iso).toLocaleString('en-GB', {
+    `${daysLeftWords(daysLeft(iso))}. Removed ${new Date(iso).toLocaleString('en-GB', {
       timeZone: venue.timezone,
       day: 'numeric',
       month: 'short',
@@ -101,15 +106,17 @@ export function RemovedPanel({ db, venue, canEdit }: Props) {
   if (hotel)
     groups.push({
       title: 'Payments',
-      lines: payments.map((p) => ({
-        key: p.id,
-        what: `${formatPrice(p.amount_minor, venue.currency)} from ${p.guestName}`,
-        detail: [p.roomId && roomNumber.get(p.roomId), p.purpose === 'extra' ? p.note : 'Room']
-          .filter(Boolean)
-          .join(' · '),
-        when: when(p.archived_at),
-        back: async () => answerOf(await restorePayment(db, p.id)),
-      })),
+      lines: payments
+        .filter((p) => stillHere(p.archived_at))
+        .map((p) => ({
+          key: p.id,
+          what: `${formatPrice(p.amount_minor, venue.currency)} from ${p.guestName}`,
+          detail: [p.roomId && roomNumber.get(p.roomId), p.purpose === 'extra' ? p.note : 'Room']
+            .filter(Boolean)
+            .join(' · '),
+          when: when(p.archived_at),
+          back: async () => answerOf(await restorePayment(db, p.id)),
+        })),
     })
   groups.push({
     title: hotel ? 'Rooms' : 'Screens',
@@ -206,8 +213,8 @@ export function RemovedPanel({ db, venue, canEdit }: Props) {
           </div>
         ))}
       <p className={own.note}>
-        Nothing is ever lost: a removed {placeWord(venue.kind, false)}, type, dish or payment is
-        kept, and the activity log says who removed it and when.
+        Anything removed stays here for {KEEP_DAYS} days, then it goes for good. The activity log
+        keeps a line for every payment, with its amount.
       </p>
     </section>
   )
