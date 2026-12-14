@@ -100,9 +100,9 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     idle, the TV thanks the room, once an hour, with no names: "We
     appreciate your personal opinions. It helps us improve how we serve
     you. If you have anything to let us know, any concerns, please scan the
-    QR code on the screen." A printed QR code is fine too. His words: "I
-    don't know if it's necessary for us to include restaurants." Status:
-    open decision.
+    QR code on the screen." A printed QR code is fine too. Decided
+    2026-12-14: yes, build restaurants now. The thank-you is a setting in
+    the restaurant's admin, every 1 hour by default. Status: building.
 
 26. **2026-12-14. Home shows analytics, not the Gold List.** "The home
     screen shouldn't have too much ... gold list already has a button of
@@ -117,9 +117,13 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     venue, an adapter). Used where it helps, not everywhere: the Private
     Opinions conversation starts in plain code, then hands to the assistant
     so it feels human, with rules so it never says anything outside them.
-    Note to raise: Gemini's free tier lets Google use and have people read
-    what is sent, and its terms say not to send personal information.
-    Status: said back, waiting for his yes.
+    Decided 2026-12-14: Gemini while testing; DeepSeek (paid) at launch.
+    He asks whether billing can be on now and still use the free daily
+    allowance (answered in chat: billing moves the project to the paid
+    tier, no upfront charge, pay per use with a monthly cap; whether any
+    free allowance remains is not clear from Google's pages). Analytics is
+    complete analytics in our own code; AI only on top. Status: decided,
+    built with Phase 4.
 
 ## Waiting on Anthony
 
@@ -131,8 +135,14 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
   the Supabase account's team.
 
 
-1. **The address of the TV display on Vercel** he mentioned, so it can be
-   studied. Not found in the repositories or in Drive.
+1. **The address of the TV display on Vercel** he designed (asked again
+   2026-12-14: "The one I designed there is actually fine. Making an
+   improvement to it will be best ... it included a little information,
+   although we can make that information smaller and put it at the
+   bottom"). Not in the repositories this session can reach, nor in
+   Drive. The TV's look waits for it. Also from him: each venue's TV uses
+   that venue's own pictures, or a unique, clean, premium default, never
+   another venue's name or picture.
 2. Buying amaraguest.com when ready. Real sign in emails need the domain.
 
 ## Set up (2026-12-13)

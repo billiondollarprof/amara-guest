@@ -175,6 +175,22 @@ Tick each step only when it is built, used, attacked and verified.
       (`supabase/tests/006_tv_pairing.sql`, `worker/src/tv.test.ts`,
       `scripts/screens/tv.mjs`). Ticked once a real TV pairs on testing.
 
+### Phase 2R: restaurants (Anthony, 2026-12-14: "yes ... do it now")
+A restaurant is its own kind of venue: no rooms, no check ins, no Gold
+List. It has a menu and screens. Its TVs show the dishes in turn and, every
+hour by default (a setting), the thank-you with the QR code.
+- [ ] R.1 Database: dishes (section, name, price, note, sold out), the
+      thank-you interval on the venue, and tv_show for the TV. A
+      restaurant's screens are rows in `rooms`, so pairing is unchanged.
+      Built and checked (`supabase/tests/008_restaurants.sql`, on Supabase
+      testing).
+- [ ] R.2 Worker: GET /api/tv/show. Built and checked (`worker/src/tv.test.ts`).
+- [ ] R.3 Staff app for a restaurant: Home, Menu, Screens, Details (with
+      the thank-you interval). No Check-Ins or Gold List.
+- [ ] R.4 The restaurant TV: dishes in turn, the hourly thank-you with the
+      QR code. Its look waits for Anthony's Vercel design (OPEN.md,
+      waiting on Anthony, item 1).
+
 ### Phase 3: the TV
 - [ ] 3.1 The TV page: welcome (three visit kinds), ribbons and sound.
       Built and checked (`supabase/tests/007_tv_welcome.sql`,

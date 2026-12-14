@@ -189,3 +189,35 @@ describe('POST /api/tv/welcome/seen', () => {
     expect(calls.length).toBe(0)
   })
 })
+
+describe('GET /api/tv/show', () => {
+  const show = (token: string, method = 'GET') =>
+    new Request('https://x/api/tv/show', { method, headers: { authorization: `Bearer ${token}` } })
+  it('passes on what the database gives the TV, asked with the hash only', async () => {
+    const menu = {
+      kind: 'restaurant',
+      thankYouMinutes: 60,
+      currency: 'NGN',
+      dishes: [{ section: 'Mains', name: 'Jollof rice', priceMinor: 600000, note: null }],
+    }
+    const token = newToken()
+    vi.stubGlobal('fetch', async (input: string, init: RequestInit) => {
+      expect(input).toContain('/rpc/tv_show')
+      expect(JSON.parse(String(init.body))).toEqual({ p_token_hash: await hashToken(token) })
+      return Response.json(menu)
+    })
+    const res = await worker.fetch(show(token), makeEnv())
+    expect(res.headers.get('cache-control')).toBe('no-store')
+    expect(await res.json()).toEqual(menu)
+  })
+  it('says unknown for a TV the database does not know or has not paired', async () => {
+    vi.stubGlobal('fetch', async () => Response.json(null))
+    expect((await worker.fetch(show(newToken()), makeEnv())).status).toBe(401)
+  })
+  it('refuses a bad secret and a POST without asking the database', async () => {
+    const calls = database()
+    expect((await worker.fetch(show('nope'), makeEnv())).status).toBe(401)
+    expect((await worker.fetch(show(newToken(), 'POST'), makeEnv())).status).toBe(405)
+    expect(calls.length).toBe(0)
+  })
+})

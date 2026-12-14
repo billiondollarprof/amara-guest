@@ -8,6 +8,9 @@
  *                               with the secret as a Bearer token.
  *   POST /api/tv/welcome/seen   "I have shown this stay's welcome", so it
  *                               never shows twice. Bearer token, { stayId }.
+ *   GET  /api/tv/show           "what do I show between welcomes?": the
+ *                               venue's kind, the thank-you interval, and a
+ *                               restaurant's dishes. Bearer token.
  *
  * Why: a TV has nobody signed in at it. It holds a long random secret, and
  * the database keeps only its SHA-256 hash, so a copy of the database never
@@ -62,7 +65,8 @@ export async function tvRoute(request: Request, url: URL, env: TvEnv): Promise<R
   const isStart = url.pathname === '/api/tv/pair/start'
   const isMe = url.pathname === '/api/tv/me'
   const isSeen = url.pathname === '/api/tv/welcome/seen'
-  if (!isStart && !isMe && !isSeen) return null
+  const isShow = url.pathname === '/api/tv/show'
+  if (!isStart && !isMe && !isSeen && !isShow) return null
   if (!env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY)
     return Response.json({ error: 'not_set_up' }, { status: 503 })
 
@@ -96,6 +100,15 @@ export async function tvRoute(request: Request, url: URL, env: TvEnv): Promise<R
 
   if (request.method !== 'GET') return Response.json({ error: 'method' }, { status: 405 })
   if (!TOKEN.test(token)) return Response.json({ error: 'unknown' }, { status: 401 })
+
+  if (isShow) {
+    // Null for an unknown or unpaired TV: it has nothing to show yet.
+    const show = await rpc(env, 'tv_show', { p_token_hash: await hashToken(token) })
+    if (!show || typeof show !== 'object')
+      return Response.json({ error: 'unknown' }, { status: 401 })
+    return Response.json(show, { headers: noStore })
+  }
+
   const row = first(await rpc(env, 'tv_now', { p_token_hash: await hashToken(token) }))
   if (!row) return Response.json({ error: 'unknown' }, { status: 401 })
   if (!row.paired)
