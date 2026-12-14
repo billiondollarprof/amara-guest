@@ -84,3 +84,40 @@ Source: developer.android.com/work/dpc/dedicated-devices/lock-task-mode.
    update.
 3. Whether a TV can return to the last channel when the welcome closes.
 4. The Play Store fee and the review time on the day we submit.
+
+## 6. The look: Anthony's own design, improved (studied 2026-12-14)
+
+Source: amara-tv-display.vercel.app, his design. Pictures of it are in
+`tv-design/`. It is the starting point, not something to replace.
+
+**The key idea, in his words:** the venue's name and logo are text laid
+over a background picture, never part of the picture. So a venue with no
+pictures of its own still gets a premium screen with its name and logo.
+
+**His loop, in order**
+1. Welcome (about 12 s): monogram and venue name at the top, "Welcome,"
+   then the guest's name large in gold italic, one kind line, then Wi-Fi,
+   dial numbers, breakfast and checkout in four small columns.
+2. Brand splash: a large monogram ring, the name in spaced capitals
+   between hairlines, a short line under it.
+3. Photo slides, 6 s each: full picture, venue name top left, a small
+   eyebrow word, a big title and one light line bottom left, progress
+   dashes.
+4. Private Opinions card: "How is your stay so far?", the QR code on an
+   ivory card with a gold frame, "Private, takes under a minute, no app
+   needed", on a blurred photo.
+5. Repeat.
+
+**Type and colour:** Cormorant Garamond for titles (the name in gold
+italic), Jost for body, Cinzel for the venue name. Warm dark brown-black
+with gold. A slow gold dust in the background.
+
+**Our improvements, agreed with him**
+- The information (Wi-Fi, numbers, times) smaller and at the bottom, so
+  the welcome and the name lead.
+- A set of premium default backgrounds for venues with no pictures.
+- Restaurants: dish slides (section, name, price) in the same style, and
+  the thank-you with the QR code every N minutes (their setting, 1 hour
+  by default). It names nobody.
+- Built on what exists: BUILD 3.1 (the welcome) takes this look, 3.2 (the
+  picture show) becomes the slides, R.4 the restaurant loop.
