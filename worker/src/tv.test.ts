@@ -117,12 +117,75 @@ describe('GET /api/tv/me', () => {
       paired: true,
       venue: { name: 'Hotel A' },
       room: { number: '101', name: null },
+      welcome: null,
     })
+  })
+  it('passes on a welcome that is due: the stay, the name and the visit, never a phone', async () => {
+    const calls = database([
+      {
+        paired: true,
+        venue_name: 'Hotel A',
+        room_number: '101',
+        room_name: null,
+        welcome_stay_id: '11111111-2222-3333-4444-555555555555',
+        welcome_name: 'Ada Test',
+        welcome_visit: 3,
+        phone: '+2348030000000',
+      },
+    ])
+    const body = (await (await worker.fetch(me(newToken()), makeEnv())).json()) as {
+      welcome: unknown
+    }
+    expect(calls[0]?.name).toBe('tv_now')
+    expect(body.welcome).toEqual({
+      stayId: '11111111-2222-3333-4444-555555555555',
+      name: 'Ada Test',
+      visit: 3,
+    })
+    expect(JSON.stringify(body)).not.toContain('+234')
   })
   it('hides a database failure behind a plain 500', async () => {
     vi.stubGlobal('fetch', async () => new Response('boom with detail', { status: 500 }))
     const res = await worker.fetch(me(newToken()), makeEnv())
     expect(res.status).toBe(500)
     expect(await res.text()).not.toContain('boom')
+  })
+})
+
+const seen = (token: string, body: unknown, method = 'POST') =>
+  new Request('https://x/api/tv/welcome/seen', {
+    method,
+    headers: { authorization: `Bearer ${token}` },
+    body: method === 'POST' ? JSON.stringify(body) : undefined,
+  })
+
+describe('POST /api/tv/welcome/seen', () => {
+  const stayId = '11111111-2222-3333-4444-555555555555'
+  it('marks the stay with the hash of the secret, never the secret', async () => {
+    vi.stubGlobal('fetch', async (input: string, init: RequestInit) => {
+      expect(input).toContain('/rpc/tv_welcome_seen')
+      const args = JSON.parse(String(init.body)) as Record<string, string>
+      expect(args.p_stay_id).toBe(stayId)
+      expect(args.p_token_hash).toBe(await hashToken(token))
+      return Response.json(true)
+    })
+    const token = newToken()
+    const body = await (await worker.fetch(seen(token, { stayId }), makeEnv())).json()
+    expect(body).toEqual({ ok: true })
+  })
+  it('says ok false when the database refuses (another room, already shown)', async () => {
+    vi.stubGlobal('fetch', async () => Response.json(false))
+    const body = await (await worker.fetch(seen(newToken(), { stayId }), makeEnv())).json()
+    expect(body).toEqual({ ok: false })
+  })
+  it('refuses a bad secret, a bad stay and a GET without asking the database', async () => {
+    const calls = database()
+    expect((await worker.fetch(seen('nope', { stayId }), makeEnv())).status).toBe(401)
+    expect((await worker.fetch(seen(newToken(), { stayId: "1' or 1=1" }), makeEnv())).status).toBe(
+      400,
+    )
+    expect((await worker.fetch(seen(newToken(), null), makeEnv())).status).toBe(400)
+    expect((await worker.fetch(seen(newToken(), {}, 'GET'), makeEnv())).status).toBe(405)
+    expect(calls.length).toBe(0)
   })
 })

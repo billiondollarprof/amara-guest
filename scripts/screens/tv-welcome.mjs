@@ -1,0 +1,193 @@
+// Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
+/*
+ * screens/tv-welcome.mjs: the welcome on a room's TV, in a real browser.
+ *
+ * Checks: the three kinds of welcome say the right words; a Gold List guest
+ * gets the gold line; a press in the first second does not close it, a
+ * press after does; it closes by itself after 3 minutes; it tells the
+ * Worker it was shown, and never shows twice, even after a reload or when
+ * that call fails; a long name with an emoji fits a 720p, 1080p and 4K
+ * screen; no phone number ever appears.
+ *
+ * Usage: build web/ (as for the other screen checks), then:
+ *   node scripts/screens/tv-welcome.mjs [folder for screenshots]
+ */
+import { check, chromium, finish, json, serve, shotsFolder } from './lib.mjs'
+
+const SHOTS = shotsFolder()
+const site = serve()
+const TOKEN = 'tv1'.padEnd(43, 'x')
+
+// ===== 1. A stand-in Worker ==================================================
+// welcome: what /api/tv/me says is due. seen: the stays the TV reported.
+// The stand-in never clears welcome by itself, so a TV that shows it twice
+// would be caught.
+const tv = { welcome: null, seen: [], seenStatus: 200 }
+async function worker(route) {
+  const req = route.request()
+  const path = new URL(req.url()).pathname
+  if (path === '/api/tv/me')
+    return json(route, {
+      paired: true,
+      venue: { name: 'The Palm Court' },
+      room: { number: '101', name: null },
+      welcome: tv.welcome,
+    })
+  if (path === '/api/tv/welcome/seen') {
+    tv.seen.push(req.postDataJSON().stayId)
+    return json(route, { ok: tv.seenStatus === 200 }, tv.seenStatus)
+  }
+  return json(route, { error: 'not_found' }, 404)
+}
+
+const browser = await chromium.launch()
+const errors = []
+async function openTv({ width = 1920, height = 1080, clock = false } = {}) {
+  const context = await browser.newContext({ viewport: { width, height } })
+  await context.addInitScript((t) => localStorage.setItem('amara-guest-tv-token', t), TOKEN)
+  await context.route(`${site.base}/api/**`, worker)
+  const page = await context.newPage()
+  page.on('pageerror', (e) => errors.push(e.message))
+  if (clock) await page.clock.install()
+  await page.goto(`${site.base}/tv/`)
+  return { context, page }
+}
+const stay = (n) => `00000000-0000-0000-0000-00000000000${n}`
+const shot = (page, name) => page.screenshot({ path: `${SHOTS}/${name}.png` })
+
+// ===== 2. First visit ========================================================
+tv.welcome = { stayId: stay(1), name: 'Ada Test', visit: 1 }
+let { context, page } = await openTv()
+await page.getByRole('heading', { name: 'Welcome, Ada Test' }).waitFor()
+const first = await page.getByRole('region', { name: 'Welcome' }).innerText()
+check(
+  first.includes('We are delighted to have you at The Palm Court.'),
+  'a first visit is welcomed by name',
+)
+check(!first.toLowerCase().includes('gold list'), 'a first visit has no Gold List line')
+check(!first.includes('back'), 'a first visit is never "welcome back"')
+await page.waitForTimeout(1500)
+await shot(page, 'w1-first-visit-1080')
+
+// A press straight away (the one that woke the TV) does not close it.
+await context.close()
+;({ context, page } = await openTv())
+await page.getByRole('heading', { name: 'Welcome, Ada Test' }).waitFor()
+await page.keyboard.press('Enter')
+await page.waitForTimeout(300)
+check(
+  await page.getByRole('heading', { name: 'Welcome, Ada Test' }).isVisible(),
+  'the press that woke the TV does not close the welcome',
+)
+await page.waitForTimeout(1000)
+await page.keyboard.press('ArrowDown')
+await page.getByRole('heading', { name: 'Room 101' }).waitFor()
+check(true, 'any button after that closes it, back to the room')
+await page.waitForTimeout(300)
+check(tv.seen.includes(stay(1)), 'the TV tells the Worker the welcome was shown')
+
+// The Worker still says it is due (say the database missed it): a reload
+// does not show it again, and the TV tells the Worker again.
+const before = tv.seen.length
+await page.reload()
+await page.getByRole('heading', { name: 'Room 101' }).waitFor()
+await page.waitForTimeout(500)
+check(
+  !(await page.getByRole('region', { name: 'Welcome' }).isVisible()),
+  'after a reload it is not shown twice',
+)
+check(tv.seen.length > before, 'and the TV says again that it was shown')
+await context.close()
+
+// ===== 3. Second visit, Gold List, and the auto close ========================
+tv.welcome = { stayId: stay(2), name: 'Bola Test', visit: 2 }
+;({ context, page } = await openTv())
+await page.getByRole('heading', { name: 'Welcome back, Bola Test' }).waitFor()
+check(
+  (await page.getByRole('region', { name: 'Welcome' }).innerText()).includes(
+    'It is lovely to see you again at The Palm Court.',
+  ),
+  'a second visit is "welcome back"',
+)
+await context.close()
+
+tv.welcome = { stayId: stay(3), name: 'Chidi Test', visit: 3 }
+;({ context, page } = await openTv({ clock: true }))
+await page.getByRole('heading', { name: 'Welcome home, Chidi Test' }).waitFor()
+check(
+  await page.getByText('You are now on our Gold List').isVisible(),
+  'the third visit says they are now on the Gold List',
+)
+await page.waitForTimeout(1500)
+await shot(page, 'w2-gold-list-1080')
+await page.clock.runFor(170_000)
+check(
+  await page.getByRole('heading', { name: 'Welcome home, Chidi Test' }).isVisible(),
+  'it is still up at 2 minutes 50 seconds',
+)
+await page.clock.runFor(15_000)
+await page.getByRole('heading', { name: 'Room 101' }).waitFor()
+check(tv.seen.includes(stay(3)), 'it closes by itself after 3 minutes, and says so')
+await context.close()
+
+tv.welcome = { stayId: stay(4), name: 'Efe Test', visit: 6 }
+;({ context, page } = await openTv())
+await page.getByText('Gold List guest').waitFor()
+check(true, 'a later visit says Gold List guest')
+await context.close()
+
+// ===== 4. The seen call fails: still shown once ==============================
+tv.welcome = { stayId: stay(5), name: 'Fola Test', visit: 1 }
+tv.seenStatus = 500
+;({ context, page } = await openTv())
+await page.getByRole('heading', { name: 'Welcome, Fola Test' }).waitFor()
+await page.waitForTimeout(1200)
+await page.mouse.click(10, 10)
+await page.getByRole('heading', { name: 'Room 101' }).waitFor()
+await page.reload()
+await page.getByRole('heading', { name: 'Room 101' }).waitFor()
+await page.waitForTimeout(500)
+check(
+  !(await page.getByRole('region', { name: 'Welcome' }).isVisible()),
+  'with the network failing, it is still not shown twice',
+)
+tv.seenStatus = 200
+await context.close()
+
+// ===== 5. A long name with an emoji, on every TV size ========================
+tv.welcome = {
+  stayId: stay(6),
+  name: 'Chiamaka Oluwaseun 🌴 Adebayo Okonkwo Test',
+  visit: 1,
+}
+for (const [w, h, name] of [
+  [1280, 720, '720p'],
+  [1920, 1080, '1080p'],
+  [3840, 2160, '4K'],
+]) {
+  ;({ context, page } = await openTv({ width: w, height: h }))
+  const title = page.getByRole('heading', { name: /Chiamaka/ })
+  await title.waitFor()
+  const box = await title.boundingBox()
+  const size = await page.evaluate(() => [
+    document.documentElement.scrollWidth,
+    document.documentElement.scrollHeight,
+  ])
+  check(
+    box.x >= 0 && box.x + box.width <= w && box.y >= 0 && size[0] <= w && size[1] <= h,
+    `a long name fits a ${name} TV`,
+  )
+  check(box.height > h * 0.08, `the name is large enough to read from the bed at ${name}`)
+  const text = await page.locator('body').innerText()
+  check(!/\+?\d{10,}/.test(text), `no phone number on the TV at ${name}`)
+  if (name === '720p') {
+    await page.waitForTimeout(1500)
+    await shot(page, 'w3-long-name-720')
+  }
+  await context.close()
+}
+
+check(errors.length === 0, `no page errors (${errors.join(' | ')})`)
+await browser.close()
+site.close()
+finish('TV welcome')

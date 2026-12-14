@@ -177,6 +177,10 @@ Tick each step only when it is built, used, attacked and verified.
 
 ### Phase 3: the TV
 - [ ] 3.1 The TV page: welcome (three visit kinds), ribbons and sound.
+      Built and checked (`supabase/tests/007_tv_welcome.sql`,
+      `worker/src/tv.test.ts`, `scripts/screens/tv-welcome.mjs`). Ticked once
+      a real check in welcomes a guest on a real TV on testing. Until 3.3,
+      a TV that is on notices a check in within a minute.
 - [ ] 3.2 The picture show, and picture upload with clean up.
 - [ ] 3.3 The live line (Durable Object), wake and idle behaviour.
 - [ ] 3.4 The Private Opinions card after 24 hours.

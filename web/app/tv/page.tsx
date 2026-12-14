@@ -1,8 +1,9 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
  * tv/page.tsx: what a room's TV shows. Before pairing: a 6 letter code for
- * staff to type on the room. After: the room it belongs to. The welcome
- * and the picture show replace the "ready" screen in BUILD Phase 3.
+ * staff to type on the room. After: the room it belongs to, and when a
+ * guest checks in, their welcome, once (Welcome.tsx). The picture show
+ * replaces the "ready" screen in BUILD 3.2.
  *
  * Why: tv.amaraguest.com is opened once on each TV and left there; it must
  * look after itself, with nobody to press anything.
@@ -13,11 +14,14 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { ask, nextAskIn, type TvState } from './link'
+import { ask, markSeen, nextAskIn, seenHere, type TvState } from './link'
+import { Welcome } from './Welcome'
 import styles from './tv.module.css'
 
 export default function TvPage() {
   const [state, setState] = useState<TvState>({ kind: 'starting' })
+  // The welcome closed on this TV just now, before the next ask confirms it.
+  const [closed, setClosed] = useState<string | null>(null)
 
   // ===== 1. Ask, then ask again on the state's own rhythm ====================
   useEffect(() => {
@@ -36,7 +40,28 @@ export default function TvPage() {
     }
   }, [])
 
-  // ===== 2. The screen =======================================================
+  // ===== 2. A welcome due here, unless this TV has already shown it ==========
+  const due = state.kind === 'paired' ? state.welcome : null
+  const shownHere = due !== null && (due.stayId === closed || seenHere(due.stayId))
+  useEffect(() => {
+    // Shown here but the database did not hear: tell it again.
+    if (due && shownHere) void markSeen(due.stayId)
+  }, [due, shownHere])
+
+  if (state.kind === 'paired' && due && !shownHere)
+    return (
+      <Welcome
+        key={due.stayId}
+        welcome={due}
+        venue={state.venue}
+        onDone={() => {
+          setClosed(due.stayId)
+          void markSeen(due.stayId)
+        }}
+      />
+    )
+
+  // ===== 3. The screen =======================================================
   return (
     <main className={styles.screen}>
       <p className={styles.mark}>Amara Guest</p>

@@ -1,11 +1,13 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * tv.ts: the two calls a TV makes before it is a room's TV.
+ * tv.ts: the calls a room's TV makes.
  *
- *   POST /api/tv/pair/start   "give me a code". The TV sends its secret if it
- *                             has one; a new TV gets a new secret back.
- *   GET  /api/tv/me           "which room am I?", with the secret as a
- *                             Bearer token.
+ *   POST /api/tv/pair/start     "give me a code". The TV sends its secret if
+ *                               it has one; a new TV gets a new secret back.
+ *   GET  /api/tv/me             "which room am I, and is a welcome due?",
+ *                               with the secret as a Bearer token.
+ *   POST /api/tv/welcome/seen   "I have shown this stay's welcome", so it
+ *                               never shows twice. Bearer token, { stayId }.
  *
  * Why: a TV has nobody signed in at it. It holds a long random secret, and
  * the database keeps only its SHA-256 hash, so a copy of the database never
@@ -13,7 +15,8 @@
  * the TV learns its room on the next /api/tv/me.
  *
  * Never: send the secret key or the token hash to the caller, accept a
- * room from the TV, or say why a token was refused beyond "unknown".
+ * room from the TV, or say why a token was refused beyond "unknown". A
+ * guest's name reaches the TV only while their welcome is due (tv_now).
  */
 
 // ===== 1. What this needs from the Worker's settings =========================
@@ -23,6 +26,7 @@ export interface TvEnv {
 }
 
 const TOKEN = /^[A-Za-z0-9_-]{43}$/
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 // ===== 2. Secrets and their hashes ===========================================
 export function newToken(): string {
@@ -57,7 +61,8 @@ const noStore = { 'cache-control': 'no-store' }
 export async function tvRoute(request: Request, url: URL, env: TvEnv): Promise<Response | null> {
   const isStart = url.pathname === '/api/tv/pair/start'
   const isMe = url.pathname === '/api/tv/me'
-  if (!isStart && !isMe) return null
+  const isSeen = url.pathname === '/api/tv/welcome/seen'
+  if (!isStart && !isMe && !isSeen) return null
   if (!env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY)
     return Response.json({ error: 'not_set_up' }, { status: 503 })
 
@@ -74,10 +79,24 @@ export async function tvRoute(request: Request, url: URL, env: TvEnv): Promise<R
     )
   }
 
-  if (request.method !== 'GET') return Response.json({ error: 'method' }, { status: 405 })
   const token = (request.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '')
+
+  if (isSeen) {
+    if (request.method !== 'POST') return Response.json({ error: 'method' }, { status: 405 })
+    if (!TOKEN.test(token)) return Response.json({ error: 'unknown' }, { status: 401 })
+    const sent = (await request.json().catch(() => null)) as { stayId?: unknown } | null
+    const stayId = typeof sent?.stayId === 'string' ? sent.stayId.toLowerCase() : ''
+    if (!UUID.test(stayId)) return Response.json({ error: 'bad_stay' }, { status: 400 })
+    const marked = await rpc(env, 'tv_welcome_seen', {
+      p_token_hash: await hashToken(token),
+      p_stay_id: stayId,
+    })
+    return Response.json({ ok: marked === true }, { headers: noStore })
+  }
+
+  if (request.method !== 'GET') return Response.json({ error: 'method' }, { status: 405 })
   if (!TOKEN.test(token)) return Response.json({ error: 'unknown' }, { status: 401 })
-  const row = first(await rpc(env, 'tv_whoami', { p_token_hash: await hashToken(token) }))
+  const row = first(await rpc(env, 'tv_now', { p_token_hash: await hashToken(token) }))
   if (!row) return Response.json({ error: 'unknown' }, { status: 401 })
   if (!row.paired)
     return Response.json(
@@ -89,6 +108,13 @@ export async function tvRoute(request: Request, url: URL, env: TvEnv): Promise<R
       paired: true,
       venue: { name: row.venue_name },
       room: { number: row.room_number, name: row.room_name ?? null },
+      welcome: row.welcome_stay_id
+        ? {
+            stayId: row.welcome_stay_id,
+            name: row.welcome_name ?? '',
+            visit: Number(row.welcome_visit) || 1,
+          }
+        : null,
     },
     { headers: noStore },
   )

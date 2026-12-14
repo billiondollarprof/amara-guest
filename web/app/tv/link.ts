@@ -1,7 +1,8 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
  * tv/link.ts: how the TV page talks to the Worker. Keeps the TV's secret in
- * the TV's own storage and turns every answer into one of four states.
+ * the TV's own storage, turns every answer into one of four states, and
+ * says when a welcome has been shown.
  *
  * Why: the page only draws a state; the rules for asking again (a new code
  * when one runs out, a wait when the Worker says slow down, a fresh start
@@ -16,12 +17,26 @@ export const TOKEN_KEY = 'amara-guest-tv-token'
 export type TvState =
   | { kind: 'starting' }
   | { kind: 'code'; code: string; expiresAt: string }
-  | { kind: 'paired'; venue: string; room: string; roomName: string | null }
+  | {
+      kind: 'paired'
+      venue: string
+      room: string
+      roomName: string | null
+      welcome: Welcome | null
+    }
   | { kind: 'offline'; retryIn: number }
+
+// A welcome that is due in this room: shown once, then marked seen.
+export type Welcome = { stayId: string; name: string; visit: number }
 
 type Me =
   | { paired: false; code: string | null; expiresAt: string | null }
-  | { paired: true; venue: { name: string }; room: { number: string; name: string | null } }
+  | {
+      paired: true
+      venue: { name: string }
+      room: { number: string; name: string | null }
+      welcome?: Welcome | null
+    }
 
 // ===== 1. A new code (and a new secret when the TV has none) =================
 async function start(): Promise<TvState> {
@@ -57,7 +72,13 @@ export async function ask(): Promise<TvState> {
     if (!res.ok) return { kind: 'offline', retryIn: 15 }
     const me = (await res.json()) as Me
     if (me.paired)
-      return { kind: 'paired', venue: me.venue.name, room: me.room.number, roomName: me.room.name }
+      return {
+        kind: 'paired',
+        venue: me.venue.name,
+        room: me.room.number,
+        roomName: me.room.name,
+        welcome: me.welcome ?? null,
+      }
     if (!me.code || !me.expiresAt) return await start()
     return { kind: 'code', code: me.code, expiresAt: me.expiresAt }
   } catch {
@@ -65,7 +86,35 @@ export async function ask(): Promise<TvState> {
   }
 }
 
-// ===== 3. When to ask again =================================================
+// ===== 3. "I have shown this welcome" =======================================
+// The TV also remembers it itself, so a welcome is never shown twice even if
+// this call is lost (the network cut as the welcome closed). The next ask
+// sends it again until the database has it.
+export const SEEN_KEY = 'amara-guest-tv-seen'
+
+export function seenHere(stayId: string): boolean {
+  return (localStorage.getItem(SEEN_KEY) ?? '').split(',').includes(stayId)
+}
+
+export async function markSeen(stayId: string): Promise<void> {
+  // Keep the last few only: one room has one stay at a time.
+  const kept = (localStorage.getItem(SEEN_KEY) ?? '').split(',').filter(Boolean)
+  if (!kept.includes(stayId)) kept.push(stayId)
+  localStorage.setItem(SEEN_KEY, kept.slice(-5).join(','))
+  const token = localStorage.getItem(TOKEN_KEY)
+  if (!token) return
+  try {
+    await fetch('/api/tv/welcome/seen', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ stayId }),
+    })
+  } catch {
+    // Sent again on the next ask (section 2 of page.tsx).
+  }
+}
+
+// ===== 4. When to ask again =================================================
 // Waiting for staff: every 5 seconds, so the TV changes soon after the code
 // is typed. Paired: once a minute, to notice being unpaired.
 export function nextAskIn(state: TvState): number {
