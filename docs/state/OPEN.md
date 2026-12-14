@@ -200,15 +200,21 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 34. **2026-12-14. Removed things go after 30 days.** "Things in the
     removed list ... disappear after 30 days, except they are put back
     into the system before the 30 days expiry period." Status: recorded 2026-12-14, to build after the
-    work in hand. Plan sent: payments leave the list but keep one line in
-    the activity log; waiting for his yes on that.
+    work in hand. Decided 2026-12-14: yes. Payments leave the list after 30
+    days but their activity log line is kept ("keep the log, especially
+    for payments").
 35. **2026-12-14. A menu icon, and the main things as buttons.** "Use
     hamburger menu and put some things behind the menu icon to keep the
     screen simple. And keep the major things as visible buttons across
     screens just as in Rhema." Status: recorded 2026-12-14, to build after
     the work in hand. Proposed: bottom buttons Home, Check-Ins, In house,
     Rooms (restaurant: Home, Menu, Screens); the menu icon holds Gold
-    List, Details, Removed, lock and sign out. Waiting for his yes.
+    List, Details, Removed, lock and sign out. Decided 2026-12-14: as in Rhema. The most important buttons at the
+    bottom (Home, Check-Ins, In house, Rooms, Gold List; a restaurant:
+    Home, Menu, Screens), plus Inventory Tracker for admin access only.
+    Behind the menu icon: what is used less, including Details, Removed,
+    Services, Automations, lock screen and sign out. Admin only things are
+    hidden from everyone else.
 36. **2026-12-14. Inventory Tracker (stage 1 only, for now).** Toward a
     full hotel operations system, gradually. Decided 2026-12-14 (his
     reply): record it, finish the work in hand first, then build stage 1
@@ -231,6 +237,38 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     - Later stages (not now): recipes, reorder levels, scanners, POS.
     Open question from him: how to position it (hotel operations system,
     or luxury first). Status: recorded; build after the work in hand.
+37. **2026-12-14. Access that suits any hotel or restaurant.** "Just the
+    way access is in Rhema." Staff are invited by job: front desk,
+    kitchen, storekeeper, bar, housekeeping, supervisor, manager, general
+    manager, owner. A manager is an admin; a supervisor can be given admin
+    access (supervisors often act as assistant managers; some hotels have
+    a manager per section). Easy for them to understand. Who can remove
+    follows who can add: front desk cannot add rooms, types or dishes, so
+    cannot remove them; Removed is for admin access. Status: plan sent,
+    waiting for his yes.
+38. **2026-12-14. Booking, before the Inventory Tracker.** "Booking is more
+    important." The system knows which rooms are booked, which are taken
+    by a guest checked in, and when each guest leaves; a booked room is
+    not offered for those days; a checked in room is not available. Bookings
+    come from staff, from a booking website we build for the hotel, or
+    from the hotel's own booking system by webhook or API. Test it with a
+    small test platform on another address that sends bookings and check
+    ins to ours, the way a real booking system or website would, so
+    either a webhook or an API works. The details that matter most are the
+    ones the TV needs for the guest's shout out. The Inventory Tracker can
+    start as screens and be wired quickly. Status: plan sent, waiting for
+    his yes.
+39. **2026-12-14. Services, behind the menu icon.** The hotel or
+    restaurant can ask StellaXafe to build their booking website, their
+    own hotel website, or a restaurant website for ordering food; we
+    charge for it. Status: building the screen; the contact route (where
+    a request goes) needs his word.
+40. **2026-12-14. Automations, behind the menu icon.** Check out thank you
+    messages and other messages, a pay as you go add on. A restaurant that
+    wants to thank its customers chooses how to collect their numbers.
+    Shown as coming soon for now; Rhema's automations come across later,
+    shaped for hospitality.
+
 ## Waiting on Anthony
 
 - **RESEND_API_KEY as a GitHub secret** (2026-12-13). Supabase's free plan
