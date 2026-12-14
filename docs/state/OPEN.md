@@ -191,25 +191,38 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 
 34. **2026-12-14. Removed things go after 30 days.** "Things in the
     removed list ... disappear after 30 days, except they are put back
-    into the system before the 30 days expiry period." Status: plan sent,
-    waiting for his yes (it deletes data, and payments are money records).
+    into the system before the 30 days expiry period." Status: recorded 2026-12-14, to build after the
+    work in hand. Plan sent: payments leave the list but keep one line in
+    the activity log; waiting for his yes on that.
 35. **2026-12-14. A menu icon, and the main things as buttons.** "Use
     hamburger menu and put some things behind the menu icon to keep the
     screen simple. And keep the major things as visible buttons across
-    screens just as in Rhema." Status: plan sent, waiting for his yes on
-    which go where.
-36. **2026-12-14. A simple stock tracker for the store, kitchen and bar.**
-    Toward a full hotel management system, gradually. The kitchen and bar
-    ask for what they need; the store keeper or admin gives it out; what
-    was cooked and what was sold is recorded through the day (scanners
-    later, as in the Rhema pharmacy); what is left is carried into the
-    next day (500 drinks out, 450 sold, 50 carried; the next day's 500
-    adds to the 50). Easy for management to follow. The real aim: the
-    owner should not need to trust staff to know what happened (barmen
-    selling their own drinks first; food taken home and recorded as
-    something else). Start simple and valuable, improve until hotels rely
-    on it. Status: research done and a plan sent, waiting for his yes.
-
+    screens just as in Rhema." Status: recorded 2026-12-14, to build after
+    the work in hand. Proposed: bottom buttons Home, Check-Ins, In house,
+    Rooms (restaurant: Home, Menu, Screens); the menu icon holds Gold
+    List, Details, Removed, lock and sign out. Waiting for his yes.
+36. **2026-12-14. Inventory Tracker (stage 1 only, for now).** Toward a
+    full hotel operations system, gradually. Decided 2026-12-14 (his
+    reply): record it, finish the work in hand first, then build stage 1
+    only and perfect it before anything more.
+    - A main button, "Inventory Tracker", for the owner and admin access.
+      It shows what is in the store, the kitchen and the bar, from any
+      phone.
+    - The storekeeper (or admin) records what is given out; the person
+      collecting records what they collected. Both are kept.
+    - Through the day the bar records what was sold and the kitchen what
+      was cooked.
+    - Before supplying the next day, the storekeeper sees what was sold
+      and what should be left, and supplies only the difference (500
+      out, 450 sold, 50 left; to get back to 500, give 450).
+    - The owner sees everything, and the gap when a count is short.
+    - Not doing: ordering from the TV (guests call on the room phone; the
+      TV is the display and the luxury); trying to catch staff or guests
+      who bring their own drinks (a security matter; logging makes theft
+      harder, which is the aim). Scanning a QR code is enough later.
+    - Later stages (not now): recipes, reorder levels, scanners, POS.
+    Open question from him: how to position it (hotel operations system,
+    or luxury first). Status: recorded; build after the work in hand.
 ## Waiting on Anthony
 
 - **RESEND_API_KEY as a GitHub secret** (2026-12-13). Supabase's free plan
