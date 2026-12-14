@@ -9,19 +9,20 @@
 
 import { PageHead } from '@/lib/ui/PageHead'
 import { useVenue } from '@/lib/venues/context'
+import { OnlyFor } from '../_shell/OnlyFor'
 import { CheckInsPanel } from './CheckInsPanel'
 
 export default function CheckInsPage() {
   const { db, venue } = useVenue()
   return (
-    <>
+    <OnlyFor kind="hotel">
       <PageHead
-        picture={venue.kind === 'restaurant' ? 'dining' : 'front-desk'}
+        picture="front-desk"
         eyebrow={venue.name}
         title="Check-Ins"
         line="Tap a free room to welcome a guest. Their TV greets them by name."
       />
       <CheckInsPanel key={venue.id} db={db} venueId={venue.id} kind={venue.kind} />
-    </>
+    </OnlyFor>
   )
 }

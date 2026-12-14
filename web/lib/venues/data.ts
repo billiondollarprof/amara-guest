@@ -25,6 +25,10 @@ export type Venue = {
   breakfast_from: string | null
   breakfast_to: string | null
   checkout_time: string
+  // Restaurants: how often the TV shows the thank-you with the QR code.
+  thank_you_minutes: number
+  // The money the menu is priced in, as three letters (NGN, USD).
+  currency: string
 }
 
 export type MyVenue = { role: Role; venue: Venue }
@@ -43,6 +47,7 @@ function problem(error: { message?: string; code?: string }): string {
   const m = (error.message ?? '').toLowerCase()
   if (error.code === '23505') return 'That number is already in use here.'
   if (error.code === '54000') return 'That is more than one venue may hold.'
+  if (m.includes('thank_you_minutes')) return 'Please pick between 15 minutes and 12 hours.'
   if (m.includes('timezone')) return 'Please pick the time zone from the list.'
   if (m.includes('fetch') || m.includes('network'))
     return 'No connection. Check the internet, then try again.'
@@ -52,7 +57,7 @@ function problem(error: { message?: string; code?: string }): string {
 
 // ===== 2. Venues =============================================================
 const VENUE_FIELDS =
-  'id, name, kind, timezone, wifi_name, wifi_password, breakfast_from, breakfast_to, checkout_time'
+  'id, name, kind, timezone, wifi_name, wifi_password, breakfast_from, breakfast_to, checkout_time, thank_you_minutes, currency'
 
 export async function myVenues(db: SupabaseClient, userId: string): Promise<Answer<MyVenue[]>> {
   const { data, error } = await db

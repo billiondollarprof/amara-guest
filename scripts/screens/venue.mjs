@@ -48,6 +48,8 @@ async function supabase(route) {
       breakfast_from: null,
       breakfast_to: null,
       checkout_time: '12:00:00',
+      thank_you_minutes: 60,
+      currency: 'NGN',
     }
     db.venues.push(venue)
     db.members.push({ venue_id: venue.id, user_id: USER.id })

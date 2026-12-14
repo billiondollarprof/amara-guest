@@ -28,9 +28,14 @@ export function parsePrice(typed: string): number | null | string {
 // ===== 3. The smallest unit to words on a screen ==============================
 const SYMBOLS: Record<string, string> = { NGN: '₦', USD: '$', GBP: '£', EUR: '€', GHS: 'GH₵' }
 
+// "₦" for NGN; the three letters and a space for money without a symbol here.
+export function currencySymbol(currency = 'NGN'): string {
+  return SYMBOLS[currency] ?? `${currency} `
+}
+
 export function formatPrice(minor: number | null, currency = 'NGN'): string {
   if (minor === null || !Number.isFinite(minor)) return ''
-  const symbol = SYMBOLS[currency] ?? `${currency} `
+  const symbol = currencySymbol(currency)
   const whole = Math.floor(minor / 100).toLocaleString('en-GB')
   const part = minor % 100
   return `${symbol}${whole}${part ? `.${String(part).padStart(2, '0')}` : ''}`
@@ -52,4 +57,17 @@ export function everyWords(minutes: number): string {
   if (minutes === 60) return 'Every hour'
   if (minutes % 60 === 0) return `Every ${minutes / 60} hours`
   return `Every ${minutes} minutes`
+}
+
+// ===== 5. The order sections show in ==========================================
+// The usual sections in the order a meal goes (starters before desserts),
+// then any others in A to Z. The staff screen and the TV both use this, so
+// the menu reads the same on both.
+export function sortSections(sections: string[]): string[] {
+  const unique = [...new Set(sections)]
+  const place = (s: string) => {
+    const i = USUAL_SECTIONS.findIndex((u) => u.toLowerCase() === s.toLowerCase())
+    return i === -1 ? USUAL_SECTIONS.length : i
+  }
+  return unique.sort((a, b) => place(a) - place(b) || a.localeCompare(b, 'en'))
 }

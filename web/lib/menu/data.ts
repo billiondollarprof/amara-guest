@@ -1,0 +1,81 @@
+// Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
+/*
+ * lib/menu/data.ts: reading and saving a restaurant's dishes.
+ *
+ * Why: one place for every query the Menu screen makes, so the screen only
+ * draws. Each function returns the data, or a sentence in plain words.
+ *
+ * Never: delete a dish. Removing one archives it (archived_at), so the
+ * history stays whole and it can be put back. The database has no delete
+ * grant either.
+ */
+import type { SupabaseClient } from '@supabase/supabase-js'
+
+// ===== 1. Shapes =============================================================
+export type Dish = {
+  id: string
+  section: string
+  name: string
+  price_minor: number | null
+  note: string | null
+  sold_out: boolean
+  sort_order: number
+  archived_at: string | null
+}
+
+export type DishChanges = Partial<Omit<Dish, 'id'>>
+
+type Answer<T> = { data: T; problem: null } | { data: null; problem: string }
+
+const FIELDS = 'id, section, name, price_minor, note, sold_out, sort_order, archived_at'
+
+function problem(error: { message?: string; code?: string }): string {
+  const m = (error.message ?? '').toLowerCase()
+  if (error.code === '54000') return 'A menu can hold 500 dishes. Remove some first.'
+  if (error.code === '42501') return 'Only the owner or a manager can change the menu.'
+  if (m.includes('fetch') || m.includes('network'))
+    return 'No connection. Check the internet, then try again.'
+  if (error.code === '23514') return 'Please check the name, section and price.'
+  return 'That did not save. Please try again.'
+}
+
+// ===== 2. Read ===============================================================
+export async function listDishes(db: SupabaseClient, venueId: string): Promise<Answer<Dish[]>> {
+  const { data, error } = await db
+    .from('dishes')
+    .select(FIELDS)
+    .eq('venue_id', venueId)
+    .order('sort_order')
+  if (error) return { data: null, problem: problem(error) }
+  return { data: (data ?? []) as Dish[], problem: null }
+}
+
+// ===== 3. Write ==============================================================
+export async function addDish(
+  db: SupabaseClient,
+  venueId: string,
+  dish: Pick<Dish, 'section' | 'name' | 'price_minor' | 'note' | 'sort_order'>,
+): Promise<Answer<Dish>> {
+  const { data, error } = await db
+    .from('dishes')
+    .insert({ venue_id: venueId, ...dish })
+    .select(FIELDS)
+    .single()
+  if (error) return { data: null, problem: problem(error) }
+  return { data: data as Dish, problem: null }
+}
+
+export async function saveDish(
+  db: SupabaseClient,
+  id: string,
+  changes: DishChanges,
+): Promise<Answer<Dish>> {
+  const { data, error } = await db
+    .from('dishes')
+    .update(changes)
+    .eq('id', id)
+    .select(FIELDS)
+    .single()
+  if (error) return { data: null, problem: problem(error) }
+  return { data: data as Dish, problem: null }
+}

@@ -39,6 +39,8 @@ const VENUE = {
   breakfast_from: null,
   breakfast_to: null,
   checkout_time: '12:00:00',
+  thank_you_minutes: 60,
+  currency: 'NGN',
 }
 const staff = { role: 'owner', tv: null, pairCalls: 0 }
 

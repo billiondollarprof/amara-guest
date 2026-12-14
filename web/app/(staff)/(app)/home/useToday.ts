@@ -1,7 +1,8 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
  * home/useToday.ts: everything Home shows, loaded at once: the rooms, who
- * is in them, the Gold List and which rooms have a TV. Refreshed every 30
+ * is in them, the Gold List and which rooms have a TV. For a restaurant:
+ * its screens, which are paired, and the dishes on its menu. Refreshed every 30
  * seconds while Home is open, and when the tab comes back into view.
  *
  * Why: four small reads in parallel are faster than one screen waiting on
@@ -13,24 +14,35 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { listDishes, type Dish } from '@/lib/menu/data'
 import { goldList, openStays, type GoldGuest, type OpenStay } from '@/lib/stays/data'
 import { listRooms, type Room } from '@/lib/venues/data'
 import { roomTvs, type RoomTv } from '@/lib/venues/tvs'
 
-export type Today = { rooms: Room[]; stays: OpenStay[]; gold: GoldGuest[]; tvs: RoomTv[] }
+export type Today = {
+  rooms: Room[]
+  stays: OpenStay[]
+  gold: GoldGuest[]
+  tvs: RoomTv[]
+  // A restaurant's dishes on the menu now (none for a hotel).
+  dishes: Dish[]
+}
 
-export function useToday(db: SupabaseClient, venueId: string) {
+export function useToday(db: SupabaseClient, venueId: string, restaurant = false) {
   const [today, setToday] = useState<Today | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
 
   const load = useCallback(async () => {
-    const [r, s, g, t] = await Promise.all([
+    const none = { data: [] as never[], problem: null }
+    // A restaurant has no stays or Gold List; a hotel has no menu.
+    const [r, s, g, t, d] = await Promise.all([
       listRooms(db, venueId),
-      openStays(db, venueId),
-      goldList(db, venueId),
+      restaurant ? none : openStays(db, venueId),
+      restaurant ? none : goldList(db, venueId),
       roomTvs(db, venueId),
+      restaurant ? listDishes(db, venueId) : none,
     ])
-    const first = [r, s, g, t].find((a) => a.problem !== null)
+    const first = [r, s, g, t, d].find((a) => a.problem !== null)
     if (first?.problem) return setProblem(first.problem)
     setProblem(null)
     setToday({
@@ -38,8 +50,9 @@ export function useToday(db: SupabaseClient, venueId: string) {
       stays: s.data ?? [],
       gold: g.data ?? [],
       tvs: t.data ?? [],
+      dishes: (d.data ?? []).filter((dish) => !dish.archived_at),
     })
-  }, [db, venueId])
+  }, [db, venueId, restaurant])
 
   useEffect(() => {
     void Promise.resolve().then(load)

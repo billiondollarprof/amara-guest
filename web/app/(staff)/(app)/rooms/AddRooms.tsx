@@ -4,6 +4,8 @@
  * the floor picked from the floors already there or typed once.
  *
  * Why: a hotel should be set up in a minute. A run of 20 rooms is one tap.
+ * A restaurant adds its screens one at a time, each named for where it
+ * hangs, with an area in place of a floor.
  *
  * Never: add rooms twice for one tap (the button waits for the save).
  */
@@ -26,7 +28,9 @@ type Props = {
 export function AddRooms({ db, venueId, kind, floors, onAdded }: Props) {
   const word = placeWord(kind)
   const one = placeWord(kind, false)
-  const [run, setRun] = useState(true)
+  // A restaurant names each screen ("Main hall", "Bar"), one at a time.
+  const restaurant = kind === 'restaurant'
+  const [run, setRun] = useState(!restaurant)
   const [first, setFirst] = useState('')
   const [last, setLast] = useState('')
   const [floor, setFloor] = useState('')
@@ -44,7 +48,12 @@ export function AddRooms({ db, venueId, kind, floors, onAdded }: Props) {
       numbers = made
     } else {
       const single = cleanRoomNumber(first)
-      if (!single) return setProblem(`Please give the ${one} its number or name.`)
+      if (!single)
+        return setProblem(
+          restaurant
+            ? 'Please say where the screen is.'
+            : `Please give the ${one} its number or name.`,
+        )
       numbers = [single]
     }
     setBusy(true)
@@ -61,31 +70,33 @@ export function AddRooms({ db, venueId, kind, floors, onAdded }: Props) {
   return (
     <form className={styles.panel} onSubmit={save} noValidate>
       <h2 className={styles.panelTitle}>Add {word}</h2>
-      <div className={styles.choices} role="radiogroup" aria-label={`How many ${word}`}>
-        <button
-          type="button"
-          role="radio"
-          aria-checked={run}
-          className={`${styles.choice} ${run ? styles.choiceOn : ''}`}
-          onClick={() => setRun(true)}
-        >
-          A run of {word}
-        </button>
-        <button
-          type="button"
-          role="radio"
-          aria-checked={!run}
-          className={`${styles.choice} ${!run ? styles.choiceOn : ''}`}
-          onClick={() => setRun(false)}
-        >
-          One {one}
-        </button>
-      </div>
+      {!restaurant && (
+        <div className={styles.choices} role="radiogroup" aria-label={`How many ${word}`}>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={run}
+            className={`${styles.choice} ${run ? styles.choiceOn : ''}`}
+            onClick={() => setRun(true)}
+          >
+            A run of {word}
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={!run}
+            className={`${styles.choice} ${!run ? styles.choiceOn : ''}`}
+            onClick={() => setRun(false)}
+          >
+            One {one}
+          </button>
+        </div>
+      )}
 
       <div className={styles.row}>
         <div>
           <label className={styles.label} htmlFor="room-first">
-            {run ? 'From' : `${one[0]?.toUpperCase()}${one.slice(1)} number or name`}
+            {run ? 'From' : restaurant ? 'Where the screen is' : `Room number or name`}
           </label>
           <input
             id="room-first"
@@ -93,7 +104,7 @@ export function AddRooms({ db, venueId, kind, floors, onAdded }: Props) {
             inputMode={run ? 'numeric' : 'text'}
             value={first}
             maxLength={40}
-            placeholder={run ? '101' : 'Garden Suite'}
+            placeholder={run ? '101' : restaurant ? 'Main hall' : 'Garden Suite'}
             onChange={(e) => setFirst(e.target.value)}
           />
         </div>
@@ -115,7 +126,7 @@ export function AddRooms({ db, venueId, kind, floors, onAdded }: Props) {
         )}
       </div>
 
-      <span className={styles.label}>Floor (if it helps)</span>
+      <span className={styles.label}>{restaurant ? 'Area' : 'Floor'} (if it helps)</span>
       <div className={styles.choices}>
         {floors.map((f) => (
           <button
@@ -130,8 +141,14 @@ export function AddRooms({ db, venueId, kind, floors, onAdded }: Props) {
         ))}
         <input
           className={`${styles.field} ${styles.floorField}`}
-          aria-label="Floor"
-          placeholder={floors.length ? 'Another floor' : 'Ground, 1, 2'}
+          aria-label={restaurant ? 'Area' : 'Floor'}
+          placeholder={
+            floors.length
+              ? `Another ${restaurant ? 'area' : 'floor'}`
+              : restaurant
+                ? 'Ground floor, Terrace'
+                : 'Ground, 1, 2'
+          }
           maxLength={40}
           value={floors.includes(floor) ? '' : floor}
           onChange={(e) => setFloor(e.target.value)}
@@ -149,7 +166,7 @@ export function AddRooms({ db, venueId, kind, floors, onAdded }: Props) {
         </p>
       )}
       <button className={styles.primary} type="submit" disabled={busy}>
-        {busy ? 'Adding…' : `Add ${run ? word : one}`}
+        {busy ? 'Adding…' : `Add ${run ? word : restaurant ? 'the screen' : one}`}
       </button>
     </form>
   )

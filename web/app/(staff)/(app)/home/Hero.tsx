@@ -33,7 +33,8 @@ function dateLine(timezone: string): string {
 }
 
 export function Hero({ venue, inUse, total }: { venue: Venue; inUse: number; total: number }) {
-  const word = venue.kind === 'restaurant' ? 'tables' : 'rooms'
+  // A hotel: rooms with a guest in. A restaurant: screens paired and on.
+  const restaurant = venue.kind === 'restaurant'
   return (
     <PageHead
       picture={venue.kind === 'restaurant' ? 'dining' : 'lamp'}
@@ -43,7 +44,7 @@ export function Hero({ venue, inUse, total }: { venue: Venue; inUse: number; tot
     >
       {total > 0 && (
         <p className={styles.heroStat}>
-          <strong>{inUse}</strong> of {total} {word} in use today
+          <strong>{inUse}</strong> of {total} {restaurant ? 'screens paired' : 'rooms in use today'}
           <span className={styles.heroBar} aria-hidden="true">
             <span style={{ width: `${Math.round((inUse / total) * 100)}%` }} />
           </span>

@@ -6,6 +6,8 @@
  *   3. four numbers for today;
  *   4. Getting ready, until the venue is set up;
  *   5. who is in house now, and the Gold List.
+ * A restaurant gets its own buttons and numbers (Restaurant.tsx): the
+ * menu and the screens, no check ins and no Gold List.
  * The parts live beside this file, one each.
  *
  * Why: Rhema's home is easy for anybody to find their way from; this is
@@ -21,18 +23,24 @@ import { Actions } from './Actions'
 import { Counts } from './Counts'
 import { Hero } from './Hero'
 import { Lists } from './Lists'
+import { RestaurantActions, RestaurantCounts } from './Restaurant'
 import { Steps } from './Steps'
 import { useToday } from './useToday'
 import styles from './home.module.css'
 
 export default function HomePage() {
   const { db, venue, canEdit } = useVenue()
-  const { today, problem, reload } = useToday(db, venue.id)
+  const restaurant = venue.kind === 'restaurant'
+  const { today, problem, reload } = useToday(db, venue.id, restaurant)
   const word = placeWord(venue.kind)
 
   return (
     <div className={styles.home}>
-      <Hero venue={venue} inUse={today?.stays.length ?? 0} total={today?.rooms.length ?? 0} />
+      <Hero
+        venue={venue}
+        inUse={restaurant ? (today?.tvs.length ?? 0) : (today?.stays.length ?? 0)}
+        total={today?.rooms.length ?? 0}
+      />
       {problem && (
         <p className={styles.problem} role="alert">
           {problem}{' '}
@@ -41,10 +49,19 @@ export default function HomePage() {
           </button>
         </p>
       )}
-      <Actions canEdit={canEdit} placeWord={word} />
-      <Counts today={today} word={word} />
-      {today && <Steps today={today} canEdit={canEdit} word={word} />}
-      {today && <Lists today={today} />}
+      {restaurant ? (
+        <>
+          <RestaurantActions canEdit={canEdit} />
+          <RestaurantCounts today={today} />
+        </>
+      ) : (
+        <>
+          <Actions canEdit={canEdit} placeWord={word} />
+          <Counts today={today} word={word} />
+        </>
+      )}
+      {today && <Steps today={today} canEdit={canEdit} word={word} restaurant={restaurant} />}
+      {today && !restaurant && <Lists today={today} />}
     </div>
   )
 }

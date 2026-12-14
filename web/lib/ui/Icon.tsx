@@ -20,6 +20,10 @@ const PATHS: Record<string, string> = {
   bed: '<path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8M2 16h20M6 10V7a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/>',
   // A table with two chairs: tables, at a restaurant.
   table: '<path d="M3 9h18M12 9v11M7 20h10M5 9v6M19 9v6"/>',
+  // A covered plate (a cloche): the menu, at a restaurant.
+  dish: '<path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 8V6M10 6h4"/>',
+  // A circle with a line through: sold out for now.
+  ban: '<circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/>',
   // A crown: the Gold List.
   crown: '<path d="m2 7 5 5 5-7 5 7 5-5-2 12H4z"/><path d="M4 19h16"/>',
   // A television: TVs.

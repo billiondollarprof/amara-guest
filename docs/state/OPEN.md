@@ -102,7 +102,9 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     you. If you have anything to let us know, any concerns, please scan the
     QR code on the screen." A printed QR code is fine too. Decided
     2026-12-14: yes, build restaurants now. The thank-you is a setting in
-    the restaurant's admin, every 1 hour by default. Status: building.
+    the restaurant's admin, every 1 hour by default. Status: database,
+    Worker and staff screens built (R.1 to R.3, on testing). Next: the
+    restaurant TV (R.4) in his design.
 
 26. **2026-12-14. Home shows analytics, not the Gold List.** "The home
     screen shouldn't have too much ... gold list already has a button of

@@ -14,7 +14,7 @@
 import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { cleanRoomNumber } from '@amara/shared'
-import { saveRoom, type Room } from '@/lib/venues/data'
+import { saveRoom, type Room, type VenueKind } from '@/lib/venues/data'
 import type { RoomTv } from '@/lib/venues/tvs'
 import { TvSection } from './TvSection'
 import styles from '@/lib/ui/panels.module.css'
@@ -26,6 +26,7 @@ type Props = {
   tv: RoomTv | null
   onTvChanged: () => void
   word: string
+  kind: VenueKind
   canEdit: boolean
   onSaved: (room: Room) => void
   onClose: () => void
@@ -38,6 +39,7 @@ export function RoomWindow({
   tv,
   onTvChanged,
   word,
+  kind,
   canEdit,
   onSaved,
   onClose,
@@ -74,6 +76,7 @@ export function RoomWindow({
   }
 
   const archived = room.archived_at !== null
+  const restaurant = kind === 'restaurant'
   return (
     <div className={styles.backdrop} onClick={onClose}>
       <div
@@ -89,8 +92,9 @@ export function RoomWindow({
               Archive {room.number}?
             </h2>
             <p className={styles.lead}>
-              It leaves the list and its TV stops showing anything. Past stays keep it, and you can
-              bring it back at any time.
+              {restaurant
+                ? 'It leaves the list and the screen stops showing anything. You can bring it back at any time.'
+                : 'It leaves the list and its TV stops showing anything. Past stays keep it, and you can bring it back at any time.'}
             </p>
             {problem && (
               <p className={styles.problem} role="alert">
@@ -117,7 +121,7 @@ export function RoomWindow({
               {room.number}
             </h2>
             <label className={styles.label} htmlFor="room-number">
-              Number or name on the door
+              {restaurant ? 'Where the screen is' : 'Number or name on the door'}
             </label>
             <input
               id="room-number"
@@ -127,20 +131,24 @@ export function RoomWindow({
               disabled={!canEdit}
               onChange={(e) => setNumber(e.target.value)}
             />
-            <label className={styles.label} htmlFor="room-name">
-              A name guests see (if it has one)
-            </label>
-            <input
-              id="room-name"
-              className={styles.field}
-              value={name}
-              maxLength={80}
-              placeholder="Ocean View Suite"
-              disabled={!canEdit}
-              onChange={(e) => setName(e.target.value)}
-            />
+            {!restaurant && (
+              <>
+                <label className={styles.label} htmlFor="room-name">
+                  A name guests see (if it has one)
+                </label>
+                <input
+                  id="room-name"
+                  className={styles.field}
+                  value={name}
+                  maxLength={80}
+                  placeholder="Ocean View Suite"
+                  disabled={!canEdit}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </>
+            )}
             <label className={styles.label} htmlFor="room-floor">
-              Floor
+              {restaurant ? 'Area' : 'Floor'}
             </label>
             <input
               id="room-floor"
@@ -189,6 +197,7 @@ export function RoomWindow({
             roomId={room.id}
             tv={tv}
             canEdit={canEdit}
+            restaurant={restaurant}
             onChanged={onTvChanged}
           />
         )}

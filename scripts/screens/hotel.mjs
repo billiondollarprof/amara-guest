@@ -19,6 +19,8 @@ export const VENUE = {
   breakfast_from: null,
   breakfast_to: null,
   checkout_time: '12:00:00',
+  thank_you_minutes: 60,
+  currency: 'NGN',
 }
 const id = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`
 export const rooms = [101, 102, 103, 104, 105, 106, 201, 202].map((n, i) => ({
@@ -96,4 +98,49 @@ export function newHotel() {
     return json(route, { message: `not stood in: ${req.method()} ${path}` }, 404)
   }
   return db
+}
+
+// ===== 3. A made up restaurant, for the screens only a restaurant has ========
+// The Saffron Table: two screens, one paired, and a short menu.
+export const RESTAURANT = {
+  ...VENUE,
+  id: '00000000-0000-0000-0000-0000000000c1',
+  name: 'The Saffron Table',
+  kind: 'restaurant',
+}
+export function newRestaurant() {
+  const screens = [
+    { id: id(300), number: 'Main hall', floor: 'Ground floor', name: null, archived_at: null },
+    { id: id(301), number: 'Bar', floor: 'Ground floor', name: null, archived_at: null },
+  ]
+  const dish = (n, section, name, price_minor, extra = {}) => ({
+    id: id(400 + n),
+    section,
+    name,
+    price_minor,
+    note: null,
+    sold_out: false,
+    sort_order: n,
+    archived_at: null,
+    ...extra,
+  })
+  const dishes = [
+    dish(1, 'Starters', 'Peppered snail', 600000, { sold_out: true }),
+    dish(2, 'Mains', 'Jollof rice and chicken', 450000, { note: 'Smoky party jollof' }),
+    dish(3, 'Drinks', 'Chapman', 250000),
+  ]
+  const tvs = [{ room_id: screens[0].id, paired_at: ago(50), last_seen_at: ago(0.1) }]
+  return {
+    answer: async (route) => {
+      const path = new URL(route.request().url()).pathname
+      if (path === '/auth/v1/user') return json(route, USER)
+      if (path === '/rest/v1/rpc/my_pin_state') return json(route, 'set')
+      if (path === '/rest/v1/venue_members')
+        return json(route, [{ role: 'owner', venue: RESTAURANT }])
+      if (path === '/rest/v1/rooms') return json(route, screens)
+      if (path === '/rest/v1/dishes') return json(route, dishes)
+      if (path === '/rest/v1/rpc/room_tvs') return json(route, tvs)
+      return json(route, { message: `not stood in: ${path}` }, 404)
+    },
+  }
 }

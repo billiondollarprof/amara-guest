@@ -23,6 +23,8 @@ type Props = {
   roomId: string
   tv: RoomTv | null
   canEdit: boolean
+  // A restaurant's TV shows the menu, not a room.
+  restaurant: boolean
   onChanged: () => void
 }
 
@@ -36,7 +38,7 @@ function ago(iso: string | null): string {
   return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(new Date(iso))
 }
 
-export function TvSection({ db, venueId, roomId, tv, canEdit, onChanged }: Props) {
+export function TvSection({ db, venueId, roomId, tv, canEdit, restaurant, onChanged }: Props) {
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [confirming, setConfirming] = useState(false)
@@ -52,7 +54,11 @@ export function TvSection({ db, venueId, roomId, tv, canEdit, onChanged }: Props
     setBusy(false)
     if (answer.problem !== null) return setProblem(answer.problem)
     setCode('')
-    setSaved('TV paired. It shows this room within a few seconds.')
+    setSaved(
+      restaurant
+        ? 'TV paired. It shows your menu within a few seconds.'
+        : 'TV paired. It shows this room within a few seconds.',
+    )
     onChanged()
   }
 
@@ -118,7 +124,9 @@ export function TvSection({ db, venueId, roomId, tv, canEdit, onChanged }: Props
       {canEdit && tv && confirming && (
         <div>
           <p className={styles.lead}>
-            The TV stops showing this room and shows a new code instead.
+            {restaurant
+              ? 'The TV stops showing your menu and shows a new code instead.'
+              : 'The TV stops showing this room and shows a new code instead.'}
           </p>
           <div className={styles.windowActions}>
             <button type="button" className={styles.link} onClick={() => setConfirming(false)}>

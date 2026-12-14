@@ -32,6 +32,8 @@ const VENUE = {
   breakfast_from: null,
   breakfast_to: null,
   checkout_time: '12:00:00',
+  thank_you_minutes: 60,
+  currency: 'NGN',
 }
 const room = (n, floor) => ({
   id: `00000000-0000-0000-0000-00000000r${n}`.slice(0, 36),

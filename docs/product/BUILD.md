@@ -186,10 +186,11 @@ hour by default (a setting), the thank-you with the QR code.
       testing).
 - [ ] R.2 Worker: GET /api/tv/show. Built and checked (`worker/src/tv.test.ts`).
 - [ ] R.3 Staff app for a restaurant: Home, Menu, Screens, Details (with
-      the thank-you interval). No Check-Ins or Gold List.
+      the thank-you interval). No Check-Ins or Gold List. Built and checked
+      (`scripts/screens/restaurant.mjs`, 49 checks; restaurant screens in
+      the align walk). Ticked once a real restaurant has used it on testing.
 - [ ] R.4 The restaurant TV: dishes in turn, the hourly thank-you with the
-      QR code. Its look waits for Anthony's Vercel design (OPEN.md,
-      waiting on Anthony, item 1).
+      QR code, in Anthony's design (TV-APP.md section 6).
 
 ### Phase 3: the TV
 - [ ] 3.1 The TV page: welcome (three visit kinds), ribbons and sound.

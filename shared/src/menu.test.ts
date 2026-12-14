@@ -1,6 +1,6 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 import { describe, expect, it } from 'vitest'
-import { everyWords, formatPrice, parsePrice, priceForEditing } from './menu'
+import { everyWords, formatPrice, parsePrice, priceForEditing, sortSections } from './menu'
 
 describe('parsePrice', () => {
   it('reads what staff type', () => {
@@ -45,5 +45,17 @@ describe('everyWords', () => {
     expect(everyWords(120)).toBe('Every 2 hours')
     expect(everyWords(30)).toBe('Every 30 minutes')
     expect(everyWords(90)).toBe('Every 90 minutes')
+  })
+})
+
+describe('sortSections', () => {
+  it('puts the usual sections in meal order, then others A to Z', () => {
+    expect(sortSections(['Drinks', 'Wine', 'Mains', 'Starters', 'Cocktails', 'Mains'])).toEqual([
+      'Starters',
+      'Mains',
+      'Drinks',
+      'Cocktails',
+      'Wine',
+    ])
   })
 })

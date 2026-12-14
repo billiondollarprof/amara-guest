@@ -103,7 +103,13 @@ export function RoomsPanel({ db, venueId, kind, canEdit }: Props) {
         )}
         {groups.map(([floor, list]) => (
           <div key={floor}>
-            <p className={styles.floor}>{floor ? `Floor ${floor}` : 'No floor given'}</p>
+            <p className={styles.floor}>
+              {kind === 'restaurant'
+                ? floor || 'No area given'
+                : floor
+                  ? `Floor ${floor}`
+                  : 'No floor given'}
+            </p>
             <div className={styles.grid}>
               {list.map((room) => (
                 <button
@@ -138,6 +144,7 @@ export function RoomsPanel({ db, venueId, kind, canEdit }: Props) {
           tv={tvs.get(open.id) ?? null}
           onTvChanged={() => void loadTvs()}
           word={placeWord(kind, false)}
+          kind={kind}
           canEdit={canEdit}
           onSaved={saved}
           onClose={() => setOpen(null)}

@@ -3,6 +3,7 @@
  * home/Steps.tsx: "Getting ready", three steps for a new venue: add the
  * rooms, pair a TV, check in the first guest. Each step says if it is done
  * and links to where it is done. It leaves Home once all three are done.
+ * A restaurant's three: add the screens, pair one, add the first dish.
  *
  * Why: a new owner should never wonder what to do next.
  *
@@ -13,8 +14,48 @@ import { Icon } from '@/lib/ui/Icon'
 import type { Today } from './useToday'
 import styles from './home.module.css'
 
-export function Steps({ today, canEdit, word }: { today: Today; canEdit: boolean; word: string }) {
-  const steps = [
+type Props = { today: Today; canEdit: boolean; word: string; restaurant?: boolean }
+
+export function Steps({ today, canEdit, word, restaurant = false }: Props) {
+  const all = restaurant ? restaurantSteps(today, canEdit) : hotelSteps(today, canEdit, word)
+  const steps = all.filter((s) => s.show)
+  const done = steps.filter((s) => s.done).length
+  if (steps.length === 0 || done === steps.length) return null
+  return draw(steps, done)
+}
+
+type Step = { done: boolean; title: string; line: string; href: string; show: boolean }
+
+// A restaurant: its screens, then pairing them, then its menu. Only the
+// owner or a manager can do these, so front desk sees none.
+function restaurantSteps(today: Today, canEdit: boolean): Step[] {
+  return [
+    {
+      done: today.rooms.length > 0,
+      title: 'Add your screens',
+      line: 'Name each one for where it hangs: Main hall, Bar, Terrace.',
+      href: '/rooms/',
+      show: canEdit,
+    },
+    {
+      done: today.tvs.length > 0,
+      title: 'Pair a screen',
+      line: 'Open Amara Guest on the TV, then type its 6 letters on the screen.',
+      href: '/rooms/',
+      show: canEdit,
+    },
+    {
+      done: today.dishes.length > 0,
+      title: 'Add your first dish',
+      line: 'Your screens show the menu, dish by dish, with prices.',
+      href: '/menu/',
+      show: canEdit,
+    },
+  ]
+}
+
+function hotelSteps(today: Today, canEdit: boolean, word: string): Step[] {
+  return [
     {
       done: today.rooms.length > 0,
       title: `Add your ${word}`,
@@ -36,9 +77,10 @@ export function Steps({ today, canEdit, word }: { today: Today; canEdit: boolean
       href: '/check-ins/',
       show: true,
     },
-  ].filter((s) => s.show)
-  const done = steps.filter((s) => s.done).length
-  if (done === steps.length) return null
+  ]
+}
+
+function draw(steps: Step[], done: number) {
   return (
     <section className={styles.steps} aria-labelledby="getting-ready">
       <div className={styles.cardHead}>

@@ -8,7 +8,8 @@
  * copied unchanged from Rhema so both projects measure the same way.
  *
  * What it does: opens each screen in SCREENS below as the made up hotel
- * (screens/hotel.mjs), at 320, 390, 768, 1280 and 1920 wide, presses what
+ * (screens/hotel.mjs), or the made up restaurant for a restaurant's
+ * screens, at 320, 390, 768, 1280 and 1920 wide, presses what
  * the screen says to press first (a room, to open its window), then
  * measures. It also fails anything wider than the screen, and any text
  * cut off at the right edge. Each fault is one plain line.
@@ -20,7 +21,7 @@
  */
 import { createRequire } from 'node:module'
 import { check, chromium, finish, serve, signedIn, SUPA } from './lib.mjs'
-import { newHotel } from './hotel.mjs'
+import { newHotel, newRestaurant } from './hotel.mjs'
 
 const { alignmentFaults } = createRequire(import.meta.url)('../align/alignRules.cjs')
 const site = serve()
@@ -35,6 +36,12 @@ const SCREENS = [
   { path: '/rooms/', ready: 'Add rooms', press: '101', as: 'room window' },
   { path: '/gold-list/', ready: '2 guests' },
   { path: '/details/', ready: 'What guests are told' },
+  // A restaurant's own screens, as The Saffron Table.
+  { path: '/home/', ready: 'screens paired', restaurant: true, as: 'restaurant' },
+  { path: '/menu/', ready: 'Add a dish', restaurant: true },
+  { path: '/menu/', ready: 'Add a dish', restaurant: true, press: 'Jollof', as: 'dish window' },
+  { path: '/rooms/', ready: 'Add screens', restaurant: true, as: 'restaurant' },
+  { path: '/details/', ready: 'Thank-you', restaurant: true, as: 'restaurant' },
 ]
 const WIDTHS = [320, 390, 768, 1280, 1920]
 
@@ -69,7 +76,7 @@ for (const screen of SCREENS) {
   for (const width of WIDTHS) {
     const context = await browser.newContext({ viewport: { width, height: 900 } })
     await signedIn(context, site.base)
-    const db = newHotel()
+    const db = screen.restaurant ? newRestaurant() : newHotel()
     await context.route(`${SUPA}/**`, db.answer)
     const page = await context.newPage()
     await page.goto(site.base + screen.path)

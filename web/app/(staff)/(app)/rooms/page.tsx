@@ -1,6 +1,6 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * rooms/page.tsx: the Rooms screen (Tables at a restaurant). Add rooms,
+ * rooms/page.tsx: the Rooms screen (Screens at a restaurant). Add rooms,
  * change them, pair each one's TV.
  *
  * Never: load data here; RoomsPanel does, for the venue on screen.
@@ -21,7 +21,11 @@ export default function RoomsPage() {
         picture={venue.kind === 'restaurant' ? 'dining' : 'reception'}
         eyebrow={venue.name}
         title={word.charAt(0).toUpperCase() + word.slice(1)}
-        line={`Every ${placeWord(venue.kind, false)} and its TV, floor by floor.`}
+        line={
+          venue.kind === 'restaurant'
+            ? 'Every screen in the restaurant, area by area. Tap one to pair it.'
+            : 'Every room and its TV, floor by floor.'
+        }
       />
       <RoomsPanel key={venue.id} db={db} venueId={venue.id} kind={venue.kind} canEdit={canEdit} />
     </>
