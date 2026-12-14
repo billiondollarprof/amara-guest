@@ -1,8 +1,10 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
  * _shell/Shell.tsx: the frame around every staff screen once a venue is
- * set up. A deep emerald top bar with the venue's name, a side rail of the
- * screens on a desktop, the same screens as a bar at the bottom of a phone.
+ * set up. A deep emerald top bar with the venue's name and the menu icon
+ * (MoreMenu: the places used less, lock and sign out), a side rail of the
+ * main screens on a desktop, the same screens as a bar at the bottom of a
+ * phone.
  *
  * Why: Rhema's layout, which staff learn in a minute: the same five places,
  * always in the same spot, each with a picture and a word (Anthony,
@@ -19,7 +21,8 @@ import { useAuth } from '@/lib/auth/session'
 import { useVenue } from '@/lib/venues/context'
 import { warm } from '@/lib/early/warm'
 import { Icon } from '@/lib/ui/Icon'
-import { navItems } from './nav'
+import { MoreMenu } from './MoreMenu'
+import { moreItems, navItems } from './nav'
 import styles from './shell.module.css'
 
 const ROLE_WORDS = {
@@ -31,7 +34,7 @@ const ROLE_WORDS = {
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const { lock, signOut, email } = useAuth()
-  const { db, venue, venues, role, choose } = useVenue()
+  const { db, venue, venues, role, canEdit, choose } = useVenue()
   const path = usePathname()
 
   // Load what staff need once they are in a venue (request 30).
@@ -42,7 +45,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const initial = (email || venue.name).trim().charAt(0).toUpperCase()
 
   const nav = (where: 'rail' | 'tabs') => (
-    <nav className={styles[where]} aria-label="Screens">
+    <nav
+      className={styles[where]}
+      aria-label="Screens"
+      style={{ '--places': items.length } as React.CSSProperties}
+    >
       {items.map((item) => {
         const here = path === item.href || path === item.href.slice(0, -1)
         return (
@@ -89,20 +96,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </select>
             </label>
           )}
-          <span className={styles.person} title={email || undefined}>
-            <span className={styles.avatar} aria-hidden="true">
-              {initial}
-            </span>
-            <span className={styles.role}>{ROLE_WORDS[role]}</span>
-          </span>
-          <button type="button" className={styles.barButton} onClick={lock}>
-            <Icon name="lock" size={16} />
-            <span>Lock</span>
-          </button>
-          <button type="button" className={styles.barButton} onClick={() => void signOut()}>
-            <Icon name="out" size={16} />
-            <span>Sign out</span>
-          </button>
+          <MoreMenu
+            items={moreItems(canEdit)}
+            initial={initial}
+            email={email ?? ''}
+            roleWords={ROLE_WORDS[role]}
+            onLock={lock}
+            onSignOut={() => void signOut()}
+          />
         </div>
       </header>
 

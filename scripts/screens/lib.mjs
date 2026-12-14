@@ -91,3 +91,13 @@ export async function signedIn(context, base, user = USER) {
 export function json(route, data, status = 200) {
   return route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(data) })
 }
+
+// Opens the menu icon at the top right and presses one item in it
+// (Details, Removed, Services, Automations, Lock screen, Sign out).
+export async function fromMenu(page, name) {
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await page
+    .getByRole('menu', { name: 'Menu' })
+    .getByRole('menuitem', { name, exact: true })
+    .click()
+}

@@ -39,6 +39,8 @@ const SCREENS = [
   { path: '/gold-list/', ready: '2 guests' },
   { path: '/details/', ready: 'What guests are told' },
   { path: '/removed/', ready: 'Nothing is ever lost' },
+  { path: '/services/', ready: 'What we can build for you' },
+  { path: '/automations/', ready: 'Coming soon' },
   // A restaurant's own screens, as The Saffron Table.
   { path: '/home/', ready: 'screens paired', restaurant: true, as: 'restaurant' },
   { path: '/menu/', ready: 'Add a dish', restaurant: true },

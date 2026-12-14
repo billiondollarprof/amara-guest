@@ -36,6 +36,7 @@ insert into public.dishes (venue_id, section, name, price_minor) values (current
 insert into public.room_types (venue_id, name, price_minor) values (current_setting('test.venue_b')::uuid, 'Suite B', 9000000);
 insert into public.payments (venue_id, stay_id, amount_minor, method)
 select venue_id, id, 500000, 'cash' from public.stays where venue_id = current_setting('test.venue_b')::uuid;
+insert into public.service_requests (venue_id, service) values (current_setting('test.venue_b')::uuid, 'hotel_website');
 
 -- ===== The check, on every table =============================================
 do $$

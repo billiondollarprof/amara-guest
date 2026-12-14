@@ -98,8 +98,8 @@ await page.evaluate(() => (window.__noReload = true))
 for (const [label, heading] of [
   ['Check-Ins', 'Check-Ins'],
   ['Rooms', 'Rooms'],
+  ['In house', 'In house'],
   ['Gold List', 'Gold List'],
-  ['Details', 'Details'],
   ['Home', /^Good/],
 ]) {
   await page
@@ -147,9 +147,12 @@ check(
   !(await page.getByRole('link', { name: 'Pair a TV' }).isVisible()),
   'front desk gets See rooms in place of Pair a TV',
 )
+await page.getByRole('button', { name: 'Menu', exact: true }).click()
+const deskMenu = await page.getByRole('menu', { name: 'Menu' }).innerText()
+await page.keyboard.press('Escape')
 check(
-  (await page.locator('header').first().innerText()).includes('Front desk'),
-  'the top bar says Front desk',
+  deskMenu.includes('Front desk') && !deskMenu.includes('Removed'),
+  'the menu says Front desk, with no Removed',
 )
 db.role = 'owner'
 

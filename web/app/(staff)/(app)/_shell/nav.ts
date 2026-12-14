@@ -1,14 +1,23 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * _shell/nav.ts: the staff screens, in the order staff use them, with
- * their icons. The side rail (desktop) and the bottom bar (phone) both draw
- * this one list, so they can never disagree. A restaurant has its own
- * list: Menu and Screens in place of Check-Ins, Rooms and the Gold List.
+ * _shell/nav.ts: where each staff screen sits. The places used all day are
+ * buttons along the bottom of a phone (a rail down the left on a desktop).
+ * Everything used less sits behind the menu icon at the top right, with
+ * the lock and sign out, as in Rhema.
+ *
+ * Why: Anthony, 2026-12-14 (request 35): "The most important buttons
+ * should sit at the bottom ... the ones that are not usually used ... behind
+ * the hamburger, including the sign out button, the lock screen, just like
+ * in Rhema."
+ *
+ * Never: show an admin only place to anyone without admin access. The
+ * database refuses them anyway; hiding it keeps the screen honest.
  */
 import type { VenueKind } from '@/lib/venues/data'
 
 export type NavItem = { href: string; label: string; icon: string }
 
+// ===== 1. Along the bottom ===================================================
 export function navItems(kind: VenueKind): NavItem[] {
   // A restaurant: its menu and its screens. No check ins, no Gold List.
   if (kind === 'restaurant')
@@ -16,13 +25,22 @@ export function navItems(kind: VenueKind): NavItem[] {
       { href: '/home/', label: 'Home', icon: 'home' },
       { href: '/menu/', label: 'Menu', icon: 'dish' },
       { href: '/rooms/', label: 'Screens', icon: 'tv' },
-      { href: '/details/', label: 'Details', icon: 'sliders' },
     ]
   return [
     { href: '/home/', label: 'Home', icon: 'home' },
     { href: '/check-ins/', label: 'Check-Ins', icon: 'key' },
+    { href: '/in-house/', label: 'In house', icon: 'users' },
     { href: '/rooms/', label: 'Rooms', icon: 'bed' },
     { href: '/gold-list/', label: 'Gold List', icon: 'crown' },
+  ]
+}
+
+// ===== 2. Behind the menu icon ===============================================
+export function moreItems(admin: boolean): NavItem[] {
+  return [
     { href: '/details/', label: 'Details', icon: 'sliders' },
+    ...(admin ? [{ href: '/removed/', label: 'Removed', icon: 'bin' }] : []),
+    { href: '/services/', label: 'Services', icon: 'briefcase' },
+    { href: '/automations/', label: 'Automations', icon: 'bolt' },
   ]
 }

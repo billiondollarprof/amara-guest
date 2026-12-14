@@ -11,7 +11,18 @@
  * Usage: build web/ with NEXT_PUBLIC_SUPABASE_URL set to the testing
  * address, then: node scripts/screens/venue.mjs [folder for screenshots]
  */
-import { SUPA, USER, check, chromium, finish, json, serve, shotsFolder, signedIn } from './lib.mjs'
+import {
+  SUPA,
+  USER,
+  check,
+  chromium,
+  finish,
+  json,
+  serve,
+  shotsFolder,
+  signedIn,
+  fromMenu,
+} from './lib.mjs'
 import { roomTypeChecks } from './venue-types.mjs'
 
 const SHOTS = shotsFolder()
@@ -251,7 +262,7 @@ await page.keyboard.press('Escape')
 await roomTypeChecks({ page, db, check, shot })
 
 // Details.
-await page.getByRole('link', { name: 'Details', exact: true }).click()
+await fromMenu(page, 'Details')
 await page.getByLabel('Wi-Fi name').fill('PalmCourt-Guest')
 await page.getByRole('button', { name: '07:00 to 10:00' }).click()
 await page.getByRole('button', { name: '11:00', exact: true }).click()
@@ -354,7 +365,7 @@ check(
     (await fdTypes.getByRole('button').count()) === 0,
   'front desk sees the prices and cannot change them',
 )
-await page.getByRole('link', { name: 'Details', exact: true }).click()
+await fromMenu(page, 'Details')
 await page.getByRole('heading', { level: 1, name: 'Details' }).waitFor()
 check(
   await page.getByText('Only the owner, a manager or a supervisor').isVisible(),
@@ -400,12 +411,15 @@ await shot('v6-details-front-desk')
 db.role = 'supervisor'
 await page.reload()
 await page.getByRole('heading', { level: 1, name: 'Details' }).waitFor()
+await page.getByRole('button', { name: 'Menu', exact: true }).click()
+const supervisorMenu = await page.getByRole('menu', { name: 'Menu' }).innerText()
+await page.keyboard.press('Escape')
 check(
   !(await page.getByLabel('Wi-Fi name').isDisabled()) &&
     (await page.getByLabel('Lunch starts').isEnabled()) &&
     (await page.getByText('Only the owner, a manager or a supervisor').count()) === 0 &&
-    (await page.getByText('Supervisor').count()) > 0,
-  'a supervisor can change the details',
+    supervisorMenu.includes('Supervisor'),
+  'a supervisor can change the details, and the menu says Supervisor',
 )
 
 check(errors.length === 0, `no page errors (${errors.join(' | ')})`)

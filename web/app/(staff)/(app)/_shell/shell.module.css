@@ -91,11 +91,6 @@
   gap: 8px;
   flex: none;
 }
-.person {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
 .avatar {
   display: grid;
   place-items: center;
@@ -106,10 +101,6 @@
   color: var(--emerald-deep);
   font-weight: 700;
   font-size: 15px;
-}
-.role {
-  font-size: 13px;
-  color: rgba(247, 243, 234, 0.85);
 }
 .barButton {
   display: inline-flex;
@@ -159,6 +150,82 @@
   clip-path: inset(50%);
 }
 
+/* 2b. The menu icon's list: drops from the top right, above everything. */
+.moreWrap {
+  position: relative;
+}
+.more {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 40;
+  width: min(280px, calc(100vw - 24px));
+  max-height: calc(100dvh - 90px);
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 18px 40px rgba(8, 42, 32, 0.22);
+  color: var(--ink);
+}
+.moreWho {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 12px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 6px;
+}
+.moreWhoWords {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 13px;
+  color: #5a5f63;
+}
+.moreWhoWords strong {
+  font-size: 15px;
+  color: var(--ink);
+}
+.moreWhoWords span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.moreItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.moreItem:hover {
+  background: rgba(15, 59, 46, 0.06);
+}
+.moreItem svg {
+  color: var(--emerald);
+}
+.moreOn {
+  background: rgba(15, 59, 46, 0.08);
+  font-weight: 700;
+}
+.moreLine {
+  margin: 6px 4px;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
 /* 3. The places: a bar at the bottom of a phone. */
 .rail {
   display: none;
@@ -170,7 +237,7 @@
   bottom: 0;
   z-index: 20;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(var(--places, 5), 1fr);
   padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
   background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(16px) saturate(1.4);
@@ -214,7 +281,6 @@
 
 /* 4. On a phone: the top bar keeps only what fits. */
 @media (max-width: 599px) {
-  .role,
   .barButton span,
   .product {
     display: none;

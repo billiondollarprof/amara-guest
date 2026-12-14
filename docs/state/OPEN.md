@@ -215,6 +215,8 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     Behind the menu icon: what is used less, including Details, Removed,
     Services, Automations, lock screen and sign out. Admin only things are
     hidden from everyone else.
+    Status 2026-12-14: built and on testing. The Inventory Tracker joins
+    the bottom for admin access when it is built.
 36. **2026-12-14. Inventory Tracker (stage 1 only, for now).** Toward a
     full hotel operations system, gradually. Decided 2026-12-14 (his
     reply): record it, finish the work in hand first, then build stage 1
@@ -261,13 +263,17 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 39. **2026-12-14. Services, behind the menu icon.** The hotel or
     restaurant can ask StellaXafe to build their booking website, their
     own hotel website, or a restaurant website for ordering food; we
-    charge for it. Status: building the screen; the contact route (where
-    a request goes) needs his word.
+    charge for it. Status 2026-12-14: built and on testing (migration
+    20261214190000_service_requests). The owner, a manager or a supervisor
+    taps Ask about this, adds a note, and the request is saved for
+    StellaXafe to answer. Still to decide: how StellaXafe hears of a new
+    request (an email to us, once the email key is set).
 40. **2026-12-14. Automations, behind the menu icon.** Check out thank you
     messages and other messages, a pay as you go add on. A restaurant that
     wants to thank its customers chooses how to collect their numbers.
     Shown as coming soon for now; Rhema's automations come across later,
-    shaped for hospitality.
+    shaped for hospitality. Status 2026-12-14: the coming soon
+    screen is built and on testing.
 
 ## Waiting on Anthony
 

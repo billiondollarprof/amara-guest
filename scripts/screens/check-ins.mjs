@@ -285,8 +285,8 @@ for (const width of [320, 360, 390, 768, 1280, 1920]) {
   const wide = await page.evaluate(() => document.documentElement.scrollWidth)
   check(wide <= width, `no sideways scroll at ${width} (${wide})`)
   const tabs = await page.locator('nav[aria-label="Screens"] a:visible').count()
-  check(tabs === 5, `5 places in the menu at ${width} (${tabs})`)
-  const last = await page.getByRole('link', { name: 'Details', exact: true }).boundingBox()
+  check(tabs === 5, `5 places along the bottom at ${width} (${tabs})`)
+  const last = await page.locator('nav[aria-label="Screens"] a:visible').last().boundingBox()
   check(last && last.x + last.width <= width, `every tab shows whole at ${width}`)
   const tops = await page
     .locator('section[aria-label="Check-Ins"] button span:first-child')
