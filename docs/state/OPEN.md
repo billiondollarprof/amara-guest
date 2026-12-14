@@ -130,6 +130,26 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     complete analytics in our own code; AI only on top. Status: decided,
     built with Phase 4.
 
+28. **2026-12-14. Times are samples; staff can type their own.** "Even
+    though you are putting samples there, the front desk can decide to
+    edit the time ... by themselves with their hand." Status: asked him
+    whether the front desk role itself may change Details (today only the
+    owner or a manager can).
+29. **2026-12-14. A removed list for everything removed.** "Any data
+    removed should go to remove list, of which they can go and recover
+    it." Status: waiting for his yes on the plan.
+30. **2026-12-14. Premium layouts and speed.** Buttons sit well on desktop,
+    phone and tablet; take time to look. Load what staff need up front, as
+    Rhema keeps the last 7 days' files open: for a hotel, everyone checked
+    in now. Status: waiting for his yes on the plan.
+31. **2026-12-14. Guests in house, with their stay and payments.** Search
+    the guests checked in now; Home shows a few with "See all"; tap one to
+    see phone, check in time, expected checkout; change the checkout;
+    record payments and extra payments and see how much was collected, as
+    in Rhema. Later: the hotel's POS (transfers appear by themselves) and
+    the booking site (a paid booking shows on the room). Status: waiting
+    for his yes on the plan; POS and booking later.
+
 ## Waiting on Anthony
 
 - **RESEND_API_KEY as a GitHub secret** (2026-12-13). Supabase's free plan
