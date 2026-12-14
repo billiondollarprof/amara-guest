@@ -1,0 +1,77 @@
+---
+name: beauty
+description: Make an Amara Guest screen look premium, calm and clean - study how the best image-led and well kept platforms present things, judge the screen against Amara's own standard by screenshot, and rework it until it is not bare. Use before designing any screen, when restyling one, and whenever a screen looks plain, crowded or dated.
+---
+
+# beauty
+
+Anthony, 2026-12-14: "I don't want all these bare designs ... make sure the
+platform does not look bare like a 1999 platform. Draw inspiration from
+other big names as well." And: "build something that looks better and
+nicer, yet as the interface as simple as Rhema or even simpler."
+
+Beauty here means calm and finished, never busy. Simple stays the rule.
+
+## Amara's standard (the reference)
+
+Taken from Amara (`billiondollarprof/amara`, Rule 6-B) and kept:
+
+- **Colours:** deep emerald, warm ivory, charcoal, restrained champagne
+  gold. Wine only as one of Home's four action tiles.
+- **Type:** Playfair for headings and big numbers, Plus Jakarta Sans for
+  everything else.
+- **Surfaces:** white cards, 16px corners, a hairline border and a shadow
+  so soft it is felt more than seen. Fields and buttons 10px corners;
+  choices fully round.
+- **Gold is a hairline**, never a filled badge or a loud gradient.
+- **Photographs carry the mood.** Every screen opens with a photo header
+  (`web/lib/ui/PageHead.tsx`) under an emerald veil. Pictures live in
+  `web/public/img/`, cropped so no other brand shows.
+- No colour emoji, no shouting, generous spacing.
+
+## What the best platforms teach (studied 2026-12-14)
+
+- **Apple's Human Interface Guidelines, Layout:** alignment eases scanning
+  and shows hierarchy; set controls apart from content.
+  https://developer.apple.com/design/human-interface-guidelines/layout
+- **Airbnb's design language (2016):** every piece is part of a greater
+  whole, with no one-off outliers; welcoming to everyone.
+  https://airbnb.design/building-a-visual-language/
+- **Mews and Cloudbeds** (hotel front desks): the day at a glance first,
+  arrivals and departures as numbers, the common action one tap away.
+  https://www.mews.com/en-gb/products/hotel-front-desk-software and
+  https://myfrontdesk.cloudbeds.com/hc/en-us/articles/16873372577435
+- **Material Design:** spacing on an 8 point rhythm; targets at least 48 by
+  48 (Apple says 44), 8 apart.
+  https://material.io/design/layout/spacing-methods.html
+
+## Steps
+
+1. **Before building, look.** Open the reference screens: Home here, and
+   Amara's dashboard and landing if the screen is new in kind. Search for
+   how one or two top platforms present the same thing (skill `research`).
+   Never copy; take the idea and make it fit Amara.
+2. **Build with the shared parts first**: `PageHead`, the classes in
+   `web/lib/ui/panels.module.css`, `Icon`. A new look goes into the shared
+   styles, so every screen gets it, never one screen alone.
+3. **Screenshot it** at 390 and 1280 (the screen checks save them), and
+   look at each picture. Ask:
+   - Would this sit beside Home without looking older?
+   - Is anything bare: a box with square corners, a heading that repeats
+     the page title, grey text on grey, an empty half screen?
+   - Is anything loud: more than one gold thing fighting for the eye, a
+     filled badge where a hairline would do?
+   - Is the one thing a person came to do the most visible thing?
+4. **Rework and screenshot again** until every answer is right. Then run
+   skill `align`, because a restyle moves things.
+5. **Write what you learned below**, dated, so the next screen starts
+   from it.
+
+## Log
+
+- 2026-12-14: first beauty pass. Rounded cards and room tiles, occupied
+  rooms marked with an emerald edge, a rounded window with a gold top
+  hairline, pill choices, gradient emerald buttons. Removed headings that
+  repeated the page title ("Check-Ins (2 of 4...)" became "2 of 4 rooms
+  in use"). The photo header's shadow spilled onto the card below as a
+  grey smudge: keep header shadows short (6px, 16px blur).

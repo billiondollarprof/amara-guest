@@ -1,0 +1,73 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * pagehead.module.css: a photograph with an emerald veil that deepens to
+ * the left, where the words sit, so they read on any picture. Rounded,
+ * with a gold hairline at the top, like Amara's cards.
+ */
+.head {
+  position: relative;
+  overflow: hidden;
+  margin: 0 0 16px;
+  padding: 28px 22px 24px;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  border-radius: 18px;
+  color: #f7f3ea;
+  background:
+    linear-gradient(
+      100deg,
+      rgba(8, 42, 32, 0.94) 0%,
+      rgba(8, 42, 32, 0.78) 45%,
+      rgba(8, 42, 32, 0.2) 100%
+    ),
+    var(--picture) center 45% / cover no-repeat,
+    var(--emerald-deep);
+  box-shadow: 0 6px 16px rgba(8, 42, 32, 0.12);
+}
+.head::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold), transparent 70%);
+}
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #e8c97a;
+}
+.title {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.15;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+.line {
+  margin: 8px 0 0;
+  max-width: 36em;
+  font-size: 15px;
+  line-height: 1.5;
+  color: rgba(247, 243, 234, 0.88);
+}
+@media (min-width: 900px) {
+  .head {
+    min-height: 180px;
+    padding: 36px 36px 32px;
+  }
+  .title {
+    font-size: 38px;
+  }
+}
+
+/* One gap down every screen: 16px on a phone, 20px from 720px, the same as
+   Home's tiles and the cards under the header (docs/rules/LAYOUT.md rule 5). */
+@media (min-width: 720px) {
+  .head {
+    margin-bottom: 20px;
+  }
+}

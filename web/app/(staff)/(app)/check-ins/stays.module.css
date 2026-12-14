@@ -1,7 +1,7 @@
 /* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
 /*
  * stays.module.css: the extra looks Check-Ins and the Gold List need, on
- * top of home.module.css: an occupied room, and the Gold List rows.
+ * top of panels.module.css: an occupied room, and the Gold List rows.
  */
 
 /* 1. A room card: text starts at the top, so every number sits on one line. */
@@ -13,8 +13,9 @@
 
 /* 2. A room with a guest in it. */
 .occupied {
-  border-top-color: var(--emerald);
-  background: #f6f3ec;
+  border-color: rgba(11, 61, 46, 0.25);
+  background: linear-gradient(180deg, #eef5f1, #fff);
+  box-shadow: inset 3px 0 0 var(--emerald);
 }
 .guest {
   display: block;
@@ -34,28 +35,4 @@
   display: block;
   font-size: 12px;
   color: #5a5f63;
-}
-
-/* 3. The Gold List. */
-.list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.item {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px 16px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-}
-.itemName {
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-.itemMeta {
-  font-size: 13px;
-  color: #5a5f63;
-  font-variant-numeric: lining-nums tabular-nums;
 }

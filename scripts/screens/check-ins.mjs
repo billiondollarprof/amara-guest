@@ -138,9 +138,9 @@ const alert = () => page.locator('[role=dialog] [role=alert]').innerText()
 const status = () => page.locator('main [role=status]').innerText()
 const roomButton = (n) => page.locator('section[aria-label="Check-Ins"] button', { hasText: n })
 
-await page.goto(`${site.base}/home/`)
-await page.getByRole('heading', { name: /Check-Ins \(0 of 4 rooms in use\)/ }).waitFor()
-check(true, 'staff land on Check-Ins, every room free')
+await page.goto(`${site.base}/check-ins/`)
+await page.getByRole('heading', { name: '0 of 4 rooms in use' }).waitFor()
+check(true, 'Check-Ins shows every room free')
 await shot('c1-check-ins')
 
 // No name, then a bad phone, then Cancel.
@@ -241,12 +241,12 @@ check((await roomButton('201').innerText()).includes('Bola 🌴 Test'), 'an emoj
 
 // Refresh keeps it all.
 await page.reload()
-await page.getByRole('heading', { name: /Check-Ins \(2 of 4 rooms in use\)/ }).waitFor()
+await page.getByRole('heading', { name: '2 of 4 rooms in use' }).waitFor()
 check(true, 'a refresh shows 2 rooms in use')
 
 // The Gold List.
-await page.getByRole('button', { name: 'Gold List', exact: true }).click()
-await page.getByRole('heading', { name: 'Gold List (1)' }).waitFor()
+await page.getByRole('link', { name: 'Gold List', exact: true }).click()
+await page.getByRole('heading', { name: '1 guest', exact: true }).waitFor()
 check((await page.locator('main li').innerText()).includes('3 visits'), 'the Gold List shows Ada')
 await shot('c4-gold-list')
 check(errors.length === 0, `no page errors (${errors.join(' | ')})`)
@@ -254,13 +254,13 @@ check(errors.length === 0, `no page errors (${errors.join(' | ')})`)
 // ===== 3. Widths =============================================================
 for (const width of [320, 360, 390, 768, 1280, 1920]) {
   await page.setViewportSize({ width, height: 900 })
-  await page.goto(`${site.base}/home/`)
-  await page.getByRole('heading', { name: /Check-Ins \(/ }).waitFor()
+  await page.goto(`${site.base}/check-ins/`)
+  await page.getByRole('heading', { name: /rooms in use$/ }).waitFor()
   const wide = await page.evaluate(() => document.documentElement.scrollWidth)
   check(wide <= width, `no sideways scroll at ${width} (${wide})`)
-  const tabs = await page.locator('nav[aria-label="Venue sections"] button').count()
-  check(tabs === 4, `4 tabs at ${width}`)
-  const last = await page.getByRole('button', { name: 'Details', exact: true }).boundingBox()
+  const tabs = await page.locator('nav[aria-label="Screens"] a:visible').count()
+  check(tabs === 5, `5 places in the menu at ${width} (${tabs})`)
+  const last = await page.getByRole('link', { name: 'Details', exact: true }).boundingBox()
   check(last && last.x + last.width <= width, `every tab shows whole at ${width}`)
   const tops = await page
     .locator('section[aria-label="Check-Ins"] button span:first-child')

@@ -14,7 +14,7 @@
 import { useMemo, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createVenue, type VenueKind } from '@/lib/venues/data'
-import styles from './home.module.css'
+import styles from '@/lib/ui/panels.module.css'
 
 // The usual ones first; every other zone is in the search box.
 const USUAL_ZONES: [string, string][] = [
@@ -59,7 +59,7 @@ export function SetupVenue({ db, onCreated }: { db: SupabaseClient; onCreated: (
 
   return (
     <form className={styles.panel} onSubmit={save} noValidate>
-      <h2 className={styles.panelTitle}>Set up your venue</h2>
+      <h1 className={styles.panelTitle}>Set up your venue</h1>
       <p className={styles.lead}>Three things, and your rooms come next.</p>
 
       <span className={styles.label}>It is a</span>

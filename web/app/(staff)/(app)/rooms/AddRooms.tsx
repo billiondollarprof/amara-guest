@@ -13,7 +13,7 @@ import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { cleanRoomNumber, placeWord, roomRange } from '@amara/shared'
 import { addRooms, type Room, type VenueKind } from '@/lib/venues/data'
-import styles from './home.module.css'
+import styles from '@/lib/ui/panels.module.css'
 
 type Props = {
   db: SupabaseClient

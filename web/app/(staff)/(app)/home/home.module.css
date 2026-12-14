@@ -1,0 +1,347 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * home.module.css: Home. One gap everywhere (16px on a phone, 20px on a
+ * desktop) so every tile and card lines up with the one beside it and the
+ * one above. Tiles in a row are always the same height (grid rows stretch).
+ * Solid colour tiles for actions; white cards with a hairline for facts.
+ */
+
+/* 1. The column. */
+.home {
+  --gap: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.home > header {
+  margin: 0;
+}
+.problem {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #fbeae6;
+  color: #8a2a1d;
+  font-size: 14px;
+}
+.retry {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* 2. The banner's figure: how full the venue is. */
+.heroStat {
+  margin: 16px 0 0;
+  font-size: 14px;
+  color: rgba(247, 243, 234, 0.9);
+}
+.heroStat strong {
+  font-family: var(--font-serif), serif;
+  font-size: 22px;
+  font-weight: 500;
+  color: #e8c97a;
+  font-variant-numeric: lining-nums;
+}
+.heroBar {
+  display: block;
+  margin-top: 10px;
+  width: min(320px, 100%);
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(247, 243, 234, 0.2);
+  overflow: hidden;
+}
+.heroBar span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #b8860b, #e8c97a);
+}
+
+/* 3. The four big buttons. */
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.action {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 112px;
+  padding: 16px;
+  border-radius: 16px;
+  color: #fff;
+  text-decoration: none;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.18) inset,
+    0 10px 24px rgba(8, 42, 32, 0.16);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.action::after {
+  content: '';
+  position: absolute;
+  right: -30px;
+  top: -30px;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.16), transparent 70%);
+}
+.action:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.18) inset,
+    0 16px 32px rgba(8, 42, 32, 0.22);
+}
+.action:active {
+  transform: translateY(0);
+}
+.actionIcon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.actionLabel {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.toneEmerald {
+  background: linear-gradient(150deg, #1d6b52, #0f3b2e);
+}
+.toneCharcoal {
+  background: linear-gradient(150deg, #4a5056, #24282c);
+}
+.toneGold {
+  background: linear-gradient(150deg, #c99a2e, #8b5e00);
+}
+.toneWine {
+  background: linear-gradient(150deg, #8c3a42, #5a1f27);
+}
+
+/* 4. The four numbers. */
+.counts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.count {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    'icon .'
+    'value value'
+    'label label';
+  row-gap: 6px;
+  padding: 16px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(8, 42, 32, 0.04);
+}
+.count:hover {
+  border-color: var(--gold-soft);
+}
+.countIcon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(15, 59, 46, 0.07);
+  color: var(--emerald);
+}
+.countValue {
+  grid-area: value;
+  margin-top: 6px;
+  font-family: var(--font-serif), serif;
+  font-size: 34px;
+  line-height: 1;
+  color: var(--emerald);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.countLabel {
+  grid-area: label;
+  font-size: 13px;
+  color: #4a4e52;
+}
+
+/* 5. Cards: Getting ready, In house now, Gold List. */
+.lists {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+}
+.card,
+.steps {
+  padding: 18px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 14px rgba(8, 42, 32, 0.04);
+}
+.steps {
+  border-color: var(--gold-soft);
+  background: linear-gradient(180deg, #fffdf7, #fff);
+}
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.cardTitle {
+  margin: 0;
+  font-size: 20px;
+  color: var(--emerald);
+}
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--emerald);
+  text-decoration: none;
+}
+.stepsCount {
+  font-size: 13px;
+  color: var(--gold-ink);
+}
+.empty {
+  margin: 8px 0 4px;
+  font-size: 14px;
+  color: #5a5f63;
+}
+
+/* 6. Rows inside a card. */
+.rows,
+.stepList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row,
+.step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.rows .row:first-child {
+  border-top: 0;
+}
+.step {
+  color: var(--ink);
+  text-decoration: none;
+}
+.stepList li:first-child .step {
+  border-top: 0;
+}
+.rowMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.rowName {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.rowMeta {
+  font-size: 13px;
+  color: #5a5f63;
+}
+.roomPill,
+.crown,
+.stepMark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 14px;
+  font-variant-numeric: lining-nums;
+}
+.roomPill {
+  background: rgba(15, 59, 46, 0.07);
+  color: var(--emerald);
+}
+.crown {
+  min-width: 36px;
+  background: rgba(201, 168, 76, 0.16);
+  color: var(--gold-ink);
+}
+.stepMark {
+  min-width: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--gold-soft);
+  color: var(--gold-ink);
+}
+.stepDone .stepMark {
+  background: var(--emerald);
+  border-color: var(--emerald);
+  color: #fff;
+}
+.stepDone .rowName {
+  color: #5a5f63;
+  text-decoration: line-through;
+}
+.badge,
+.badgeGold {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge {
+  background: rgba(15, 59, 46, 0.07);
+  color: var(--emerald);
+}
+.badgeGold {
+  background: rgba(201, 168, 76, 0.18);
+  color: var(--gold-ink);
+}
+
+/* 7. Wider screens: four across, two cards side by side. */
+@media (min-width: 720px) {
+  .home {
+    --gap: 20px;
+  }
+  .actions,
+  .counts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .lists {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+}

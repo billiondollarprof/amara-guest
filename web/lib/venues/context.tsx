@@ -1,0 +1,110 @@
+// Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
+/*
+ * lib/venues/context.tsx: which venue the signed in person is working in,
+ * shared by every staff screen.
+ *
+ * Why: Home, Check-Ins, Rooms, the Gold List and Details are separate
+ * screens with their own addresses, but they all need the same venue. It
+ * is loaded once here and kept while staff move between screens, so moving
+ * never reloads it. The choice of venue is remembered on the device.
+ *
+ * Never: decide what anyone may see. The database (RLS) does that; this
+ * only says which of their own venues is on screen.
+ */
+'use client'
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { useAuth } from '@/lib/auth/session'
+import { myVenues, type MyVenue, type Role, type Venue } from './data'
+
+const CHOSEN_KEY = 'amara-guest-venue'
+
+type VenueState = {
+  db: SupabaseClient
+  venues: MyVenue[]
+  venue: Venue
+  role: Role
+  canEdit: boolean
+  choose: (venueId: string) => void
+  replace: (venue: Venue) => void
+  reload: () => Promise<void>
+}
+
+const VenueContext = createContext<VenueState | null>(null)
+
+// ===== 1. For screens: the venue on screen ===================================
+export function useVenue(): VenueState {
+  const state = useContext(VenueContext)
+  if (!state) throw new Error('useVenue outside VenueProvider')
+  return state
+}
+
+// ===== 2. The loader, used once by the staff frame ===========================
+export type VenueLoad =
+  | { kind: 'loading' }
+  | { kind: 'problem'; problem: string; retry: () => void }
+  | { kind: 'none'; db: SupabaseClient; reload: () => Promise<void> }
+  | { kind: 'ready'; state: VenueState }
+
+export function useVenueLoad(): VenueLoad {
+  const { status, client, userId } = useAuth()
+  const [venues, setVenues] = useState<MyVenue[] | null>(null)
+  const [problem, setProblem] = useState<string | null>(null)
+  const [chosenId, setChosenId] = useState<string | null>(null)
+
+  const reload = useCallback(async () => {
+    if (!client || !userId) return
+    const answer = await myVenues(client, userId)
+    if (answer.problem !== null) return setProblem(answer.problem)
+    setProblem(null)
+    setVenues(answer.data)
+  }, [client, userId])
+
+  useEffect(() => {
+    if (status !== 'ready') return
+    void Promise.resolve().then(() => {
+      setChosenId(localStorage.getItem(CHOSEN_KEY))
+      return reload()
+    })
+  }, [status, reload])
+
+  const choose = useCallback((venueId: string) => {
+    localStorage.setItem(CHOSEN_KEY, venueId)
+    setChosenId(venueId)
+  }, [])
+
+  const replace = useCallback((venue: Venue) => {
+    setVenues((now) => (now ?? []).map((v) => (v.venue.id === venue.id ? { ...v, venue } : v)))
+  }, [])
+
+  return useMemo((): VenueLoad => {
+    if (problem) return { kind: 'problem', problem, retry: () => void reload() }
+    if (!client || !venues) return { kind: 'loading' }
+    if (venues.length === 0) return { kind: 'none', db: client, reload }
+    const mine = venues.find((v) => v.venue.id === chosenId) ?? venues[0]!
+    return {
+      kind: 'ready',
+      state: {
+        db: client,
+        venues,
+        venue: mine.venue,
+        role: mine.role,
+        canEdit: mine.role === 'owner' || mine.role === 'manager',
+        choose,
+        replace,
+        reload,
+      },
+    }
+  }, [problem, client, venues, chosenId, choose, replace, reload])
+}
+
+export function VenueProvider({
+  state,
+  children,
+}: {
+  state: VenueState
+  children: React.ReactNode
+}) {
+  return <VenueContext.Provider value={state}>{children}</VenueContext.Provider>
+}

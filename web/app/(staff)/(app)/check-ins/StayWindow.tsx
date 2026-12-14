@@ -18,7 +18,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { visitWords } from '@amara/shared'
 import { checkIn, checkOut, type CheckedIn, type OpenStay } from '@/lib/stays/data'
 import type { Room } from '@/lib/venues/data'
-import styles from './home.module.css'
+import styles from '@/lib/ui/panels.module.css'
 
 type Props = {
   db: SupabaseClient

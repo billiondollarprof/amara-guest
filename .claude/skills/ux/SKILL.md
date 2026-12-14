@@ -1,0 +1,68 @@
+---
+name: ux
+description: Make an Amara Guest screen easy for anybody - buttons where people look for them, named in words a receptionist uses, the common job one tap away, and nothing to remember. Use when designing or changing any screen, flow or button, and when judging one by screenshot.
+---
+
+# ux
+
+Anthony, 2026-12-14: "Buttons are placed places where people can easily
+see them, named with names that people can understand, organized and
+arranged, everything apt." And on Rhema: "It makes it easy for people to
+know where to go."
+
+The person in front of the screen is a receptionist or a waiter, busy,
+with a guest at the desk. Every rule below serves that person.
+
+## The rules
+
+1. **The common job is one tap from Home.** Check a guest in, check a
+   guest out, the Gold List, pair a TV: Home's four big tiles. A new job
+   that happens every day earns a place there; anything rarer lives in its
+   screen.
+2. **The menu never moves.** Five screens: Home, Check-Ins, Rooms (Tables
+   for a restaurant), Gold List, Details. Side rail on a computer, bottom
+   bar on a phone, the screen you are on marked. A sixth item is a
+   decision for Anthony, not an agent.
+3. **Name things in the venue's words.** "Check a guest in", not "Create
+   stay". "Pair a TV", not "Register device". Feature names stay whole
+   (Check-Ins, Gold List, Private Opinions, Concierge). No technical word
+   on any screen (Rhema's rule).
+4. **Recognise, never recall** (Nielsen Norman Group's heuristic: keep
+   options in view so nobody holds them in memory).
+   https://www.nngroup.com/articles/recognition-and-recall/
+   Offer choices to tap (times, floors) with "Another" for the rest
+   (Rhema's pick, never type).
+5. **Tap a thing to act on it.** A free room opens check in; a room with a
+   guest opens check out. No separate mode to switch into first.
+6. **Windows ask, then get out of the way.** A window says what is about
+   to happen in plain words. Main button bottom right, Cancel bottom left.
+   Escape and Cancel change nothing.
+7. **Say what happened.** After a save, one short line ("Ada is in room
+   101."). After a fault, what to do next, never a code.
+8. **Targets big enough for a thumb:** 44 by 44 at least, 8 apart.
+9. **Numbers tell the day.** Home shows guests in house, rooms free, Gold
+   List, TVs paired; each number opens the screen behind it.
+10. **Nothing for the role that cannot use it.** Front desk sees "See
+    rooms" where an owner sees "Pair a TV". A button that would only say
+    "not allowed" is not shown.
+
+## Steps
+
+1. **Before building:** write the person, the job, and the one button they
+   came to press. Where does that button sit, and what is it called?
+2. **After building:** open it at 390 as that person, with a stranger's
+   eyes. Can you find the button in two seconds? Does every word on it
+   make sense to someone who was never told how it works? If a control
+   needs explaining, the control is wrong (Rhema, section 5).
+3. **Click every button** in a screen check (`scripts/screens/*.mjs`),
+   asserting where it lands by name, not only that it did not crash
+   (Amara Rule 6-C).
+4. **Write what you learned below**, dated.
+
+## Log
+
+- 2026-12-14: Home rebuilt as a dashboard: greeting and how full the
+  venue is, four action tiles, four counts that open their screens, a
+  Getting ready list for a new venue, In house now and Gold List cards.
+  Every screen moved to its own address, so the browser's back button
+  works and a refresh stays put.

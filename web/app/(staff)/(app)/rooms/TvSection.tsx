@@ -15,7 +15,7 @@
 import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { pairTv, unpairTv, type RoomTv } from '@/lib/venues/tvs'
-import styles from './home.module.css'
+import styles from '@/lib/ui/panels.module.css'
 
 type Props = {
   db: SupabaseClient

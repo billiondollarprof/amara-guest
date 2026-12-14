@@ -1,0 +1,96 @@
+// Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
+/*
+ * screens/align.mjs: everything lines up, measured on every staff screen.
+ *
+ * Why: Anthony, 2026-12-14: "make sure that things are well aligned, that
+ * make sure that nothing is drifting away from the screen." The rules are
+ * in docs/rules/LAYOUT.md; the measurer is scripts/align/alignRules.cjs,
+ * copied unchanged from Rhema so both projects measure the same way.
+ *
+ * What it does: opens each screen in SCREENS below as the made up hotel
+ * (screens/hotel.mjs), at 320, 390, 768, 1280 and 1920 wide, presses what
+ * the screen says to press first (a room, to open its window), then
+ * measures. It also fails anything wider than the screen, and any text
+ * cut off at the right edge. Each fault is one plain line.
+ *
+ * Usage: build web/ (as for the other screen checks), then
+ *   node scripts/screens/align.mjs
+ *
+ * Never: mark a real fault data-align-skip to get green.
+ */
+import { createRequire } from 'node:module'
+import { check, chromium, finish, serve, signedIn, SUPA } from './lib.mjs'
+import { newHotel } from './hotel.mjs'
+
+const { alignmentFaults } = createRequire(import.meta.url)('../align/alignRules.cjs')
+const site = serve()
+
+// ===== 1. The screens, and what to press first ===============================
+const SCREENS = [
+  { path: '/home/', ready: 'rooms in use today' },
+  { path: '/check-ins/', ready: 'rooms in use' },
+  { path: '/check-ins/', ready: 'rooms in use', press: '102', as: 'check in window' },
+  { path: '/check-ins/', ready: 'rooms in use', press: '101', as: 'check out window' },
+  { path: '/rooms/', ready: 'Add rooms' },
+  { path: '/rooms/', ready: 'Add rooms', press: '101', as: 'room window' },
+  { path: '/gold-list/', ready: '2 guests' },
+  { path: '/details/', ready: 'What guests are told' },
+]
+const WIDTHS = [320, 390, 768, 1280, 1920]
+
+// ===== 2. Anything off the side of the screen ================================
+// Runs in the page: the page is no wider than the window, and no shown
+// element pokes past the right edge.
+function drift() {
+  const out = []
+  if (document.documentElement.scrollWidth > innerWidth)
+    out.push(
+      `DRIFT: the page is ${document.documentElement.scrollWidth}px wide on a ${innerWidth}px screen`,
+    )
+  for (const el of document.querySelectorAll('main *, header *, nav *, [role="dialog"] *')) {
+    const r = el.getBoundingClientRect()
+    if (r.width < 1 || r.height < 1) continue
+    if (r.right > innerWidth + 0.5) {
+      const what = (el.getAttribute('aria-label') || el.textContent || el.tagName)
+        .trim()
+        .slice(0, 30)
+      out.push(`DRIFT: "${what}" ends ${Math.round(r.right - innerWidth)}px past the right edge`)
+      break
+    }
+  }
+  return out
+}
+
+// ===== 3. Walk them all ======================================================
+const browser = await chromium.launch()
+for (const screen of SCREENS) {
+  const label = `${screen.path}${screen.as ? ` (${screen.as})` : ''}`
+  const seen = new Map()
+  for (const width of WIDTHS) {
+    const context = await browser.newContext({ viewport: { width, height: 900 } })
+    await signedIn(context, site.base)
+    const db = newHotel()
+    await context.route(`${SUPA}/**`, db.answer)
+    const page = await context.newPage()
+    await page.goto(site.base + screen.path)
+    await page.getByText(screen.ready).first().waitFor()
+    if (screen.press) {
+      await page
+        .getByRole('button', { name: new RegExp(`^${screen.press}\\b`) })
+        .first()
+        .click()
+      await page.getByRole('dialog').waitFor()
+    }
+    // Let fades and slides finish before measuring.
+    await page.waitForTimeout(400)
+    for (const fault of [...(await alignmentFaults(page)), ...(await page.evaluate(drift))]) {
+      seen.set(fault, [...(seen.get(fault) ?? []), width])
+    }
+    await context.close()
+  }
+  if (seen.size === 0) check(true, `${label} lines up at ${WIDTHS.join(', ')}`)
+  for (const [fault, where] of seen) check(false, `${label} at ${where.join(', ')}: ${fault}`)
+}
+await browser.close()
+site.close()
+finish('align')

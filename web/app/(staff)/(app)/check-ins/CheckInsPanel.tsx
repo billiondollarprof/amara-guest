@@ -16,7 +16,7 @@ import { checkedInLine, compareRooms, placeWord, visitWords } from '@amara/share
 import { openStays, type OpenStay } from '@/lib/stays/data'
 import { listRooms, type Room, type VenueKind } from '@/lib/venues/data'
 import { StayWindow } from './StayWindow'
-import styles from './home.module.css'
+import styles from '@/lib/ui/panels.module.css'
 import own from './stays.module.css'
 
 type Props = { db: SupabaseClient; venueId: string; kind: VenueKind }
@@ -80,7 +80,7 @@ export function CheckInsPanel({ db, venueId, kind }: Props) {
     <>
       <section className={styles.panel} aria-label="Check-Ins">
         <h2 className={styles.panelTitle}>
-          Check-Ins ({stays.length} of {rooms.length} {word} in use)
+          {stays.length} of {rooms.length} {word} in use
         </h2>
         {saved && (
           <p className={styles.saved} role="status">

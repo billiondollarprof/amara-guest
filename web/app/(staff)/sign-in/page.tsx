@@ -42,6 +42,7 @@ export default function SignInPage() {
         {status === 'needs-pin' && <ChoosePin />}
         {status === 'locked' && <EnterPin />}
       </section>
+      <p className={styles.footer}>Amara Guest, by StellaXafe Technologies Limited</p>
     </main>
   )
 }

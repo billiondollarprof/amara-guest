@@ -14,8 +14,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { goldList, type GoldGuest } from '@/lib/stays/data'
-import styles from './home.module.css'
-import own from './stays.module.css'
+import styles from '@/lib/ui/panels.module.css'
+import own from './gold.module.css'
 
 type Props = { db: SupabaseClient; venueId: string; timezone: string }
 
@@ -53,10 +53,9 @@ export function GoldPanel({ db, venueId, timezone }: Props) {
 
   return (
     <section className={styles.panel} aria-label="Gold List">
-      <h2 className={styles.panelTitle}>Gold List ({guests.length})</h2>
-      <p className={styles.lead}>
-        Guests join on their third visit. Their TV welcomes them as Gold List.
-      </p>
+      <h2 className={styles.panelTitle}>
+        {guests.length} {guests.length === 1 ? 'guest' : 'guests'}
+      </h2>
       {guests.length === 0 ? (
         <p className={styles.quiet}>Nobody yet. The first guest joins on a third visit.</p>
       ) : (

@@ -1,0 +1,28 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * gold.module.css: the Gold List rows, on top of lib/ui/panels.module.css.
+ */
+
+/* 1. The Gold List. */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.itemName {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.itemMeta {
+  font-size: 13px;
+  color: #5a5f63;
+  font-variant-numeric: lining-nums tabular-nums;
+}

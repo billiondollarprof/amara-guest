@@ -1,87 +1,17 @@
 /* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
 /*
- * home.module.css: the venue screens. Ivory page, an emerald bar on top
- * with the venue's name, white panels with hairlines. Touch targets 44px.
+ * panels.module.css: the shared look of every staff screen's insides, in
+ * the same family as Home: white cards with rounded corners and a soft
+ * shadow, rounded fields, emerald buttons, room tiles, the floating window.
+ * Touch targets 44px. Must never set the page frame (the Shell does that).
  */
-
-/* 1. The frame. */
-.bar {
-  background: var(--emerald);
-  color: var(--ivory);
-  padding: 14px 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.barName {
-  margin: 0;
-  font-family: var(--font-serif), Georgia, serif;
-  font-size: 20px;
-  font-weight: 500;
-  overflow-wrap: anywhere;
-}
-.barMark {
-  display: block;
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--gold);
-}
-.barActions {
-  display: flex;
-  gap: 4px;
-  flex-shrink: 0;
-}
-.barButton {
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid rgba(247, 243, 234, 0.35);
-  border-radius: 2px;
-  background: none;
-  color: var(--ivory);
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
-}
-.main {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 20px 16px 48px;
-}
-
-/* 2. Tabs. */
-.tabs {
-  display: flex;
-  gap: 4px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 20px;
-}
-.tab {
-  flex: none;
-  min-height: 44px;
-  padding: 0 12px;
-  white-space: nowrap;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  font: inherit;
-  font-size: 15px;
-  color: #4a4e52;
-  cursor: pointer;
-}
-.tabOn {
-  color: var(--emerald);
-  font-weight: 600;
-  border-bottom-color: var(--gold);
-}
 
 /* 3. Panels and words. */
 .panel {
   background: #fff;
   border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(8, 42, 32, 0.04);
   padding: 20px;
   margin-bottom: 16px;
 }
@@ -123,8 +53,8 @@
   padding: 0 12px;
   font: inherit;
   font-size: 16px;
-  border: 1px solid rgba(30, 33, 36, 0.25);
-  border-radius: 2px;
+  border: 1px solid rgba(30, 33, 36, 0.2);
+  border-radius: 10px;
   background: #fff;
   color: var(--ink);
 }
@@ -148,9 +78,9 @@
 }
 .choice {
   min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid rgba(30, 33, 36, 0.25);
-  border-radius: 2px;
+  padding: 0 16px;
+  border: 1px solid rgba(30, 33, 36, 0.2);
+  border-radius: 999px;
   background: #fff;
   font: inherit;
   font-size: 14px;
@@ -167,8 +97,9 @@
   min-height: 44px;
   padding: 0 20px;
   border: 0;
-  border-radius: 2px;
-  background: var(--emerald);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #145c45, var(--emerald));
+  box-shadow: 0 4px 12px rgba(8, 42, 32, 0.18);
   color: var(--ivory);
   font: inherit;
   font-weight: 600;
@@ -203,18 +134,28 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 8px;
+  gap: 10px;
 }
 .room {
-  min-height: 64px;
-  padding: 10px 12px;
+  min-height: 72px;
+  padding: 12px 14px;
   border: 1px solid var(--line);
-  border-top: 2px solid var(--gold-soft);
+  border-radius: 12px;
   background: #fff;
+  box-shadow: 0 1px 2px rgba(8, 42, 32, 0.04);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
   text-align: left;
   font: inherit;
   color: var(--ink);
   cursor: pointer;
+}
+.room:hover {
+  border-color: var(--gold);
+  box-shadow: 0 6px 16px rgba(8, 42, 32, 0.08);
+  transform: translateY(-1px);
 }
 .roomNumber {
   display: block;
@@ -235,6 +176,7 @@
   position: fixed;
   inset: 0;
   background: rgba(8, 42, 32, 0.55);
+  backdrop-filter: blur(3px);
   display: grid;
   place-items: center;
   padding: 16px;
@@ -246,8 +188,12 @@
   max-height: calc(100dvh - 32px);
   overflow: auto;
   background: #fff;
-  border-top: 3px solid var(--gold);
-  padding: 24px 20px 20px;
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(8, 42, 32, 0.3);
+  background-image: linear-gradient(90deg, transparent, var(--gold), transparent);
+  background-size: 100% 3px;
+  background-repeat: no-repeat;
+  padding: 26px 22px 22px;
 }
 .windowActions {
   display: flex;
@@ -262,18 +208,7 @@
   width: auto;
 }
 
-/* 7. Four tabs fit a 320 screen without hiding the last one. */
-@media (max-width: 380px) {
-  .tabs {
-    gap: 0;
-  }
-  .tab {
-    padding: 0 6px;
-    font-size: 14px;
-  }
-}
-
-/* 8. The TV part of a room's window. */
+/* 7. The TV part of a room's window. */
 .tvBox {
   margin-top: 20px;
   padding-top: 16px;
@@ -293,5 +228,18 @@
 }
 .tvRow button {
   flex: none;
+  margin-top: 0;
+}
+
+/* 8. One gap down every screen, the same as the photo header above. */
+@media (min-width: 720px) {
+  .panel {
+    margin-bottom: 20px;
+  }
+}
+
+/* 9. The buttons at the foot of a window share a midline: the window's
+   own row centres them, so the primary loses its top margin here. */
+.windowActions .primary {
   margin-top: 0;
 }

@@ -17,7 +17,7 @@ import { cleanRoomNumber } from '@amara/shared'
 import { saveRoom, type Room } from '@/lib/venues/data'
 import type { RoomTv } from '@/lib/venues/tvs'
 import { TvSection } from './TvSection'
-import styles from './home.module.css'
+import styles from '@/lib/ui/panels.module.css'
 
 type Props = {
   db: SupabaseClient

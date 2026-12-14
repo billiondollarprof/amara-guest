@@ -1,0 +1,138 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * welcome.module.css: the screens before the frame: loading, a problem
+ * loading, and a new owner's set up beside a photograph of a hotel
+ * entrance (Amara's sign in, which puts the form beside the picture).
+ */
+
+/* 1. Loading. */
+.loading {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+  color: #4a4e52;
+}
+.loadingMark {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #14503e, var(--emerald-deep));
+  color: #e8c97a;
+  font-family: var(--font-serif), serif;
+  font-size: 28px;
+  animation: breathe 1.6s ease-in-out infinite;
+}
+@keyframes breathe {
+  50% {
+    transform: scale(0.94);
+    opacity: 0.75;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loadingMark {
+    animation: none;
+  }
+}
+.retry {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--emerald);
+  color: var(--ivory);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* 2. Set up, beside a picture. */
+.split {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+.picture {
+  position: relative;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 28px 24px;
+  background:
+    linear-gradient(180deg, rgba(8, 42, 32, 0.15), rgba(8, 42, 32, 0.85)),
+    url('/img/arrival.webp') center 40% / cover no-repeat,
+    var(--emerald-deep);
+  color: var(--ivory);
+}
+.pictureMark {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+.pictureMark em {
+  font-style: normal;
+  color: #e8c97a;
+}
+.pictureLine {
+  margin: 0;
+  font-family: var(--font-serif), serif;
+  font-style: italic;
+  font-size: 26px;
+  line-height: 1.25;
+  color: #f7f3ea;
+}
+.form {
+  padding: 24px 16px 40px;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.quietLinks {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 20px;
+}
+.quietLink {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: #4a4e52;
+  text-decoration: underline;
+  cursor: pointer;
+}
+@media (min-width: 900px) {
+  .split {
+    grid-template-columns: minmax(360px, 44%) 1fr;
+  }
+  .picture {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    padding: 48px;
+  }
+  .pictureMark {
+    top: 40px;
+    left: 48px;
+  }
+  .pictureLine {
+    font-size: 40px;
+    max-width: 12em;
+  }
+  .form {
+    align-self: center;
+    padding: 48px;
+  }
+}

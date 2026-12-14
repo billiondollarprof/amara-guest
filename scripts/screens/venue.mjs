@@ -128,7 +128,7 @@ check(
   'the venue is saved, name tidied, time zone kept',
 )
 check(
-  (await page.locator('header').innerText()).includes('The Palm Court'),
+  (await page.locator('header').first().innerText()).includes('The Palm Court'),
   'the venue name is in the top bar',
 )
 
@@ -222,7 +222,7 @@ check(!db.rooms.find((r) => r.number === '105').archived_at, 'Bring it back rest
 await page.keyboard.press('Escape')
 
 // Details.
-await page.getByRole('button', { name: 'Details' }).click()
+await page.getByRole('link', { name: 'Details', exact: true }).click()
 await page.getByLabel('Wi-Fi name').fill('PalmCourt-Guest')
 await page.getByRole('button', { name: '07:00' }).click()
 await page.getByRole('button', { name: '10:30' }).click()
@@ -236,18 +236,18 @@ check(
 )
 await shot('v4-details')
 
-// Refresh keeps everything. It opens on Check-Ins; Rooms is one tap.
+// Refresh keeps everything, and stays on the screen it was on.
 await page.reload()
-await page.getByRole('heading', { name: /Check-Ins/ }).waitFor()
-check(true, 'a refresh opens on Check-Ins')
-await page.getByRole('button', { name: 'Rooms', exact: true }).click()
+await page.getByRole('heading', { level: 1, name: 'Details' }).waitFor()
+check(page.url().endsWith('/details/'), 'a refresh stays on Details')
+await page.getByRole('link', { name: 'Rooms', exact: true }).click()
 await page.getByRole('heading', { name: /Your rooms \(13\)/ }).waitFor()
 check(true, 'a refresh shows the venue and its 13 rooms')
 
 // ===== 3. As front desk ======================================================
 db.role = 'front_desk'
 await page.reload()
-await page.getByRole('button', { name: 'Rooms', exact: true }).click()
+await page.getByRole('link', { name: 'Rooms', exact: true }).click()
 await page.getByRole('heading', { name: /Your rooms/ }).waitFor()
 check(
   !(await page.getByRole('heading', { name: 'Add rooms' }).isVisible()),
@@ -263,7 +263,8 @@ check(
   'front desk cannot archive',
 )
 await page.getByRole('button', { name: 'Close' }).click()
-await page.getByRole('button', { name: 'Details' }).click()
+await page.getByRole('link', { name: 'Details', exact: true }).click()
+await page.getByRole('heading', { level: 1, name: 'Details' }).waitFor()
 check(
   await page.getByText('Only the owner or a manager').isVisible(),
   'front desk is told details are for managers',
@@ -277,7 +278,7 @@ db.role = 'owner'
 for (const width of [320, 360, 390, 768, 1280, 1920]) {
   await page.setViewportSize({ width, height: 900 })
   await page.goto(`${site.base}/home/`)
-  await page.getByRole('button', { name: 'Rooms', exact: true }).click()
+  await page.getByRole('link', { name: 'Rooms', exact: true }).click()
   await page.getByRole('heading', { name: /Your rooms/ }).waitFor()
   const wide = await page.evaluate(() => document.documentElement.scrollWidth)
   check(wide <= width, `no sideways scroll at ${width} (${wide})`)

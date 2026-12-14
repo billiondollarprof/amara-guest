@@ -17,7 +17,7 @@ import { listRooms, type Room, type VenueKind } from '@/lib/venues/data'
 import { roomTvs, type RoomTv } from '@/lib/venues/tvs'
 import { AddRooms } from './AddRooms'
 import { RoomWindow } from './RoomWindow'
-import styles from './home.module.css'
+import styles from '@/lib/ui/panels.module.css'
 
 type Props = { db: SupabaseClient; venueId: string; kind: VenueKind; canEdit: boolean }
 

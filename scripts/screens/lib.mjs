@@ -41,6 +41,9 @@ const TYPES = {
   '.js': 'text/javascript',
   '.css': 'text/css',
   '.woff2': 'font/woff2',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
 }
 export function serve() {
   const out = new URL('../../web/out/', import.meta.url).pathname

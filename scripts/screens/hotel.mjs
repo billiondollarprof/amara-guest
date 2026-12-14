@@ -1,0 +1,99 @@
+// Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
+/*
+ * screens/hotel.mjs: one made up hotel, The Palm Court, with 8 rooms, 3
+ * guests in and 2 on the Gold List, and a stand-in Supabase that answers
+ * for it. Home's click-through and the align walk both use it.
+ *
+ * Never: a real guest's name or number. Every name ends in "Test".
+ */
+import { USER, json } from './lib.mjs'
+
+// ===== 1. The hotel ==========================================================
+export const VENUE = {
+  id: '00000000-0000-0000-0000-0000000000b1',
+  name: 'The Palm Court',
+  kind: 'hotel',
+  timezone: 'Africa/Lagos',
+  wifi_name: null,
+  wifi_password: null,
+  breakfast_from: null,
+  breakfast_to: null,
+  checkout_time: '12:00:00',
+}
+const id = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`
+export const rooms = [101, 102, 103, 104, 105, 106, 201, 202].map((n, i) => ({
+  id: id(100 + i),
+  venue_id: VENUE.id,
+  number: String(n),
+  floor: String(n).charAt(0),
+  name: null,
+  archived_at: null,
+}))
+export const ago = (h) => new Date(Date.now() - h * 3_600_000).toISOString()
+export const stays = [
+  {
+    id: id(1),
+    room_id: rooms[2].id,
+    visit_number: 1,
+    checked_in_at: ago(2),
+    guest: { name: 'Ada Test', phone: '+2348030000001', gold_since: null },
+  },
+  {
+    id: id(2),
+    room_id: rooms[0].id,
+    visit_number: 4,
+    checked_in_at: ago(30),
+    guest: { name: 'Bola Test', phone: '+2348030000002', gold_since: ago(900) },
+  },
+  {
+    id: id(3),
+    room_id: rooms[6].id,
+    visit_number: 2,
+    checked_in_at: ago(0.2),
+    guest: { name: 'Chidi Test', phone: null, gold_since: null },
+  },
+]
+export const gold = [
+  {
+    id: id(10),
+    name: 'Bola Test',
+    phone: '+2348030000002',
+    visit_count: 4,
+    gold_since: ago(900),
+    last_stay_at: ago(30),
+  },
+  {
+    id: id(11),
+    name: 'Efe Test',
+    phone: null,
+    visit_count: 3,
+    gold_since: ago(100),
+    last_stay_at: ago(100),
+  },
+]
+
+// ===== 2. A stand-in Supabase for it =========================================
+// newHotel() gives a fresh copy whose rows a test can change, and answer(),
+// the function to hand to context.route.
+export function newHotel() {
+  const db = {
+    role: 'owner',
+    rooms,
+    stays,
+    gold,
+    tvs: [{ room_id: rooms[0].id, paired_at: ago(50), last_seen_at: ago(0.1) }],
+  }
+  db.answer = async (route) => {
+    const req = route.request()
+    const path = new URL(req.url()).pathname
+    if (path === '/auth/v1/user') return json(route, USER)
+    if (path === '/rest/v1/rpc/my_pin_state') return json(route, 'set')
+    if (path === '/rest/v1/venue_members') return json(route, [{ role: db.role, venue: VENUE }])
+    if (path === '/rest/v1/rooms') return json(route, db.rooms)
+    if (path === '/rest/v1/stays') return json(route, db.stays)
+    if (path === '/rest/v1/guests') return json(route, db.gold)
+    if (path === '/rest/v1/rpc/room_tvs') return json(route, db.tvs)
+    return json(route, { message: `not stood in: ${req.method()} ${path}` }, 404)
+  }
+  return db
+}

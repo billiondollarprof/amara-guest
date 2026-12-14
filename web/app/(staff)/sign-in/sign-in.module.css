@@ -1,25 +1,57 @@
 /* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
 /*
- * sign-in.module.css: the sign in card. Ivory page, white card with a gold
- * top line, emerald for the one main button. Large touch targets (48px).
+ * sign-in.module.css: the sign in card, floating over a photograph of a
+ * hotel reception under an emerald veil (Rhema's sign in, in Amara's
+ * colours). White card, rounded, with a gold top line; emerald for the one
+ * main button. Large touch targets (48px).
  */
 
 /* 1. Page and card. */
 .page {
+  position: relative;
   min-height: 100dvh;
   display: grid;
   place-items: center;
-  padding: 24px 16px;
+  padding: 32px 16px 72px;
+  background:
+    linear-gradient(
+      160deg,
+      rgba(8, 42, 32, 0.78),
+      rgba(8, 42, 32, 0.55) 45%,
+      rgba(8, 42, 32, 0.85)
+    ),
+    url('/img/reception.webp') center / cover no-repeat,
+    var(--emerald-deep);
 }
 .card {
+  position: relative;
   width: 100%;
   max-width: 420px;
-  background: #fff;
-  border-top: 3px solid var(--gold);
+  background: rgba(255, 255, 255, 0.97);
+  border-radius: 18px;
+  overflow: hidden;
   box-shadow:
-    0 1px 0 var(--line),
-    0 18px 40px rgba(15, 59, 46, 0.08);
-  padding: 36px 28px 28px;
+    0 1px 0 rgba(255, 255, 255, 0.6) inset,
+    0 30px 80px rgba(0, 0, 0, 0.35);
+  padding: 40px 28px 28px;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+.footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 20px;
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: rgba(247, 243, 234, 0.75);
 }
 .mark {
   margin: 0 0 6px;
@@ -64,8 +96,8 @@
   padding: 0 14px;
   font: inherit;
   font-size: 16px;
-  border: 1px solid rgba(30, 33, 36, 0.25);
-  border-radius: 2px;
+  border: 1px solid rgba(30, 33, 36, 0.22);
+  border-radius: 10px;
   background: #fff;
   color: var(--ink);
 }
@@ -78,8 +110,9 @@
   margin-top: 20px;
   height: 48px;
   border: 0;
-  border-radius: 2px;
-  background: var(--emerald);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #14503e, var(--emerald));
+  box-shadow: 0 8px 20px rgba(15, 59, 46, 0.25);
   color: var(--ivory);
   font: inherit;
   font-weight: 600;
@@ -139,8 +172,8 @@
   height: 56px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(30, 33, 36, 0.25);
-  border-radius: 2px;
+  border: 1px solid rgba(30, 33, 36, 0.22);
+  border-radius: 10px;
   font-size: 24px;
   font-weight: 600;
   color: var(--emerald);

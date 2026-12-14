@@ -158,7 +158,7 @@ await context.route(`${SUPA}/**`, supabase)
 const page = await context.newPage()
 page.on('pageerror', (e) => errors.push(e.message))
 await page.goto(`${site.base}/home/`)
-await page.getByRole('button', { name: 'Rooms', exact: true }).click()
+await page.getByRole('link', { name: 'Rooms', exact: true }).click()
 await page.getByRole('button', { name: /101/ }).click()
 const tvBox = page.getByRole('group', { name: 'TV' })
 await tvBox.waitFor()
@@ -208,7 +208,7 @@ check(!staff.tv, 'Unpair TV frees the room')
 // Front desk sees the state only.
 staff.role = 'front_desk'
 await page.goto(`${site.base}/home/`)
-await page.getByRole('button', { name: 'Rooms', exact: true }).click()
+await page.getByRole('link', { name: 'Rooms', exact: true }).click()
 await page.getByRole('button', { name: /101/ }).click()
 await tvBox.waitFor()
 check(
@@ -221,7 +221,7 @@ check(
 staff.role = 'owner'
 await page.setViewportSize({ width: 320, height: 640 })
 await page.goto(`${site.base}/home/`)
-await page.getByRole('button', { name: 'Rooms', exact: true }).click()
+await page.getByRole('link', { name: 'Rooms', exact: true }).click()
 await page.getByRole('button', { name: /101/ }).click()
 const dialog = await page.getByRole('dialog').boundingBox()
 const pairBox = await tvBox.getByRole('button', { name: 'Pair a TV' }).boundingBox()

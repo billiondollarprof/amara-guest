@@ -70,6 +70,21 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 22. **2026-12-13. Build it once, properly.** "I will not be telling myself,
     had I known." The app first; the landing page is quick after.
 
+23. **2026-12-14. No bare design.** "I don't want all these bare designs
+    that you're using." Lay the home screen out like Rhema's dashboard, so
+    anybody knows where to go. Take looks and places for pictures from
+    Amara, because this is premium. Draw on other big names too. "Make sure
+    the platform does not look bare like a 1999 platform." Then: "studying those screens doesn't mean you should build exactly
+    what Rhema is... build something that looks better and nicer, yet as
+    the interface as simple as Rhema or even simpler." "Every button lines
+    up very well." Bring over the align skill (Nwobosi, Rhema) and build
+    skills for beauty (study the platforms that do it best) and for UX
+    (buttons where people see them, names people understand). Status:
+    built 2026-12-14 (Home dashboard, a menu on every screen, photo headers,
+    restyled insides, skills align, beauty, ux and self-check, the align and
+    drift walk). Waiting for Anthony to look at testing and say what to
+    change.
+
 ## Waiting on Anthony
 
 - **RESEND_API_KEY as a GitHub secret** (2026-12-13). Supabase's free plan

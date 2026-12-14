@@ -169,11 +169,11 @@ await page.getByLabel('New PIN', { exact: true }).fill('2580')
 await page.getByLabel('New PIN again').fill('2580')
 await page.waitForURL('**/home/')
 check(db.pin === '2580', 'the PIN was saved')
-check((await title()) === 'Welcome', 'signed in lands on Welcome')
+check((await title()) === 'Set up your venue', 'signed in, a new owner lands on Set up your venue')
 await shot('4-home')
 
 await page.reload()
-check((await title()) === 'Welcome', 'a refresh stays signed in and unlocked')
+check((await title()) === 'Set up your venue', 'a refresh stays signed in and unlocked')
 
 await page.getByRole('button', { name: 'Lock' }).click()
 await page.waitForURL('**/sign-in/')

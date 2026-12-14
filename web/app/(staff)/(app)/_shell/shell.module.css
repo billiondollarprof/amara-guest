@@ -1,0 +1,277 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * shell.module.css: the staff frame. A deep emerald top bar with a gold
+ * hairline (Amara's dashboard colours); a white side rail on a desktop and
+ * a glass bar at the bottom of a phone (Rhema's layout). The place you are
+ * in is emerald with a gold mark.
+ */
+
+/* 1. The frame. */
+.frame {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.body {
+  flex: 1;
+  display: flex;
+}
+.main {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 24px 16px 104px;
+}
+
+/* 2. The top bar. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 16px;
+  background:
+    radial-gradient(ellipse at 15% -40%, rgba(201, 168, 76, 0.22), transparent 55%),
+    linear-gradient(180deg, #0d3528, var(--emerald-deep));
+  color: var(--ivory);
+  border-bottom: 1px solid rgba(201, 168, 76, 0.55);
+  box-shadow: 0 6px 24px rgba(8, 42, 32, 0.18);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  border: 1px solid rgba(201, 168, 76, 0.6);
+  background: linear-gradient(160deg, rgba(201, 168, 76, 0.28), rgba(201, 168, 76, 0.05));
+  font-family: var(--font-serif), serif;
+  font-size: 20px;
+  color: #e8c97a;
+}
+.names {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.product {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(247, 243, 234, 0.7);
+}
+.product em {
+  font-style: normal;
+  color: #e8c97a;
+}
+.venue {
+  font-family: var(--font-serif), serif;
+  font-size: 19px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #e8c97a, #b8860b);
+  color: var(--emerald-deep);
+  font-weight: 700;
+  font-size: 15px;
+}
+.role {
+  font-size: 13px;
+  color: rgba(247, 243, 234, 0.85);
+}
+.barButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid rgba(247, 243, 234, 0.25);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ivory);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.barButton:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(201, 168, 76, 0.6);
+}
+.switcher {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid rgba(201, 168, 76, 0.5);
+  border-radius: 10px;
+  color: #e8c97a;
+}
+.switcher select {
+  max-width: 160px;
+  border: 0;
+  background: transparent;
+  color: var(--ivory);
+  font: inherit;
+  font-size: 14px;
+}
+.switcher option {
+  color: var(--ink);
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* 3. The places: a bar at the bottom of a phone. */
+.rail {
+  display: none;
+}
+.tabs {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -8px 24px rgba(8, 42, 32, 0.06);
+}
+.navItem {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 52px;
+  padding: 4px 2px;
+  border-radius: 12px;
+  color: #5a5f63;
+  font-size: 11px;
+  font-weight: 500;
+  text-decoration: none;
+  text-align: center;
+}
+.navItem span {
+  white-space: nowrap;
+}
+.navOn {
+  color: var(--emerald);
+  font-weight: 700;
+}
+.navOn::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 30%;
+  right: 30%;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--gold);
+}
+
+/* 4. On a phone: the top bar keeps only what fits. */
+@media (max-width: 599px) {
+  .role,
+  .barButton span,
+  .product {
+    display: none;
+  }
+  .barButton {
+    padding: 0 10px;
+  }
+  .venue {
+    font-size: 18px;
+  }
+  .switcher select {
+    max-width: 90px;
+  }
+}
+
+/* 5. On a desktop: the places in a rail down the left. */
+@media (min-width: 900px) {
+  .tabs {
+    display: none;
+  }
+  .rail {
+    position: sticky;
+    top: 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: none;
+    width: 112px;
+    height: calc(100dvh - 64px);
+    padding: 16px 10px;
+    background: #fff;
+    border-right: 1px solid var(--line);
+  }
+  .rail .navItem {
+    min-height: 68px;
+    font-size: 12px;
+  }
+  .rail .navItem:hover {
+    background: rgba(15, 59, 46, 0.05);
+    color: var(--emerald);
+  }
+  .rail .navOn {
+    background: rgba(15, 59, 46, 0.07);
+  }
+  .rail .navOn::before {
+    top: 14px;
+    bottom: 14px;
+    left: -10px;
+    right: auto;
+    width: 3px;
+    height: auto;
+    border-radius: 0 3px 3px 0;
+  }
+  .main {
+    padding: 32px 32px 48px;
+  }
+  .bar {
+    padding: 10px 24px;
+  }
+}
