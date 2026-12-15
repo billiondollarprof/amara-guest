@@ -172,6 +172,7 @@ check(db.stops === 0 && (await panel().innerText()).includes('is working'), 'Kee
 await button('Stop the key').click()
 await dialog().getByRole('button', { name: 'Stop the key' }).click()
 await panel().getByText('Key stopped').waitFor()
+await panel().getByText('No key yet').waitFor()
 check(db.stops === 1 && (await panel().innerText()).includes('No key yet'), 'Stop stops the key')
 
 // Help for the developer.

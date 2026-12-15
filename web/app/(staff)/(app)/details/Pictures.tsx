@@ -83,7 +83,7 @@ export function Pictures({ db, venueId, canEdit }: Props) {
       <h2 className={styles.panelTitle}>Pictures on the TVs</h2>
       <p className={styles.quiet}>
         {list.length === 0
-          ? 'Your own pictures play on every TV between welcomes. Until you add some, Amara’s pictures play.'
+          ? 'Your own pictures play on every TV between welcomes. Until you add some, AmaraGuest’s pictures play.'
           : `${list.length} of ${MAX_PHOTOS}. They play on every TV in this order.`}
       </p>
 

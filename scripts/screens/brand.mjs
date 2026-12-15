@@ -1,14 +1,16 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * screens/brand.mjs: Amara's logo, its breathing opening screen and the
- * tab icon, in a real browser (OPEN.md 50).
+ * screens/brand.mjs: the AmaraGuest logo, its breathing opening screen and
+ * the tab icon, in a real browser (OPEN.md 50 and 51).
  *
- * Checks: the tab is called Amara and carries Amara's icons; the opening
- * screen shows the mark breathing in its gold ring and the name, then gives
- * way to the app; it keeps still for a device asking for less motion; the
- * top bar shows the mark and "Amara"; sign in, the landing page and the TV
- * show the logo; the menu tray and the windows are glass; no "Amara Guest"
- * left on any screen a person reads; no sideways scroll at 320.
+ * Checks: the tab is called AmaraGuest and carries its icons; the opening
+ * screen shows the mark breathing in a gold ring, with the name under it,
+ * then gives way to the app; it keeps still for a device asking for less
+ * motion; the top bar shows the mark alone; sign in and the landing page
+ * show the mark with the name under it, as wide as the mark and on its
+ * centre; the TV shows the mark; the top bar is glass and the menu tray
+ * solid ivory; no "Amara Guest" left on any screen a person reads; no
+ * sideways scroll at 320.
  *
  * Usage: build web/ with NEXT_PUBLIC_SUPABASE_URL set to the testing
  * address, then: node scripts/screens/brand.mjs [folder for screenshots]
@@ -34,7 +36,7 @@ const context = await browser.newContext({ viewport: { width: 390, height: 844 }
 const page = await context.newPage()
 page.on('pageerror', (e) => errors.push(e.message))
 await page.goto(`${site.base}/`)
-check((await page.title()) === 'Amara', 'the tab is called Amara')
+check((await page.title()) === 'AmaraGuest', 'the tab is called AmaraGuest')
 const icons = await page.$$eval('link[rel=icon]', (l) => l.map((x) => x.getAttribute('href')))
 check(icons.includes('/favicon.ico') && icons.includes('/icon.svg'), 'the tab carries Amara’s icon')
 for (const file of [
@@ -47,7 +49,7 @@ for (const file of [
   check(res.ok() && (await res.body()).length > 100, `${file} is served`)
 }
 check(
-  (await page.getByRole('img', { name: 'Amara' }).count()) === 1,
+  (await page.getByRole('img', { name: 'AmaraGuest' }).count()) === 1,
   'the landing page shows the logo',
 )
 await page.screenshot({ path: `${SHOTS}/brand-1-landing.png` })
@@ -55,10 +57,29 @@ await page.screenshot({ path: `${SHOTS}/brand-1-landing.png` })
 // ===== 2. Sign in ============================================================
 await page.goto(`${site.base}/sign-in/`)
 await page.getByRole('heading', { name: 'Sign in' }).waitFor()
-check((await page.getByRole('img', { name: 'Amara' }).count()) === 1, 'sign in shows the logo')
+check((await page.getByRole('img', { name: 'AmaraGuest' }).count()) === 1, 'sign in shows the logo')
+// The name sits under the mark, as wide as the mark's drawing, on its centre.
+const fit = await page.getByRole('img', { name: 'AmaraGuest' }).evaluate((el) => {
+  const svg = el.querySelector('svg').getBoundingClientRect()
+  const drawn = el.querySelector('svg').getBBox()
+  const scale = svg.width / 40
+  const markWidth = drawn.width * scale
+  const name = el.querySelector('span').getBoundingClientRect()
+  return {
+    under: name.top >= svg.bottom - 2,
+    width: name.width / markWidth,
+    centre: Math.abs(name.left + name.width / 2 - (svg.left + svg.width / 2)),
+  }
+})
+check(fit.under, 'the name sits under the mark')
 check(
-  (await page.locator('body').innerText()).includes('Amara, by StellaXafe'),
-  'the footer says Amara',
+  fit.width > 0.9 && fit.width < 1.45,
+  `the name is about as wide as the mark (${fit.width.toFixed(2)})`,
+)
+check(fit.centre <= 2, 'the name and the mark share a centre')
+check(
+  (await page.locator('body').innerText()).includes('AmaraGuest, by StellaXafe'),
+  'the footer says AmaraGuest',
 )
 await page.screenshot({ path: `${SHOTS}/brand-2-sign-in.png` })
 await context.close()
@@ -72,7 +93,7 @@ p2.on('pageerror', (e) => errors.push(e.message))
 let release
 hold = new Promise((r) => (release = r))
 await p2.goto(`${site.base}/home/`)
-const boot = p2.getByRole('status', { name: /Amara\. Opening your venue/ })
+const boot = p2.getByRole('status', { name: /AmaraGuest\. Opening your venue/ })
 await boot.waitFor()
 const moving = await p2.evaluate(() =>
   [...document.querySelectorAll('[role=status] *')].some((el) =>
@@ -80,6 +101,14 @@ const moving = await p2.evaluate(() =>
   ),
 )
 check(moving, 'the mark breathes in its gold ring while the venue opens')
+const ring = await p2.evaluate(() => {
+  const r = [...document.querySelectorAll('[role=status] span')].find((el) =>
+    getComputedStyle(el).animationName.includes('glow'),
+  )
+  const s = getComputedStyle(r)
+  return { round: s.borderRadius === '50%', line: parseFloat(s.borderTopWidth) > 0 }
+})
+check(ring.round && ring.line, 'a gold ring is drawn round the mark')
 check((await boot.locator('svg').count()) === 1, 'the opening screen shows Amara’s mark')
 await p2.waitForTimeout(1100)
 await p2.screenshot({ path: `${SHOTS}/brand-3-opening.png` })
@@ -88,10 +117,13 @@ hold = null
 await boot.waitFor({ state: 'detached' })
 const bar = p2.getByRole('banner')
 await p2.setViewportSize({ width: 1280, height: 800 })
-check((await bar.innerText()).startsWith('Amara'), 'the top bar says Amara on a wider screen')
+check(
+  (await bar.getByRole('img', { name: 'AmaraGuest' }).count()) === 1 &&
+    !(await bar.innerText()).includes('AmaraGuest'),
+  'the top bar shows the mark alone, no name beside it',
+)
 await p2.screenshot({ path: `${SHOTS}/brand-3b-desktop.png` })
 await p2.setViewportSize({ width: 390, height: 844 })
-check((await bar.locator('svg').first().count()) === 1, 'the top bar shows the mark')
 check(
   (await bar.evaluate((el) => getComputedStyle(el).backdropFilter)).includes('blur'),
   'the top bar is glass',
@@ -155,8 +187,11 @@ const p4 = await tv.newPage()
 p4.on('pageerror', (e) => errors.push(e.message))
 await p4.goto(`${site.base}/tv/`)
 await p4.getByRole('heading', { name: 'Pair this TV' }).waitFor()
-check((await p4.getByRole('img', { name: 'Amara' }).count()) >= 1, 'the TV shows the logo')
-check((await p4.locator('body').innerText()).includes('In Amara, open Rooms'), 'the TV says Amara')
+check((await p4.getByRole('img', { name: 'AmaraGuest' }).count()) >= 1, 'the TV shows the logo')
+check(
+  (await p4.locator('body').innerText()).includes('In AmaraGuest, open Rooms'),
+  'the TV says AmaraGuest',
+)
 await p4.screenshot({ path: `${SHOTS}/brand-6-tv.png` })
 
 check(errors.length === 0, `no page errors (${errors.join('; ')})`)

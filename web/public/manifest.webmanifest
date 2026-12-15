@@ -1,6 +1,6 @@
 {
-  "name": "Amara",
-  "short_name": "Amara",
+  "name": "AmaraGuest",
+  "short_name": "AmaraGuest",
   "description": "In-room TV displays, a Concierge and Private Opinions for hotels and restaurants.",
   "start_url": "/home/",
   "scope": "/",

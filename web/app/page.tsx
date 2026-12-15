@@ -15,7 +15,7 @@ export default function Home() {
   return (
     <main className={styles.page}>
       <p className={styles.mark}>
-        <Logo size={38} tone="dark" />
+        <Logo size={104} tone="dark" />
       </p>
       <h1 className={styles.title}>Your guest&apos;s name on the screen, before they unpack.</h1>
       <p className={styles.line}>

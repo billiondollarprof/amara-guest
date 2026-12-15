@@ -26,7 +26,7 @@ export const SERVICES_EMAIL = 'services@amaraguest.com'
 export function serviceEmail(service: Service, venue: Venue): string {
   const subject = `${service.title}: ${venue.name}`
   const body = [
-    'Hello Amara team,',
+    'Hello AmaraGuest team,',
     '',
     `We would like to know more about ${service.title.toLowerCase()} for ${venue.name}.`,
     'Please get in touch with the details and the cost.',

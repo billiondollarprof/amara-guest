@@ -57,7 +57,7 @@ export default function StaffAppLayout({ children }: { children: React.ReactNode
       <div className={styles.split}>
         <aside className={styles.picture}>
           <p className={styles.pictureMark}>
-            <Logo size={40} />
+            <Logo size={84} />
           </p>
           <p className={styles.pictureLine}>Every guest, welcomed by name.</p>
         </aside>

@@ -157,8 +157,8 @@ let { context, page } = await open()
 const panel = () => page.locator('section[aria-label="Pictures on the TVs"]')
 await panel().waitFor()
 check(
-  (await panel().innerText()).includes('Until you add some, Amara’s pictures play.'),
-  'with none, it says Amara’s pictures play',
+  (await panel().innerText()).includes('Until you add some, AmaraGuest’s pictures play.'),
+  'with none, it says AmaraGuest’s pictures play',
 )
 
 // A file that is not a picture: refused, no ticket asked.

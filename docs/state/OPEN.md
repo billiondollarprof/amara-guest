@@ -404,26 +404,20 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     web/components/options/OptionSelect.tsx, SearchSelect.tsx and
     web/lib/options/options.ts. Status: said back, waiting for his yes.
 
-50. **2026-12-15. Amara's logo, its breathing loader, glass, the tab icon.**
-    "Get the Amara complete logo and use it cleanly even in the loading.
-    The name of this app is also Amara but its url is what is called
-    Amaraguest.com." "Check the way Amara loads with its logo/icon
-    breathing and make sure this behaves like that." Amara's glassy panels
-    and trays "feel premium, we can obviously take that too", and borrow
-    Amara's best layouts, made more premium. "When loading the platform at
-    the tab the logo of the platform shows and it's sleek." Studied: Amara
-    testing index.html (boot screen amaraBootGlow, .logo-mark and
-    .logo-name, .how-step and .pricing-founding-band glass, the nav),
-    public/icon.svg, logo-mark.svg, favicons. Status: built and on testing.
-    lib/brand (Logo, LogoMark, BootScreen): the mark and Am*ara* in the top
-    bar, sign in, set up, the landing page and the TV; the opening screen
-    breathes as Amara's does; the tab says Amara with Amara's icons and an
-    app manifest; "Amara Guest" left the screens. Glass: the top bar
-    (blurred), panels and windows (Amara's ivory pane, gold hairline, lit
-    top edge); the menu tray solid ivory so its words read. Fixed on the
-    way: the build dropped the plain backdrop-filter when both forms were
-    written, so no blur showed in Chrome (the tab bar included). Next, if
-    he wants it: more of Amara's layouts, screen by screen.
+50. **2026-12-15. The AmaraGuest brand: name, logo, opening screen, glass.**
+    His words, in order: "get the Amara complete logo and use it cleanly
+    even in the loading"; the opening screen breathes as Amara's does; take
+    Amara's glassy panels; the tab shows the logo. Then: the name is
+    AmaraGuest, one word, capital G, no hyphen (Rhema may become Amara Med,
+    one family); upgrade the mark, "more crisp and more premium"; a deeper
+    emerald top bar. Then: the name under the logo, as wide as it, on its
+    centre, and only where called for. Then: the gold ring becomes part of
+    the logo, a double ring, "one ring is thicker, one ring is lighter", so
+    it is "signatory: once you see the logo, you just remember Amara"; the
+    name rarely (the landing page), inside the app only the logo. Status:
+    the name, upgraded mark, icons, deep emerald bar, glass and the stacked
+    name are on the branch, checked (SESSIONS.md); the double ring is next.
+    Amara Med (the gold dot as a gold plus) was shown; waiting for his word.
 
 ## Waiting on Anthony
 

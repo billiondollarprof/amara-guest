@@ -69,13 +69,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
       {/* ===== 1. The top bar ===== */}
       <header className={styles.bar}>
         <div className={styles.brand}>
-          <span className={styles.mark} aria-hidden="true">
-            <LogoMark size={34} />
+          <span className={styles.mark}>
+            <LogoMark size={38} label="AmaraGuest" />
           </span>
           <div className={styles.names}>
-            <span className={styles.product}>
-              Am<em>ara</em>
-            </span>
             <span className={styles.venue}>{venue.name}</span>
           </div>
         </div>

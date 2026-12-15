@@ -16,11 +16,11 @@ const serif = Playfair_Display({ subsets: ['latin'], variable: '--font-serif' })
 const sans = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-sans' })
 
 // 2. What the browser and search engines see.
-// The name is Amara (Anthony, 2026-12-15); the address is amaraguest.com.
-// The tab shows Amara's mark, as Amara does (public/favicon.ico, icon.svg).
+// The name is AmaraGuest, one word (Anthony, 2026-12-15), at amaraguest.com.
+// The tab shows the AmaraGuest mark (public/favicon.ico, icon.svg).
 export const metadata: Metadata = {
-  title: 'Amara',
-  applicationName: 'Amara',
+  title: 'AmaraGuest',
+  applicationName: 'AmaraGuest',
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   description: 'Luxury in-room TV displays, Concierge and Private Opinions for hotels.',
 }
 
-export const viewport: Viewport = { themeColor: '#0f3b2e' }
+export const viewport: Viewport = { themeColor: '#0a2e23' }
 
 // 3. The frame itself.
 export default function RootLayout({ children }: { children: React.ReactNode }) {

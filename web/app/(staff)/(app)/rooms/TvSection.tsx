@@ -83,7 +83,7 @@ export function TvSection({ db, venueId, roomId, tv, canEdit, restaurant, onChan
       ) : (
         <p className={styles.quiet}>
           {canEdit
-            ? 'No TV yet. Open Amara on the TV; it shows 6 letters. Type them here.'
+            ? 'No TV yet. Open AmaraGuest on the TV; it shows 6 letters. Type them here.'
             : 'No TV yet. Someone with admin access pairs one.'}
         </p>
       )}

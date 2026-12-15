@@ -36,11 +36,12 @@
   gap: 12px;
   min-height: 64px;
   padding: 10px 16px;
-  /* Amara's dark glass bar: the page shows faintly through as it scrolls
-     under, with a lit top edge and a gold hairline below. */
+  /* A deep emerald glass bar (Anthony, 2026-12-15: the lighter green made
+     the logo look weak). Nearly solid, so the ivory under it never washes
+     the green out; a lit top edge and a gold hairline below. */
   background:
-    radial-gradient(ellipse at 15% -40%, rgba(201, 168, 76, 0.22), transparent 55%),
-    linear-gradient(180deg, rgba(13, 53, 40, 0.9), rgba(8, 42, 32, 0.86));
+    radial-gradient(ellipse at 15% -40%, rgba(201, 168, 76, 0.18), transparent 55%),
+    linear-gradient(180deg, rgba(10, 46, 35, 0.97), rgba(5, 31, 23, 0.97));
   backdrop-filter: blur(18px) saturate(1.4);
   color: var(--ivory);
   border-bottom: 1px solid rgba(201, 168, 76, 0.55);
@@ -55,30 +56,17 @@
   min-width: 0;
 }
 .mark {
-  /* Amara's mark, bare, as Amara's own bar shows it. */
+  /* The AmaraGuest mark alone, bare, as Amara's own bar shows it. */
   flex: none;
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
 }
 .names {
   display: flex;
   flex-direction: column;
   min-width: 0;
-}
-.product {
-  /* Amara's name: Playfair, "ara" in gold (lib/brand). */
-  font-family: var(--font-serif), Georgia, serif;
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  line-height: 1.1;
-  color: #fff;
-}
-.product em {
-  font-style: normal;
-  color: var(--gold);
 }
 .venue {
   font-family: var(--font-serif), serif;
@@ -288,8 +276,7 @@
 
 /* 4. On a phone: the top bar keeps only what fits. */
 @media (max-width: 599px) {
-  .barButton span,
-  .product {
+  .barButton span {
     display: none;
   }
   .barButton {

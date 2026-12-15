@@ -112,7 +112,7 @@ const mail = page.getByRole('link', {
 const href = decodeURIComponent((await mail.getAttribute('href')) ?? '')
 check(
   href.startsWith('mailto:services@amaraguest.com?subject=Your booking website: ') &&
-    href.includes('Hello Amara team,') &&
+    href.includes('Hello AmaraGuest team,') &&
     href.includes('the details and the cost') &&
     !/[\u2014]/.test(href),
   'each service offers services@amaraguest.com with the email written',
