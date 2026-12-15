@@ -29,3 +29,21 @@
   line-height: 1.6;
   color: rgba(30, 33, 36, 0.78);
 }
+.signIn {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 28px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #145c45, var(--emerald));
+  box-shadow: 0 4px 12px rgba(8, 42, 32, 0.18);
+  color: var(--ivory);
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+}
+.signIn:focus-visible {
+  outline: 3px solid var(--gold-soft);
+  outline-offset: 2px;
+}

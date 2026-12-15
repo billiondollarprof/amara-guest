@@ -334,18 +334,9 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     shaped for hospitality. Status 2026-12-14: the coming soon
     screen is built and on testing.
 
-43. **2026-12-15. "Show me what you are building": the app link and his
-    sign in.** "You've not even given me the app link to log in ... I want
-    to be seeing what you are building now ... have you been clicking
-    through buttons? Have you been making sure the database is sending
-    what you are building?" Status 2026-12-15: walked the testing site end
-    to end as a real account on the real testing database (set up, rooms,
-    room types, check in, TV paired, Signature Welcome, Private Opinion,
-    picture in R2, check out). Found and fixed: prefetch files looping on
-    redirects; seven database tests that broke once a real hotel existed
-    (now a guard plants an outside hotel before every local run); the PIN
-    always going to Home. His account myamarabusiness@gmail.com is owner of
-    "Amara Test Hotel" on testing.
+43. **2026-12-15. "Show me what you are building."** The walk end to end
+    is in SESSIONS.md. His account myamarabusiness@gmail.com owns "Amara
+    Test Hotel" on testing. The front page now has Sign in (he found none).
 44. **2026-12-15. Private Opinions: the AI reply, no review asking, a
     chat that feels alive, voice later.** His words: "it's only when
     someone drops an opinion ... the AI is able to read whatever it is they

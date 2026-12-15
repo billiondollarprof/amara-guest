@@ -7,6 +7,7 @@
  *
  * Never: claim a hotel, a number or a result we do not have.
  */
+import Link from 'next/link'
 import styles from './page.module.css'
 
 export default function Home() {
@@ -18,6 +19,9 @@ export default function Home() {
         In-room TV displays, a Concierge and Private Opinions, for hotels that want every stay to
         feel personal.
       </p>
+      <Link className={styles.signIn} href="/sign-in/">
+        Sign in
+      </Link>
     </main>
   )
 }
