@@ -415,15 +415,12 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     the logo, a double ring, "one ring is thicker, one ring is lighter", so
     it is "signatory: once you see the logo, you just remember Amara"; the
     name rarely (the landing page), inside the app only the logo. Status:
-    the name, upgraded mark, icons, deep emerald bar, glass and the stacked
-    name are on the branch, checked (SESSIONS.md); the double ring is next.
-    Amara Med (the gold dot as a gold plus) was shown; waiting for his word.
+    all of it built, checked and on testing (SESSIONS.md). The double ring
+    is version C of three drawn (A thick ring outside, B fine ring outside,
+    C as A with larger arcs). Waits for his look on testing. Amara Med (the
+    gold dot as a gold plus) was shown; waiting for his word.
 
 ## Waiting on Anthony
-
-- **New Supabase (full access) and Cloudflare keys** (2026-12-15). He
-  says when he is back; then give him the secure form. GitHub still
-  deploys and migrates testing; no SQL or advisor from here till then.
 
 - **RESEND_API_KEY as a GitHub secret** (2026-12-13). Supabase's free plan
   only lets the sign in email show the code when it is sent through our own

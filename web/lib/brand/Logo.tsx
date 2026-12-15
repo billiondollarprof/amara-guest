@@ -1,15 +1,17 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * lib/brand/Logo.tsx: the AmaraGuest logo. The mark (two arcs and two gold
- * dots, Amara's) goes alone almost everywhere. Where the name is called
+ * lib/brand/Logo.tsx: the AmaraGuest logo. The mark (Amara's two arcs and
+ * two gold dots, inside a double gold ring, thick outside and fine inside)
+ * goes alone almost everywhere. Where the name is called
  * for, it sits under the mark, as wide as the mark: "Amara" in ivory or
  * emerald and "Guest" in gold, in Playfair, as one word.
  *
  * Why: Anthony, 2026-12-15: the app is called AmaraGuest, one word with a
  * capital G, and the mark is Amara's, upgraded to look "more crisp and
  * more premium": the arcs shade from deep emerald to mint, the top dot is
- * polished gold. Same shapes as Amara's public/logo-mark.svg, so the
- * family (AmaraGuest, and Amara Med later) reads as one brand.
+ * polished gold. Then the double gold ring made it a mark of its own,
+ * "signatory: once you see the logo, you just remember Amara". The arcs
+ * are Amara's (public/logo-mark.svg), so the family reads as one brand.
  *
  * Never: change the arcs' shape; stretch the mark; write the name in
  * another typeface, with a space or with a hyphen.
@@ -55,21 +57,32 @@ export function LogoMark({ size = 34, label }: { size?: number; label?: string }
           <stop offset="0.55" stopColor="#D9B456" />
           <stop offset="1" stopColor="#A9822C" />
         </radialGradient>
+        <linearGradient id={`r${id}`} x1="4" y1="2" x2="36" y2="38" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#F3D98C" />
+          <stop offset="0.45" stopColor="#C9A84C" />
+          <stop offset="1" stopColor="#8E6B1F" />
+        </linearGradient>
       </defs>
-      <path
-        d="M8 32 C8 18, 20 8, 33.2 10"
-        stroke={`url(#o${id})`}
-        strokeWidth="2.9"
-        strokeLinecap="round"
-      />
-      <path
-        d="M14 34 C14 22, 22 14, 33.4 16"
-        stroke={`url(#i${id})`}
-        strokeWidth="1.9"
-        strokeLinecap="round"
-      />
-      <circle cx="34" cy="10" r="3.7" fill={`url(#g${id})`} />
-      <circle cx="34" cy="16" r="2.1" fill="#C9A84C" opacity="0.6" />
+      {/* The double gold ring: thick outside, fine inside. */}
+      <circle cx="20" cy="20" r="18.6" stroke={`url(#r${id})`} strokeWidth="2" />
+      <circle cx="20" cy="20" r="15.9" stroke="#C9A84C" strokeOpacity="0.55" strokeWidth="0.55" />
+      {/* Amara's arcs and gold dots, centred inside the rings. */}
+      <g transform="translate(5.344 6.816) scale(0.64)">
+        <path
+          d="M8 32 C8 18, 20 8, 33.2 10"
+          stroke={`url(#o${id})`}
+          strokeWidth="3.6"
+          strokeLinecap="round"
+        />
+        <path
+          d="M14 34 C14 22, 22 14, 33.4 16"
+          stroke={`url(#i${id})`}
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+        <circle cx="34" cy="10" r="4.25" fill={`url(#g${id})`} />
+        <circle cx="34" cy="16" r="2.1" fill="#C9A84C" opacity="0.6" />
+      </g>
     </svg>
   )
 }

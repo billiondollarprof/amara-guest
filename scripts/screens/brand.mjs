@@ -3,12 +3,13 @@
  * screens/brand.mjs: the AmaraGuest logo, its breathing opening screen and
  * the tab icon, in a real browser (OPEN.md 50 and 51).
  *
- * Checks: the tab is called AmaraGuest and carries its icons; the opening
- * screen shows the mark breathing in a gold ring, with the name under it,
- * then gives way to the app; it keeps still for a device asking for less
- * motion; the top bar shows the mark alone; sign in and the landing page
- * show the mark with the name under it, as wide as the mark and on its
- * centre; the TV shows the mark; the top bar is glass and the menu tray
+ * Checks: the tab is called AmaraGuest and carries its icons; the mark
+ * carries its double gold ring, thick outside and fine inside; the
+ * opening screen shows the mark alone, breathing, then gives way to the
+ * app; it keeps still for a device asking for less motion; the top bar
+ * and sign in show the mark alone; the landing page shows the mark with
+ * the name under it, as wide as the mark and on its centre; the TV shows
+ * the mark; the top bar is glass and the menu tray
  * solid ivory; no "Amara Guest" left on any screen a person reads; no
  * sideways scroll at 320.
  *
@@ -52,12 +53,6 @@ check(
   (await page.getByRole('img', { name: 'AmaraGuest' }).count()) === 1,
   'the landing page shows the logo',
 )
-await page.screenshot({ path: `${SHOTS}/brand-1-landing.png` })
-
-// ===== 2. Sign in ============================================================
-await page.goto(`${site.base}/sign-in/`)
-await page.getByRole('heading', { name: 'Sign in' }).waitFor()
-check((await page.getByRole('img', { name: 'AmaraGuest' }).count()) === 1, 'sign in shows the logo')
 // The name sits under the mark, as wide as the mark's drawing, on its centre.
 const fit = await page.getByRole('img', { name: 'AmaraGuest' }).evaluate((el) => {
   const svg = el.querySelector('svg').getBoundingClientRect()
@@ -77,6 +72,28 @@ check(
   `the name is about as wide as the mark (${fit.width.toFixed(2)})`,
 )
 check(fit.centre <= 2, 'the name and the mark share a centre')
+// The mark's double gold ring: a thick ring outside, a fine one inside.
+const rings = await page.getByRole('img', { name: 'AmaraGuest' }).evaluate((el) =>
+  [...el.querySelectorAll('svg > circle')].map((c) => ({
+    r: Number(c.getAttribute('r')),
+    w: Number(c.getAttribute('stroke-width')),
+  })),
+)
+check(
+  rings.length === 2 && rings[0].r > rings[1].r && rings[0].w > rings[1].w * 2,
+  'the mark has its double ring, thick outside and fine inside',
+)
+await page.screenshot({ path: `${SHOTS}/brand-1-landing.png` })
+
+// ===== 2. Sign in ============================================================
+await page.goto(`${site.base}/sign-in/`)
+await page.getByRole('heading', { name: 'Sign in' }).waitFor()
+const signLogo = page.getByRole('img', { name: 'AmaraGuest' })
+check((await signLogo.count()) === 1, 'sign in shows the logo')
+check(
+  (await signLogo.evaluate((el) => el.tagName.toLowerCase())) === 'svg',
+  'sign in shows the mark alone, no name under it',
+)
 check(
   (await page.locator('body').innerText()).includes('AmaraGuest, by StellaXafe'),
   'the footer says AmaraGuest',
@@ -100,16 +117,16 @@ const moving = await p2.evaluate(() =>
     getComputedStyle(el).animationName.includes('glow'),
   ),
 )
-check(moving, 'the mark breathes in its gold ring while the venue opens')
-const ring = await p2.evaluate(() => {
-  const r = [...document.querySelectorAll('[role=status] span')].find((el) =>
-    getComputedStyle(el).animationName.includes('glow'),
-  )
-  const s = getComputedStyle(r)
-  return { round: s.borderRadius === '50%', line: parseFloat(s.borderTopWidth) > 0 }
-})
-check(ring.round && ring.line, 'a gold ring is drawn round the mark')
+check(moving, 'the mark breathes while the venue opens')
 check((await boot.locator('svg').count()) === 1, 'the opening screen shows Amara’s mark')
+check(
+  (await boot.locator('svg > circle').count()) === 2,
+  'the opening mark carries its double gold ring',
+)
+check(
+  !(await boot.innerText()).includes('AmaraGuest'),
+  'the opening screen shows the mark alone, no name',
+)
 await p2.waitForTimeout(1100)
 await p2.screenshot({ path: `${SHOTS}/brand-3-opening.png` })
 release()

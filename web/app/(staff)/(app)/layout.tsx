@@ -21,7 +21,7 @@ import { GoneNotice } from './_shell/GoneNotice'
 import { SetupVenue } from './_shell/SetupVenue'
 import { Shell } from './_shell/Shell'
 import { BootScreen } from '@/lib/brand/BootScreen'
-import { Logo } from '@/lib/brand/Logo'
+import { LogoMark } from '@/lib/brand/Logo'
 import styles from './_shell/welcome.module.css'
 
 export default function StaffAppLayout({ children }: { children: React.ReactNode }) {
@@ -57,7 +57,7 @@ export default function StaffAppLayout({ children }: { children: React.ReactNode
       <div className={styles.split}>
         <aside className={styles.picture}>
           <p className={styles.pictureMark}>
-            <Logo size={84} />
+            <LogoMark size={80} label="AmaraGuest" />
           </p>
           <p className={styles.pictureLine}>Every guest, welcomed by name.</p>
         </aside>

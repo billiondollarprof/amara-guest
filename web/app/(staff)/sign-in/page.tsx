@@ -18,7 +18,7 @@ import { takeReturn } from '@/lib/auth/return'
 import { EmailStep } from './EmailStep'
 import { ChoosePin, EnterPin } from './PinStep'
 import { SignInPhotos } from './SignInPhotos'
-import { Logo } from '@/lib/brand/Logo'
+import { LogoMark } from '@/lib/brand/Logo'
 import styles from './sign-in.module.css'
 
 export default function SignInPage() {
@@ -34,7 +34,7 @@ export default function SignInPage() {
       <SignInPhotos />
       <section className={styles.card} aria-busy={status === 'loading' || status === 'ready'}>
         <p className={styles.mark}>
-          <Logo size={84} tone="dark" />
+          <LogoMark size={80} label="AmaraGuest" />
         </p>
         <h1 className={styles.title}>{TITLES[status]}</h1>
         {status === 'not-configured' && (

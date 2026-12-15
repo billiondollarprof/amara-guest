@@ -321,6 +321,13 @@ check(
   db.sent.booking_change?.p_leaves === day(7) && db.sent.booking_change?.p_arrives === day(3),
   `Change saves the new nights (${db.sent.booking_change?.p_leaves})`,
 )
+// The list reloads after the save, so wait for it rather than read once.
+await page
+  .locator('section[aria-label="Bookings"] ul')
+  .nth(1)
+  .getByText('4 nights')
+  .waitFor({ timeout: 5000 })
+  .catch(() => {})
 check((await list('later')).includes('4 nights'), 'the list shows the new nights')
 
 // Cancel booking asks first; Keep the booking sends nothing.

@@ -56,14 +56,14 @@
   align-items: center;
   gap: 22px;
 }
-/* The gold ring round the mark. Ring and mark breathe together: the ring
-   brightens and a soft gold glow swells out from it and fades, while the
-   mark grows a touch, as Amara's opening screen does (amaraBootGlow). */
+/* The mark breathes: a soft gold glow swells out from its double ring and
+   fades, while the mark grows a touch, as Amara's opening screen does
+   (amaraBootGlow). The ring itself is part of the mark now, so this box
+   has no border of its own. */
 .breathe {
   display: inline-flex;
-  padding: 16px;
+  padding: 0;
   border-radius: 50%;
-  border: 1.5px solid rgba(201, 168, 76, 0.55);
   background: radial-gradient(circle, rgba(201, 168, 76, 0.1), transparent 70%);
   animation:
     glow 2.2s ease-in-out infinite,
@@ -82,19 +82,16 @@
     box-shadow:
       0 0 0 0 rgba(201, 168, 76, 0.5),
       0 0 18px rgba(201, 168, 76, 0.12);
-    border-color: rgba(201, 168, 76, 0.45);
   }
   50% {
     box-shadow:
       0 0 0 20px rgba(201, 168, 76, 0),
       0 0 36px rgba(201, 168, 76, 0.3);
-    border-color: rgba(232, 201, 122, 0.95);
   }
   100% {
     box-shadow:
       0 0 0 0 rgba(201, 168, 76, 0),
       0 0 18px rgba(201, 168, 76, 0.12);
-    border-color: rgba(201, 168, 76, 0.45);
   }
 }
 @keyframes swell {
