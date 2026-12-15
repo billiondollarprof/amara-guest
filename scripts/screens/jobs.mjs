@@ -79,6 +79,8 @@ async function supabase(route) {
   if (path === '/rest/v1/room_types') return json(route, [SUITE])
   if (path === '/rest/v1/rpc/room_tvs') return json(route, [])
   if (path === '/rest/v1/venue_photos') return json(route, [])
+  // Joining any waiting invite is read, not a change (BUILD A.2).
+  if (path === '/rest/v1/rpc/team_accept') return json(route, 0)
   // RLS: only the jobs that deal with guests read them.
   if (['/rest/v1/stays', '/rest/v1/guests', '/rest/v1/payments'].includes(path))
     return json(route, seesGuests() && path === '/rest/v1/stays' ? [STAY] : [])

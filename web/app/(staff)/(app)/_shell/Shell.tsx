@@ -28,7 +28,7 @@ import styles from './shell.module.css'
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const { lock, signOut, email } = useAuth()
-  const { db, venue, venues, role, canEdit, seesGuests, choose } = useVenue()
+  const { db, venue, venues, role, canEdit, seesGuests, seesAll, choose } = useVenue()
   const path = usePathname()
 
   // Load what staff need once they are in a venue (request 30).
@@ -93,7 +93,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </label>
           )}
           <MoreMenu
-            items={moreItems(canEdit)}
+            items={moreItems(canEdit, seesAll)}
             initial={initial}
             email={email ?? ''}
             roleWords={jobWords}

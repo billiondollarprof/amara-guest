@@ -349,6 +349,11 @@ await win().getByRole('button', { name: 'Check out', exact: true }).click()
 await leaving.getByRole('button', { name: 'Check out', exact: true }).click()
 await page.getByText('Chi Test is checked out. The room is free.').waitFor()
 check(db.checkouts === 1 && !!db.stays[2].checked_out_at, 'Check out checks the guest out once')
+// The list reloads after the message shows; give it up to 5 seconds.
+await row('Chi Test')
+  .first()
+  .waitFor({ state: 'detached', timeout: 5000 })
+  .catch(() => {})
 check(
   (await win().count()) === 0 && (await row('Chi Test').count()) === 0,
   'the window shuts and Chi leaves the list',

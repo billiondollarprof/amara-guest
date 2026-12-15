@@ -18,7 +18,9 @@
 \set ON_ERROR_STOP on
 
 insert into auth.users (id, email) values
-  ('00000000-0000-0000-0000-00000000e001', 'outside-owner@example.com');
+  ('00000000-0000-0000-0000-00000000e001', 'outside-owner@example.com'),
+  ('00000000-0000-0000-0000-00000000e002', 'outside-desk@example.com'),
+  ('00000000-0000-0000-0000-00000000e003', 'outside-gone@example.com');
 
 insert into public.venues (id, name, kind, created_at, created_by) values
   ('00000000-0000-0000-0000-00000000e101', 'Outside Hotel', 'hotel', '2026-01-01', '00000000-0000-0000-0000-00000000e001'),
@@ -26,6 +28,13 @@ insert into public.venues (id, name, kind, created_at, created_by) values
 insert into public.venue_members (venue_id, user_id, role) values
   ('00000000-0000-0000-0000-00000000e101', '00000000-0000-0000-0000-00000000e001', 'owner'),
   ('00000000-0000-0000-0000-00000000e102', '00000000-0000-0000-0000-00000000e001', 'owner');
+-- A team: front desk, someone taken off, open and taken invites.
+insert into public.venue_members (venue_id, user_id, role, removed_at) values
+  ('00000000-0000-0000-0000-00000000e101', '00000000-0000-0000-0000-00000000e002', 'front_desk', null),
+  ('00000000-0000-0000-0000-00000000e101', '00000000-0000-0000-0000-00000000e003', 'bar', '2026-01-02');
+insert into public.venue_invites (venue_id, email, role, invited_at, accepted_at) values
+  ('00000000-0000-0000-0000-00000000e101', 'outside-new@example.com', 'kitchen', now(), null),
+  ('00000000-0000-0000-0000-00000000e101', 'outside-desk@example.com', 'front_desk', '2026-01-01', '2026-01-01');
 
 insert into public.room_types (venue_id, name, price_minor, created_at)
 select '00000000-0000-0000-0000-00000000e101', n, 5000000, '2026-01-01'

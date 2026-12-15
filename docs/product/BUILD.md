@@ -195,9 +195,19 @@ Tick each step only when it is built, used, attacked and verified.
       they get an email saying they are invited; they sign in with the 6
       digit email code, set their PIN, and are in. Email is who they are.
       (The invite email needs our own sender: RESEND key and the domain.)
-- [ ] A.3 Team, behind the menu icon: who works here, their job, invite,
+      Built 2026-12-15 except the email itself: the invite waits 14 days
+      for whoever signs in with that address, and joins them on sign in
+      (team_accept). Until the email can go, Team says what to tell them
+      and copies the message. Ticked when the email goes out.
+- [x] A.3 Team, behind the menu icon: who works here, their job, invite,
       change a job, give a supervisor admin access, take someone off
       (kept on record).
+      Done 2026-12-15: migration 20261215070000_team (venue_invites;
+      team_invite, team_cancel_invite, team_accept, team_list,
+      team_change, team_remove, team_restore, team_gone). Nobody changes
+      the owner or themselves; only the owner deals with managers.
+      Someone taken off is told so after sign in, not asked to set up a
+      venue. Test 020 (9 checks, 8 planted faults caught); team.mjs.
 - [ ] B.1 Bookings in the database: guest name and phone, the room (the
       number is enough; its type comes from the room), arrival, departure
       (when the paid time ends unless extended), where it came from. A

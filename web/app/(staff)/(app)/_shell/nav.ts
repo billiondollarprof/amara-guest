@@ -42,9 +42,11 @@ export function navItems(kind: VenueKind, seesGuests = true): NavItem[] {
 }
 
 // ===== 2. Behind the menu icon ===============================================
-export function moreItems(admin: boolean): NavItem[] {
+// seesAll: owner, manager and supervisor see the Team (BUILD A.3).
+export function moreItems(admin: boolean, seesAll = admin): NavItem[] {
   return [
     { href: '/details/', label: 'Details', icon: 'sliders' },
+    ...(seesAll ? [{ href: '/team/', label: 'Team', icon: 'users' }] : []),
     ...(admin ? [{ href: '/removed/', label: 'Removed', icon: 'bin' }] : []),
     { href: '/services/', label: 'Services', icon: 'briefcase' },
     { href: '/automations/', label: 'Automations', icon: 'bolt' },

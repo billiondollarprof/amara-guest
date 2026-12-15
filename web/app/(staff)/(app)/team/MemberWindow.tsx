@@ -1,0 +1,139 @@
+// Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
+/*
+ * team/MemberWindow.tsx: one person on the team. Change their job, give a
+ * supervisor admin access or take it away, or take them off the team
+ * (BUILD A.3).
+ *
+ * Why: Anthony, 2026-12-15: admin access removes, and the records stay so
+ * the owner still sees everything. Taking someone off asks first, in this
+ * floating window (Rhema's rule, 2026-12-02), and says what happens.
+ *
+ * Never: delete the person; offer this window for the owner or for
+ * yourself (TeamPanel does not open it, and the database refuses).
+ */
+'use client'
+
+import { useEffect, useState } from 'react'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { jobLine, jobsToGive, type Job } from '@amara/shared'
+import { changeMember, removeMember, type Member } from '@/lib/venues/team'
+import { JobPick } from './JobPick'
+import styles from '@/lib/ui/panels.module.css'
+
+type Props = {
+  db: SupabaseClient
+  venueId: string
+  venueName: string
+  myJob: Job
+  member: Member
+  onDone: (said: string) => void
+  onClose: () => void
+}
+
+export function MemberWindow({ db, venueId, venueName, myJob, member, onDone, onClose }: Props) {
+  const [job, setJob] = useState<Job>(member.role)
+  const [adminAccess, setAdminAccess] = useState(member.admin_access)
+  const [confirming, setConfirming] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [problem, setProblem] = useState<string | null>(null)
+
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [onClose])
+
+  const admin = job === 'supervisor' && adminAccess
+  const unchanged = job === member.role && admin === member.admin_access
+
+  async function save(event: React.FormEvent) {
+    event.preventDefault()
+    if (unchanged) return onClose()
+    setBusy(true)
+    setProblem(null)
+    const answer = await changeMember(db, venueId, member.user_id, job, admin)
+    setBusy(false)
+    if (answer.problem !== null) return setProblem(answer.problem)
+    onDone(`${member.email} is now ${jobLine(job, admin).toLowerCase()}.`)
+  }
+
+  async function takeOff() {
+    setBusy(true)
+    setProblem(null)
+    const answer = await removeMember(db, venueId, member.user_id)
+    setBusy(false)
+    if (answer.problem !== null) return setProblem(answer.problem)
+    onDone(`${member.email} is off the team. Put back is under Taken off.`)
+  }
+
+  return (
+    <div className={styles.backdrop} onClick={onClose}>
+      <div
+        className={styles.window}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="member-title"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {confirming ? (
+          <>
+            <h2 id="member-title" className={styles.panelTitle}>
+              Take {member.email} off the team?
+            </h2>
+            <p className={styles.lead}>
+              They lose access to {venueName} straight away, on every phone they use. Everything
+              they did stays on record, and you can put them back at any time.
+            </p>
+            {problem && (
+              <p className={styles.problem} role="alert">
+                {problem}
+              </p>
+            )}
+            <div className={styles.windowActions}>
+              <button type="button" className={styles.link} onClick={() => setConfirming(false)}>
+                Keep them
+              </button>
+              <button
+                type="button"
+                className={styles.primary}
+                disabled={busy}
+                onClick={() => void takeOff()}
+              >
+                Take them off
+              </button>
+            </div>
+          </>
+        ) : (
+          <form onSubmit={save} noValidate>
+            <h2 id="member-title" className={styles.panelTitle}>
+              {member.email}
+            </h2>
+            <JobPick
+              jobs={jobsToGive(myJob)}
+              job={job}
+              adminAccess={adminAccess}
+              onJob={setJob}
+              onAdminAccess={setAdminAccess}
+            />
+            {problem && (
+              <p className={styles.problem} role="alert">
+                {problem}
+              </p>
+            )}
+            <div className={styles.windowActions}>
+              <button type="button" className={styles.link} onClick={() => setConfirming(true)}>
+                Take off the team
+              </button>
+              <button type="button" className={styles.link} onClick={onClose}>
+                Close
+              </button>
+              <button type="submit" className={styles.primary} disabled={busy || unchanged}>
+                Save
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  )
+}

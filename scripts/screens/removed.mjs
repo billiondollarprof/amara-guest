@@ -230,6 +230,13 @@ await shot('r2-removed')
 await removedList().getByRole('button', { name: 'Put back ₦120,000 from Ada Test' }).click()
 await page.getByText('₦120,000 from Ada Test is back.').waitFor()
 check(!db.payments[0].archived_at, 'Put back returns the payment')
+// The list reloads after the message shows; give it up to 5 seconds.
+await removedList()
+  .getByRole('listitem')
+  .filter({ hasText: 'Ada Test' })
+  .first()
+  .waitFor({ state: 'detached', timeout: 5000 })
+  .catch(() => {})
 check(
   (await removedList().getByRole('listitem').filter({ hasText: 'Ada Test' }).count()) === 0,
   'and it leaves the list',

@@ -268,7 +268,9 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     a read-only access." Each job adds things on its own side. Only admin
     access removes, and the records stay, so the owner still sees
     everything. The owner has admin access; a manager has admin access.
-    Status: building (BUILD A.1 to A.3).
+    Status: A.1 live 2026-12-15. A.3 (Team) built 2026-12-15 on testing.
+    A.2 invites work (they join on sign in with that email); only the
+    "you are invited" email waits for the RESEND key and the domain.
 38. **2026-12-14. Booking, before the Inventory Tracker.** "Booking is more
     important." The system knows which rooms are booked, which are taken
     by a guest checked in, and when each guest leaves; a booked room is

@@ -18,6 +18,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { useAuth } from '@/lib/auth/session'
 import { accessFor } from '@amara/shared'
 import { myVenues, type MyVenue, type Role, type Venue } from './data'
+import { acceptInvites, goneFrom } from './team'
 
 const CHOSEN_KEY = 'amara-guest-venue'
 
@@ -26,10 +27,13 @@ type VenueState = {
   venues: MyVenue[]
   venue: Venue
   role: Role
+  // A supervisor given admin access (shared/access.ts, mayManage).
+  adminAccess: boolean
   // What this person may do here (shared/access.ts).
   canEdit: boolean
   canDesk: boolean
   seesGuests: boolean
+  seesAll: boolean
   choose: (venueId: string) => void
   replace: (venue: Venue) => void
   reload: () => Promise<void>
@@ -48,7 +52,8 @@ export function useVenue(): VenueState {
 export type VenueLoad =
   | { kind: 'loading' }
   | { kind: 'problem'; problem: string; retry: () => void }
-  | { kind: 'none'; db: SupabaseClient; reload: () => Promise<void> }
+  // gone: the venues that took this person off the team, if any.
+  | { kind: 'none'; db: SupabaseClient; reload: () => Promise<void>; gone: string[] }
   | { kind: 'ready'; state: VenueState }
 
 export function useVenueLoad(): VenueLoad {
@@ -56,12 +61,16 @@ export function useVenueLoad(): VenueLoad {
   const [venues, setVenues] = useState<MyVenue[] | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   const [chosenId, setChosenId] = useState<string | null>(null)
+  const [gone, setGone] = useState<string[]>([])
 
   const reload = useCallback(async () => {
     if (!client || !userId) return
+    // An invite waiting for this email joins them first (BUILD A.2).
+    await acceptInvites(client)
     const answer = await myVenues(client, userId)
     if (answer.problem !== null) return setProblem(answer.problem)
     setProblem(null)
+    setGone(answer.data.length === 0 ? await goneFrom(client) : [])
     setVenues(answer.data)
   }, [client, userId])
 
@@ -85,7 +94,7 @@ export function useVenueLoad(): VenueLoad {
   return useMemo((): VenueLoad => {
     if (problem) return { kind: 'problem', problem, retry: () => void reload() }
     if (!client || !venues) return { kind: 'loading' }
-    if (venues.length === 0) return { kind: 'none', db: client, reload }
+    if (venues.length === 0) return { kind: 'none', db: client, reload, gone }
     const mine = venues.find((v) => v.venue.id === chosenId) ?? venues[0]!
     return {
       kind: 'ready',
@@ -94,13 +103,14 @@ export function useVenueLoad(): VenueLoad {
         venues,
         venue: mine.venue,
         role: mine.role,
+        adminAccess: mine.admin_access === true,
         ...accessFor(mine.role, mine.admin_access === true),
         choose,
         replace,
         reload,
       },
     }
-  }, [problem, client, venues, chosenId, choose, replace, reload])
+  }, [problem, client, venues, gone, chosenId, choose, replace, reload])
 }
 
 export function VenueProvider({

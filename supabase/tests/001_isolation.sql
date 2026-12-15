@@ -41,6 +41,8 @@ insert into public.opinions (venue_id, room_id, stay_id, mood, note)
 select venue_id, room_id, id, 4, 'B note' from public.stays where venue_id in (select id from public.venues where created_at = now()) and venue_id = current_setting('test.venue_b')::uuid;
 insert into public.venue_photos (venue_id, object_key, title, state)
 values (current_setting('test.venue_b')::uuid, 'venues/b/test', 'B pool', 'ready');
+insert into public.venue_invites (venue_id, email, role)
+values (current_setting('test.venue_b')::uuid, 'invited-b@test.amara', 'front_desk');
 
 -- ===== The check, on every table =============================================
 do $$
