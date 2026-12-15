@@ -27,23 +27,26 @@ from unnest(array['101', '102', '103']) n;
 insert into public.guests (venue_id, name, phone) values (current_setting('test.a')::uuid, 'Guest A', '+2348030000001');
 insert into public.stays (venue_id, guest_id, room_id, visit_number)
 select g.venue_id, g.id, r.id, 1 from public.guests g, public.rooms r
-where r.number = '101' and r.venue_id = g.venue_id;
+where r.number = '101' and r.venue_id = g.venue_id
+  and g.venue_id = current_setting('test.a')::uuid;
 insert into public.payments (venue_id, stay_id, amount_minor, method)
-select venue_id, id, 7500000, 'cash' from public.stays;
+select venue_id, id, 7500000, 'cash' from public.stays
+where venue_id = current_setting('test.a')::uuid;
 insert into public.payments (venue_id, stay_id, amount_minor, method)
-select venue_id, id, 1000000, 'pos' from public.stays;
+select venue_id, id, 1000000, 'pos' from public.stays
+where venue_id = current_setting('test.a')::uuid;
 insert into public.dishes (venue_id, section, name) values
   (current_setting('test.a')::uuid, 'Mains', 'Old dish'),
   (current_setting('test.a')::uuid, 'Mains', 'New dish');
 
 -- Removed long ago (40 days) and recently (1 day).
-update public.rooms set archived_at = now() - interval '40 days' where number in ('101', '102');
-update public.rooms set archived_at = now() - interval '1 day' where number = '103';
-update public.room_types set archived_at = now() - interval '40 days';
-update public.payments set archived_at = now() - interval '40 days' where amount_minor = 7500000;
-update public.payments set archived_at = now() - interval '1 day' where amount_minor = 1000000;
-update public.dishes set archived_at = now() - interval '40 days' where name = 'Old dish';
-update public.dishes set archived_at = now() - interval '1 day' where name = 'New dish';
+update public.rooms set archived_at = now() - interval '40 days' where venue_id = current_setting('test.a')::uuid and number in ('101', '102');
+update public.rooms set archived_at = now() - interval '1 day' where venue_id = current_setting('test.a')::uuid and number = '103';
+update public.room_types set archived_at = now() - interval '40 days' where venue_id = current_setting('test.a')::uuid;
+update public.payments set archived_at = now() - interval '40 days' where venue_id = current_setting('test.a')::uuid and amount_minor = 7500000;
+update public.payments set archived_at = now() - interval '1 day' where venue_id = current_setting('test.a')::uuid and amount_minor = 1000000;
+update public.dishes set archived_at = now() - interval '40 days' where venue_id = current_setting('test.a')::uuid and name = 'Old dish';
+update public.dishes set archived_at = now() - interval '1 day' where venue_id = current_setting('test.a')::uuid and name = 'New dish';
 
 -- ===== 1. Put back: yes within 30 days, no after ===============================
 set local role authenticated;
@@ -51,7 +54,7 @@ set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1"}'
 do $$
 begin
   begin
-    update public.rooms set archived_at = null where number = '102';
+    update public.rooms set archived_at = null where venue_id = current_setting('test.a')::uuid and number = '102';
     raise exception 'FAIL 1: a room removed 40 days ago was put back';
   exception when object_not_in_prerequisite_state then null;
   end;
@@ -61,20 +64,20 @@ begin
   exception when object_not_in_prerequisite_state then null;
   end;
   begin
-    update public.dishes set archived_at = null where name = 'Old dish';
+    update public.dishes set archived_at = null where venue_id = current_setting('test.a')::uuid and name = 'Old dish';
     raise exception 'FAIL 1: a dish removed 40 days ago was put back';
   exception when object_not_in_prerequisite_state then null;
   end;
   begin
-    update public.room_types set archived_at = null where name = 'Old type';
+    update public.room_types set archived_at = null where venue_id = current_setting('test.a')::uuid and name = 'Old type';
     raise exception 'FAIL 1: a room type removed 40 days ago was put back';
   exception when object_not_in_prerequisite_state then null;
   end;
-  update public.rooms set archived_at = null where number = '103';
-  if (select archived_at from public.rooms where number = '103') is not null then
+  update public.rooms set archived_at = null where venue_id = current_setting('test.a')::uuid and number = '103';
+  if (select archived_at from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '103') is not null then
     raise exception 'FAIL 1: a room removed yesterday could not be put back';
   end if;
-  update public.rooms set archived_at = now() - interval '1 day' where number = '103';
+  update public.rooms set archived_at = now() - interval '1 day' where venue_id = current_setting('test.a')::uuid and number = '103';
 end $$;
 reset role;
 \echo 'PASS 1: Put back works within 30 days and is refused after'
@@ -110,13 +113,13 @@ begin
      or not exists (select 1 from public.dishes where name = 'New dish') then
     raise exception 'FAIL 3: dishes were not cleaned up by age';
   end if;
-  if exists (select 1 from public.rooms where number = '102') then
+  if exists (select 1 from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '102') then
     raise exception 'FAIL 3: an old room nothing points at was kept';
   end if;
-  if not exists (select 1 from public.rooms where number = '101') then
+  if not exists (select 1 from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '101') then
     raise exception 'FAIL 3: a room with a past stay was deleted';
   end if;
-  if not exists (select 1 from public.rooms where number = '103') then
+  if not exists (select 1 from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '103') then
     raise exception 'FAIL 3: a room removed yesterday was deleted';
   end if;
   if exists (select 1 from public.room_types where name = 'Old type') then

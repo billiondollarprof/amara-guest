@@ -31,19 +31,19 @@ reset role;
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1"}';
 select public.pair_tv(current_setting('test.a')::uuid,
-  (select id from public.rooms where number = '101'), current_setting('test.k1'));
+  (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '101'), current_setting('test.k1'));
 select public.pair_tv(current_setting('test.a')::uuid,
-  (select id from public.rooms where number = '102'), current_setting('test.k2'));
+  (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '102'), current_setting('test.k2'));
 select public.pair_tv(current_setting('test.a')::uuid,
-  (select id from public.rooms where number = '103'), current_setting('test.k3'));
+  (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '103'), current_setting('test.k3'));
 -- 101 and 102 get a guest; 103 stays empty.
 select public.check_in(current_setting('test.a')::uuid,
-  (select id from public.rooms where number = '101'), 'Ada Test');
+  (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '101'), 'Ada Test');
 select public.check_in(current_setting('test.a')::uuid,
-  (select id from public.rooms where number = '102'), 'Bo Test');
+  (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '102'), 'Bo Test');
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000c1"}';
 select public.pair_tv(current_setting('test.c')::uuid,
-  (select id from public.rooms where number = 'T1'), current_setting('test.k4'));
+  (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = 'T1'), current_setting('test.k4'));
 reset role;
 
 -- ===== 1. A fresh stay and an empty room: no card ============================
@@ -62,9 +62,9 @@ reset role;
 
 -- ===== 2. 24 hours on: that room only =========================================
 update public.stays set checked_in_at = now() - interval '24 hours 1 minute'
-where room_id = (select id from public.rooms where number = '101');
+where room_id = (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '101');
 update public.stays set checked_in_at = now() - interval '23 hours 50 minutes'
-where room_id = (select id from public.rooms where number = '102');
+where room_id = (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '102');
 set local role service_role;
 do $$
 declare shown jsonb;
@@ -85,7 +85,7 @@ reset role;
 
 -- ===== 3. Checked out: no card; a restaurant: never ==========================
 update public.stays set checked_out_at = now()
-where room_id = (select id from public.rooms where number = '101');
+where room_id = (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '101');
 -- A restaurant has no stays, but put a day old one on its screen anyway, so
 -- the test proves the rule and not the missing row.
 insert into public.guests (venue_id, name) values (current_setting('test.c')::uuid, 'Cy Test');

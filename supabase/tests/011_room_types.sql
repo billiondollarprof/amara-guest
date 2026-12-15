@@ -143,7 +143,7 @@ begin
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a2"}', true);
   update public.rooms set room_type_id = null where number = '101';
   perform set_config('role', 'postgres', true);
-  if (select room_type_id from public.rooms where number = '101') is null then
+  if (select room_type_id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '101') is null then
     raise exception 'FAIL 5: front desk changed a room''s type';
   end if;
 end $$;

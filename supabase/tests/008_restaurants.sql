@@ -150,10 +150,10 @@ reset role;
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1"}';
 select public.pair_tv(current_setting('test.a')::uuid,
-  (select id from public.rooms where number = 'Main hall'), current_setting('test.c1'));
+  (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = 'Main hall'), current_setting('test.c1'));
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000b1"}';
 select public.pair_tv(current_setting('test.b')::uuid,
-  (select id from public.rooms where number = '101'), current_setting('test.c2'));
+  (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '101'), current_setting('test.c2'));
 reset role;
 do $$
 begin

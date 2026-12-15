@@ -29,7 +29,7 @@ values (current_setting('test.a')::uuid, '  Garden Suite  ', '  ', '  ');
 do $$
 begin
   if (select count(*) from public.rooms) <> 11 then raise exception 'FAIL 1: 11 rooms expected'; end if;
-  if not exists (select 1 from public.rooms where number = 'Garden Suite' and floor is null and name is null) then
+  if not exists (select 1 from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = 'Garden Suite' and floor is null and name is null) then
     raise exception 'FAIL 1: spaces were not tidied';
   end if;
   if (select count(*) from public.activity_log where action = 'room_added') <> 11 then
@@ -65,13 +65,13 @@ update public.rooms set archived_at = now() where number = '110';
 insert into public.rooms (venue_id, number) values (current_setting('test.a')::uuid, '110');
 do $$
 begin
-  if (select count(*) from public.rooms where number = '110') <> 2 then
+  if (select count(*) from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '110') <> 2 then
     raise exception 'FAIL 3: archived room should stay, and the number be free';
   end if;
   if not exists (select 1 from public.activity_log where action = 'room_archived') then
     raise exception 'FAIL 3: archiving was not logged';
   end if;
-  begin delete from public.rooms where number = '109';
+  begin delete from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '109';
     raise exception 'FAIL 3: a room was deleted';
   exception when insufficient_privilege then null; end;
 end $$;

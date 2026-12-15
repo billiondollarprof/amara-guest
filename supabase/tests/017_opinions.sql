@@ -20,11 +20,11 @@ select set_config('test.a', public.create_venue('Hotel A')::text, true);
 insert into public.rooms (venue_id, number)
 select current_setting('test.a')::uuid, n from unnest(array['101', '102', '103']) n;
 select public.check_in(current_setting('test.a')::uuid,
-  (select id from public.rooms where number = '101'), 'Ada Test', '+2348030000001');
+  (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '101'), 'Ada Test', '+2348030000001');
 select public.check_in(current_setting('test.a')::uuid,
-  (select id from public.rooms where number = '102'), 'Bo Test');
+  (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '102'), 'Bo Test');
 select public.check_in(current_setting('test.a')::uuid,
-  (select id from public.rooms where number = '103'), 'Cy Test');
+  (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '103'), 'Cy Test');
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000b1"}';
 select set_config('test.b', public.create_venue('Hotel B')::text, true);
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000c1"}';
@@ -34,12 +34,12 @@ insert into public.rooms (venue_id, number) values
 reset role;
 insert into public.venue_members (venue_id, user_id, role)
 values (current_setting('test.a')::uuid, '00000000-0000-0000-0000-0000000000a2', 'front_desk');
-select set_config('test.s101', (select s.opinion_code from public.stays s join public.rooms r on r.id = s.room_id where r.number = '101'), true);
-select set_config('test.s102', (select s.opinion_code from public.stays s join public.rooms r on r.id = s.room_id where r.number = '102'), true);
-select set_config('test.s103', (select s.opinion_code from public.stays s join public.rooms r on r.id = s.room_id where r.number = '103'), true);
-select set_config('test.t1', (select opinion_code from public.rooms where number = 'T1'), true);
-select set_config('test.t2', (select opinion_code from public.rooms where number = 'T2'), true);
-select set_config('test.r101', (select opinion_code from public.rooms where number = '101'), true);
+select set_config('test.s101', (select s.opinion_code from public.stays s join public.rooms r on r.id = s.room_id where r.venue_id in (select id from public.venues where created_at = now()) and r.number = '101'), true);
+select set_config('test.s102', (select s.opinion_code from public.stays s join public.rooms r on r.id = s.room_id where r.venue_id in (select id from public.venues where created_at = now()) and r.number = '102'), true);
+select set_config('test.s103', (select s.opinion_code from public.stays s join public.rooms r on r.id = s.room_id where r.venue_id in (select id from public.venues where created_at = now()) and r.number = '103'), true);
+select set_config('test.t1', (select opinion_code from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = 'T1'), true);
+select set_config('test.t2', (select opinion_code from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = 'T2'), true);
+select set_config('test.r101', (select opinion_code from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '101'), true);
 
 -- ===== 1. Every stay and room has its own long code; staff cannot set it ======
 do $$
@@ -90,7 +90,7 @@ begin
     end;
     begin
       insert into public.opinions (venue_id, room_id, mood)
-      values (current_setting('test.a')::uuid, (select id from public.rooms where number = '101'), 5);
+      values (current_setting('test.a')::uuid, (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '101'), 5);
       raise exception 'FAIL 2: % wrote an opinion directly', who;
     exception when insufficient_privilege then null;
     end;
@@ -268,10 +268,10 @@ reset role;
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1"}';
 select public.pair_tv(current_setting('test.a')::uuid,
-  (select id from public.rooms where number = '101'), current_setting('test.k1'));
+  (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '101'), current_setting('test.k1'));
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000c1"}';
 select public.pair_tv(current_setting('test.c')::uuid,
-  (select id from public.rooms where number = 'T1'), current_setting('test.k2'));
+  (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = 'T1'), current_setting('test.k2'));
 reset role;
 update public.stays set checked_in_at = now() - interval '2 days'
 where opinion_code = current_setting('test.s101');
@@ -294,10 +294,10 @@ update public.stays set checked_out_at = now() where opinion_code = current_sett
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1"}';
 select public.check_in(current_setting('test.a')::uuid,
-  (select id from public.rooms where number = '101'), 'Di Test');
+  (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '101'), 'Di Test');
 reset role;
 update public.stays set checked_in_at = now() - interval '25 hours'
-where checked_out_at is null and room_id = (select id from public.rooms where number = '101');
+where checked_out_at is null and room_id = (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '101');
 set local role service_role;
 do $$
 declare shown jsonb;

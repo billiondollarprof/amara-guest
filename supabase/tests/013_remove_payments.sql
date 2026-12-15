@@ -24,7 +24,7 @@ insert into public.venue_members (venue_id, user_id, role) values
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a2"}';
 select set_config('test.s', (select stay_id from public.check_in(current_setting('test.a')::uuid,
-  (select id from public.rooms where number = '101'), 'Ada Test'))::text, true);
+  (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '101'), 'Ada Test'))::text, true);
 select set_config('test.p', public.record_payment(current_setting('test.s')::uuid, 500000, 'cash')::text, true);
 reset role;
 

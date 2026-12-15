@@ -100,7 +100,9 @@ end $$;
 reset role;
 do $$
 begin
-  if exists (select 1 from private.tv_devices where room_id is not null) then
+  if exists (select 1 from private.tv_devices where room_id in
+      (select id from public.rooms where venue_id in
+        (select id from public.venues where created_at = now()))) then
     raise exception 'FAIL 3: a refused pairing left a TV paired';
   end if;
 end $$;

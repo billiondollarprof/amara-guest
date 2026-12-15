@@ -28,9 +28,9 @@ insert into public.venue_members (venue_id, user_id, role) values
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a2"}';
 select set_config('test.s1', (select stay_id from public.check_in(current_setting('test.a')::uuid,
-  (select id from public.rooms where number = '101'), 'Ada Test'))::text, true);
+  (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '101'), 'Ada Test'))::text, true);
 select set_config('test.s2', (select stay_id from public.check_in(current_setting('test.a')::uuid,
-  (select id from public.rooms where number = '102'), 'Bo Test'))::text, true);
+  (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '102'), 'Bo Test'))::text, true);
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1"}';
 update public.room_types set price_minor = 15000000 where name = 'Suite';
 reset role;

@@ -48,7 +48,7 @@ begin
   if (select lunch_from from public.venues where id = current_setting('test.a')::uuid) is distinct from '12:00'::time then
     raise exception 'FAIL 2: the supervisor could not set lunch';
   end if;
-  if not exists (select 1 from public.rooms where number = '103') then
+  if not exists (select 1 from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '103') then
     raise exception 'FAIL 2: the supervisor could not add a room';
   end if;
   if not exists (select 1 from public.activity_log where venue_id = current_setting('test.a')::uuid) then
@@ -85,7 +85,7 @@ end $$;
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a2"}';
 select public.check_in(current_setting('test.a')::uuid,
-  (select id from public.rooms where number = '101'), 'Ada Test', null,
+  (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '101'), 'Ada Test', null,
   '{"breakfast":{"from":"07:00","to":"10:00"},"lunch":{"from":"11:00","to":"14:00"},"dinner":{"from":"19:00","to":"22:30"}}');
 do $$
 declare bad text;
@@ -98,7 +98,7 @@ begin
   ] loop
     begin
       perform public.check_in(current_setting('test.a')::uuid,
-        (select id from public.rooms where number = '102'), 'Bad Times', null, bad::jsonb);
+        (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '102'), 'Bad Times', null, bad::jsonb);
       raise exception 'FAIL 4: % was taken', bad;
     exception when invalid_parameter_value then null;
     end;
@@ -106,16 +106,16 @@ begin
 end $$;
 -- The old way, without times, still works.
 select public.check_in(current_setting('test.a')::uuid,
-  (select id from public.rooms where number = '102'), 'Bo Test');
+  (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '102'), 'Bo Test');
 reset role;
 do $$
 begin
   if (select meal_times #>> '{dinner,to}' from public.stays s join public.rooms r on r.id = s.room_id
-      where r.number = '101') is distinct from '22:30' then
+      where r.venue_id in (select id from public.venues where created_at = now()) and r.number = '101') is distinct from '22:30' then
     raise exception 'FAIL 4: the typed times were not kept';
   end if;
   if (select meal_times from public.stays s join public.rooms r on r.id = s.room_id
-      where r.number = '102') is distinct from '{}'::jsonb then
+      where r.venue_id in (select id from public.venues where created_at = now()) and r.number = '102') is distinct from '{}'::jsonb then
     raise exception 'FAIL 4: a check in without times got times';
   end if;
 end $$;
@@ -129,9 +129,9 @@ reset role;
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a3"}';
 select public.pair_tv(current_setting('test.a')::uuid,
-  (select id from public.rooms where number = '101'), current_setting('test.c1'));
+  (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '101'), current_setting('test.c1'));
 select public.pair_tv(current_setting('test.a')::uuid,
-  (select id from public.rooms where number = '102'), current_setting('test.c2'));
+  (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '102'), current_setting('test.c2'));
 reset role;
 set local role service_role;
 do $$
@@ -183,7 +183,7 @@ do $$
 begin
   begin
     perform public.pair_tv(current_setting('test.a')::uuid,
-      (select id from public.rooms where number = '103'), current_setting('test.c3'));
+      (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '103'), current_setting('test.c3'));
     raise exception 'FAIL 6: front desk paired a TV';
   exception when insufficient_privilege then null;
   end;
