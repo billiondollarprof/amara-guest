@@ -1,7 +1,10 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * CheckInsPanel.tsx: every room, by floor, showing who is in it. Tap a
- * free room to check a guest in; tap a room with a guest to check out.
+ * CheckInsPanel.tsx: Check-Ins in two tabs. Rooms: every room, by floor,
+ * showing who is in it and who is booked for tonight. Tap a free room to
+ * check a guest in; a booked one to check its guest in from the booking;
+ * one with a guest to check out. Bookings: arriving today, then the rest,
+ * and New booking (BUILD B.2). The tab is kept in the address (#bookings).
  *
  * Why: the front desk works from the rooms, the way they think of the
  * building. The TV in each room greets whoever is checked in here.
@@ -12,10 +15,22 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { checkedInLine, compareRooms, placeWord, visitWords } from '@amara/shared'
-import { openStays, type OpenStay } from '@/lib/stays/data'
+import {
+  bookedTonight,
+  checkedInLine,
+  compareRooms,
+  dayIn,
+  groupBookings,
+  placeWord,
+  visitWords,
+} from '@amara/shared'
+import { listBookings, type Booking } from '@/lib/bookings/data'
+import { openStays, type CheckedIn, type OpenStay } from '@/lib/stays/data'
 import { listRooms, type Room, type Venue } from '@/lib/venues/data'
 import { StayWindow } from './StayWindow'
+import { BookingForm } from './BookingForm'
+import { BookingWindow } from './BookingWindow'
+import { BookingsTab } from './BookingsTab'
 import styles from '@/lib/ui/panels.module.css'
 import own from './stays.module.css'
 import { keptNow } from '@/lib/early/kept'
@@ -36,20 +51,44 @@ export function CheckInsPanel({ db, venue, canDesk = true }: Props) {
   const [problem, setProblem] = useState<string | null>(null)
   const [open, setOpen] = useState<Room | null>(null)
   const [saved, setSaved] = useState<string | null>(null)
+  const [bookings, setBookings] = useState<Booking[]>([])
+  const [tab, setTab] = useState<'rooms' | 'bookings'>('rooms')
+  // The booking open in its window, and the form (a booking to change, or
+  // null for a new one; undefined when the form is shut).
+  const [openBooking, setOpenBooking] = useState<Booking | null>(null)
+  const [form, setForm] = useState<Booking | null | undefined>(undefined)
+  // The venue's own today, YYYY-MM-DD.
+  const today = dayIn(new Date(), venue.timezone)
 
-  // ===== 1. Load the rooms and who is in them ===============================
+  // ===== 1. Load the rooms, who is in them and the bookings =================
   const load = useCallback(async () => {
-    const [r, s] = await Promise.all([listRooms(db, venueId), openStays(db, venueId)])
-    if (r.problem !== null) return setProblem(r.problem)
-    if (s.problem !== null) return setProblem(s.problem)
+    const [r, s, b] = await Promise.all([
+      listRooms(db, venueId),
+      openStays(db, venueId),
+      listBookings(db, venueId, dayIn(new Date(), venue.timezone)),
+    ])
+    const wrong = r.problem ?? s.problem ?? b.problem
+    if (wrong) return setProblem(wrong)
     setProblem(null)
-    setRooms(r.data.filter((room) => !room.archived_at))
-    setStays(s.data)
-  }, [db, venueId])
+    setRooms((r.data ?? []).filter((room) => !room.archived_at))
+    setStays(s.data ?? [])
+    setBookings(b.data ?? [])
+  }, [db, venueId, venue.timezone])
 
   useEffect(() => {
     void Promise.resolve().then(load)
   }, [load])
+
+  // The tab, kept in the address, so a refresh stays on it.
+  useEffect(() => {
+    if (location.hash === '#bookings') void Promise.resolve().then(() => setTab('bookings'))
+  }, [])
+
+  function choose(next: 'rooms' | 'bookings') {
+    setTab(next)
+    setSaved(null)
+    history.replaceState(null, '', next === 'bookings' ? '#bookings' : location.pathname)
+  }
 
   // ===== 2. Group by floor, in corridor order ===============================
   const byRoom = useMemo(() => new Map(stays.map((s) => [s.room_id, s])), [stays])
@@ -79,93 +118,156 @@ export function CheckInsPanel({ db, venue, canDesk = true }: Props) {
   // The room changes at once, then a reload confirms it from the database.
   const done = (line: string, change: (now: OpenStay[]) => OpenStay[]) => {
     setOpen(null)
+    setOpenBooking(null)
     setSaved(line)
     setStays(change)
     void load()
   }
 
+  // A guest checked in, from the room or from their booking.
+  const arrived = (room: Room, name: string, d: CheckedIn, phone: string | null = null) =>
+    done(checkedInLine(name, room.number, d.visit_number), (now) => [
+      ...now,
+      {
+        id: d.stay_id,
+        room_id: room.id,
+        visit_number: d.visit_number,
+        checked_in_at: new Date().toISOString(),
+        expected_checkout: null,
+        night_price_minor: null,
+        guest: { name, phone, gold_since: d.gold ? new Date().toISOString() : null },
+      },
+    ])
+
+  const numberOf = (roomId: string) => rooms.find((r) => r.id === roomId)?.number ?? ''
+  const dueCount = groupBookings(bookings, today).due.length
+
   return (
     <>
-      <section className={styles.panel} aria-label="Check-Ins">
-        <h2 className={styles.panelTitle}>
-          {stays.length} of {rooms.length} {word} in use
-        </h2>
-        {!canDesk && (
-          <p className={styles.quiet}>
-            You can see every room and who is in it. Front desk, or someone with admin access,
-            checks guests in and out.
-          </p>
+      <div className={own.tabs} role="tablist" aria-label="Check-Ins">
+        <button
+          type="button"
+          role="tab"
+          id="tab-rooms"
+          aria-selected={tab === 'rooms'}
+          aria-controls="panel-check-ins"
+          className={`${own.tab} ${tab === 'rooms' ? own.tabOn : ''}`}
+          onClick={() => choose('rooms')}
+        >
+          Rooms
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tab-bookings"
+          aria-selected={tab === 'bookings'}
+          aria-controls="panel-check-ins"
+          className={`${own.tab} ${tab === 'bookings' ? own.tabOn : ''}`}
+          onClick={() => choose('bookings')}
+        >
+          Bookings{dueCount > 0 ? ` (${dueCount})` : ''}
+        </button>
+      </div>
+      <div id="panel-check-ins" role="tabpanel" aria-labelledby={`tab-${tab}`}>
+        {tab === 'bookings' ? (
+          <>
+            {saved && (
+              <p className={styles.saved} role="status">
+                {saved}
+              </p>
+            )}
+            <BookingsTab
+              bookings={bookings}
+              roomNumber={numberOf}
+              today={today}
+              canDesk={canDesk}
+              onNew={() => {
+                setSaved(null)
+                setForm(null)
+              }}
+              onOpen={(b) => {
+                setSaved(null)
+                setOpenBooking(b)
+              }}
+            />
+          </>
+        ) : (
+          <section className={styles.panel} aria-label="Check-Ins">
+            <h2 className={styles.panelTitle}>
+              {stays.length} of {rooms.length} {word} in use
+            </h2>
+            {!canDesk && (
+              <p className={styles.quiet}>
+                You can see every room and who is in it. Front desk, or someone with admin access,
+                checks guests in and out.
+              </p>
+            )}
+            {saved && (
+              <p className={styles.saved} role="status">
+                {saved}
+              </p>
+            )}
+            {problem && (
+              <p className={styles.problem} role="alert">
+                {problem}
+              </p>
+            )}
+            {rooms.length === 0 && (
+              <p className={styles.quiet}>
+                No {word} yet. Add them on the {word} tab first.
+              </p>
+            )}
+            {groups.map(([floor, list]) => (
+              <div key={floor}>
+                <p className={styles.floor}>{floor ? `Floor ${floor}` : 'No floor given'}</p>
+                <div className={styles.grid}>
+                  {list.map((room) => {
+                    const stay = byRoom.get(room.id)
+                    const booked = stay ? null : bookedTonight(bookings, room.id, today)
+                    return (
+                      <button
+                        key={room.id}
+                        type="button"
+                        className={`${styles.room} ${own.card} ${stay ? own.occupied : ''} ${booked ? own.booked : ''}`}
+                        disabled={!canDesk}
+                        onClick={() => {
+                          setSaved(null)
+                          if (booked) setOpenBooking(booked)
+                          else setOpen(room)
+                        }}
+                      >
+                        <span className={styles.roomNumber}>{room.number}</span>
+                        {stay ? (
+                          <>
+                            <span className={own.guest}>{stay.guest.name}</span>
+                            <span className={own.visit}>
+                              {stay.guest.gold_since ? 'Gold List' : visitWords(stay.visit_number)}
+                            </span>
+                          </>
+                        ) : booked ? (
+                          <>
+                            <span className={own.guest}>{booked.guest_name}</span>
+                            <span className={own.bookedWord}>Booked</span>
+                          </>
+                        ) : (
+                          <span className={own.free}>Free</span>
+                        )}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            ))}
+          </section>
         )}
-        {saved && (
-          <p className={styles.saved} role="status">
-            {saved}
-          </p>
-        )}
-        {problem && (
-          <p className={styles.problem} role="alert">
-            {problem}
-          </p>
-        )}
-        {rooms.length === 0 && (
-          <p className={styles.quiet}>
-            No {word} yet. Add them on the {word} tab first.
-          </p>
-        )}
-        {groups.map(([floor, list]) => (
-          <div key={floor}>
-            <p className={styles.floor}>{floor ? `Floor ${floor}` : 'No floor given'}</p>
-            <div className={styles.grid}>
-              {list.map((room) => {
-                const stay = byRoom.get(room.id)
-                return (
-                  <button
-                    key={room.id}
-                    type="button"
-                    className={`${styles.room} ${own.card} ${stay ? own.occupied : ''}`}
-                    disabled={!canDesk}
-                    onClick={() => {
-                      setSaved(null)
-                      setOpen(room)
-                    }}
-                  >
-                    <span className={styles.roomNumber}>{room.number}</span>
-                    {stay ? (
-                      <>
-                        <span className={own.guest}>{stay.guest.name}</span>
-                        <span className={own.visit}>
-                          {stay.guest.gold_since ? 'Gold List' : visitWords(stay.visit_number)}
-                        </span>
-                      </>
-                    ) : (
-                      <span className={own.free}>Free</span>
-                    )}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-        ))}
-      </section>
+      </div>
       {open && (
         <StayWindow
           db={db}
           venue={venue}
           room={open}
           stay={byRoom.get(open.id) ?? null}
-          onCheckedIn={(name, d) =>
-            done(checkedInLine(name, open.number, d.visit_number), (now) => [
-              ...now,
-              {
-                id: d.stay_id,
-                room_id: open.id,
-                visit_number: d.visit_number,
-                checked_in_at: new Date().toISOString(),
-                expected_checkout: null,
-                night_price_minor: null,
-                guest: { name, phone: null, gold_since: d.gold ? new Date().toISOString() : null },
-              },
-            ])
-          }
+          onCheckedIn={(name, d) => arrived(open, name, d)}
           onCheckedOut={(name) =>
             done(`${name} has checked out of ${open.number}.`, (now) =>
               now.filter((s) => s.room_id !== open.id),
@@ -176,6 +278,49 @@ export function CheckInsPanel({ db, venue, canDesk = true }: Props) {
             setOpen(null)
             void load()
           }}
+        />
+      )}
+      {openBooking && (
+        <BookingWindow
+          db={db}
+          venue={venue}
+          booking={openBooking}
+          roomNumber={numberOf(openBooking.room_id)}
+          today={today}
+          canDesk={canDesk}
+          onCheckedIn={(d) => {
+            const room = rooms.find((r) => r.id === openBooking.room_id)
+            if (room) arrived(room, openBooking.guest_name, d, openBooking.guest_phone)
+          }}
+          onChange={() => {
+            setForm(openBooking)
+            setOpenBooking(null)
+          }}
+          onCancelled={() => {
+            setOpenBooking(null)
+            setSaved(`${openBooking.guest_name}’s booking is cancelled.`)
+            setBookings((now) => now.filter((b) => b.id !== openBooking.id))
+            void load()
+          }}
+          onClose={() => {
+            setOpenBooking(null)
+            void load()
+          }}
+        />
+      )}
+      {form !== undefined && (
+        <BookingForm
+          db={db}
+          venueId={venueId}
+          rooms={rooms}
+          today={today}
+          booking={form}
+          onSaved={(line) => {
+            setForm(undefined)
+            setSaved(line)
+            void load()
+          }}
+          onClose={() => setForm(undefined)}
         />
       )}
     </>

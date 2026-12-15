@@ -71,6 +71,33 @@ export const stays = [
     guest: { name: 'Chidi Test', phone: null, gold_since: null },
   },
 ]
+// Bookings (BUILD B.2): room 105 booked from today, 202 from in 3 days.
+export const day = (n) => {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos' }).format(new Date())
+  const moment = new Date(`${today}T00:00:00Z`)
+  moment.setUTCDate(moment.getUTCDate() + n)
+  return moment.toISOString().slice(0, 10)
+}
+export const bookings = [
+  {
+    id: id(20),
+    room_id: rooms[4].id,
+    guest_name: 'Dayo Test',
+    guest_phone: '+2348030000004',
+    arrives_on: day(0),
+    leaves_on: day(2),
+    source: 'front_desk',
+  },
+  {
+    id: id(21),
+    room_id: rooms[7].id,
+    guest_name: 'Funmi Test',
+    guest_phone: null,
+    arrives_on: day(3),
+    leaves_on: day(5),
+    source: 'front_desk',
+  },
+]
 export const gold = [
   {
     id: id(10),
@@ -113,6 +140,7 @@ export function newHotel() {
     if (path === '/rest/v1/rpc/room_tvs') return json(route, db.tvs)
     if (path === '/rest/v1/room_types') return json(route, [SUITE])
     if (path === '/rest/v1/payments') return json(route, db.payments ?? [])
+    if (path === '/rest/v1/bookings') return json(route, db.bookings ?? bookings)
     if (path === '/rest/v1/venue_photos') return json(route, [])
     return json(route, { message: `not stood in: ${req.method()} ${path}` }, 404)
   }

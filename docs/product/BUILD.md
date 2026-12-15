@@ -214,7 +214,7 @@ Tick each step only when it is built, used, attacked and verified.
       the owner or themselves; only the owner deals with managers.
       Someone taken off is told so after sign in, not asked to set up a
       venue. Test 020 (9 checks, 8 planted faults caught); team.mjs.
-- [ ] B.1 Bookings in the database: guest name and phone, the room (the
+- [x] B.1 Bookings in the database: guest name and phone, the room (the
       number is enough; its type comes from the room), arrival, departure
       (when the paid time ends unless extended), where it came from. A
       booked or occupied room is not offered for those days.
@@ -222,10 +222,16 @@ Tick each step only when it is built, used, attacked and verified.
       book, booking_change, booking_cancel, booking_check_in, rooms_free)
       and 20261215130100_bookings_desk (a walk-in is refused a room booked
       for tonight; a stay cannot run into the next booking). Test 023 (9
-      checks, 7 planted faults caught). Ticked with B.2, once used.
-- [ ] B.2 Bookings inside Check-Ins, uncluttered: today's arrivals, then
+      checks, 7 planted faults caught). Used through B.2's screens.
+- [x] B.2 Bookings inside Check-Ins, uncluttered: today's arrivals, then
       the rest; New booking; Check in on a booking with one tap, nothing
       typed again.
+      Built 2026-12-15: Check-Ins has two tabs, Rooms and Bookings (with
+      the count due), kept in the address. A room booked tonight shows the
+      guest and Booked. New booking: name, WhatsApp, Today, Tomorrow or
+      another day, nights as buttons, only the rooms free for those
+      nights (typed when more than 8). The booking opens to Check in,
+      Change or Cancel booking (asked first). Screen check bookings.mjs.
 - [ ] B.3 Each hotel's own webhook address and key, for its booking
       system: new, changed and cancelled bookings, check in, check out.
 - [ ] B.4 A small test booking system on its own address that sends
