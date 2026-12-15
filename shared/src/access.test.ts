@@ -1,6 +1,6 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 import { describe, expect, it } from 'vitest'
-import { accessFor, jobLine, jobsToGive, mayManage } from './access'
+import { accessFor, accessFromTicks, jobLine, jobTicks, jobsToGive, mayManage } from './access'
 
 describe('accessFor', () => {
   it('owner and manager have admin access by the job', () => {
@@ -60,9 +60,10 @@ describe('the team', () => {
     expect(jobsToGive('supervisor')).toHaveLength(6)
   })
   it('admin access manages everyone but the owner; managers only by the owner', () => {
-    expect(mayManage('owner', false, 'manager')).toBe(true)
-    expect(mayManage('manager', false, 'manager')).toBe(false)
-    expect(mayManage('manager', false, 'owner')).toBe(false)
+    expect(mayManage('owner', true, 'manager')).toBe(true)
+    expect(mayManage('manager', true, 'manager')).toBe(false)
+    expect(mayManage('manager', true, 'owner')).toBe(false)
+    expect(mayManage('front_desk', true, 'kitchen')).toBe(true)
     expect(mayManage('supervisor', true, 'supervisor')).toBe(true)
     expect(mayManage('supervisor', true, 'manager')).toBe(false)
     expect(mayManage('supervisor', false, 'front_desk')).toBe(false)
@@ -70,6 +71,38 @@ describe('the team', () => {
   })
   it('says the job in plain words', () => {
     expect(jobLine('supervisor', true)).toBe('Supervisor, admin access')
-    expect(jobLine('front_desk', true)).toBe('Front desk')
+    expect(jobLine('front_desk', true)).toBe('Front desk, admin access')
+    expect(jobLine('front_desk', false)).toBe('Front desk')
+    expect(jobLine('manager', true)).toBe('Manager')
+  })
+})
+
+describe('the access ticks (OPEN.md 45)', () => {
+  it('each job starts with the same ticks as the database gives it', () => {
+    expect(jobTicks('front_desk')).toEqual({ desk: true, guests: true, all: false, admin: false })
+    expect(jobTicks('supervisor')).toEqual({ desk: false, guests: true, all: true, admin: false })
+    expect(jobTicks('kitchen')).toEqual({ desk: false, guests: false, all: false, admin: false })
+    expect(jobTicks('manager')).toEqual({ desk: true, guests: true, all: true, admin: true })
+  })
+  it('access follows the ticks', () => {
+    const none = { desk: false, guests: false, all: false, admin: false }
+    expect(accessFromTicks('kitchen', { ...none, desk: true })).toEqual({
+      canEdit: false,
+      canDesk: true,
+      seesGuests: false,
+      seesAll: false,
+    })
+    expect(accessFromTicks('front_desk', { ...none, all: true }).seesGuests).toBe(true)
+    expect(accessFromTicks('bar', { ...none, admin: true })).toEqual({
+      canEdit: true,
+      canDesk: true,
+      seesGuests: true,
+      seesAll: true,
+    })
+  })
+  it('the owner and managers always have everything', () => {
+    const none = { desk: false, guests: false, all: false, admin: false }
+    expect(accessFromTicks('manager', none).canEdit).toBe(true)
+    expect(accessFromTicks('owner', none).canDesk).toBe(true)
   })
 })

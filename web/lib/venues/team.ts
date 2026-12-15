@@ -2,7 +2,8 @@
 /*
  * lib/venues/team.ts: the team at a venue and its invites (BUILD A.2, A.3).
  *
- * Inviting: an admin gives an email and a job. The person signs in with
+ * Inviting, the Rhema way (OPEN.md 45): an admin gives a full name, an
+ * email, a job and the access ticks. The person signs in with
  * that email (the sign in code proves it is theirs), and acceptInvites,
  * run before the venues load, puts them on the team. Email is who they are
  * (Anthony, 2026-12-15).
@@ -11,14 +12,18 @@
  * (20261215070000_team.sql); shared/access.ts only keeps the screen honest.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
-import type { Job } from '@amara/shared'
+import type { Job, Ticks } from '@amara/shared'
 
 // ===== 1. Shapes =============================================================
 export type Member = {
   user_id: string
   email: string
+  full_name: string | null
   role: Job
   admin_access: boolean
+  can_desk: boolean
+  can_guests: boolean
+  can_all: boolean
   joined_at: string
   removed_at: string | null
   is_me: boolean
@@ -27,13 +32,56 @@ export type Member = {
 export type Invite = {
   id: string
   email: string
+  full_name: string | null
   role: Job
   admin_access: boolean
+  can_desk: boolean | null
+  can_guests: boolean | null
+  can_all: boolean | null
   invited_at: string
+  cancelled_at: string | null
 }
 
 // An invite waits this long (private.invite_open).
 export const INVITE_DAYS = 14
+// Expired and cancelled invitations stay on the list this long, so an admin
+// sees them and can send them again (Rhema's Invitations, studied).
+export const INVITE_SHOWN_DAYS = 30
+
+export type InviteState = 'waiting' | 'expired' | 'cancelled'
+
+export function inviteState(i: Invite, now = Date.now()): InviteState {
+  if (i.cancelled_at) return 'cancelled'
+  return Date.parse(i.invited_at) + INVITE_DAYS * 86_400_000 > now ? 'waiting' : 'expired'
+}
+
+// Whole days left on a waiting invite, at least 1.
+export function daysLeft(i: Invite, now = Date.now()): number {
+  const left = Date.parse(i.invited_at) + INVITE_DAYS * 86_400_000 - now
+  return Math.max(1, Math.ceil(left / 86_400_000))
+}
+
+// The ticks a person has, in the shape the screens use.
+export function ticksOf(row: {
+  admin_access: boolean
+  can_desk: boolean | null
+  can_guests: boolean | null
+  can_all: boolean | null
+}): Ticks {
+  return {
+    desk: row.can_desk === true,
+    guests: row.can_guests === true,
+    all: row.can_all === true,
+    admin: row.admin_access,
+  }
+}
+
+// The link in an invitation: sign in, with their email already typed in.
+// Typing the email by hand works the same (the invite waits for the email).
+export function inviteLink(email: string): string {
+  const origin = typeof location === 'undefined' ? '' : location.origin
+  return `${origin}/sign-in/?email=${encodeURIComponent(email)}`
+}
 
 type Answer<T> = { data: T; problem: null } | { data: null; problem: string }
 
@@ -46,6 +94,7 @@ function problem(error: { message?: string; code?: string }): string {
   if (m.includes('too_many_invites'))
     return 'That is a lot of invites in one hour. Please try again a little later.'
   if (error.code === '23514') return 'Please check the email address.'
+  if (m.includes('full_name')) return 'Please type their full name.'
   if (m.includes('their own')) return 'Nobody changes their own job. Ask another admin.'
   if (m.includes('for a manager')) return 'Only the owner can do this for a manager.'
   if (m.includes('changes the owner')) return 'Nobody changes the owner.'
@@ -80,34 +129,47 @@ export async function listTeam(db: SupabaseClient, venueId: string): Promise<Ans
   return { data: (data ?? []) as Member[], problem: null }
 }
 
-// Invites still waiting: not taken, not taken back, under 14 days old.
+// Invitations not taken yet, from the last 30 days: waiting, expired or
+// cancelled. Only the newest for each email, so sending again replaces the
+// old line instead of adding a second.
 export async function listInvites(db: SupabaseClient, venueId: string): Promise<Answer<Invite[]>> {
-  const since = new Date(Date.now() - INVITE_DAYS * 86_400_000).toISOString()
+  const since = new Date(Date.now() - INVITE_SHOWN_DAYS * 86_400_000).toISOString()
   const { data, error } = await db
     .from('venue_invites')
-    .select('id, email, role, admin_access, invited_at')
+    .select(
+      'id, email, full_name, role, admin_access, can_desk, can_guests, can_all, invited_at, cancelled_at',
+    )
     .eq('venue_id', venueId)
     .is('accepted_at', null)
-    .is('cancelled_at', null)
     .gt('invited_at', since)
     .order('invited_at', { ascending: false })
   if (error) return { data: null, problem: problem(error) }
-  return { data: (data ?? []) as Invite[], problem: null }
+  const seen = new Set<string>()
+  const newest = ((data ?? []) as Invite[]).filter((i) => {
+    if (seen.has(i.email)) return false
+    seen.add(i.email)
+    return true
+  })
+  return { data: newest, problem: null }
 }
 
 // ===== 4. Changes ============================================================
+export type Invitation = { email: string; fullName: string; role: Job; ticks: Ticks }
+
 export async function invite(
   db: SupabaseClient,
   venueId: string,
-  email: string,
-  role: Job,
-  adminAccess: boolean,
+  person: Invitation,
 ): Promise<Answer<true>> {
-  const { error } = await db.rpc('team_invite', {
+  const { error } = await db.rpc('team_invite_person', {
     p_venue_id: venueId,
-    p_email: email,
-    p_role: role,
-    p_admin_access: adminAccess,
+    p_email: person.email,
+    p_full_name: person.fullName,
+    p_role: person.role,
+    p_desk: person.ticks.desk,
+    p_guests: person.ticks.guests,
+    p_all: person.ticks.all,
+    p_admin: person.ticks.admin,
   })
   return done(error)
 }
@@ -117,18 +179,22 @@ export async function cancelInvite(db: SupabaseClient, inviteId: string): Promis
   return done(error)
 }
 
+// A name left empty keeps the name they have.
 export async function changeMember(
   db: SupabaseClient,
   venueId: string,
   userId: string,
-  role: Job,
-  adminAccess: boolean,
+  change: { fullName: string; role: Job; ticks: Ticks },
 ): Promise<Answer<true>> {
-  const { error } = await db.rpc('team_change', {
+  const { error } = await db.rpc('team_update', {
     p_venue_id: venueId,
     p_user_id: userId,
-    p_role: role,
-    p_admin_access: adminAccess,
+    p_full_name: change.fullName.trim() || null,
+    p_role: change.role,
+    p_desk: change.ticks.desk,
+    p_guests: change.ticks.guests,
+    p_all: change.ticks.all,
+    p_admin: change.ticks.admin,
   })
   return done(error)
 }
@@ -152,6 +218,17 @@ export async function restoreMember(
 }
 
 // ===== 5. Words ==============================================================
+// A full name: two letters at least, at most 80 (the database checks too).
+export function tidyName(raw: string): string | null {
+  const name = raw.trim().replace(/\s+/g, ' ')
+  return name.length >= 2 && name.length <= 80 ? name : null
+}
+
+// How a person is named on the list: their name, or their email.
+export function nameOf(row: { full_name: string | null; email: string }): string {
+  return row.full_name?.trim() || row.email
+}
+
 // A light check before sending; the database has the last word.
 export function tidyEmail(raw: string): string | null {
   const email = raw.trim().toLowerCase()

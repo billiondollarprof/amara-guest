@@ -28,6 +28,14 @@ export function EmailStep({ intro }: { intro: string }) {
   const shown = problem ?? notice
   const [wait, setWait] = useState(0)
 
+  // ===== 0. An invitation link carries the email (?email=, OPEN.md 45) =====
+  // Filled in after the first draw, so the page the server built matches.
+  useEffect(() => {
+    if (known) return
+    const given = cleanEmail(new URLSearchParams(location.search).get('email') ?? '')
+    if (given) void Promise.resolve().then(() => setTyped(given))
+  }, [known])
+
   // ===== 1. The countdown before a new code may be asked for ===============
   useEffect(() => {
     if (wait <= 0) return

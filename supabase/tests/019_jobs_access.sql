@@ -51,14 +51,14 @@ begin
     raise exception 'FAIL 1: the job "boss" was taken';
   exception when check_violation then null;
   end;
-  begin
-    update public.venue_members set admin_access = true
-    where user_id = '00000000-0000-0000-0000-0000000000a2';
-    raise exception 'FAIL 1: front desk was given admin access';
-  exception when check_violation then null;
-  end;
+  -- Since 2026-12-15 (20261215090000_invite_ticks) admin access is a tick
+  -- any job may be given; a new front desk starts without it.
+  if (select admin_access from public.venue_members
+      where user_id = '00000000-0000-0000-0000-0000000000a2') then
+    raise exception 'FAIL 1: front desk started with admin access';
+  end if;
 end $$;
-\echo 'PASS 1: the eight jobs, and admin access only for a supervisor'
+\echo 'PASS 1: the eight jobs, and front desk starts without admin access'
 
 -- ===== 2. A plain supervisor sees everything and changes nothing ==============
 set local role authenticated;

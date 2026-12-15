@@ -349,7 +349,8 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     set by the role and changeable one by one; Send invitation; beside it
     Invitations with Waiting, Expired or Cancelled, Copy link, Cancel and
     Send again; a reminder when the email was revoked before. Status
-    2026-12-15: his yes ("the invite should be done the Rhema way").
+    2026-12-15: his yes; built and on testing (SESSIONS.md). Waits for
+    him to use it. The email itself still waits for RESEND.
 46. **2026-12-15. Who registers, and what the venue is asked.** The person
     who creates the account picks their own role: owner, manager, or admin.
     Sign up asks the venue's name and hotel or restaurant; then country,

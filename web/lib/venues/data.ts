@@ -43,8 +43,16 @@ export type Venue = {
 
 export type DialNumber = { number: string; label: string }
 
-// admin_access: a supervisor given admin access by an admin.
-export type MyVenue = { role: Role; admin_access?: boolean; venue: Venue }
+// admin_access and the can_ ticks: the person's own access ticks (OPEN.md
+// 45, 20261215090000_invite_ticks.sql), set by the job, changeable by an admin.
+export type MyVenue = {
+  role: Role
+  admin_access?: boolean
+  can_desk?: boolean
+  can_guests?: boolean
+  can_all?: boolean
+  venue: Venue
+}
 
 export type Room = {
   id: string
@@ -80,7 +88,7 @@ const VENUE_FIELDS =
 export async function myVenues(db: SupabaseClient, userId: string): Promise<Answer<MyVenue[]>> {
   const { data, error } = await db
     .from('venue_members')
-    .select(`role, admin_access, venue:venues(${VENUE_FIELDS})`)
+    .select(`role, admin_access, can_desk, can_guests, can_all, venue:venues(${VENUE_FIELDS})`)
     .eq('user_id', userId)
     .order('created_at')
   if (error) return { data: null, problem: problem(error) }

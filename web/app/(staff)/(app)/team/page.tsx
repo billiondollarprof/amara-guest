@@ -19,7 +19,7 @@ import { useVenue } from '@/lib/venues/context'
 import { TeamPanel } from './TeamPanel'
 
 export default function TeamPage() {
-  const { db, venue, role, adminAccess, canEdit, seesAll } = useVenue()
+  const { db, venue, role, canEdit, seesAll } = useVenue()
   const router = useRouter()
   useEffect(() => {
     if (!seesAll) router.replace('/home/')
@@ -33,14 +33,7 @@ export default function TeamPage() {
         title="Team"
         line="Everyone who works here, and what each of them can do."
       />
-      <TeamPanel
-        key={venue.id}
-        db={db}
-        venue={venue}
-        myJob={role}
-        adminAccess={adminAccess}
-        canEdit={canEdit}
-      />
+      <TeamPanel key={venue.id} db={db} venue={venue} myJob={role} canEdit={canEdit} />
     </>
   )
 }

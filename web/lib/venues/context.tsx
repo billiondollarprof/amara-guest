@@ -16,7 +16,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useAuth } from '@/lib/auth/session'
-import { accessFor } from '@amara/shared'
+import { accessFromTicks, jobTicks } from '@amara/shared'
 import { myVenues, type MyVenue, type Role, type Venue } from './data'
 import { acceptInvites, goneFrom } from './team'
 
@@ -104,7 +104,12 @@ export function useVenueLoad(): VenueLoad {
         venue: mine.venue,
         role: mine.role,
         adminAccess: mine.admin_access === true,
-        ...accessFor(mine.role, mine.admin_access === true),
+        ...accessFromTicks(mine.role, {
+          desk: mine.can_desk ?? jobTicks(mine.role).desk,
+          guests: mine.can_guests ?? jobTicks(mine.role).guests,
+          all: mine.can_all ?? jobTicks(mine.role).all,
+          admin: mine.admin_access === true || jobTicks(mine.role).admin,
+        }),
         choose,
         replace,
         reload,

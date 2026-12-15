@@ -1,7 +1,8 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * team/JobPick.tsx: pick a job with one tap, and for a supervisor, whether
- * they have admin access. Shared by the invite and the person's window.
+ * team/JobPick.tsx: pick a job with one tap. Shared by the invite form and
+ * the person's window; picking a job sets the access ticks underneath
+ * (AccessTicks, OPEN.md 45).
  *
  * Why: Rhema's "pick, never type" rule. Seven jobs at most, so buttons.
  *
@@ -16,12 +17,10 @@ import styles from '@/lib/ui/panels.module.css'
 type Props = {
   jobs: Job[]
   job: Job | null
-  adminAccess: boolean
   onJob: (job: Job) => void
-  onAdminAccess: (on: boolean) => void
 }
 
-export function JobPick({ jobs, job, adminAccess, onJob, onAdminAccess }: Props) {
+export function JobPick({ jobs, job, onJob }: Props) {
   return (
     <>
       <span className={styles.label} id="job-pick">
@@ -41,27 +40,6 @@ export function JobPick({ jobs, job, adminAccess, onJob, onAdminAccess }: Props)
           </button>
         ))}
       </div>
-      {job === 'supervisor' && (
-        <>
-          <span className={styles.label} id="admin-pick">
-            What a supervisor may do
-          </span>
-          <div className={styles.choices} role="radiogroup" aria-labelledby="admin-pick">
-            {[false, true].map((on) => (
-              <button
-                key={String(on)}
-                type="button"
-                role="radio"
-                aria-checked={adminAccess === on}
-                className={`${styles.choice} ${adminAccess === on ? styles.choiceOn : ''}`}
-                onClick={() => onAdminAccess(on)}
-              >
-                {on ? 'Admin access' : 'Sees everything, changes nothing'}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
     </>
   )
 }

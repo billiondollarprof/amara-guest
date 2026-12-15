@@ -199,6 +199,12 @@ Tick each step only when it is built, used, attacked and verified.
       for whoever signs in with that address, and joins them on sign in
       (team_accept). Until the email can go, Team says what to tell them
       and copies the message. Ticked when the email goes out.
+      2026-12-15, the Rhema way (OPEN.md 45): Team has the tabs Staff and
+      Invite; the invite takes a full name, an email, a job and four access
+      ticks the job sets and an admin may change (desk, guests, everything,
+      admin); Invitations show Waiting, Expired or Cancelled with Copy
+      link, Cancel and Send again; inviting someone taken off before says
+      so. Migration 20261215090000_invite_ticks.
 - [x] A.3 Team, behind the menu icon: who works here, their job, invite,
       change a job, give a supervisor admin access, take someone off
       (kept on record).

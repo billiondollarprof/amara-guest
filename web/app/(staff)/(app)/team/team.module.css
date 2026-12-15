@@ -1,8 +1,11 @@
 /* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
 /*
- * team.module.css: one person a row: their email, their job underneath,
- * and an action at the right. A row that opens the person's window is a
- * whole button, so it is easy to tap.
+ * team.module.css: the Team screen. Two tabs, Staff and Invite (OPEN.md
+ * 45, Rhema's Admin). One person a row: their name, their email and job
+ * underneath, an action at the right. A row that opens the person's window
+ * is a whole button, so it is easy to tap. The invite form and the
+ * Invitations list sit side by side on a wide screen, one above the other
+ * on a phone.
  */
 
 .lines {
@@ -78,31 +81,149 @@
 .act:disabled {
   opacity: 0.6;
 }
-.head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  margin-bottom: 6px;
+
+/* The tabs: Staff and Invite. */
+.tabs {
+  display: inline-flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(8, 42, 32, 0.04);
 }
-.head h2 {
-  margin: 0;
+.tab {
+  min-height: 44px;
+  min-width: 110px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--emerald);
+  cursor: pointer;
 }
-.head button {
-  margin-top: 0;
+.tabOn {
+  background: var(--emerald);
+  color: var(--ivory);
 }
-.tell {
-  margin: 12px 0 0;
+
+/* The invite form beside the Invitations list. */
+.split {
+  display: grid;
+  gap: 0 16px;
+  align-items: start;
+}
+@media (min-width: 1000px) {
+  .split {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+}
+.invited {
+  margin: 0 0 12px;
   padding: 12px 14px;
   border-radius: 10px;
-  background: rgba(201, 168, 76, 0.12);
-  font-size: 14px;
+  background: rgba(201, 168, 76, 0.14);
   line-height: 1.5;
 }
-.tell button {
-  min-height: 44px;
+.sub {
+  margin: -8px 0 4px;
+  font-size: 14px;
+  color: #5a5f63;
 }
-.tell p {
+.pair {
+  display: grid;
+  gap: 0 12px;
+}
+@media (min-width: 560px) {
+  .pair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* The access ticks. */
+.ticks {
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.ticks legend {
+  padding: 0;
+}
+.tickNote {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: #5a5f63;
+}
+.tick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 14px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.tick input {
+  flex: none;
+  width: 20px;
+  height: 20px;
   margin: 0;
+  accent-color: var(--emerald);
+  cursor: pointer;
+}
+.tick input:disabled,
+.tick input:disabled + span {
+  cursor: default;
+  opacity: 0.7;
+}
+
+/* Invitations: the state, and the buttons. */
+.tag {
+  flex: none;
+  padding: 3px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.tagGreen {
+  color: #1d6b4c;
+}
+.tagRed {
+  color: #8a2a1d;
+}
+.tagGrey {
+  color: #5a5f63;
+}
+.buttons {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.danger {
+  border-color: #8a2a1d;
+  color: #8a2a1d;
+}
+.linkText {
+  margin-top: 4px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+/* On a phone, the tag and buttons go under the words. */
+@media (max-width: 559px) {
+  .lines .line:has(.tag) {
+    flex-wrap: wrap;
+  }
+  .lines .line:has(.tag) .buttons {
+    width: 100%;
+    justify-content: flex-start;
+  }
 }

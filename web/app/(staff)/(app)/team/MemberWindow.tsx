@@ -1,7 +1,7 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * team/MemberWindow.tsx: one person on the team. Change their job, give a
- * supervisor admin access or take it away, or take them off the team
+ * team/MemberWindow.tsx: one person on the team. Change their name, their
+ * job and their access ticks (OPEN.md 45), or take them off the team
  * (BUILD A.3).
  *
  * Why: Anthony, 2026-12-15: admin access removes, and the records stay so
@@ -15,8 +15,16 @@
 
 import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { jobLine, jobsToGive, type Job } from '@amara/shared'
-import { changeMember, removeMember, type Member } from '@/lib/venues/team'
+import { jobLine, jobTicks, jobsToGive, type Job, type Ticks } from '@amara/shared'
+import {
+  changeMember,
+  nameOf,
+  removeMember,
+  ticksOf,
+  tidyName,
+  type Member,
+} from '@/lib/venues/team'
+import { AccessTicks } from './AccessTicks'
 import { JobPick } from './JobPick'
 import styles from '@/lib/ui/panels.module.css'
 
@@ -31,8 +39,9 @@ type Props = {
 }
 
 export function MemberWindow({ db, venueId, venueName, myJob, member, onDone, onClose }: Props) {
+  const [name, setName] = useState(member.full_name ?? '')
   const [job, setJob] = useState<Job>(member.role)
-  const [adminAccess, setAdminAccess] = useState(member.admin_access)
+  const [ticks, setTicks] = useState<Ticks>(ticksOf(member))
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
@@ -43,18 +52,33 @@ export function MemberWindow({ db, venueId, venueName, myJob, member, onDone, on
     return () => window.removeEventListener('keydown', key)
   }, [onClose])
 
-  const admin = job === 'supervisor' && adminAccess
-  const unchanged = job === member.role && admin === member.admin_access
+  const before = ticksOf(member)
+  const unchanged =
+    name.trim() === (member.full_name ?? '').trim() &&
+    job === member.role &&
+    (Object.keys(ticks) as (keyof Ticks)[]).every((k) => ticks[k] === before[k])
+
+  function pickJob(next: Job) {
+    setJob(next)
+    setTicks(jobTicks(next))
+  }
 
   async function save(event: React.FormEvent) {
     event.preventDefault()
     if (unchanged) return onClose()
+    // A name may stay empty (people from before names); a typed one is checked.
+    if (name.trim() && !tidyName(name)) return setProblem('Please type their full name.')
     setBusy(true)
     setProblem(null)
-    const answer = await changeMember(db, venueId, member.user_id, job, admin)
+    const answer = await changeMember(db, venueId, member.user_id, {
+      fullName: tidyName(name) ?? '',
+      role: job,
+      ticks,
+    })
     setBusy(false)
     if (answer.problem !== null) return setProblem(answer.problem)
-    onDone(`${member.email} is now ${jobLine(job, admin).toLowerCase()}.`)
+    const who = tidyName(name) ?? nameOf(member)
+    onDone(`Saved. ${who} is ${jobLine(job, ticks.admin).toLowerCase()}.`)
   }
 
   async function takeOff() {
@@ -63,7 +87,7 @@ export function MemberWindow({ db, venueId, venueName, myJob, member, onDone, on
     const answer = await removeMember(db, venueId, member.user_id)
     setBusy(false)
     if (answer.problem !== null) return setProblem(answer.problem)
-    onDone(`${member.email} is off the team. Put back is under Taken off.`)
+    onDone(`${nameOf(member)} is off the team. Put back is under Taken off.`)
   }
 
   return (
@@ -78,7 +102,7 @@ export function MemberWindow({ db, venueId, venueName, myJob, member, onDone, on
         {confirming ? (
           <>
             <h2 id="member-title" className={styles.panelTitle}>
-              Take {member.email} off the team?
+              Take {nameOf(member)} off the team?
             </h2>
             <p className={styles.lead}>
               They lose access to {venueName} straight away, on every phone they use. Everything
@@ -106,15 +130,22 @@ export function MemberWindow({ db, venueId, venueName, myJob, member, onDone, on
         ) : (
           <form onSubmit={save} noValidate>
             <h2 id="member-title" className={styles.panelTitle}>
-              {member.email}
+              {nameOf(member)}
             </h2>
-            <JobPick
-              jobs={jobsToGive(myJob)}
-              job={job}
-              adminAccess={adminAccess}
-              onJob={setJob}
-              onAdminAccess={setAdminAccess}
+            {member.full_name && <p className={styles.quiet}>{member.email}</p>}
+            <label className={styles.label} htmlFor="member-name">
+              Full name
+            </label>
+            <input
+              id="member-name"
+              className={styles.field}
+              autoComplete="off"
+              maxLength={80}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
             />
+            <JobPick jobs={jobsToGive(myJob)} job={job} onJob={pickJob} />
+            <AccessTicks job={job} value={ticks} onChange={setTicks} />
             {problem && (
               <p className={styles.problem} role="alert">
                 {problem}
