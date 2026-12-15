@@ -361,9 +361,8 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     staff member" with full name, email, role and room; the Access ticks,
     set by the role and changeable one by one; Send invitation; beside it
     Invitations with Waiting, Expired or Cancelled, Copy link, Cancel and
-    Send again; a reminder when the email was revoked before. Status: the
-    plan is repeated back to him; waits for his yes. The Team screen built
-    today stays on testing until then.
+    Send again; a reminder when the email was revoked before. Status
+    2026-12-15: his yes ("the invite should be done the Rhema way").
 46. **2026-12-15. Who registers, and what the venue is asked.** The person
     who creates the account picks their own role: owner, manager, or admin.
     Sign up asks the venue's name and hotel or restaurant; then country,
@@ -371,20 +370,21 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     at sign up: later, in the admin's settings, when SMS and WhatsApp
     messaging start; until then email is enough, digests go to email.
     "Most of the settings are done there." In the beginning StellaXafe sets
-    hotels up and connects their numbers. Status: repeated back; waits for
-    his yes.
+    hotels up and connects their numbers. Status 2026-12-15: his yes. "The
+    person who registers can be asked during registration who ... is the
+    owner, the manager or the admin ... one of those will register, and
+    because they have the admin access they will be able to invite the
+    others." Built after 45.
 47. **2026-12-15. Sign in: moving pictures, full screen.** "Multiple image
     animation just like in Rema ... zooming in and another image coming
     out"; "the image is not on full screen" (white at top and bottom on his
-    iPhone). Status 2026-12-15: on testing (SESSIONS.md); waits for him to
-    look on his iPhone.
+    iPhone). Status 2026-12-15: on testing; waits for his iPhone check.
 
 ## Waiting on Anthony
 
-- **New Supabase and Cloudflare keys here** (2026-12-15: "I will have to
-  make new ones but before then u can be working and be using GitHub").
-  GitHub's secrets still deploy. Until then: no SQL or advisor from here;
-  database work is checked locally and reaches testing through GitHub.
+- **New Supabase (full access) and Cloudflare keys** (2026-12-15). He
+  says when he is back; then give him the secure form. GitHub still
+  deploys and migrates testing; no SQL or advisor from here till then.
 
 - **RESEND_API_KEY as a GitHub secret** (2026-12-13). Supabase's free plan
   only lets the sign in email show the code when it is sent through our own
@@ -408,7 +408,8 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 
 - A scheduled task, "Amara Guest: keep building", woke the session every
   2 hours (BUILD.md section 9). On 2026-12-15 it and the 06:00 go live
-  task were gone. Not remade without Anthony's word.
+  task were gone (another account); Anthony asked for both again here the
+  same day ("do the schedule yourself here").
 
 - Supabase, new account: `amara-guest-testing` (ref nohdmnlvvadxcrfmyomi)
   and `amara-guest-live` (ref vsfrgbvcqcuhljdlwjze), both eu-west-1.

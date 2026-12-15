@@ -78,8 +78,8 @@ in section 5 are gone until Anthony makes new ones.
 - **Research:** when unsure how, search until sure (CLAUDE.md section 5);
   check Rhema first for anything it already has (rule 3A).
 - **Wake yourself up:** scheduled tasks on this account keep the work
-  going. trig_01GKx7nganhNCPTDkwDtrNtV wakes every 2 hours at :42 UTC to
-  take the next BUILD step; trig_01ErXCPMoenoLf7egD79UXyf runs the 06:00
+  going. trig_01BGUzFi78RACpRa5Pw8b2pk wakes every 2 hours at :37 UTC to
+  take the next BUILD step; trig_0175armiPp7a3AQRbBu9gnUG runs the 06:00
   WAT go live. Both fire into THIS session today. In the new session,
   check them with list_triggers, and point them at the new session
   (update_trigger or create new ones bound to it), so the work never
