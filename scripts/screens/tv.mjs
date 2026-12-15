@@ -216,8 +216,9 @@ await page.getByRole('link', { name: 'Rooms', exact: true }).click()
 await page.getByRole('button', { name: /101/ }).click()
 await tvBox.waitFor()
 check(
-  (await tvBox.innerText()).includes('The owner, a manager or a supervisor with admin access pairs one') &&
-    !(await tvBox.getByLabel('Code on the TV').isVisible()),
+  (await tvBox.innerText()).includes(
+    'The owner, a manager or a supervisor with admin access pairs one',
+  ) && !(await tvBox.getByLabel('Code on the TV').isVisible()),
   'front desk cannot pair',
 )
 

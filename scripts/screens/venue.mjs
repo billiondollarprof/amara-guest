@@ -46,7 +46,11 @@ async function supabase(route) {
     const mine = db.members.filter((m) => m.user_id === eq(url, 'user_id'))
     return json(
       route,
-      mine.map((m) => ({ role: db.role, admin_access: db.adminAccess === true, venue: db.venues.find((v) => v.id === m.venue_id) })),
+      mine.map((m) => ({
+        role: db.role,
+        admin_access: db.adminAccess === true,
+        venue: db.venues.find((v) => v.id === m.venue_id),
+      })),
     )
   }
   if (path === '/rest/v1/rpc/create_venue') {
@@ -80,8 +84,7 @@ async function supabase(route) {
       db.types.filter((t) => t.venue_id === eq(url, 'venue_id')),
     )
   if (path === '/rest/v1/room_types' && req.method() === 'POST') {
-    if (!isAdmin())
-      return json(route, { code: '42501', message: 'row-level security' }, 403)
+    if (!isAdmin()) return json(route, { code: '42501', message: 'row-level security' }, 403)
     const made = { id: id(), archived_at: null, ...body }
     db.types.push(made)
     return json(route, single ? made : [made], 201)
@@ -99,8 +102,7 @@ async function supabase(route) {
       db.rooms.filter((r) => r.venue_id === eq(url, 'venue_id')),
     )
   if (path === '/rest/v1/rooms' && req.method() === 'POST') {
-    if (!isAdmin())
-      return json(route, { code: '42501', message: 'row-level security' }, 403)
+    if (!isAdmin()) return json(route, { code: '42501', message: 'row-level security' }, 403)
     const rows = Array.isArray(body) ? body : [body]
     const taken = (n) =>
       db.rooms.some((r) => !r.archived_at && r.number.toLowerCase() === n.toLowerCase())
@@ -126,7 +128,9 @@ async function supabase(route) {
 }
 // Admin access as the database decides it (20261215050000_jobs_access).
 const isAdmin = () =>
-  db.role === 'owner' || db.role === 'manager' || (db.role === 'supervisor' && db.adminAccess === true)
+  db.role === 'owner' ||
+  db.role === 'manager' ||
+  (db.role === 'supervisor' && db.adminAccess === true)
 
 // ===== 2. As the owner =======================================================
 const browser = await chromium.launch()
@@ -418,7 +422,9 @@ await page.reload()
 await page.getByRole('heading', { level: 1, name: 'Details' }).waitFor()
 check(
   (await page.getByLabel('Wi-Fi name').isDisabled()) &&
-    (await page.getByText('Only the owner, a manager or a supervisor with admin access').isVisible()),
+    (await page
+      .getByText('Only the owner, a manager or a supervisor with admin access')
+      .isVisible()),
   'a supervisor without admin access sees the details and changes nothing',
 )
 
