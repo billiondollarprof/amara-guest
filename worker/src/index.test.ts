@@ -21,6 +21,7 @@ function makeEnv(max = 100): Env {
     LIMIT_GENERAL: limiter(max),
     LIMIT_PAIRING: limiter(max),
     LIMIT_OPINIONS: limiter(max),
+    LIVE: undefined as unknown as DurableObjectNamespace,
   }
 }
 const from = (path: string, ip = '203.0.113.1') =>

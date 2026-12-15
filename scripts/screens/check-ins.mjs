@@ -136,6 +136,15 @@ const browser = await chromium.launch()
 const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
 await signedIn(context, site.base)
 await context.route(`${SUPA}/**`, supabase)
+// The nudge to the room's TV after a check in or out (BUILD 3.3).
+const nudges = []
+await context.route(`${site.base}/api/tv/nudge`, (route) => {
+  nudges.push({
+    venueId: route.request().postDataJSON()?.venueId,
+    auth: route.request().headers().authorization ?? '',
+  })
+  return json(route, { ok: true })
+})
 const page = await context.newPage()
 const errors = []
 page.on('pageerror', (e) => errors.push(e.message))
@@ -186,6 +195,11 @@ check(
   `a double tap checks in once (${db.calls.check_in - callsBefore} calls)`,
 )
 check(db.guests[0]?.phone === '+2348030000001', 'the phone is saved the standard way')
+await page.waitForTimeout(300)
+check(
+  nudges.length === 1 && nudges[0].venueId === VENUE.id && nudges[0].auth.startsWith('Bearer '),
+  `a check in tells the venue's TVs to look, once, signed (${nudges.length})`,
+)
 check(
   JSON.stringify(db.lastMeals) === JSON.stringify({ breakfast: { from: '07:00', to: '10:00' } }),
   `only whole meals are sent with the check in (${JSON.stringify(db.lastMeals)})`,
@@ -217,6 +231,11 @@ await roomButton('101').click()
 await page.getByRole('button', { name: 'Check out', exact: true }).click()
 await page.getByRole('dialog').waitFor({ state: 'detached' })
 check(!!db.stays[0].checked_out_at, 'Check out checks the guest out')
+await page.waitForTimeout(300)
+check(
+  nudges.length === 2 && nudges.every((n) => n.venueId === VENUE.id),
+  `check out tells the TVs too; a refused check in never does (${nudges.length})`,
+)
 check((await roomButton('101').innerText()).includes('Free'), 'room 101 is free again')
 
 // Visits two and three: the third joins the Gold List.

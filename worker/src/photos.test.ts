@@ -33,6 +33,7 @@ function makeEnv(pictures = bucket()): Env {
     LIMIT_GENERAL: open,
     LIMIT_PAIRING: open,
     LIMIT_OPINIONS: open,
+    LIVE: undefined as unknown as DurableObjectNamespace,
     SUPABASE_URL: 'https://db.test',
     SUPABASE_SECRET_KEY: 'sb_secret_test',
     PICTURES: pictures as unknown as R2Bucket,

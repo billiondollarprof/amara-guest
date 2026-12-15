@@ -22,6 +22,10 @@
   // Each venue's own pictures (worker/src/photos.ts). The deploy makes the
   // bucket if it is missing. The clean up runs every night at 02:20 UTC.
   "r2_buckets": [{ "binding": "PICTURES", "bucket_name": "amara-guest-pictures" }],
+  // Each venue's live line to its TVs (worker/src/live.ts): one Durable
+  // Object per venue, on the free plan's SQLite storage.
+  "durable_objects": { "bindings": [{ "name": "LIVE", "class_name": "VenueLine" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["VenueLine"] }],
   "triggers": { "crons": ["20 2 * * *"] },
   "ratelimits": [
     { "name": "LIMIT_GENERAL", "namespace_id": "4101", "simple": { "limit": 120, "period": 60 } },
@@ -36,6 +40,8 @@
       "vars": { "SUPABASE_URL": "https://nohdmnlvvadxcrfmyomi.supabase.co" },
       "r2_buckets": [{ "binding": "PICTURES", "bucket_name": "amara-guest-pictures-testing" }],
       "triggers": { "crons": ["20 2 * * *"] },
+      "durable_objects": { "bindings": [{ "name": "LIVE", "class_name": "VenueLine" }] },
+      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["VenueLine"] }],
       "assets": {
         "directory": "web/out",
         "binding": "ASSETS",

@@ -21,6 +21,7 @@ import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { dayIn, formatPrice, nightWords } from '@amara/shared'
 import { checkOut } from '@/lib/stays/data'
+import { nudgeTvs } from '@/lib/stays/nudge'
 import { METHODS, removePayment, setCheckout, type Payment } from '@/lib/stays/payments'
 import type { Venue } from '@/lib/venues/data'
 import { PaymentForm } from './PaymentForm'
@@ -77,6 +78,7 @@ export function GuestWindow({
     const answer = await checkOut(db, stay.id)
     setBusy(false)
     if (answer.problem !== null) return setProblem(answer.problem)
+    nudgeTvs(db, venue.id)
     onCheckedOut(stay.guest.name)
   }
 

@@ -19,6 +19,7 @@ import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { nightsWords } from '@amara/shared'
 import { cancelBooking, checkInBooking, type Booking } from '@/lib/bookings/data'
+import { nudgeTvs } from '@/lib/stays/nudge'
 import type { CheckedIn } from '@/lib/stays/data'
 import type { Venue } from '@/lib/venues/data'
 import {
@@ -74,6 +75,7 @@ export function BookingWindow(props: Props) {
     const answer = await checkInBooking(db, booking.id, typed)
     setBusy(false)
     if (answer.problem !== null) return setProblem(answer.problem)
+    nudgeTvs(db, venue.id)
     rememberMeals(venue.id, typed)
     props.onCheckedIn(answer.data)
   }

@@ -18,6 +18,7 @@ import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { visitWords } from '@amara/shared'
 import { checkIn, checkOut, type CheckedIn, type OpenStay } from '@/lib/stays/data'
+import { nudgeTvs } from '@/lib/stays/nudge'
 import type { Room, Venue } from '@/lib/venues/data'
 import {
   MEALS,
@@ -72,6 +73,7 @@ export function StayWindow({ db, venue, room, stay, onCheckedIn, onCheckedOut, o
     const answer = await checkIn(db, venue.id, room.id, tidy, phone, typed)
     setBusy(false)
     if (answer.problem !== null) return setProblem(answer.problem)
+    nudgeTvs(db, venue.id)
     rememberMeals(venue.id, typed)
     onCheckedIn(tidy, answer.data)
   }
@@ -84,6 +86,7 @@ export function StayWindow({ db, venue, room, stay, onCheckedIn, onCheckedOut, o
     const answer = await checkOut(db, stay.id)
     setBusy(false)
     if (answer.problem !== null) return setProblem(answer.problem)
+    nudgeTvs(db, venue.id)
     onCheckedOut(stay.guest.name)
   }
 

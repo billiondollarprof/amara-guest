@@ -14,12 +14,13 @@
 import { withSecurityHeaders } from './headers'
 import { checkLimit, type LimitBindings } from './limits'
 import { hooksRoute } from './hooks'
+import { liveRoute, VenueLine, type LiveEnv } from './live'
 import { opinionsRoute } from './opinions'
 import { cleanUpPhotos, photosRoute, type PhotosEnv } from './photos'
 import { tvRoute, type TvEnv } from './tv'
 
 // 1. What the Worker is given by Cloudflare (wrangler.jsonc).
-export interface Env extends LimitBindings, TvEnv, PhotosEnv {
+export interface Env extends LimitBindings, TvEnv, PhotosEnv, LiveEnv {
   ASSETS: Fetcher
 }
 
@@ -30,6 +31,8 @@ async function api(request: Request, url: URL, env: Env): Promise<Response> {
   }
   const tv = await tvRoute(request, url, env)
   if (tv) return tv
+  const live = await liveRoute(request, url, env)
+  if (live) return live
   const opinions = await opinionsRoute(request, url, env)
   if (opinions) return opinions
   const photos = await photosRoute(request, url, env)
@@ -68,6 +71,9 @@ async function route(request: Request, env: Env): Promise<Response> {
     return Response.json({ error: 'server_error' }, { status: 500 })
   }
 }
+
+// The venue's Durable Object, holding its TVs' live lines (live.ts).
+export { VenueLine }
 
 // 5. Every response leaves with the security headers.
 export default {

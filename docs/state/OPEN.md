@@ -450,9 +450,10 @@ Accounts, keys, the testing address and the accepted warnings:
 ## To handle in Phase 3 (found while building 2.4)
 
 - Every TV in a hotel shares the hotel's one internet address. The general
-  limit is 120 calls a minute per address, and a paired TV asks once a
-  minute, so about 100 TVs per hotel before the limit bites. The live line
-  (3.3) replaces the asking; until then this is enough for a first hotel.
+  limit is 120 calls a minute per address. Since the live line (BUILD 3.3,
+  built 2026-12-15) a paired TV with its line up asks twice every 5
+  minutes, so about 300 TVs per hotel; with the line down, twice a minute,
+  about 60. Raise the limit for /api/tv before a hotel that size joins.
 - A TV that asks for a code and is never paired leaves a small row. The
   deploy's smoke test adds one a day. Tidy unpaired rows older than a day
   once the nightly job exists (Phase 5).

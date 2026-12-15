@@ -4,8 +4,9 @@
  * staff to type on the room. After: the room it belongs to, and when a
  * guest checks in, their welcome, once (Welcome.tsx). A restaurant's
  * screen shows its menu and the hourly thank-you (RestaurantShow.tsx).
- * A hotel's screen, between welcomes, plays its loop (HotelShow.tsx); its
- * own pictures come in BUILD 3.2.
+ * A hotel's screen, between welcomes, plays its loop (HotelShow.tsx). A
+ * paired TV keeps a live line to its venue (live.ts) and asks again at once
+ * when the line says "look", when the TV wakes, or when the network is back.
  *
  * Why: tv.amaraguest.com is opened once on each TV and left there; it must
  * look after itself, with nobody to press anything.
@@ -15,8 +16,18 @@
  */
 'use client'
 
-import { useEffect, useState } from 'react'
-import { ask, askShow, markSeen, nextAskIn, seenHere, type Show, type TvState } from './link'
+import { useEffect, useRef, useState } from 'react'
+import {
+  ask,
+  askShow,
+  markSeen,
+  nextAskIn,
+  seenHere,
+  TOKEN_KEY,
+  type Show,
+  type TvState,
+} from './link'
+import { openLine } from './live'
 import { BootScreen } from '@/lib/brand/BootScreen'
 import { LogoMark } from '@/lib/brand/Logo'
 import { HotelShow } from './HotelShow'
@@ -29,6 +40,12 @@ export default function TvPage() {
   // The welcome closed on this TV just now, before the next ask confirms it.
   const [closed, setClosed] = useState<string | null>(null)
 
+  // Each "look" from the line, each wake and each return of the network
+  // adds one, and both asks below run again at once.
+  const [poke, setPoke] = useState(0)
+  const [live, setLive] = useState(false)
+  const liveRef = useRef(false)
+
   // ===== 1. Ask, then ask again on the state's own rhythm ====================
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined
@@ -37,14 +54,14 @@ export default function TvPage() {
       const next = await ask()
       if (stopped) return
       setState(next)
-      timer = setTimeout(() => void run(), nextAskIn(next) * 1000)
+      timer = setTimeout(() => void run(), nextAskIn(next, liveRef.current) * 1000)
     }
     void run()
     return () => {
       stopped = true
       clearTimeout(timer)
     }
-  }, [])
+  }, [poke])
 
   // ===== 2. What to show between welcomes, asked once a minute =============
   const paired = state.kind === 'paired'
@@ -57,12 +74,42 @@ export default function TvPage() {
       if (!stopped && next) setShow(next)
     }
     void run()
-    const timer = setInterval(() => void run(), 60_000)
+    const timer = setInterval(() => void run(), live ? 300_000 : 60_000)
     return () => {
       stopped = true
       clearInterval(timer)
     }
+  }, [paired, poke, live])
+
+  // ===== 2b. The live line, and waking ======================================
+  useEffect(() => {
+    const token = paired ? localStorage.getItem(TOKEN_KEY) : null
+    if (!token) return
+    const line = openLine(
+      token,
+      () => setPoke((n) => n + 1),
+      (up) => {
+        // A line that drops may have missed a word: ask now, and from now
+        // on every minute again until it is back.
+        const dropped = liveRef.current && !up
+        liveRef.current = up
+        setLive(up)
+        if (dropped) setPoke((n) => n + 1)
+      },
+    )
+    return () => line.close()
   }, [paired])
+  useEffect(() => {
+    const wake = () => {
+      if (document.visibilityState === 'visible') setPoke((n) => n + 1)
+    }
+    document.addEventListener('visibilitychange', wake)
+    window.addEventListener('online', wake)
+    return () => {
+      document.removeEventListener('visibilitychange', wake)
+      window.removeEventListener('online', wake)
+    }
+  }, [])
 
   // ===== 3. A welcome due here, unless this TV has already shown it ==========
   const due = state.kind === 'paired' ? state.welcome : null

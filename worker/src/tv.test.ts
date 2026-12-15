@@ -11,6 +11,7 @@ function makeEnv(set = true): Env {
     LIMIT_GENERAL: open,
     LIMIT_PAIRING: open,
     LIMIT_OPINIONS: open,
+    LIVE: undefined as unknown as DurableObjectNamespace,
     ...(set ? { SUPABASE_URL: 'https://db.test', SUPABASE_SECRET_KEY: 'sb_secret_test' } : {}),
   }
 }

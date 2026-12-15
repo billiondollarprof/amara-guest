@@ -17,6 +17,7 @@
  * pass on a key that is not well formed; log the key.
  */
 import { rpc, type DbEnv } from './db'
+import { nudge, type LiveEnv } from './live'
 
 const KEY = /^agh_[0-9a-f]{64}$/
 // A booking message is a few hundred characters; anything far longer is junk.
@@ -52,7 +53,11 @@ export async function fingerprint(key: string): Promise<string> {
   return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
-export async function hooksRoute(request: Request, url: URL, env: DbEnv): Promise<Response | null> {
+export async function hooksRoute(
+  request: Request,
+  url: URL,
+  env: DbEnv & Partial<LiveEnv>,
+): Promise<Response | null> {
   if (url.pathname !== '/api/hooks/bookings') return null
   if (request.method !== 'POST') return Response.json({ error: 'method' }, { status: 405 })
   if (!env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY)
@@ -85,5 +90,16 @@ export async function hooksRoute(request: Request, url: URL, env: DbEnv): Promis
   })) as { result?: unknown } | null
   const word =
     typeof answer?.result === 'string' && answer.result in HOOK_STATUS ? answer.result : 'refused'
+
+  // ===== 6. A check in or out: the venue's TVs look again (live.ts) ==========
+  const event = (body as { event?: unknown }).event
+  if (word === 'ok' && (event === 'check_in' || event === 'check_out') && env.LIVE) {
+    try {
+      const venue = await rpc(env, 'hook_live_venue', { p_key_hash: await fingerprint(key) })
+      if (typeof venue === 'string') await nudge(env as LiveEnv, venue)
+    } catch {
+      // The TVs ask again on their own within minutes; the message stands.
+    }
+  }
   return Response.json({ result: word }, { status: HOOK_STATUS[word], headers: noStore })
 }

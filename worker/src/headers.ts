@@ -37,7 +37,10 @@ export const SECURITY_HEADERS: Record<string, string> = {
 
 // 3. Copies a response with the headers added. Responses from the static
 //    files are read-only, so they are copied rather than changed.
+//    A WebSocket's opening answer (101, the TVs' live line) goes as it is:
+//    it carries no page, and copying it could lose the line.
 export function withSecurityHeaders(response: Response): Response {
+  if (response.status === 101) return response
   const copy = new Response(response.body, response)
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
     copy.headers.set(name, value)

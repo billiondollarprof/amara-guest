@@ -54,12 +54,11 @@ changes show on screen before the save finishes and roll back if it fails.
 `worker/src/index.ts` only routes. Each route is its own file:
 - `tv-pair.ts` a TV asks for a code, staff confirm it, the TV gets a key
 - `tv-state.ts` a TV with its key asks what to show
-- `tv-live.ts` the TV's live line, handed to the venue's Durable Object
+- `live.ts` the TV's live line, the venue's Durable Object, and the nudge
 - `checkin-hook.ts` the webhook for other check-in systems
 - `opinions.ts` a guest's opinion, from the QR code
 - `pictures.ts` signed uploads to R2, and serving pictures
 - `messages.ts` the morning thank you and the paid follow up (cron)
-- `notify.ts` tells the venue's Durable Object that a room changed
 
 The Worker talks to Supabase with the service key only inside these files,
 and only after checking the caller (a staff member's session, a TV's key,
@@ -288,7 +287,22 @@ hour by default (a setting), the thank-you with the QR code.
       `scripts/screens/pictures.mjs`). The deploy makes the bucket
       (amara-guest-pictures, and -testing) if it is missing. Ticked once a
       real picture plays on a real TV on testing.
-- [ ] 3.3 The live line (Durable Object), wake and idle behaviour.
+- [ ] 3.3 The live line (Durable Object), wake and idle behaviour. Built
+      2026-12-15: one Durable Object per venue (VenueLine, SQLite, free
+      plan) holds its TVs' WebSockets, hibernating, and answers "ping"
+      without waking. A paired TV opens GET /api/tv/live with its key as
+      the WebSocket protocol, never in the address; the database names its
+      venue (migration 20261215190000_tv_live). After a check in or check
+      out, staff send POST /api/tv/nudge (their sign in token, checked,
+      and only for a venue they work at), and the booking webhook nudges
+      after its own check in or out. The line only says "look"; the TV
+      then asks the Worker as before. While the line is up the TV asks
+      every 5 minutes instead of every minute; when it drops, the TV asks
+      at once, every minute again, and reconnects (2 s doubling to 60 s).
+      It also asks at once when it wakes or the network is back
+      (`supabase/tests/026_tv_live.sql`, `worker/src/live.test.ts`,
+      `scripts/screens/tv-live.mjs`, and a local run of the real Worker).
+      Ticked once a real check in reaches a real TV on testing at once.
 - [ ] 3.4 The Private Opinions card after 24 hours. Built 2026-12-14: once
       the open stay in a room is 24 hours old, tv_show says opinionsDue (a
       yes or no only), and the room's TV wakes on "How is your stay so far?"

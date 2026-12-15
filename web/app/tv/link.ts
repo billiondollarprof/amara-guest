@@ -116,10 +116,11 @@ export async function markSeen(stayId: string): Promise<void> {
 
 // ===== 4. When to ask again =================================================
 // Waiting for staff: every 5 seconds, so the TV changes soon after the code
-// is typed. Paired: once a minute, to notice being unpaired.
-export function nextAskIn(state: TvState): number {
+// is typed. Paired: once a minute, to notice being unpaired; every 5 minutes
+// while the live line is up, because the line says when to look (live.ts).
+export function nextAskIn(state: TvState, live = false): number {
   if (state.kind === 'offline') return state.retryIn
-  if (state.kind === 'paired') return 60
+  if (state.kind === 'paired') return live ? 300 : 60
   return 5
 }
 
