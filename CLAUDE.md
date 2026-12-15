@@ -61,6 +61,14 @@ short report is written. Plan, keep working, and come back only when a
 person must act (a login in his name, a secret, a payment, a deletion).
 Record each step in `docs/state/OPEN.md` as you go.
 
+## 3A. Built in Rhema already? Match it or do better
+
+Anthony's rule (2026-12-15): before building anything, check whether Rhema
+(`billiondollarprof/rhema`) already has it: invites, staff, access ticks,
+confirmations, lists, settings. If it does, study how it is built and
+arranged there, then build it the same way or better: cleaner, more
+organised, never less. Say in the plan which Rhema files were studied.
+
 ## 4. Build, then attack your own work
 
 How Anthony builds Rhema, and the rule here (2026-12-13):

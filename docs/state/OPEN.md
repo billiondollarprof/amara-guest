@@ -365,6 +365,29 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     Safe too. Status: typing sign and sounds to build now; the AI reply and
     the "would you like the manager to contact you" step wait for his yes
     on the plan; voice recorded for later.
+45. **2026-12-15. The invite must mirror Rhema, and a standing rule.**
+    "That invitation ... does not mirror Rema ... the way it is built, the
+    way it is arranged, how you tick the boxes and select what room access."
+    And from now on: "if you want to build something that has been built
+    in Rema ... check if it's been built in Rema. If it has, study it and
+    improve on the style ... Never do anything that is less." Rhema's
+    invite (web/app/admin/_parts/InviteTab.tsx, AccessTicks.tsx,
+    StaffTab.tsx): Admin with tabs Staff and Invite; a card "Invite a new
+    staff member" with full name, email, role and room; the Access ticks,
+    set by the role and changeable one by one; Send invitation; beside it
+    Invitations with Waiting, Expired or Cancelled, Copy link, Cancel and
+    Send again; a reminder when the email was revoked before. Status: the
+    plan is repeated back to him; waits for his yes. The Team screen built
+    today stays on testing until then.
+46. **2026-12-15. Who registers, and what the venue is asked.** The person
+    who creates the account picks their own role: owner, manager, or admin.
+    Sign up asks the venue's name and hotel or restaurant; then country,
+    city and location (as Amara asks state and city). Phone number not
+    at sign up: later, in the admin's settings, when SMS and WhatsApp
+    messaging start; until then email is enough, digests go to email.
+    "Most of the settings are done there." In the beginning StellaXafe sets
+    hotels up and connects their numbers. Status: repeated back; waits for
+    his yes.
 
 ## Waiting on Anthony
 
