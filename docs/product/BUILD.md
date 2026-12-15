@@ -175,6 +175,35 @@ Tick each step only when it is built, used, attacked and verified.
       (`supabase/tests/006_tv_pairing.sql`, `worker/src/tv.test.ts`,
       `scripts/screens/tv.mjs`). Ticked once a real TV pairs on testing.
 
+### Phase 2A: access and booking (Anthony's yes, 2026-12-15). Do these next.
+- [ ] S.1 Services: each service shows services@amaraguest.com, with the
+      email already written ("keep it professional"). Mail arrives once
+      amaraguest.com is bought and its email is set up.
+- [ ] A.1 Jobs and access in the database. Jobs: owner, manager,
+      supervisor, front desk, kitchen, bar, storekeeper, housekeeping.
+      Owner and manager have admin access. A supervisor sees everything
+      and changes nothing, unless an admin gives them admin access. Each
+      job adds and changes things on its own side; only admin access
+      removes, and removed records stay for the owner.
+- [ ] A.2 Invites: an admin types the person's email and picks the job;
+      they get an email saying they are invited; they sign in with the 6
+      digit email code, set their PIN, and are in. Email is who they are.
+      (The invite email needs our own sender: RESEND key and the domain.)
+- [ ] A.3 Team, behind the menu icon: who works here, their job, invite,
+      change a job, give a supervisor admin access, take someone off
+      (kept on record).
+- [ ] B.1 Bookings in the database: guest name and phone, the room (the
+      number is enough; its type comes from the room), arrival, departure
+      (when the paid time ends unless extended), where it came from. A
+      booked or occupied room is not offered for those days.
+- [ ] B.2 Bookings inside Check-Ins, uncluttered: today's arrivals, then
+      the rest; New booking; Check in on a booking with one tap, nothing
+      typed again.
+- [ ] B.3 Each hotel's own webhook address and key, for its booking
+      system: new, changed and cancelled bookings, check in, check out.
+- [ ] B.4 A small test booking system on its own address that sends
+      bookings to B.3 the way a real one would, to prove it works.
+
 ### Phase 2R: restaurants (Anthony, 2026-12-14: "yes ... do it now")
 A restaurant is its own kind of venue: no rooms, no check ins, no Gold
 List. It has a menu and screens. Its TVs show the dishes in turn and, every

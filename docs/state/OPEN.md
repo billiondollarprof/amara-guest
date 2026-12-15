@@ -258,8 +258,17 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     access (supervisors often act as assistant managers; some hotels have
     a manager per section). Easy for them to understand. Who can remove
     follows who can add: front desk cannot add rooms, types or dishes, so
-    cannot remove them; Removed is for admin access. Status: plan sent,
-    waiting for his yes.
+    cannot remove them; Removed is for admin access. **Yes, 2026-12-15**,
+    with these rules in his words: each person is invited by job, with
+    their own email address as who they are; they get an email saying they
+    are invited; sign in stays the 6 digit email code, then the PIN, as
+    in Rhema ("the 6-digit PIN is usually safer. Let's just keep that").
+    "Supervisor is supposed to be able to see many things that are
+    happening, but doesn't really have edit access... most of the time is
+    a read-only access." Each job adds things on its own side. Only admin
+    access removes, and the records stay, so the owner still sees
+    everything. The owner has admin access; a manager has admin access.
+    Status: building (BUILD A.1 to A.3).
 38. **2026-12-14. Booking, before the Inventory Tracker.** "Booking is more
     important." The system knows which rooms are booked, which are taken
     by a guest checked in, and when each guest leaves; a booked room is
@@ -270,16 +279,34 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     ins to ours, the way a real booking system or website would, so
     either a webhook or an API works. The details that matter most are the
     ones the TV needs for the guest's shout out. The Inventory Tracker can
-    start as screens and be wired quickly. Status: plan sent, waiting for
-    his yes.
+    start as screens and be wired quickly. **Yes, 2026-12-15**, with: a
+    booking holds the guest's name and phone, the room (a room number is
+    enough: the system already knows room 301 is, say, an executive
+    suite, so the type is filled in from the number; where a type is
+    typed, show an example), when they arrive and when they leave. When
+    they leave is when their paid time runs out, unless they extend. On
+    arrival the front desk taps Check in on the booking, because
+    everything is already filled in. A booked or occupied room is not
+    offered. Bookings sit inside Check-Ins, kept uncluttered. Each hotel
+    gets its own webhook address, so whatever booking system it uses can
+    connect. Status: building (BUILD B.1 to B.4), after access.
 39. **2026-12-14. Services, behind the menu icon.** The hotel or
     restaurant can ask StellaXafe to build their booking website, their
     own hotel website, or a restaurant website for ordering food; we
     charge for it. Status 2026-12-14: built and on testing (migration
     20261214190000_service_requests). The owner, a manager or a supervisor
     taps Ask about this, adds a note, and the request is saved for
-    StellaXafe to answer. Still to decide: how StellaXafe hears of a new
-    request (an email to us, once the email key is set).
+    StellaXafe to answer. **Decided 2026-12-15**: each service shows an
+    email to write to, services@amaraguest.com, with the message already
+    written for them ("keep it professional"). Needs amaraguest.com bought
+    and its email set up before mail arrives.
+41. **2026-12-15. A premium name for the TV's "shout out".** "Is the
+    word shout out right to use? I want something that sounds premium and
+    luxury as a name. You can go on and do the research." Status
+    2026-12-15: researched. There is no industry word for it; vendors say
+    "personalised welcome screen", luxury hotels talk of the "arrival".
+    Sent him: Signature Welcome (recommended), The Arrival, Grand Welcome.
+    He picks.
 40. **2026-12-14. Automations, behind the menu icon.** Check out thank you
     messages and other messages, a pay as you go add on. A restaurant that
     wants to thank its customers chooses how to collect their numbers.
