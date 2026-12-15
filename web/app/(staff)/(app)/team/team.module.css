@@ -227,3 +227,10 @@
     justify-content: flex-start;
   }
 }
+
+/* "Nobody is the owner on the team yet. Invite the owner" (OPEN.md 46). */
+.ownerNote {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: #5a5f63;
+}

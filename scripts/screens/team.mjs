@@ -1,8 +1,8 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
  * screens/team.mjs: Team, the Rhema way (OPEN.md 45; BUILD A.2, A.3), in a
- * real browser with a stand-in Supabase that keeps the team and answers
- * the way 20261215070000_team.sql and 20261215090000_invite_ticks.sql do.
+ * real browser with the stand-in Supabase in team-db.mjs. Titles, areas
+ * and the owner invite are in positions.mjs.
  *
  * Checks: the Staff and Invite tabs, and a refresh stays on the tab; the
  * invite form (no name, a one letter name, a wrong email, no job: each
@@ -25,7 +25,6 @@
  */
 import {
   SUPA,
-  USER,
   check,
   chromium,
   finish,
@@ -36,142 +35,10 @@ import {
   signedIn,
 } from './lib.mjs'
 
+import { db, supabase, ticks } from './team-db.mjs'
+
 const SHOTS = shotsFolder()
 const site = serve()
-
-// ===== 1. A stand-in database ================================================
-const VENUE = {
-  id: '00000000-0000-0000-0000-0000000000c1',
-  name: 'The Palm Court',
-  kind: 'hotel',
-  timezone: 'Africa/Lagos',
-  checkout_time: '12:00:00',
-  thank_you_minutes: 60,
-  currency: 'NGN',
-  dial_numbers: [],
-}
-const day = '2026-12-01T09:00:00Z'
-const ago = (days) => new Date(Date.now() - days * 86_400_000).toISOString()
-const TICKS = {
-  owner: [true, true, true, true],
-  manager: [true, true, true, true],
-  supervisor: [false, true, true, false],
-  front_desk: [true, true, false, false],
-}
-const ticks = (role) => {
-  const [can_desk, can_guests, can_all, admin_access] = TICKS[role] ?? [false, false, false, false]
-  return { can_desk, can_guests, can_all, admin_access }
-}
-const person = (user_id, email, role, full_name = null) => ({
-  user_id,
-  email,
-  full_name,
-  role,
-  ...ticks(role),
-  joined_at: day,
-  removed_at: null,
-})
-const db = {
-  me: { role: 'owner', ...ticks('owner') },
-  gone: false,
-  team: [
-    person(USER.id, USER.email, 'owner', 'Amaka Nwosu'),
-    person('u-manager', 'manager@palm.test', 'manager', 'Ngozi Ade'),
-    person('u-desk', 'desk@palm.test', 'front_desk'),
-    { ...person('u-old', 'old@palm.test', 'bar', 'Emeka Obi'), removed_at: ago(40) },
-  ],
-  invites: [
-    {
-      id: 'i-old',
-      email: 'late@palm.test',
-      full_name: 'Bola Late',
-      role: 'housekeeping',
-      ...ticks('housekeeping'),
-      invited_at: ago(20),
-      cancelled_at: null,
-    },
-  ],
-  calls: [],
-}
-const isAdmin = () => ['owner', 'manager'].includes(db.me.role) || db.me.admin_access
-const seesAll = () => isAdmin() || db.me.can_all
-const refuse = (route, message, code = '42501') => json(route, { code, message }, 400)
-const mayFor = (role) =>
-  isAdmin() && role !== 'owner' && (role !== 'manager' || db.me.role === 'owner')
-const open = (i) => !i.cancelled_at && Date.parse(i.invited_at) > Date.now() - 14 * 86_400_000
-
-async function supabase(route) {
-  const req = route.request()
-  const path = new URL(req.url()).pathname
-  const body = req.postData() ? JSON.parse(req.postData()) : {}
-  if (path === '/auth/v1/user') return json(route, USER)
-  if (path === '/rest/v1/rpc/my_pin_state') return json(route, 'set')
-  if (path === '/rest/v1/rpc/team_accept') return json(route, 0)
-  if (path === '/rest/v1/rpc/team_gone')
-    return json(route, db.gone ? [{ venue_name: VENUE.name }] : [])
-  if (path === '/rest/v1/venue_members')
-    return json(route, db.gone ? [] : [{ ...db.me, venue: VENUE }])
-  if (
-    ['/rest/v1/rooms', '/rest/v1/room_types', '/rest/v1/venue_photos', '/rest/v1/stays'].includes(
-      path,
-    ) ||
-    ['/rest/v1/guests', '/rest/v1/payments', '/rest/v1/rpc/room_tvs'].includes(path)
-  )
-    return json(route, [])
-  if (path === '/rest/v1/rpc/team_list') {
-    if (!seesAll()) return refuse(route, 'Only someone who sees everything can see the team')
-    return json(
-      route,
-      db.team.map((m) => ({ ...m, is_me: m.user_id === USER.id })),
-    )
-  }
-  if (path === '/rest/v1/venue_invites')
-    return json(route, seesAll() ? [...db.invites].reverse() : [])
-  if (path.startsWith('/rest/v1/rpc/team_')) db.calls.push({ path, body })
-  if (path === '/rest/v1/rpc/team_invite_person') {
-    if (!mayFor(body.p_role)) return refuse(route, 'Only the owner can do this for a manager')
-    if (!body.p_full_name || body.p_full_name.trim().length < 2)
-      return refuse(route, 'full_name', '23514')
-    if (db.invites.some((i) => open(i) && i.email === body.p_email))
-      return refuse(route, 'duplicate key value', '23505')
-    const id = `i-${db.invites.length + 1}`
-    db.invites.push({
-      id,
-      email: body.p_email,
-      full_name: body.p_full_name.trim(),
-      role: body.p_role,
-      admin_access: body.p_admin,
-      can_desk: body.p_desk,
-      can_guests: body.p_guests,
-      can_all: body.p_all,
-      invited_at: new Date().toISOString(),
-      cancelled_at: null,
-    })
-    return json(route, id)
-  }
-  if (path === '/rest/v1/rpc/team_cancel_invite') {
-    db.invites.find((i) => i.id === body.p_invite_id).cancelled_at = new Date().toISOString()
-    return json(route, null)
-  }
-  const m = db.team.find((t) => t.user_id === body.p_user_id)
-  if (['team_update', 'team_remove', 'team_restore'].some((n) => path.endsWith(n))) {
-    if (!m || m.user_id === USER.id || !mayFor(m.role))
-      return refuse(route, 'Nobody changes their own job or access')
-    if (path.endsWith('team_update'))
-      Object.assign(m, {
-        full_name: body.p_full_name ?? m.full_name,
-        role: body.p_role,
-        can_desk: body.p_desk,
-        can_guests: body.p_guests,
-        can_all: body.p_all,
-        admin_access: body.p_admin,
-      })
-    if (path.endsWith('team_remove')) m.removed_at = new Date().toISOString()
-    if (path.endsWith('team_restore')) m.removed_at = null
-    return json(route, null)
-  }
-  return json(route, { message: `not stood in: ${req.method()} ${path}` }, 404)
-}
 
 const browser = await chromium.launch()
 const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
@@ -242,7 +109,7 @@ check(await said('Please check the email address.'), '"not an email" is caught')
 await form().getByLabel('Email').fill('  Chidi.Okafor@Palm.Test ')
 await send()
 check(await said('Please pick their job.'), 'no job picked is caught')
-check(calls('team_invite_person').length === 0, 'nothing was sent for a wrong invite')
+check(calls('team_invite_position').length === 0, 'nothing was sent for a wrong invite')
 const jobs = await form().getByRole('radio').allInnerTexts()
 check(
   jobs.length === 8 &&
@@ -275,9 +142,9 @@ await form().getByText('Admin: set up the venue').click()
 await shot('t2-invite-form-390')
 await send()
 await page.getByText('chidi.okafor@palm.test is invited.').waitFor()
-const sent = calls('team_invite_person')[0]?.body
+const sent = calls('team_invite_position')[0]?.body
 check(
-  calls('team_invite_person').length === 1 &&
+  calls('team_invite_position').length === 1 &&
     sent.p_full_name === 'Chidi Okafor' &&
     sent.p_email === 'chidi.okafor@palm.test' &&
     sent.p_role === 'supervisor' &&
@@ -295,7 +162,7 @@ const row = (name) => list().getByRole('listitem').filter({ hasText: name })
 check(
   (await row('Chidi Okafor').getByText('Waiting').isVisible()) &&
     (await row('Chidi Okafor').getByText('Waits 14 more days').isVisible()) &&
-    (await row('Chidi Okafor').getByText('Supervisor, admin access').isVisible()),
+    (await row('Chidi Okafor').getByText('Supervisor, whole hotel, admin access').isVisible()),
   'Invitations: Chidi Okafor waiting, 14 days, supervisor with admin access',
 )
 check(
@@ -355,7 +222,7 @@ await row('Chidi Okafor').getByText('Cancelled', { exact: true }).waitFor()
 check(true, 'cancelled: the invitation shows Cancelled')
 await row('Chidi Okafor').getByRole('button', { name: 'Send again' }).click()
 await row('Chidi Okafor').getByText('Waiting').waitFor()
-const again = calls('team_invite_person').at(-1).body
+const again = calls('team_invite_position').at(-1).body
 check(
   (await row('Chidi Okafor').count()) === 1 && again.p_role === 'supervisor' && again.p_admin,
   'Send again: one line, waiting, with the same job and ticks',
@@ -365,7 +232,7 @@ check(
 await form().getByLabel('Full name').fill('Emeka Obi')
 await form().getByLabel('Email').fill('old@palm.test')
 await form().getByRole('radio', { name: 'Kitchen' }).click()
-const count = calls('team_invite_person').length
+const count = calls('team_invite_position').length
 await send()
 await win.getByRole('heading', { name: 'This person was taken off before' }).waitFor()
 check(
@@ -374,11 +241,11 @@ check(
 )
 await shot('t5-taken-off-before-390')
 await win.getByRole('button', { name: 'Cancel' }).click()
-check(calls('team_invite_person').length === count, 'Cancel sends nothing')
+check(calls('team_invite_position').length === count, 'Cancel sends nothing')
 await send()
 await win.getByRole('button', { name: 'Keep bar' }).click()
 await page.getByText('old@palm.test is invited.').waitFor()
-check(calls('team_invite_person').at(-1).body.p_role === 'bar', 'Keep bar invites them as bar')
+check(calls('team_invite_position').at(-1).body.p_role === 'bar', 'Keep bar invites them as bar')
 
 // ===== 5. A person's window: name and ticks, refresh, take off ==============
 await page.getByRole('tab', { name: 'Staff' }).click()

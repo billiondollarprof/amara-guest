@@ -16,7 +16,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import type { Job } from '@amara/shared'
+import { mayInviteOwner, type Job } from '@amara/shared'
 import { inviteState, listInvites, listTeam, type Invite, type Member } from '@/lib/venues/team'
 import type { Venue } from '@/lib/venues/data'
 import { InviteForm } from './InviteForm'
@@ -157,6 +157,11 @@ export function TeamPanel({ db, venue, myJob, canEdit }: Props) {
                 venueId={venue.id}
                 myJob={myJob}
                 members={members}
+                ownerOpen={mayInviteOwner(
+                  canEdit,
+                  members,
+                  invites.filter((i) => inviteState(i) === 'waiting'),
+                )}
                 day={day}
                 onInvited={(email) => {
                   void load().then(() => setInvited(email))

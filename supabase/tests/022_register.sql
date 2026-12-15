@@ -90,13 +90,8 @@ select public.team_invite_person(current_setting('test.f')::uuid, 'manager-f@tes
   'Musa Bello', 'manager', false, false, false, false);
 select public.team_invite_person(current_setting('test.f')::uuid, 'kitchen-f@test.amara',
   'Efe Okon', 'kitchen', false, false, false, false);
-do $$
-begin
-  begin perform public.team_invite_person(current_setting('test.f')::uuid, 'someone@test.amara',
-                                          'Some One', 'owner', true, true, true, true);
-    raise exception 'FAIL 3: somebody was invited as owner';
-  exception when insufficient_privilege or check_violation then null; end;
-end $$;
+-- Inviting the owner, when there is none, is allowed since
+-- 20261215150000_positions (Anthony, 2026-12-15); 024_positions tests it.
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000f2"}';
 select public.team_accept();
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000f3"}';
@@ -113,7 +108,7 @@ begin
     raise exception 'FAIL 3: an invited admin, every tick off, did not get everything';
   end if;
 end $$;
-\echo 'PASS 3: whoever set the venue up invites a manager and an admin; nobody is invited as owner'
+\echo 'PASS 3: whoever set the venue up invites a manager and an admin'
 
 -- ===== 4. An admin who did not set it up deals with the rest only =============
 set local role authenticated;

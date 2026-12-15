@@ -32,7 +32,7 @@ Written 2026-12-13 from BUILD step 1.5. Improve it whenever it misses something.
    Then read the security advisor
    (`GET https://api.supabase.com/v1/projects/nohdmnlvvadxcrfmyomi/advisors/security`).
    A new warning gets fixed, or written under "Accepted warnings" in
-   `docs/state/OPEN.md` with the reason.
+   `docs/state/SETUP.md` with the reason.
 8. Live happens only at the 06:00 go live (`supabase-migrate.mjs live --live`).
 
 A migration already on testing is never edited. Change it with a new one.

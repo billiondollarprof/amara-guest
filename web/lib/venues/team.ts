@@ -12,7 +12,7 @@
  * (20261215070000_team.sql); shared/access.ts only keeps the screen honest.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
-import type { Job, Ticks } from '@amara/shared'
+import type { Area, Job, Ticks } from '@amara/shared'
 
 // ===== 1. Shapes =============================================================
 export type Member = {
@@ -27,6 +27,9 @@ export type Member = {
   joined_at: string
   removed_at: string | null
   is_me: boolean
+  // A manager's title and a supervisor's areas (OPEN.md 48).
+  title: string | null
+  areas: Area[]
 }
 
 export type Invite = {
@@ -40,6 +43,8 @@ export type Invite = {
   can_all: boolean | null
   invited_at: string
   cancelled_at: string | null
+  title: string | null
+  areas: Area[]
 }
 
 // An invite waits this long (private.invite_open).
@@ -90,6 +95,8 @@ function problem(error: { message?: string; code?: string }): string {
   if (m.includes('fetch') || m.includes('network'))
     return 'No connection. Check the internet, then try again.'
   if (m.includes('already_on_team')) return 'That person is already on the team.'
+  if (m.includes('owner_invited')) return 'An invite for the owner is already waiting.'
+  if (m.includes('has_owner')) return 'The venue already has an owner.'
   if (error.code === '23505') return 'That email already has an invite waiting.'
   if (m.includes('too_many_invites'))
     return 'That is a lot of invites in one hour. Please try again a little later.'
@@ -136,7 +143,7 @@ export async function listInvites(db: SupabaseClient, venueId: string): Promise<
   const { data, error } = await db
     .from('venue_invites')
     .select(
-      'id, email, full_name, role, admin_access, can_desk, can_guests, can_all, invited_at, cancelled_at',
+      'id, email, full_name, role, admin_access, can_desk, can_guests, can_all, invited_at, cancelled_at, title, areas',
     )
     .eq('venue_id', venueId)
     .is('accepted_at', null)
@@ -153,14 +160,22 @@ export async function listInvites(db: SupabaseClient, venueId: string): Promise<
 }
 
 // ===== 4. Changes ============================================================
-export type Invitation = { email: string; fullName: string; role: Job; ticks: Ticks }
+export type Invitation = {
+  email: string
+  fullName: string
+  role: Job
+  ticks: Ticks
+  // Only for a manager; only for a supervisor. Left out means none.
+  title?: string | null
+  areas?: Area[]
+}
 
 export async function invite(
   db: SupabaseClient,
   venueId: string,
   person: Invitation,
 ): Promise<Answer<true>> {
-  const { error } = await db.rpc('team_invite_person', {
+  const { error } = await db.rpc('team_invite_position', {
     p_venue_id: venueId,
     p_email: person.email,
     p_full_name: person.fullName,
@@ -169,6 +184,8 @@ export async function invite(
     p_guests: person.ticks.guests,
     p_all: person.ticks.all,
     p_admin: person.ticks.admin,
+    p_title: person.role === 'manager' ? (person.title ?? null) : null,
+    p_areas: person.role === 'supervisor' ? (person.areas ?? []) : [],
   })
   return done(error)
 }
@@ -183,9 +200,9 @@ export async function changeMember(
   db: SupabaseClient,
   venueId: string,
   userId: string,
-  change: { fullName: string; role: Job; ticks: Ticks },
+  change: { fullName: string; role: Job; ticks: Ticks; title?: string | null; areas?: Area[] },
 ): Promise<Answer<true>> {
-  const { error } = await db.rpc('team_update', {
+  const { error } = await db.rpc('team_update_position', {
     p_venue_id: venueId,
     p_user_id: userId,
     p_full_name: change.fullName.trim() || null,
@@ -194,6 +211,8 @@ export async function changeMember(
     p_guests: change.ticks.guests,
     p_all: change.ticks.all,
     p_admin: change.ticks.admin,
+    p_title: change.role === 'manager' ? (change.title ?? null) : null,
+    p_areas: change.role === 'supervisor' ? (change.areas ?? []) : [],
   })
   return done(error)
 }

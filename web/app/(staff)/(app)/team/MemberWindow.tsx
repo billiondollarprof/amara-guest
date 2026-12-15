@@ -1,8 +1,8 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
  * team/MemberWindow.tsx: one person on the team. Change their name, their
- * job and their access ticks (OPEN.md 45), or take them off the team
- * (BUILD A.3).
+ * job, a manager's title or a supervisor's areas (OPEN.md 48), and their
+ * access ticks (OPEN.md 45), or take them off the team (BUILD A.3).
  *
  * Why: Anthony, 2026-12-15: admin access removes, and the records stay so
  * the owner still sees everything. Taking someone off asks first, in this
@@ -15,7 +15,16 @@
 
 import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { jobLine, jobTicks, jobsToGive, type Job, type Ticks } from '@amara/shared'
+import {
+  areaTicks,
+  jobTicks,
+  jobsToGive,
+  positionLine,
+  tidyTitle,
+  type Area,
+  type Job,
+  type Ticks,
+} from '@amara/shared'
 import {
   changeMember,
   nameOf,
@@ -27,6 +36,7 @@ import {
 import { useVenue } from '@/lib/venues/context'
 import { AccessTicks } from './AccessTicks'
 import { JobPick } from './JobPick'
+import { PositionPick } from './PositionPick'
 import styles from '@/lib/ui/panels.module.css'
 
 type Props = {
@@ -40,10 +50,12 @@ type Props = {
 }
 
 export function MemberWindow({ db, venueId, venueName, myJob, member, onDone, onClose }: Props) {
-  const { top } = useVenue()
+  const { top, venue } = useVenue()
   const [name, setName] = useState(member.full_name ?? '')
   const [job, setJob] = useState<Job>(member.role)
   const [ticks, setTicks] = useState<Ticks>(ticksOf(member))
+  const [title, setTitle] = useState(member.title ?? '')
+  const [areas, setAreas] = useState<Area[]>(member.areas ?? [])
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
@@ -58,11 +70,21 @@ export function MemberWindow({ db, venueId, venueName, myJob, member, onDone, on
   const unchanged =
     name.trim() === (member.full_name ?? '').trim() &&
     job === member.role &&
+    (tidyTitle(title) ?? '') === (member.title ?? '') &&
+    areas.join() === (member.areas ?? []).join() &&
     (Object.keys(ticks) as (keyof Ticks)[]).every((k) => ticks[k] === before[k])
 
   function pickJob(next: Job) {
     setJob(next)
     setTicks(jobTicks(next))
+    setTitle(next === member.role ? (member.title ?? '') : '')
+    setAreas(next === member.role ? (member.areas ?? []) : next === 'supervisor' ? ['whole'] : [])
+  }
+
+  // The areas set where the ticks start; admin stays as it was.
+  function pickAreas(next: Area[]) {
+    setAreas(next)
+    setTicks((now) => ({ ...areaTicks(next), admin: now.admin }))
   }
 
   async function save(event: React.FormEvent) {
@@ -70,17 +92,28 @@ export function MemberWindow({ db, venueId, venueName, myJob, member, onDone, on
     if (unchanged) return onClose()
     // A name may stay empty (people from before names); a typed one is checked.
     if (name.trim() && !tidyName(name)) return setProblem('Please type their full name.')
+    const tidyT = tidyTitle(title)
+    if (job === 'manager' && tidyT !== null && tidyT.length < 2)
+      return setProblem('Please type the title, or pick one.')
     setBusy(true)
     setProblem(null)
     const answer = await changeMember(db, venueId, member.user_id, {
       fullName: tidyName(name) ?? '',
       role: job,
       ticks,
+      title: tidyT,
+      areas,
     })
     setBusy(false)
     if (answer.problem !== null) return setProblem(answer.problem)
     const who = tidyName(name) ?? nameOf(member)
-    onDone(`Saved. ${who} is ${jobLine(job, ticks.admin).toLowerCase()}.`)
+    const line = positionLine(
+      { role: job, admin_access: ticks.admin, title: tidyT, areas },
+      venue.kind,
+    )
+    // A title stays as typed; a job reads in the sentence: "is front desk".
+    const said = job === 'manager' && tidyT ? line : line.charAt(0).toLowerCase() + line.slice(1)
+    onDone(`Saved. ${who} is ${said}.`)
   }
 
   async function takeOff() {
@@ -147,6 +180,18 @@ export function MemberWindow({ db, venueId, venueName, myJob, member, onDone, on
               onChange={(e) => setName(e.target.value)}
             />
             <JobPick jobs={jobsToGive(myJob, top)} job={job} onJob={pickJob} />
+            <PositionPick
+              key={job}
+              job={job}
+              kind={venue.kind}
+              title={title}
+              onTitle={(next) => {
+                setTitle(next)
+                setProblem(null)
+              }}
+              areas={areas}
+              onAreas={pickAreas}
+            />
             <AccessTicks job={job} value={ticks} onChange={setTicks} />
             {problem && (
               <p className={styles.problem} role="alert">

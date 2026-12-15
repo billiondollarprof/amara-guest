@@ -15,7 +15,7 @@
 
 import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { JOB_WORDS, jobLine, mayManage, type Job } from '@amara/shared'
+import { JOB_WORDS, mayManage, positionLine, type Job } from '@amara/shared'
 import { nameOf, restoreMember, type Member } from '@/lib/venues/team'
 import type { Venue } from '@/lib/venues/data'
 import { useVenue } from '@/lib/venues/context'
@@ -82,7 +82,7 @@ export function StaffTab({ db, venue, myJob, canEdit, members, day, reload }: Pr
                 </span>
                 <span className={own.meta}>
                   {m.full_name ? `${m.email} · ` : ''}
-                  {jobLine(m.role, m.admin_access)} · Joined {day(m.joined_at)}
+                  {positionLine(m, venue.kind)} · Joined {day(m.joined_at)}
                 </span>
               </span>
             )
@@ -91,7 +91,7 @@ export function StaffTab({ db, venue, myJob, canEdit, members, day, reload }: Pr
                 <button
                   type="button"
                   className={`${own.line} ${own.open}`}
-                  aria-label={`${nameOf(m)}, ${jobLine(m.role, m.admin_access)}. Change or take off`}
+                  aria-label={`${nameOf(m)}, ${positionLine(m, venue.kind)}. Change or take off`}
                   onClick={() => {
                     setSaved(null)
                     setOpen(m)

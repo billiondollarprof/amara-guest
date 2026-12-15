@@ -19,7 +19,7 @@
 
 import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { jobLine, mayManage, type Job } from '@amara/shared'
+import { mayManage, positionLine, type Job } from '@amara/shared'
 import {
   cancelInvite,
   daysLeft,
@@ -51,7 +51,8 @@ const TAG = {
 } as const
 
 export function Invitations({ db, venueId, venueName, myJob, canEdit, invites, reload }: Props) {
-  const { top } = useVenue()
+  const { top, venue } = useVenue()
+  const kind = venue.kind
   const [copied, setCopied] = useState<string | null>(null)
   const [shown, setShown] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
@@ -82,6 +83,8 @@ export function Invitations({ db, venueId, venueName, myJob, canEdit, invites, r
       fullName: nameOf(i),
       role: i.role,
       ticks: ticksOf(i),
+      title: i.title,
+      areas: i.areas,
     })
     await reload()
     setBusy(null)
@@ -113,13 +116,14 @@ export function Invitations({ db, venueId, venueName, myJob, canEdit, invites, r
         {invites.map((i) => {
           const state = inviteState(i)
           const [words, colour] = TAG[state]
-          const may = canEdit && mayManage(myJob, canEdit, i.role, top)
+          // An owner invite: anyone with admin access (OPEN.md 46).
+          const may = canEdit && (i.role === 'owner' || mayManage(myJob, canEdit, i.role, top))
           return (
             <li key={i.id} className={own.line}>
               <span className={own.main}>
                 <span className={own.what}>{nameOf(i)}</span>
                 <span className={own.meta}>
-                  {i.email} · {jobLine(i.role, i.admin_access)}
+                  {i.email} · {positionLine(i, kind)}
                 </span>
                 <span className={own.meta}>
                   {state === 'waiting'

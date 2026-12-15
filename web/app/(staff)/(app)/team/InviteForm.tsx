@@ -13,18 +13,32 @@
  * Until Amara Guest sends its own email (RESEND key and the domain), the
  * admin tells the person; the Invitations list has Copy link for that.
  *
+ * A manager gets a title and a supervisor areas (PositionPick, OPEN.md 48).
+ * While the venue has no owner, anyone with admin access may invite one
+ * (Anthony, 2026-12-15: "Someone who has admin can invite the owner").
+ *
  * Never: send twice for one tap (the button waits); offer a job this
- * person may not give (JobPick).
+ * person may not give (JobPick); offer the owner while there is one.
  */
 'use client'
 
 import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { JOB_WORDS, jobTicks, jobsToGive, type Job, type Ticks } from '@amara/shared'
+import {
+  JOB_WORDS,
+  areaTicks,
+  jobTicks,
+  jobsToGive,
+  tidyTitle,
+  type Area,
+  type Job,
+  type Ticks,
+} from '@amara/shared'
 import { invite, nameOf, tidyEmail, tidyName, type Member } from '@/lib/venues/team'
 import { useVenue } from '@/lib/venues/context'
 import { AccessTicks } from './AccessTicks'
 import { JobPick } from './JobPick'
+import { PositionPick } from './PositionPick'
 import styles from '@/lib/ui/panels.module.css'
 import own from './team.module.css'
 
@@ -34,18 +48,22 @@ type Props = {
   myJob: Job
   // Everybody, taken off too: inviting someone taken off before reminds.
   members: Member[]
+  // True while the venue has no owner and no owner invite waits.
+  ownerOpen: boolean
   day: (iso: string) => string
   onInvited: (email: string) => void
 }
 
 const NO_TICKS: Ticks = { desk: false, guests: false, all: false, admin: false }
 
-export function InviteForm({ db, venueId, myJob, members, day, onInvited }: Props) {
-  const { top } = useVenue()
+export function InviteForm({ db, venueId, myJob, members, ownerOpen, day, onInvited }: Props) {
+  const { top, venue } = useVenue()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [job, setJob] = useState<Job | null>(null)
   const [ticks, setTicks] = useState<Ticks>(NO_TICKS)
+  const [title, setTitle] = useState('')
+  const [areas, setAreas] = useState<Area[]>([])
   const [before, setBefore] = useState<Member | null>(null)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
@@ -53,8 +71,17 @@ export function InviteForm({ db, venueId, myJob, members, day, onInvited }: Prop
   function pickJob(next: Job) {
     setJob(next)
     setTicks(jobTicks(next))
+    setTitle('')
+    // A supervisor starts as one for the whole venue, as before areas.
+    setAreas(next === 'supervisor' ? ['whole'] : [])
     // A warning about the job goes once one is picked.
     setProblem((now) => (now === 'Please pick their job.' ? null : now))
+  }
+
+  // The areas set where the ticks start; admin stays as it was.
+  function pickAreas(next: Area[]) {
+    setAreas(next)
+    setTicks((now) => ({ ...areaTicks(next), admin: now.admin }))
   }
 
   // ===== 1. Check, then ask about someone taken off before =================
@@ -65,14 +92,24 @@ export function InviteForm({ db, venueId, myJob, members, day, onInvited }: Prop
     if (!fullName) return setProblem('Please type their full name.')
     if (!tidy) return setProblem('Please check the email address.')
     if (!job) return setProblem('Please pick their job.')
+    const tidyT = tidyTitle(title)
+    if (job === 'manager' && tidyT !== null && tidyT.length < 2)
+      return setProblem('Please type the title, or pick one.')
     setProblem(null)
     const old = members.find((m) => m.removed_at && m.email.toLowerCase() === tidy)
     if (old) return setBefore(old)
-    void send(fullName, tidy, job, ticks)
+    void send(fullName, tidy, job, ticks, tidyT, areas)
   }
 
   // ===== 2. Send ============================================================
-  async function send(fullName: string, tidy: string, useJob: Job, useTicks: Ticks) {
+  async function send(
+    fullName: string,
+    tidy: string,
+    useJob: Job,
+    useTicks: Ticks,
+    useTitle: string | null,
+    useAreas: Area[],
+  ) {
     setBefore(null)
     setBusy(true)
     setProblem(null)
@@ -81,6 +118,8 @@ export function InviteForm({ db, venueId, myJob, members, day, onInvited }: Prop
       fullName,
       role: useJob,
       ticks: useTicks,
+      title: useTitle,
+      areas: useAreas,
     })
     setBusy(false)
     if (answer.problem !== null) return setProblem(answer.problem)
@@ -88,6 +127,8 @@ export function InviteForm({ db, venueId, myJob, members, day, onInvited }: Prop
     setEmail('')
     setJob(null)
     setTicks(NO_TICKS)
+    setTitle('')
+    setAreas([])
     onInvited(tidy)
   }
 
@@ -132,7 +173,45 @@ export function InviteForm({ db, venueId, myJob, members, day, onInvited }: Prop
             />
           </div>
         </div>
-        <JobPick jobs={jobsToGive(myJob, top)} job={job} onJob={pickJob} />
+        {job === 'owner' ? (
+          <>
+            <JobPick jobs={['owner']} job={job} onJob={pickJob} />
+            <button
+              type="button"
+              className={styles.link}
+              onClick={() => {
+                setJob(null)
+                setTicks(NO_TICKS)
+              }}
+            >
+              Pick another job
+            </button>
+          </>
+        ) : (
+          <>
+            {ownerOpen && (
+              <p className={own.ownerNote}>
+                Nobody is the owner on the team yet.{' '}
+                <button type="button" className={styles.link} onClick={() => pickJob('owner')}>
+                  Invite the owner
+                </button>
+              </p>
+            )}
+            <JobPick jobs={jobsToGive(myJob, top)} job={job} onJob={pickJob} />
+          </>
+        )}
+        <PositionPick
+          key={job ?? 'none'}
+          job={job}
+          kind={venue.kind}
+          title={title}
+          onTitle={(next) => {
+            setTitle(next)
+            setProblem(null)
+          }}
+          areas={areas}
+          onAreas={pickAreas}
+        />
         <AccessTicks job={job} value={ticks} onChange={setTicks} />
         {problem && (
           <p className={styles.problem} role="alert">
@@ -150,14 +229,23 @@ export function InviteForm({ db, venueId, myJob, members, day, onInvited }: Prop
           day={day}
           job={job}
           onCancel={() => setBefore(null)}
-          onNew={() => void send(tidyName(name)!, tidyEmail(email)!, job, ticks)}
+          onNew={() =>
+            void send(tidyName(name)!, tidyEmail(email)!, job, ticks, tidyTitle(title), areas)
+          }
           onOld={() =>
-            void send(tidyName(name)!, tidyEmail(email)!, before.role, {
-              desk: before.can_desk,
-              guests: before.can_guests,
-              all: before.can_all,
-              admin: before.admin_access,
-            })
+            void send(
+              tidyName(name)!,
+              tidyEmail(email)!,
+              before.role,
+              {
+                desk: before.can_desk,
+                guests: before.can_guests,
+                all: before.can_all,
+                admin: before.admin_access,
+              },
+              before.title,
+              before.areas,
+            )
           }
         />
       )}

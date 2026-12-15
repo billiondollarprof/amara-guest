@@ -32,7 +32,8 @@ export function AccessTicks({ job, value, onChange }: Props) {
       <legend className={styles.label}>What they can do</legend>
       {fixed && (
         <p className={own.tickNote}>
-          {job === 'admin' ? 'An admin' : 'A manager'} can do everything. This cannot change.
+          {job === 'owner' ? 'The owner' : job === 'admin' ? 'An admin' : 'A manager'} can do
+          everything. This cannot change.
         </p>
       )}
       {TICK_WORDS.map(([key, words]) => (

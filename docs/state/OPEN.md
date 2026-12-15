@@ -365,14 +365,27 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     because they have the admin access they will be able to invite the
     others." Status 2026-12-15: built and on testing (SESSIONS.md): "You
     are" the owner, a manager or the admin; country, city, location;
-    location changeable in Details. Question for him: a manager or admin
-    who registers cannot yet invite the real owner.
+    location changeable in Details. **His answer, 2026-12-15:** "Someone
+    who has admin can invite the owner." Built as: anyone with admin
+    access may invite an owner while the venue has no owner (one owner per
+    venue). Status 2026-12-15: built and on testing (migration
+    20261215150000_positions, test 024, positions.mjs). Waits for his use.
 48. **2026-12-15. Positions: admin, several managers, area supervisors.**
     "The admin can be a job on its own now." "They used to have Manager
     one, Manager two, Manager three in a hotel ... a supervisor is
     assigned maybe supervisor for Kitchen, Bar, different areas." Status:
     admin as its own job is built (with 46). Manager titles and supervisor
-    areas: design repeated back; wait for his yes.
+    areas: **his yes, 2026-12-15** ("On the manager design, yes"). The
+    design: each manager gets a title from a list (General Manager,
+    Assistant Manager, Front Office Manager, Night Manager, Other typed);
+    Team shows "Name, Night Manager". A supervisor gets one or more areas
+    ticked (Front desk, Restaurant, Kitchen, Bar, Housekeeping, Store,
+    Whole hotel); Whole hotel sees everything, as today; admin access as
+    today. Kitchen, Bar and Store areas see what kitchen and bar staff see
+    until those sides are built. On the invite form: job first, then the
+    title for a manager, areas for a supervisor, then the ticks; the same
+    on Team to change later. Status 2026-12-15: built and on testing,
+    with 46 (same migration and checks). Waits for his use.
 47. **2026-12-15. Sign in: moving pictures, full screen.** "Multiple image
     animation just like in Rema ... zooming in and another image coming
     out"; "the image is not on full screen" (white at top and bottom on his
@@ -402,64 +415,12 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
    another venue's name or picture.
 2. Buying amaraguest.com when ready. Real sign in emails need the domain.
 
-## Set up (2026-12-13)
+## Set up
 
-- A scheduled task, "Amara Guest: keep building", woke the session every
-  2 hours (BUILD.md section 9). On 2026-12-15 it and the 06:00 go live
-  task were gone (another account); Anthony asked for both again here the
-  same day ("do the schedule yourself here").
+Accounts, keys, the testing address and the accepted warnings:
+`docs/state/SETUP.md`.
 
-- Supabase, new account: `amara-guest-testing` (ref nohdmnlvvadxcrfmyomi)
-  and `amara-guest-live` (ref vsfrgbvcqcuhljdlwjze), both eu-west-1.
-  Checked from here: both have row level security switched on for new
-  tables, and new tables give the public roles no read or write until we
-  grant it. The same on both.
-- Anthony checked the two database passwords went into the right boxes
-  (2026-12-13, from the order he copied them). Believed correct; the
-  secrets check confirms it at the first 06:00 run.
-- GitHub secrets saved by Anthony: SUPABASE_ACCESS_TOKEN, two Supabase
-  database passwords (names start AMARA_GUEST), CLOUDFLARE_API_TOKEN,
-  CLOUDFLARE_ACCOUNT_ID.
-- Cloudflare: his usual account, token with Workers Scripts, Workers R2
-  Storage and Workers KV Storage at Edit, Account Settings at Read. Domain
-  permissions get added to the same token when amaraguest.com is bought.
-- A second Cloudflare token, for this session only (2026-12-13): made by
-  Anthony with the same rights, 7 day expiry (ends about 2026-12-20). It
-  does not replace the GitHub one. It reads Cloudflare from here; it cannot
-  deploy from here (the proxy replaces the upload pass), so deploys stay on
-  GitHub. When it expires, nothing breaks.
-- Database on Supabase testing (2026-12-13): venues, venue_members,
-  activity_log, and the helpers is_member and has_role in a private schema.
-  Put there by `scripts/supabase-migrate.mjs`, which also runs every
-  database test there and undoes what the tests made. Live gets the same
-  at the 06:00 go live, and refuses anything testing does not have.
-
-- Testing address, live since 2026-12-13 19:45 UTC:
-  https://amara-guest-testing.billiondollarprof.workers.dev (Anthony paid
-  for GitHub Actions the same evening). Live comes at the 06:00 go live;
-  last go live 2026-12-15, main at a1e1be9 (up to BUILD A.1).
-
-### Accepted warnings (Supabase security advisor)
-
-- None since 2026-12-13 21:00 UTC. The app's actions are thin public doors
-  into the private schema. Three INFO notes stay on purpose:
-  `private.user_pins`, `private.tv_devices` and `private.tv_pair_tries` have
-  RLS and no read rule, because nobody may read them.
-- 2026-12-14: one WARN, `auth_leaked_password_protection`, showed on testing
-  after the testing sign in was added. It checks passwords against stolen
-  lists; Amara Guest has no passwords (sign in is an email code), and the
-  check needs the paid plan. Left as it is, as Rhema accepted it
-  2026-10-29. Anthony can say otherwise.
-
-### Keys and why each has its rights
-
-- The Worker holds the Supabase **secret key** (Worker secret
-  `SUPABASE_SECRET_KEY`, put there by the deploy, never in the repo), so a
-  TV, which has nobody signed in, can ask for a code and its room. It calls
-  only `tv_start` and `tv_whoami`, the two functions granted to the
-  Worker's role alone (2026-12-14).
-
-### To handle in Phase 3 (found while building 2.4)
+## To handle in Phase 3 (found while building 2.4)
 
 - Every TV in a hotel shares the hotel's one internet address. The general
   limit is 120 calls a minute per address, and a paired TV asks once a
