@@ -121,11 +121,11 @@ jobs:
           done
           curl -fsS "$base/" | grep -q 'before they unpack' || { echo "FAIL: home page"; exit 1; }
           curl -fsSI "$base/" | grep -qi 'content-security-policy' || { echo "FAIL: no CSP"; exit 1; }
-          curl -fsS "$base/sign-in/" | grep -q 'Amara Guest' || { echo "FAIL: sign in page"; exit 1; }
+          curl -fsS "$base/sign-in/" | grep -q 'aria-label="Amara"' || { echo "FAIL: sign in page"; exit 1; }
           # A TV can ask for a code: the Worker reaches the database with its key.
           curl -fsS -X POST "$base/api/tv/pair/start" | grep -qE '"code":"[A-HJ-NP-Z]{6}"' \
             || { echo "FAIL: a TV cannot get a pairing code"; exit 1; }
-          curl -fsS "$base/tv/" | grep -q 'Amara Guest' || { echo "FAIL: TV page"; exit 1; }
+          curl -fsS "$base/tv/" | grep -q 'aria-label="Amara"' || { echo "FAIL: TV page"; exit 1; }
           # The build must carry this project's address, or sign in cannot work.
           curl -fsS "$base/sign-in/" | grep -o '/_next/static/[^"]*\.js' | sort -u | while read -r f; do
             curl -fsS "$base$f"; done | grep -q "$NEXT_PUBLIC_SUPABASE_URL" \
