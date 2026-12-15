@@ -16,7 +16,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useAuth } from '@/lib/auth/session'
-import { ADMIN_ROLES, myVenues, type MyVenue, type Role, type Venue } from './data'
+import { accessFor } from '@amara/shared'
+import { myVenues, type MyVenue, type Role, type Venue } from './data'
 
 const CHOSEN_KEY = 'amara-guest-venue'
 
@@ -25,7 +26,10 @@ type VenueState = {
   venues: MyVenue[]
   venue: Venue
   role: Role
+  // What this person may do here (shared/access.ts).
   canEdit: boolean
+  canDesk: boolean
+  seesGuests: boolean
   choose: (venueId: string) => void
   replace: (venue: Venue) => void
   reload: () => Promise<void>
@@ -90,7 +94,7 @@ export function useVenueLoad(): VenueLoad {
         venues,
         venue: mine.venue,
         role: mine.role,
-        canEdit: ADMIN_ROLES.includes(mine.role),
+        ...accessFor(mine.role, mine.admin_access === true),
         choose,
         replace,
         reload,

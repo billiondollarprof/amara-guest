@@ -34,6 +34,9 @@ type Props = {
   guest: GuestInHouse
   // Admin access: may take a wrong payment off the bill.
   canEdit: boolean
+  // Front desk or admin access: may extend, take payments and check out.
+  // A supervisor without admin access only looks (BUILD A.1).
+  canDesk?: boolean
   onChanged: () => void
   // The guest has left: the list says so and drops them.
   onCheckedOut: (name: string) => void
@@ -52,6 +55,7 @@ export function GuestWindow({
   venue,
   guest,
   canEdit,
+  canDesk = true,
   onChanged,
   onCheckedOut,
   onClose,
@@ -158,7 +162,7 @@ export function GuestWindow({
           </div>
         </dl>
 
-        {!paying && (
+        {!paying && canDesk && (
           <>
             <span className={styles.label} id="due-out-pick">
               Extend or shorten the stay
@@ -197,8 +201,8 @@ export function GuestWindow({
         <h3 className={styles.subTitle}>The bill</h3>
         {guest.nightPriceMinor === null ? (
           <p className={styles.quiet}>
-            No price a night yet. The owner, a manager or a supervisor sets it under Rooms, Room
-            types and prices.
+            No price a night yet. The owner, a manager or a supervisor with admin access sets it
+            under Rooms, Room types and prices.
           </p>
         ) : (
           <dl className={own.bill}>
@@ -362,28 +366,32 @@ export function GuestWindow({
             <button type="button" className={styles.link} disabled={busy} onClick={onClose}>
               Close
             </button>
-            <button
-              type="button"
-              className={own.secondary}
-              disabled={busy}
-              onClick={() => {
-                setSaved(null)
-                setLeaving(true)
-              }}
-            >
-              Check out
-            </button>
-            <button
-              type="button"
-              className={styles.primary}
-              disabled={busy}
-              onClick={() => {
-                setSaved(null)
-                setPaying(true)
-              }}
-            >
-              Take a payment
-            </button>
+            {canDesk && (
+              <>
+                <button
+                  type="button"
+                  className={own.secondary}
+                  disabled={busy}
+                  onClick={() => {
+                    setSaved(null)
+                    setLeaving(true)
+                  }}
+                >
+                  Check out
+                </button>
+                <button
+                  type="button"
+                  className={styles.primary}
+                  disabled={busy}
+                  onClick={() => {
+                    setSaved(null)
+                    setPaying(true)
+                  }}
+                >
+                  Take a payment
+                </button>
+              </>
+            )}
           </div>
         )}
       </div>

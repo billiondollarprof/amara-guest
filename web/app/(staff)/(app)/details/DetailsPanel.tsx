@@ -173,7 +173,9 @@ export function DetailsPanel({ db, venue, canEdit, onSaved }: Props) {
     <form className={styles.panel} onSubmit={save} noValidate>
       <h2 className={styles.panelTitle}>What guests are told</h2>
       {!canEdit && (
-        <p className={styles.quiet}>Only the owner, a manager or a supervisor can change these.</p>
+        <p className={styles.quiet}>
+          Only the owner, a manager or a supervisor with admin access can change these.
+        </p>
       )}
       <label className={styles.label} htmlFor="venue-name">
         Name

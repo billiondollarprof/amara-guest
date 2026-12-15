@@ -10,14 +10,13 @@
  * what keeps venues apart; the venue_id here only says which one we mean.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import type { Job } from '@amara/shared'
 import { keepAnswer } from '@/lib/early/kept'
 import { TOO_LATE } from './removed'
 
 // ===== 1. Shapes =============================================================
-export type Role = 'owner' | 'manager' | 'supervisor' | 'front_desk'
-
-// Admin access: these roles set up the venue (rooms, prices, times, TVs).
-export const ADMIN_ROLES: Role[] = ['owner', 'manager', 'supervisor']
+// The person's job at the venue (shared/access.ts says what each may do).
+export type Role = Job
 export type VenueKind = 'hotel' | 'restaurant'
 
 export type Venue = {
@@ -44,7 +43,8 @@ export type Venue = {
 
 export type DialNumber = { number: string; label: string }
 
-export type MyVenue = { role: Role; venue: Venue }
+// admin_access: a supervisor given admin access by an admin.
+export type MyVenue = { role: Role; admin_access?: boolean; venue: Venue }
 
 export type Room = {
   id: string
@@ -68,7 +68,8 @@ function problem(error: { message?: string; code?: string }): string {
   if (m.includes('timezone')) return 'Please pick the time zone from the list.'
   if (m.includes('fetch') || m.includes('network'))
     return 'No connection. Check the internet, then try again.'
-  if (error.code === '42501') return 'Only the owner, a manager or a supervisor can change this.'
+  if (error.code === '42501')
+    return 'Only the owner, a manager or a supervisor with admin access can change this.'
   return 'That did not save. Please try again.'
 }
 
@@ -79,7 +80,7 @@ const VENUE_FIELDS =
 export async function myVenues(db: SupabaseClient, userId: string): Promise<Answer<MyVenue[]>> {
   const { data, error } = await db
     .from('venue_members')
-    .select(`role, venue:venues(${VENUE_FIELDS})`)
+    .select(`role, admin_access, venue:venues(${VENUE_FIELDS})`)
     .eq('user_id', userId)
     .order('created_at')
   if (error) return { data: null, problem: problem(error) }

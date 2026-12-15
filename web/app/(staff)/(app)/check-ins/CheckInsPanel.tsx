@@ -20,9 +20,10 @@ import styles from '@/lib/ui/panels.module.css'
 import own from './stays.module.css'
 import { keptNow } from '@/lib/early/kept'
 
-type Props = { db: SupabaseClient; venue: Venue }
+// canDesk: false for a supervisor without admin access, who looks only.
+type Props = { db: SupabaseClient; venue: Venue; canDesk?: boolean }
 
-export function CheckInsPanel({ db, venue }: Props) {
+export function CheckInsPanel({ db, venue, canDesk = true }: Props) {
   const venueId = venue.id
   const kind = venue.kind
   const word = placeWord(kind)
@@ -89,6 +90,12 @@ export function CheckInsPanel({ db, venue }: Props) {
         <h2 className={styles.panelTitle}>
           {stays.length} of {rooms.length} {word} in use
         </h2>
+        {!canDesk && (
+          <p className={styles.quiet}>
+            You can see every room and who is in it. Front desk, or someone with admin access,
+            checks guests in and out.
+          </p>
+        )}
         {saved && (
           <p className={styles.saved} role="status">
             {saved}
@@ -115,6 +122,7 @@ export function CheckInsPanel({ db, venue }: Props) {
                     key={room.id}
                     type="button"
                     className={`${styles.room} ${own.card} ${stay ? own.occupied : ''}`}
+                    disabled={!canDesk}
                     onClick={() => {
                       setSaved(null)
                       setOpen(room)

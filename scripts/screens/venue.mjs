@@ -46,7 +46,7 @@ async function supabase(route) {
     const mine = db.members.filter((m) => m.user_id === eq(url, 'user_id'))
     return json(
       route,
-      mine.map((m) => ({ role: db.role, venue: db.venues.find((v) => v.id === m.venue_id) })),
+      mine.map((m) => ({ role: db.role, admin_access: db.adminAccess === true, venue: db.venues.find((v) => v.id === m.venue_id) })),
     )
   }
   if (path === '/rest/v1/rpc/create_venue') {
@@ -69,7 +69,7 @@ async function supabase(route) {
     return json(route, venue.id)
   }
   if (path === '/rest/v1/venues' && req.method() === 'PATCH') {
-    if (db.role === 'front_desk') return json(route, { code: 'PGRST116', message: 'no rows' }, 406)
+    if (!isAdmin()) return json(route, { code: 'PGRST116', message: 'no rows' }, 406)
     const venue = db.venues.find((v) => v.id === eq(url, 'id'))
     Object.assign(venue, body)
     return json(route, single ? venue : [venue])
@@ -80,7 +80,7 @@ async function supabase(route) {
       db.types.filter((t) => t.venue_id === eq(url, 'venue_id')),
     )
   if (path === '/rest/v1/room_types' && req.method() === 'POST') {
-    if (db.role === 'front_desk')
+    if (!isAdmin())
       return json(route, { code: '42501', message: 'row-level security' }, 403)
     const made = { id: id(), archived_at: null, ...body }
     db.types.push(made)
@@ -99,7 +99,7 @@ async function supabase(route) {
       db.rooms.filter((r) => r.venue_id === eq(url, 'venue_id')),
     )
   if (path === '/rest/v1/rooms' && req.method() === 'POST') {
-    if (db.role === 'front_desk')
+    if (!isAdmin())
       return json(route, { code: '42501', message: 'row-level security' }, 403)
     const rows = Array.isArray(body) ? body : [body]
     const taken = (n) =>
@@ -124,6 +124,9 @@ async function supabase(route) {
   if (path === '/rest/v1/venue_photos') return json(route, [])
   return json(route, { message: `not stood in: ${req.method()} ${path}` }, 404)
 }
+// Admin access as the database decides it (20261215050000_jobs_access).
+const isAdmin = () =>
+  db.role === 'owner' || db.role === 'manager' || (db.role === 'supervisor' && db.adminAccess === true)
 
 // ===== 2. As the owner =======================================================
 const browser = await chromium.launch()
@@ -369,7 +372,7 @@ check(
 await fromMenu(page, 'Details')
 await page.getByRole('heading', { level: 1, name: 'Details' }).waitFor()
 check(
-  await page.getByText('Only the owner, a manager or a supervisor').isVisible(),
+  await page.getByText('Only the owner, a manager or a supervisor with admin access').isVisible(),
   'front desk is told who can change details',
 )
 check(await page.getByLabel('Wi-Fi name').isDisabled(), 'front desk sees the Wi-Fi read only')
@@ -408,8 +411,19 @@ check(
 )
 await shot('v6-details-front-desk')
 
-// A supervisor has admin access.
+// A plain supervisor sees the details and changes nothing (BUILD A.1).
 db.role = 'supervisor'
+db.adminAccess = false
+await page.reload()
+await page.getByRole('heading', { level: 1, name: 'Details' }).waitFor()
+check(
+  (await page.getByLabel('Wi-Fi name').isDisabled()) &&
+    (await page.getByText('Only the owner, a manager or a supervisor with admin access').isVisible()),
+  'a supervisor without admin access sees the details and changes nothing',
+)
+
+// Given admin access, the supervisor can.
+db.adminAccess = true
 await page.reload()
 await page.getByRole('heading', { level: 1, name: 'Details' }).waitFor()
 await page.getByRole('button', { name: 'Menu', exact: true }).click()
@@ -419,9 +433,10 @@ check(
   !(await page.getByLabel('Wi-Fi name').isDisabled()) &&
     (await page.getByLabel('Lunch starts').isEnabled()) &&
     (await page.getByText('Only the owner, a manager or a supervisor').count()) === 0 &&
-    supervisorMenu.includes('Supervisor'),
-  'a supervisor can change the details, and the menu says Supervisor',
+    supervisorMenu.includes('Supervisor, admin access'),
+  'a supervisor with admin access can change the details, and the menu says so',
 )
+db.adminAccess = false
 
 check(errors.length === 0, `no page errors (${errors.join(' | ')})`)
 

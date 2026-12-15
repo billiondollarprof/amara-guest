@@ -38,7 +38,7 @@ function problem(error: { message?: string; code?: string }): string {
   if (error.code === '23505') return 'There is already a room type with that name.'
   if (error.code === '54000') return 'A hotel can have 50 room types. Remove some first.'
   if (error.code === '42501')
-    return 'Only the owner, a manager or a supervisor can set room types and prices.'
+    return 'Only the owner, a manager or a supervisor with admin access can set room types and prices.'
   if (m.includes('fetch') || m.includes('network'))
     return 'No connection. Check the internet, then try again.'
   if (error.code === '23514') return 'Please check the name and the price.'

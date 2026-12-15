@@ -67,7 +67,7 @@ export async function askService(
   if (error.code === '42501')
     return {
       data: null,
-      problem: 'Only the owner, a manager or a supervisor can ask for a service.',
+      problem: 'Only the owner, a manager or a supervisor with admin access can ask for a service.',
     }
   if (m.includes('fetch') || m.includes('network'))
     return { data: null, problem: 'No connection. Check the internet, then try again.' }

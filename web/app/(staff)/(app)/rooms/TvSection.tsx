@@ -84,7 +84,7 @@ export function TvSection({ db, venueId, roomId, tv, canEdit, restaurant, onChan
         <p className={styles.quiet}>
           {canEdit
             ? 'No TV yet. Open Amara Guest on the TV; it shows 6 letters. Type them here.'
-            : 'No TV yet. The owner, a manager or a supervisor pairs one.'}
+            : 'No TV yet. The owner, a manager or a supervisor with admin access pairs one.'}
         </p>
       )}
       {canEdit && !tv && (

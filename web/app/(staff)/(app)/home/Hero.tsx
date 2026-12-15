@@ -32,7 +32,19 @@ function dateLine(timezone: string): string {
   }).format(new Date())
 }
 
-export function Hero({ venue, inUse, total }: { venue: Venue; inUse: number; total: number }) {
+// showUse: false for a job that never sees guests, which cannot know how
+// many rooms are in use (BUILD A.1).
+export function Hero({
+  venue,
+  inUse,
+  total,
+  showUse = true,
+}: {
+  venue: Venue
+  inUse: number
+  total: number
+  showUse?: boolean
+}) {
   // A hotel: rooms with a guest in. A restaurant: screens paired and on.
   const restaurant = venue.kind === 'restaurant'
   return (
@@ -42,7 +54,7 @@ export function Hero({ venue, inUse, total }: { venue: Venue; inUse: number; tot
       title={`${partOfDay(venue.timezone)}.`}
       line={`Welcome to ${venue.name}.`}
     >
-      {total > 0 && (
+      {showUse && total > 0 && (
         <p className={styles.heroStat}>
           <strong>{inUse}</strong> of {total} {restaurant ? 'screens paired' : 'rooms in use today'}
           <span className={styles.heroBar} aria-hidden="true">

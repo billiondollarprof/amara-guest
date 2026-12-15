@@ -21,6 +21,9 @@ reset role;
 insert into public.venue_members (venue_id, user_id, role) values
   (current_setting('test.a')::uuid, '00000000-0000-0000-0000-0000000000a2', 'front_desk'),
   (current_setting('test.a')::uuid, '00000000-0000-0000-0000-0000000000a3', 'supervisor');
+-- This supervisor has been given admin access (20261215050000_jobs_access).
+update public.venue_members set admin_access = true
+where user_id = '00000000-0000-0000-0000-0000000000a3' and venue_id = current_setting('test.a')::uuid;
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a2"}';
 select set_config('test.s', (select stay_id from public.check_in(current_setting('test.a')::uuid,

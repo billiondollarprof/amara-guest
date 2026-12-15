@@ -179,12 +179,18 @@ Tick each step only when it is built, used, attacked and verified.
 - [x] S.1 Services: each service shows services@amaraguest.com, with the
       email already written ("keep it professional"). Mail arrives once
       amaraguest.com is bought and its email is set up.
-- [ ] A.1 Jobs and access in the database. Jobs: owner, manager,
+- [x] A.1 Jobs and access in the database. Jobs: owner, manager,
       supervisor, front desk, kitchen, bar, storekeeper, housekeeping.
       Owner and manager have admin access. A supervisor sees everything
       and changes nothing, unless an admin gives them admin access. Each
       job adds and changes things on its own side; only admin access
       removes, and removed records stay for the owner.
+      Done 2026-12-15: migration 20261215050000_jobs_access (the eight
+      jobs; admin_access for a supervisor; removed_at keeps a person on
+      record with no access; sees_all, sees_guests, works_desk). Kitchen,
+      bar, storekeeper and housekeeping see the venue, rooms and menu and
+      never a guest, until their sides come with the Inventory Tracker.
+      Screens follow it (shared/access.ts; jobs.mjs).
 - [ ] A.2 Invites: an admin types the person's email and picks the job;
       they get an email saying they are invited; they sign in with the 6
       digit email code, set their PIN, and are in. Email is who they are.

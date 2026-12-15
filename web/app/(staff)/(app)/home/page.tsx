@@ -29,7 +29,7 @@ import { useToday } from './useToday'
 import styles from './home.module.css'
 
 export default function HomePage() {
-  const { db, venue, canEdit } = useVenue()
+  const { db, venue, canEdit, canDesk, seesGuests } = useVenue()
   const restaurant = venue.kind === 'restaurant'
   const { today, problem, reload } = useToday(db, venue.id, restaurant)
   const word = placeWord(venue.kind)
@@ -40,6 +40,7 @@ export default function HomePage() {
         venue={venue}
         inUse={restaurant ? (today?.tvs.length ?? 0) : (today?.stays.length ?? 0)}
         total={today?.rooms.length ?? 0}
+        showUse={restaurant || seesGuests}
       />
       {problem && (
         <p className={styles.problem} role="alert">
@@ -56,12 +57,14 @@ export default function HomePage() {
         </>
       ) : (
         <>
-          <Actions canEdit={canEdit} placeWord={word} />
-          <Counts today={today} word={word} />
+          <Actions canEdit={canEdit} canDesk={canDesk} seesGuests={seesGuests} placeWord={word} />
+          {seesGuests && <Counts today={today} word={word} />}
         </>
       )}
-      {today && <Steps today={today} canEdit={canEdit} word={word} restaurant={restaurant} />}
-      {today && !restaurant && <Lists today={today} />}
+      {today && (restaurant ? canEdit : canDesk) && (
+        <Steps today={today} canEdit={canEdit} word={word} restaurant={restaurant} />
+      )}
+      {today && !restaurant && seesGuests && <Lists today={today} />}
     </div>
   )
 }

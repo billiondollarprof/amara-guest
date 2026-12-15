@@ -18,13 +18,19 @@ import type { VenueKind } from '@/lib/venues/data'
 export type NavItem = { href: string; label: string; icon: string }
 
 // ===== 1. Along the bottom ===================================================
-export function navItems(kind: VenueKind): NavItem[] {
+export function navItems(kind: VenueKind, seesGuests = true): NavItem[] {
   // A restaurant: its menu and its screens. No check ins, no Gold List.
   if (kind === 'restaurant')
     return [
       { href: '/home/', label: 'Home', icon: 'home' },
       { href: '/menu/', label: 'Menu', icon: 'dish' },
       { href: '/rooms/', label: 'Screens', icon: 'tv' },
+    ]
+  // Kitchen, bar, storekeeper and housekeeping never see guests.
+  if (!seesGuests)
+    return [
+      { href: '/home/', label: 'Home', icon: 'home' },
+      { href: '/rooms/', label: 'Rooms', icon: 'bed' },
     ]
   return [
     { href: '/home/', label: 'Home', icon: 'home' },

@@ -10,17 +10,37 @@
  * (Anthony, 2026-12-14: "Don't do redundant buttons").
  *
  * Never: put two buttons that go to the same place. Never offer what the
- * person cannot do: front desk gets See rooms in place of Pair a TV.
+ * person cannot do: front desk gets See rooms in place of Pair a TV; a
+ * supervisor without admin access gets Check-Ins, to look, in place of
+ * Check a guest in; a job that never sees guests gets only its rooms.
  */
 import Link from 'next/link'
 import { Icon } from '@/lib/ui/Icon'
 import styles from './home.module.css'
 
-export function Actions({ canEdit, placeWord }: { canEdit: boolean; placeWord: string }) {
-  const tiles = [
-    { href: '/check-ins/', label: 'Check a guest in', icon: 'key', tone: styles.toneEmerald },
+export function Actions({
+  canEdit,
+  canDesk = true,
+  seesGuests = true,
+  placeWord,
+}: {
+  canEdit: boolean
+  canDesk?: boolean
+  seesGuests?: boolean
+  placeWord: string
+}) {
+  const guestTiles = [
+    {
+      href: '/check-ins/',
+      label: canDesk ? 'Check a guest in' : 'Check-Ins',
+      icon: 'key',
+      tone: styles.toneEmerald,
+    },
     { href: '/in-house/', label: 'Guests in house', icon: 'users', tone: styles.toneOnyx },
     { href: '/gold-list/', label: 'Gold List', icon: 'crown', tone: styles.toneChampagne },
+  ]
+  const tiles = [
+    ...(seesGuests ? guestTiles : []),
     canEdit
       ? { href: '/rooms/', label: 'Pair a TV', icon: 'tv', tone: styles.toneIvory }
       : { href: '/rooms/', label: `See ${placeWord}`, icon: 'bed', tone: styles.toneIvory },

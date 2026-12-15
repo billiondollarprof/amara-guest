@@ -16,16 +16,20 @@ import { useVenue } from '@/lib/venues/context'
 import { InHousePanel } from './InHousePanel'
 
 export default function InHousePage() {
-  const { db, venue, canEdit } = useVenue()
+  const { db, venue, canEdit, canDesk } = useVenue()
   return (
-    <OnlyFor kind="hotel">
+    <OnlyFor kind="hotel" guests>
       <PageHead
         picture="lamp"
         eyebrow={venue.name}
         title="In house"
-        line="Every guest staying now. Tap one for their stay and payments."
+        line={
+          canDesk
+            ? 'Every guest staying now. Tap one for their stay and payments.'
+            : 'Every guest staying now. Tap one to see their stay and payments.'
+        }
       />
-      <InHousePanel key={venue.id} db={db} venue={venue} canEdit={canEdit} />
+      <InHousePanel key={venue.id} db={db} venue={venue} canEdit={canEdit} canDesk={canDesk} />
     </OnlyFor>
   )
 }

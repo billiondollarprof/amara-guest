@@ -1,0 +1,204 @@
+// Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
+/*
+ * screens/jobs.mjs: what each job sees and may do (BUILD A.1), in a real
+ * browser with a stand-in Supabase that answers the way RLS does.
+ *
+ * Checks: a supervisor without admin access sees Check-Ins and In house
+ * but cannot open a room to check in, and a guest's window has no Check
+ * out, no Take a payment and no extend; Home says Check-Ins, not Check a
+ * guest in; the menu says Supervisor. Kitchen sees only Home and Rooms,
+ * no guest tiles or counts, and a typed /check-ins/ or /in-house/ goes
+ * Home. Front desk still checks in. Widths 320 and 1280.
+ *
+ * The names are made up. Never a real guest here.
+ *
+ * Usage: build web/ with NEXT_PUBLIC_SUPABASE_URL set to the testing
+ * address, then: node scripts/screens/jobs.mjs [folder for screenshots]
+ */
+import { SUPA, USER, check, chromium, finish, json, serve, shotsFolder, signedIn } from './lib.mjs'
+
+const SHOTS = shotsFolder()
+const site = serve()
+
+// ===== 1. A stand-in database ================================================
+const VENUE = {
+  id: '00000000-0000-0000-0000-0000000000b1',
+  name: 'The Palm Court',
+  kind: 'hotel',
+  timezone: 'Africa/Lagos',
+  wifi_name: null,
+  wifi_password: null,
+  breakfast_from: null,
+  breakfast_to: null,
+  lunch_from: null,
+  lunch_to: null,
+  dinner_from: null,
+  dinner_to: null,
+  checkout_time: '12:00:00',
+  thank_you_minutes: 60,
+  currency: 'NGN',
+  dial_numbers: [],
+}
+const room = (n) => ({
+  id: `room-${n}`,
+  number: String(n),
+  floor: '1',
+  name: null,
+  room_type_id: 't-suite',
+  archived_at: null,
+})
+const SUITE = {
+  id: 't-suite',
+  name: 'Suite',
+  price_minor: 12000000,
+  sort_order: 0,
+  archived_at: null,
+}
+const STAY = {
+  id: 's-ada',
+  room_id: 'room-101',
+  visit_number: 1,
+  checked_in_at: new Date(Date.now() - 86_400_000).toISOString(),
+  expected_checkout: null,
+  night_price_minor: 12000000,
+  checked_out_at: null,
+  guest: { name: 'Ada Test', phone: '+2348030000001', gold_since: null },
+}
+const who = { role: 'supervisor', admin: false }
+const seesGuests = () => ['owner', 'manager', 'supervisor', 'front_desk'].includes(who.role)
+const writes = []
+
+async function supabase(route) {
+  const req = route.request()
+  const path = new URL(req.url()).pathname
+  if (path === '/auth/v1/user') return json(route, USER)
+  if (path === '/rest/v1/rpc/my_pin_state') return json(route, 'set')
+  if (path === '/rest/v1/venue_members')
+    return json(route, [{ role: who.role, admin_access: who.admin, venue: VENUE }])
+  if (path === '/rest/v1/rooms') return json(route, [room(101), room(102)])
+  if (path === '/rest/v1/room_types') return json(route, [SUITE])
+  if (path === '/rest/v1/rpc/room_tvs') return json(route, [])
+  if (path === '/rest/v1/venue_photos') return json(route, [])
+  // RLS: only the jobs that deal with guests read them.
+  if (['/rest/v1/stays', '/rest/v1/guests', '/rest/v1/payments'].includes(path))
+    return json(route, seesGuests() && path === '/rest/v1/stays' ? [STAY] : [])
+  if (path.startsWith('/rest/v1/rpc/')) {
+    writes.push(path)
+    return json(
+      route,
+      { code: '42501', message: 'Only front desk or admin access can do this' },
+      403,
+    )
+  }
+  return json(route, { message: `not stood in: ${req.method()} ${path}` }, 404)
+}
+
+const browser = await chromium.launch()
+const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
+await signedIn(context, site.base)
+await context.route(`${SUPA}/**`, supabase)
+const page = await context.newPage()
+const errors = []
+page.on('pageerror', (e) => errors.push(e.message))
+const shot = (name) => page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true })
+const bottom = async () =>
+  (await page.locator('nav[aria-label="Screens"]:visible').getByRole('link').allInnerTexts()).map(
+    (t) => t.trim(),
+  )
+
+// ===== 2. A supervisor without admin access: sees, changes nothing ============
+await page.goto(`${site.base}/home/`)
+await page.getByRole('heading', { level: 1, name: /^Good/ }).waitFor()
+check(
+  (await page.getByRole('link', { name: 'Check-Ins', exact: true }).count()) > 0 &&
+    !(await page.getByRole('link', { name: 'Check a guest in' }).count()),
+  'Home offers Check-Ins to look, not Check a guest in',
+)
+await page.getByRole('button', { name: 'Menu', exact: true }).click()
+const menuWords = await page.getByRole('menu', { name: 'Menu' }).innerText()
+await page.keyboard.press('Escape')
+check(
+  menuWords.includes('Supervisor') && !menuWords.includes('admin access'),
+  'the menu says Supervisor',
+)
+
+await page.goto(`${site.base}/check-ins/`)
+await page.getByText('You can see every room and who is in it.').waitFor()
+const free = page.locator('section[aria-label="Check-Ins"] button', { hasText: '102' })
+check(await free.isDisabled(), 'a free room cannot be opened to check someone in')
+await free.click({ force: true }).catch(() => {})
+check(!(await page.getByRole('dialog').count()), 'tapping it opens nothing')
+check(
+  await page.locator('section[aria-label="Check-Ins"]').getByText('Ada Test').isVisible(),
+  'the supervisor sees who is in each room',
+)
+await shot('j1-supervisor-check-ins-390')
+
+await page.goto(`${site.base}/in-house/`)
+await page.getByRole('button', { name: /Ada Test/ }).click()
+const win = page.getByRole('dialog')
+await win.getByRole('heading', { name: 'Ada Test' }).waitFor()
+check(
+  !(await win.getByRole('button', { name: 'Check out' }).count()) &&
+    !(await win.getByRole('button', { name: 'Take a payment' }).count()) &&
+    !(await win.getByText('Extend or shorten the stay').count()),
+  "a guest's window has no Check out, no Take a payment and no extend",
+)
+check(
+  (await win.getByText('The bill').isVisible()) &&
+    (await win.getByRole('button', { name: 'Close' }).isVisible()),
+  'the bill shows, and Close',
+)
+await shot('j2-supervisor-guest-390')
+await win.getByRole('button', { name: 'Close' }).click()
+check(writes.length === 0, 'the supervisor sent no change at all')
+
+// ===== 3. The supervisor given admin access =================================
+who.admin = true
+await page.goto(`${site.base}/check-ins/`)
+await page.getByRole('heading', { level: 1, name: 'Check-Ins' }).waitFor()
+check(
+  !(await page.getByText('You can see every room').count()) &&
+    (await page.locator('section[aria-label="Check-Ins"] button', { hasText: '102' }).isEnabled()),
+  'with admin access the rooms open again',
+)
+
+// ===== 4. Kitchen: Home and Rooms, never a guest ==============================
+who.role = 'kitchen'
+who.admin = false
+await page.goto(`${site.base}/home/`)
+await page.getByRole('heading', { level: 1, name: /^Good/ }).waitFor()
+const kitchenBar = await bottom()
+check(
+  kitchenBar.join(',') === 'Home,Rooms',
+  `kitchen has only Home and Rooms at the bottom (${kitchenBar.join(', ')})`,
+)
+check(
+  !(await page
+    .locator('main')
+    .getByText(/Check a guest in|Guests in house|Gold List|in use|In house|first guest/)
+    .count()),
+  'Home has no guest tiles, lists, steps or rooms in use for kitchen',
+)
+await shot('j3-kitchen-home-390')
+for (const where of ['check-ins', 'in-house', 'gold-list']) {
+  await page.goto(`${site.base}/${where}/`)
+  await page.waitForURL('**/home/')
+  check(true, `a typed /${where}/ sends kitchen Home`)
+}
+
+// ===== 5. Widths =============================================================
+who.role = 'supervisor'
+for (const width of [320, 1280]) {
+  await page.setViewportSize({ width, height: 900 })
+  await page.goto(`${site.base}/check-ins/`)
+  await page.getByText('You can see every room and who is in it.').waitFor()
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth)
+  check(wide <= width, `no sideways scroll at ${width} (${wide})`)
+  await shot(`j4-supervisor-check-ins-${width}`)
+}
+
+check(errors.length === 0, `no page errors (${errors.join(' | ')})`)
+await browser.close()
+site.close()
+finish('jobs')

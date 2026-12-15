@@ -15,7 +15,7 @@ import { GoldPanel } from './GoldPanel'
 export default function GoldListPage() {
   const { db, venue } = useVenue()
   return (
-    <OnlyFor kind="hotel">
+    <OnlyFor kind="hotel" guests>
       <PageHead
         picture="arrival"
         eyebrow={venue.name}

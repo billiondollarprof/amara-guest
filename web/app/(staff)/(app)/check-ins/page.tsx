@@ -13,16 +13,20 @@ import { OnlyFor } from '../_shell/OnlyFor'
 import { CheckInsPanel } from './CheckInsPanel'
 
 export default function CheckInsPage() {
-  const { db, venue } = useVenue()
+  const { db, venue, canDesk } = useVenue()
   return (
-    <OnlyFor kind="hotel">
+    <OnlyFor kind="hotel" guests>
       <PageHead
         picture="front-desk"
         eyebrow={venue.name}
         title="Check-Ins"
-        line="Tap a free room to welcome a guest. Their TV greets them by name."
+        line={
+          canDesk
+            ? 'Tap a free room to welcome a guest. Their TV greets them by name.'
+            : 'Every room, and who is in it now.'
+        }
       />
-      <CheckInsPanel key={venue.id} db={db} venue={venue} />
+      <CheckInsPanel key={venue.id} db={db} venue={venue} canDesk={canDesk} />
     </OnlyFor>
   )
 }

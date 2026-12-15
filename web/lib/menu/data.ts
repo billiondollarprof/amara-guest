@@ -36,7 +36,7 @@ function problem(error: { message?: string; code?: string }): string {
   if (error.code === '55000') return TOO_LATE
   if (error.code === '54000') return 'A menu can hold 500 dishes. Remove some first.'
   if (error.code === '42501')
-    return 'Only the owner, a manager or a supervisor can change the menu.'
+    return 'Only the owner, a manager or a supervisor with admin access can change the menu.'
   if (m.includes('fetch') || m.includes('network'))
     return 'No connection. Check the internet, then try again.'
   if (error.code === '23514') return 'Please check the name, section and price.'

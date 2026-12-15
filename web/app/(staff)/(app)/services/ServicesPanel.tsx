@@ -65,7 +65,7 @@ export function ServicesPanel({ db, venue, canEdit }: Props) {
       <h2 className={styles.panelTitle}>What we can build for you</h2>
       {!canEdit && (
         <p className={styles.quiet}>
-          The owner, a manager or a supervisor can ask for any of these.
+          The owner, a manager or a supervisor with admin access can ask for any of these.
         </p>
       )}
       {sent && (

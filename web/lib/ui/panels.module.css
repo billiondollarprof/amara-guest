@@ -326,3 +326,12 @@
   color: var(--emerald);
   text-decoration: none;
 }
+
+/* A room that can only be looked at (a supervisor without admin access). */
+.room:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.room:disabled:hover {
+  transform: none;
+}
