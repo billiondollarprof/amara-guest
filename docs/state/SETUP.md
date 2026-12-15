@@ -27,6 +27,11 @@ Moved here from OPEN.md on 2026-12-15, unchanged, to keep OPEN.md under
   myamarabusiness org, Full access, 30 day expiry (ends about
   2027-01-14). Checked: it lists amara-guest-testing and amara-guest-live.
   Used only on testing; live changes still go through the 06:00 run.
+- Cloudflare token for this session (2026-12-15): Claude_access_token,
+  saved by Anthony through the secure form. Workers Scripts, Workers R2
+  Storage and Workers KV Storage at Edit, Account Settings at Read; all
+  addresses allowed; expires 2027-01-14. Checked: active, reaches his
+  one account. It replaces the 7 day session token below.
 - Cloudflare: his usual account, token with Workers Scripts, Workers R2
   Storage and Workers KV Storage at Edit, Account Settings at Read. Domain
   permissions get added to the same token when amaraguest.com is bought.
