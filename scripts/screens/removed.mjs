@@ -166,6 +166,7 @@ async function supabase(route) {
     p.archived_at = path.endsWith('remove_payment') ? new Date().toISOString() : null
     return json(route, null)
   }
+  if (path === '/rest/v1/venue_photos') return json(route, [])
   return json(route, { message: `not stood in: ${req.method()} ${path}` }, 404)
 }
 

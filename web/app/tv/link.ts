@@ -136,6 +136,8 @@ export type Show = {
   // What the QR code carries to /o/: this stay's code (hotel, while the card
   // is due) or this screen's code (restaurant).
   opinionsCode?: string | null
+  // The venue's own pictures, in its order (BUILD 3.2).
+  photos?: { key: string; title: string | null }[]
   // What guests are told: shown small under the welcome, and on its own
   // page of a hotel's loop. Times are "HH:MM"; anything not set is null.
   details?: Details

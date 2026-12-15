@@ -19,6 +19,10 @@
   // The database the TV calls go to. The secret key is a Worker secret,
   // set by .github/workflows/deploy.yml, never here.
   "vars": { "SUPABASE_URL": "https://vsfrgbvcqcuhljdlwjze.supabase.co" },
+  // Each venue's own pictures (worker/src/photos.ts). The deploy makes the
+  // bucket if it is missing. The clean up runs every night at 02:20 UTC.
+  "r2_buckets": [{ "binding": "PICTURES", "bucket_name": "amara-guest-pictures" }],
+  "triggers": { "crons": ["20 2 * * *"] },
   "ratelimits": [
     { "name": "LIMIT_GENERAL", "namespace_id": "4101", "simple": { "limit": 120, "period": 60 } },
     { "name": "LIMIT_PAIRING", "namespace_id": "4102", "simple": { "limit": 10, "period": 60 } },
@@ -30,6 +34,8 @@
       "workers_dev": true,
       "observability": { "enabled": true },
       "vars": { "SUPABASE_URL": "https://nohdmnlvvadxcrfmyomi.supabase.co" },
+      "r2_buckets": [{ "binding": "PICTURES", "bucket_name": "amara-guest-pictures-testing" }],
+      "triggers": { "crons": ["20 2 * * *"] },
       "assets": {
         "directory": "web/out",
         "binding": "ASSETS",

@@ -90,6 +90,7 @@ async function supabase(route) {
     staff.tv = null
     return json(route, null)
   }
+  if (path === '/rest/v1/venue_photos') return json(route, [])
   return json(route, { message: `not stood in: ${req.method()} ${path}` }, 404)
 }
 

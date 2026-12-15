@@ -4,7 +4,7 @@
  * each group, each with Put back.
  *
  * Groups: payments and room types (hotel), dishes (restaurant), rooms or
- * screens (both). Removing only marks a row, so putting it back is the same
+ * screens and pictures (both). Removing only marks a row, so putting it back is the same
  * row, whole. After 30 days it leaves the list and the database deletes it
  * (request 34; a room a past stay points at is kept but cannot come back).
  *
@@ -23,6 +23,7 @@ import { listDishes, saveDish, type Dish } from '@/lib/menu/data'
 import { removedPayments, restorePayment, type RemovedPayment } from '@/lib/stays/payments'
 import { listRooms, saveRoom, type Room, type Venue } from '@/lib/venues/data'
 import { listRoomTypes, saveRoomType, type RoomType } from '@/lib/venues/roomTypes'
+import { listPhotos, savePhoto, type Photo } from '@/lib/venues/photos'
 import { daysLeft, daysLeftWords, KEEP_DAYS } from '@/lib/venues/removed'
 import styles from '@/lib/ui/panels.module.css'
 import own from './removed.module.css'
@@ -51,24 +52,27 @@ export function RemovedPanel({ db, venue, canEdit }: Props) {
   const [types, setTypes] = useState<RoomType[]>([])
   const [dishes, setDishes] = useState<Dish[]>([])
   const [payments, setPayments] = useState<RemovedPayment[]>([])
+  const [photos, setPhotos] = useState<Photo[]>([])
   const [loaded, setLoaded] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const [saved, setSaved] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
 
   const load = useCallback(async () => {
-    const [r, t, d, p] = await Promise.all([
+    const [r, t, d, p, ph] = await Promise.all([
       listRooms(db, venue.id),
       hotel ? listRoomTypes(db, venue.id) : null,
       hotel ? null : listDishes(db, venue.id),
       hotel ? removedPayments(db, venue.id) : null,
+      listPhotos(db, venue.id),
     ])
-    const first = [r, t, d, p].find((a) => a && a.problem !== null)
+    const first = [r, t, d, p, ph].find((a) => a && a.problem !== null)
     if (first?.problem) return setProblem(first.problem)
     setRooms(r.data ?? [])
     setTypes(t?.data ?? [])
     setDishes(d?.data ?? [])
     setPayments(p?.data ?? [])
+    setPhotos(ph.data ?? [])
     setLoaded(true)
   }, [db, venue.id, hotel])
 
@@ -153,6 +157,17 @@ export function RemovedPanel({ db, venue, canEdit }: Props) {
         back: async () => answerOf(await saveDish(db, d.id, { archived_at: null })),
       })),
     })
+
+  groups.push({
+    title: 'Pictures',
+    lines: newestFirst(photos.filter((ph) => ph.state === 'ready')).map((ph) => ({
+      key: ph.id,
+      what: ph.title ?? 'A picture',
+      detail: 'On the TVs',
+      when: when(ph.archived_at!),
+      back: async () => answerOf(await savePhoto(db, ph.id, { archived_at: null })),
+    })),
+  })
 
   async function putBack(line: Line) {
     setBusy(line.key)

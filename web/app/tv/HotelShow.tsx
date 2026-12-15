@@ -43,12 +43,27 @@ type Props = {
   details: Details | undefined
   opinionsDue?: boolean
   opinionsCode?: string | null
+  // The hotel's own pictures (BUILD 3.2); empty plays Amara's.
+  photos?: { key: string; title: string | null }[]
 }
 
-export function HotelShow({ venue, room, details, opinionsDue = false, opinionsCode }: Props) {
+type Slide = { picture: string; eyebrow: string; title: string }
+
+export function HotelShow({
+  venue,
+  room,
+  details,
+  opinionsDue = false,
+  opinionsCode,
+  photos = [],
+}: Props) {
+  // The hotel's own pictures with their titles, else Amara's.
+  const slides: Slide[] = photos.length
+    ? photos.map((p) => ({ picture: `/api/photos/${p.key}`, eyebrow: '', title: p.title ?? '' }))
+    : DEFAULT_SLIDES
   // 0 is the name; then each picture; the last page is "Good to know",
   // when the hotel has told guests anything.
-  const count = DEFAULT_SLIDES.length + (hasDetails(details) ? 2 : 1)
+  const count = slides.length + (hasDetails(details) ? 2 : 1)
   const [at, setAt] = useState(0)
   // The Private Opinions card: showing now, and shown already this wake.
   const [asking, setAsking] = useState(opinionsDue)
@@ -79,8 +94,10 @@ export function HotelShow({ venue, room, details, opinionsDue = false, opinionsC
     return () => clearTimeout(timer)
   }, [at, count, asking, asked, opinionsDue])
 
-  const slide = !asking && at > 0 && at <= DEFAULT_SLIDES.length ? DEFAULT_SLIDES[at - 1] : null
-  const info = !asking && at === DEFAULT_SLIDES.length + 1
+  // A picture removed while the loop plays: never point past the end.
+  const here = at < count ? at : 0
+  const slide = !asking && here > 0 && here <= slides.length ? slides[here - 1] : null
+  const info = !asking && here === slides.length + 1
   const picture = slide?.picture ?? '/img/lamp.webp'
 
   return (
@@ -93,10 +110,10 @@ export function HotelShow({ venue, room, details, opinionsDue = false, opinionsC
         }}
         aria-hidden="true"
       />
-      {(at !== 0 || asking) && <p className={styles.corner}>{venue}</p>}
+      {(here !== 0 || asking) && <p className={styles.corner}>{venue}</p>}
       <p className={styles.room}>{room}</p>
 
-      {at === 0 && !asking && (
+      {here === 0 && !asking && (
         <section key="brand" className={styles.brand} aria-label="Welcome">
           <span className={styles.ring} aria-hidden="true">
             {venue.trim().charAt(0).toUpperCase()}
@@ -107,9 +124,13 @@ export function HotelShow({ venue, room, details, opinionsDue = false, opinionsC
       )}
 
       {slide && (
-        <section key={slide.title} className={styles.menu} aria-label={slide.title}>
-          <p className={styles.eyebrow}>{slide.eyebrow}</p>
-          <h1 className={styles.title}>{slide.title}</h1>
+        <section
+          key={`${here}-${slide.picture}`}
+          className={styles.menu}
+          aria-label={slide.title || `Picture ${here}`}
+        >
+          {slide.eyebrow && <p className={styles.eyebrow}>{slide.eyebrow}</p>}
+          {slide.title && <h1 className={styles.title}>{slide.title}</h1>}
         </section>
       )}
 
@@ -143,7 +164,7 @@ export function HotelShow({ venue, room, details, opinionsDue = false, opinionsC
       {!info && !asking && (
         <p className={styles.dashes} aria-hidden="true">
           {Array.from({ length: count }, (_, i) => (
-            <span key={i} className={i === at ? styles.dashOn : styles.dash} />
+            <span key={i} className={i === here ? styles.dashOn : styles.dash} />
           ))}
         </p>
       )}

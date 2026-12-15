@@ -13,10 +13,11 @@
 import { withSecurityHeaders } from './headers'
 import { checkLimit, type LimitBindings } from './limits'
 import { opinionsRoute } from './opinions'
+import { cleanUpPhotos, photosRoute, type PhotosEnv } from './photos'
 import { tvRoute, type TvEnv } from './tv'
 
 // 1. What the Worker is given by Cloudflare (wrangler.jsonc).
-export interface Env extends LimitBindings, TvEnv {
+export interface Env extends LimitBindings, TvEnv, PhotosEnv {
   ASSETS: Fetcher
 }
 
@@ -29,6 +30,8 @@ async function api(request: Request, url: URL, env: Env): Promise<Response> {
   if (tv) return tv
   const opinions = await opinionsRoute(request, url, env)
   if (opinions) return opinions
+  const photos = await photosRoute(request, url, env)
+  if (photos) return photos
   return Response.json({ error: 'not_found' }, { status: 404 })
 }
 
@@ -51,5 +54,10 @@ async function route(request: Request, env: Env): Promise<Response> {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     return withSecurityHeaders(await route(request, env))
+  },
+  // 5. Every night (wrangler.jsonc, triggers): the pictures clean up.
+  async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
+    const gone = await cleanUpPhotos(env)
+    console.log('pictures cleaned up', gone)
   },
 } satisfies ExportedHandler<Env>

@@ -141,6 +141,7 @@ async function supabase(route) {
     db.payments.push(made)
     return json(route, made.id)
   }
+  if (path === '/rest/v1/venue_photos') return json(route, [])
   return json(route, { message: `not stood in: ${req.method()} ${path}` }, 404)
 }
 

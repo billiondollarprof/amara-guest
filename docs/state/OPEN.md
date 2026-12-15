@@ -306,7 +306,18 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     2026-12-15: researched. There is no industry word for it; vendors say
     "personalised welcome screen", luxury hotels talk of the "arrival".
     Sent him: Signature Welcome (recommended), The Arrival, Grand Welcome.
-    He picks.
+    **Decided 2026-12-15: Signature Welcome** ("The arrival ... sounds like
+    a movie name. Signature welcome is okay. Let's go with that"). Rename
+    the feature in screens and docs; the TV's own words stay "Welcome,
+    Mr Anthony".
+42. **2026-12-15. R2 for hotel pictures, first.** "You can go with the R2
+    first. Let's see if it works." He thinks R2 was set up before, maybe
+    with a card, maybe on another account: check. On mail: "I know that
+    the mail will not go. Just build it."
+    Found 2026-12-15: R2 is already on in his account (another project's
+    bucket is there), so no card step. The connector here may read R2 but
+    not make buckets, so the testing deploy makes them. Status: built
+    (BUILD 3.2), on testing once the testing deploy has run.
 40. **2026-12-14. Automations, behind the menu icon.** Check out thank you
     messages and other messages, a pay as you go add on. A restaurant that
     wants to thank its customers chooses how to collect their numbers.

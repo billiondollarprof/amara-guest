@@ -126,6 +126,7 @@ async function supabase(route) {
     stay.checked_out_at = new Date().toISOString()
     return json(route, null)
   }
+  if (path === '/rest/v1/venue_photos') return json(route, [])
   return json(route, { message: `not stood in: ${req.method()} ${path}` }, 404)
 }
 

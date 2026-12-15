@@ -238,7 +238,18 @@ hour by default (a setting), the thank-you with the QR code.
       with Wi-Fi, room phone numbers (venues.dial_numbers, set in
       Details), breakfast and checkout small at the foot
       (`supabase/tests/009_tv_details.sql`, `scripts/screens/tv-welcome.mjs`).
-      Still to do: each hotel's own picture upload, and clean up.
+      2026-12-15: each venue's own pictures, in Cloudflare R2. Details
+      has Pictures on the TVs (admin access adds up to 12, titles them,
+      orders them, removes them into Removed); the phone shrinks a photo
+      to at most 1920 by 1080 before it leaves; the database gives a
+      one-time 10 minute ticket; the Worker checks the bytes are a JPEG,
+      PNG or WebP of at most 6 MB, stores them, and serves them to the
+      TVs; every night at 02:20 UTC it deletes pictures removed over 30
+      days ago and unfinished uploads, from R2 and the database
+      (`supabase/tests/018_venue_photos.sql`, `worker/src/photos.test.ts`,
+      `scripts/screens/pictures.mjs`). The deploy makes the bucket
+      (amara-guest-pictures, and -testing) if it is missing. Ticked once a
+      real picture plays on a real TV on testing.
 - [ ] 3.3 The live line (Durable Object), wake and idle behaviour.
 - [ ] 3.4 The Private Opinions card after 24 hours. Built 2026-12-14: once
       the open stay in a room is 24 hours old, tv_show says opinionsDue (a

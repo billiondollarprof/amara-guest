@@ -121,6 +121,7 @@ async function supabase(route) {
     Object.assign(room, body)
     return json(route, single ? room : [room])
   }
+  if (path === '/rest/v1/venue_photos') return json(route, [])
   return json(route, { message: `not stood in: ${req.method()} ${path}` }, 404)
 }
 

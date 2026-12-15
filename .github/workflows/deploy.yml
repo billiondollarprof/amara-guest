@@ -71,6 +71,19 @@ jobs:
         run: |
           if [ "${{ inputs.target }}" = live ]; then node scripts/supabase-auth.mjs live --live
           else node scripts/supabase-auth.mjs testing; fi
+      - name: The pictures bucket in R2, made once if missing
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          name=$([ "${{ inputs.target }}" = live ] && echo amara-guest-pictures || echo amara-guest-pictures-testing)
+          if npx wrangler r2 bucket info "$name" >/dev/null 2>&1; then
+            echo "$name is there"
+          else
+            npx wrangler r2 bucket create "$name" --location weur \
+              || { echo "FAIL: could not make $name. The Cloudflare key needs Workers R2 Storage: Edit"; exit 1; }
+          fi
       - name: Deploy the Worker and the screens
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

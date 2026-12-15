@@ -113,6 +113,7 @@ export function newHotel() {
     if (path === '/rest/v1/rpc/room_tvs') return json(route, db.tvs)
     if (path === '/rest/v1/room_types') return json(route, [SUITE])
     if (path === '/rest/v1/payments') return json(route, db.payments ?? [])
+    if (path === '/rest/v1/venue_photos') return json(route, [])
     return json(route, { message: `not stood in: ${req.method()} ${path}` }, 404)
   }
   return db
@@ -158,6 +159,7 @@ export function newRestaurant() {
       if (path === '/rest/v1/rooms') return json(route, screens)
       if (path === '/rest/v1/dishes') return json(route, dishes)
       if (path === '/rest/v1/rpc/room_tvs') return json(route, tvs)
+      if (path === '/rest/v1/venue_photos') return json(route, [])
       return json(route, { message: `not stood in: ${path}` }, 404)
     },
   }

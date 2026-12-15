@@ -114,6 +114,7 @@ async function supabase(route) {
     return json(route, single ? one : [one])
   }
   if (path === '/rest/v1/stays' || path === '/rest/v1/guests') return json(route, [])
+  if (path === '/rest/v1/venue_photos') return json(route, [])
   return json(route, { message: `not stood in: ${req.method()} ${path}` }, 404)
 }
 

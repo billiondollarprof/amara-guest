@@ -94,6 +94,7 @@ export default function TvPage() {
         details={show.details}
         opinionsDue={show.opinionsDue === true}
         opinionsCode={show.opinionsCode}
+        photos={show.photos}
       />
     )
 
