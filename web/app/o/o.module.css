@@ -225,3 +225,43 @@
     transition: none;
   }
 }
+
+/* 5. The typing sign before each reply (Anthony, 2026-12-15). */
+.typing {
+  align-self: flex-start;
+  display: inline-flex;
+  gap: 5px;
+  margin: 0;
+  padding: 16px 18px;
+  background: #fffdf8;
+  border: 1px solid var(--gold-soft);
+  border-radius: 4px 18px 18px 18px;
+  box-shadow: 0 6px 18px rgba(15, 59, 46, 0.06);
+  animation: arrive 200ms ease-out both;
+}
+.typing span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold-ink);
+  opacity: 0.35;
+  animation: dot 900ms ease-in-out infinite;
+}
+.typing span:nth-child(2) {
+  animation-delay: 150ms;
+}
+.typing span:nth-child(3) {
+  animation-delay: 300ms;
+}
+@keyframes dot {
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .typing,
+  .typing span {
+    animation: none;
+  }
+}

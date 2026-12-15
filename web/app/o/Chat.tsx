@@ -4,7 +4,9 @@
  * asks; the guest taps a face; the venue answers in kind and offers a box
  * for a note; Send; a thank you.
  *
- * Why: it should feel like being asked, not like filling in a form.
+ * Why: it should feel like being asked, not like filling in a form. Each
+ * reply waits a moment behind a typing sign, then arrives with a soft
+ * "pom"; the guest's own message leaves with one too (Anthony, 2026-12-15).
  *
  * Never: show anything about the guest; promise that someone is coming
  * (this is not for emergencies); lose what the guest typed when sending
@@ -23,7 +25,12 @@ import {
   type Mood,
 } from '@amara/shared'
 import { codeFromAddress, findPlace, sendOpinion, type Place } from './link'
+import { pom, wakeSound } from './pom'
 import styles from './o.module.css'
+
+// How long the typing sign shows before a reply (Anthony: "about 500
+// milliseconds or something like that"). A little longer reads as a person.
+export const TYPING_MS = 700
 
 type Stage =
   | { kind: 'loading' }
@@ -43,6 +50,10 @@ export function Chat() {
   // True from the first tap until the answer, before the screen redraws, so
   // two taps in the same instant still send once.
   const inFlight = useRef(false)
+  // Which replies have arrived, and which one is being typed now.
+  const [arrived, setArrived] = useState<string[]>([])
+  const typing = useRef<string | null>(null)
+  const [typingNow, setTypingNow] = useState<string | null>(null)
 
   // ===== 1. Where does the code lead? ========================================
   const look = async (found: string) => {
@@ -61,24 +72,58 @@ export function Chat() {
   }, [])
 
   // ===== 2. Send =============================================================
+  const choose = (next: Mood) => {
+    wakeSound()
+    pom('sent')
+    setMood(next)
+  }
   const send = async () => {
     if (!code || !mood || stage.kind !== 'asking' || inFlight.current) return
+    wakeSound()
     inFlight.current = true
     setSending(true)
     setProblem('')
     const answer = await sendOpinion(code, mood, note)
     inFlight.current = false
     setSending(false)
-    if (answer === 'ok') setStage({ kind: 'done', place: stage.place })
-    else if (answer === 'already') setStage({ kind: 'already', place: stage.place })
+    if (answer === 'ok') {
+      pom('sent')
+      setStage({ kind: 'done', place: stage.place })
+    } else if (answer === 'already') setStage({ kind: 'already', place: stage.place })
     else if (answer === 'nowhere') setStage({ kind: 'nowhere' })
     else if (answer === 'wait') setProblem('Please wait a minute, then press Send again.')
     else setProblem('We could not send it. Please check your connection and press Send again.')
   }
 
-  // ===== 3. The screen =======================================================
+  // ===== 3. Each reply: the typing sign, then the reply and a pom ===========
   const place = 'place' in stage ? stage.place : null
   const chosen = MOODS.find((m) => m.mood === mood)
+  const showing = stage.kind === 'asking' || stage.kind === 'done'
+  // The replies due now, in order. A changed face is a new reply.
+  const due: string[] = []
+  if (place && showing) due.push('question')
+  if (place && showing && chosen) due.push(`reply-${chosen.mood}`)
+  if (place && stage.kind === 'done') due.push('thanks')
+  const next = due.find((key) => !arrived.includes(key)) ?? null
+  useEffect(() => {
+    if (!next || typing.current === next) return
+    typing.current = next
+    const show = setTimeout(() => setTypingNow(next), 0)
+    const land = setTimeout(() => {
+      typing.current = null
+      setTypingNow(null)
+      setArrived((was) => [...was, next])
+      pom('arrived')
+    }, TYPING_MS)
+    return () => {
+      clearTimeout(show)
+      clearTimeout(land)
+      if (typing.current === next) typing.current = null
+    }
+  }, [next])
+  const has = (key: string) => arrived.includes(key)
+
+  // ===== 4. The screen =======================================================
 
   return (
     <main className={styles.page}>
@@ -123,11 +168,13 @@ export function Chat() {
         </Note>
       )}
 
-      {place && (stage.kind === 'asking' || stage.kind === 'done') && (
-        <section className={styles.chat} aria-label="Conversation">
-          <p className={styles.them}>{opinionQuestion(place.kind, place.venue)}</p>
+      {place && showing && (
+        <section className={styles.chat} aria-label="Conversation" aria-live="polite">
+          {has('question') && (
+            <p className={styles.them}>{opinionQuestion(place.kind, place.venue)}</p>
+          )}
 
-          {!chosen && (
+          {has('question') && !chosen && (
             <div className={styles.faces} role="group" aria-label="How do you feel?">
               {MOODS.map((m) => (
                 <button
@@ -135,7 +182,7 @@ export function Chat() {
                   type="button"
                   className={styles.face}
                   aria-label={m.word}
-                  onClick={() => setMood(m.mood)}
+                  onClick={() => choose(m.mood)}
                 >
                   <span aria-hidden="true">{m.face}</span>
                   <small>{m.word}</small>
@@ -154,12 +201,16 @@ export function Chat() {
                   </button>
                 )}
               </p>
-              <p className={styles.them}>{opinionReply(chosen.mood)}</p>
-              {chosen.mood <= 2 && <p className={styles.small}>{opinionUrgent(place.kind)}</p>}
+              {has(`reply-${chosen.mood}`) && (
+                <>
+                  <p className={styles.them}>{opinionReply(chosen.mood)}</p>
+                  {chosen.mood <= 2 && <p className={styles.small}>{opinionUrgent(place.kind)}</p>}
+                </>
+              )}
             </>
           )}
 
-          {chosen && stage.kind === 'asking' && (
+          {chosen && stage.kind === 'asking' && has(`reply-${chosen.mood}`) && (
             <form
               className={styles.reply}
               onSubmit={(e) => {
@@ -196,10 +247,20 @@ export function Chat() {
           {stage.kind === 'done' && (
             <>
               {note.trim() && <p className={styles.mine}>{note.trim()}</p>}
-              <p className={styles.them} role="status">
-                {opinionThanks(place.venue)}
-              </p>
+              {has('thanks') && (
+                <p className={styles.them} role="status">
+                  {opinionThanks(place.venue)}
+                </p>
+              )}
             </>
+          )}
+
+          {typingNow && (
+            <p className={styles.typing} aria-label={`${place.venue} is typing`}>
+              <span />
+              <span />
+              <span />
+            </p>
           )}
         </section>
       )}

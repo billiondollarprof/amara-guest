@@ -80,7 +80,30 @@ check(
 )
 await page.waitForTimeout(600)
 await page.screenshot({ path: `${SHOTS}/p1-opinions-ask-390.png` })
+// Count the soft sounds: each one is a tone made by the browser.
+await page.evaluate(() => {
+  window.poms = 0
+  const make = AudioContext.prototype.createOscillator
+  AudioContext.prototype.createOscillator = function () {
+    window.poms += 1
+    return make.call(this)
+  }
+})
 await page.getByRole('button', { name: 'Disappointed' }).click()
+// Each reply waits behind a typing sign first (Anthony, 2026-12-15).
+check(
+  (await page.getByLabel(/is typing$/).isVisible()) &&
+    !(await page.getByText('We are sorry to hear that.').count()),
+  'the reply waits behind a typing sign',
+)
+await page.waitForTimeout(300)
+await page.screenshot({ path: `${SHOTS}/p1b-opinions-typing-390.png` })
+await page.getByText('We are sorry to hear that.').waitFor()
+check(!(await page.getByLabel(/is typing$/).count()), 'the typing sign goes when the reply lands')
+check(
+  (await page.evaluate(() => window.poms)) === 2,
+  'a pom as the face is sent, and a pom as the reply lands',
+)
 check(
   await page.getByText('We are sorry to hear that.').isVisible(),
   'a sad face gets one short apology',
@@ -95,6 +118,7 @@ check(
 )
 await page.getByRole('button', { name: 'Change' }).click()
 await page.getByRole('button', { name: 'Very good' }).click()
+await page.getByText('Wonderful, thank you.').waitFor()
 check(await page.getByText('Wonderful, thank you.').isVisible(), 'a happy face gets a happy reply')
 check(!(await page.getByText(/front desk/).count()), 'and no urgent line')
 const box = page.getByLabel('Your note (you may leave it empty)')
@@ -157,6 +181,7 @@ api.already = false
 ;({ context, page } = await open(`/o/?c=${CAFE}`))
 await page.getByText('How is everything at Café Lagos today?').waitFor()
 await page.getByRole('button', { name: 'Not good' }).click()
+await page.getByText('For anything urgent, please speak to a member of staff.').waitFor()
 check(
   await page.getByText('For anything urgent, please speak to a member of staff.').isVisible(),
   'a diner is pointed to the staff, not a front desk',
