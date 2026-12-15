@@ -416,7 +416,8 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 
 - Testing address, live since 2026-12-13 19:45 UTC:
   https://amara-guest-testing.billiondollarprof.workers.dev (Anthony paid
-  for GitHub Actions the same evening). Live comes at the 06:00 go live.
+  for GitHub Actions the same evening). Live comes at the 06:00 go live;
+  last go live 2026-12-15, main at a1e1be9 (up to BUILD A.1).
 
 ### Accepted warnings (Supabase security advisor)
 
