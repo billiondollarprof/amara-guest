@@ -76,8 +76,9 @@
   left: 24px;
   margin: 0;
   font-size: 12px;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
+  /* The logo keeps its own letters: no capitals or spacing from here. */
+  text-transform: none;
+  letter-spacing: normal;
 }
 .pictureMark em {
   font-style: normal;

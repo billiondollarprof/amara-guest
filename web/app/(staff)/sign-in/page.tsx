@@ -18,6 +18,7 @@ import { takeReturn } from '@/lib/auth/return'
 import { EmailStep } from './EmailStep'
 import { ChoosePin, EnterPin } from './PinStep'
 import { SignInPhotos } from './SignInPhotos'
+import { Logo } from '@/lib/brand/Logo'
 import styles from './sign-in.module.css'
 
 export default function SignInPage() {
@@ -32,7 +33,9 @@ export default function SignInPage() {
     <main className={styles.page}>
       <SignInPhotos />
       <section className={styles.card} aria-busy={status === 'loading' || status === 'ready'}>
-        <p className={styles.mark}>Amara Guest</p>
+        <p className={styles.mark}>
+          <Logo size={30} tone="dark" />
+        </p>
         <h1 className={styles.title}>{TITLES[status]}</h1>
         {status === 'not-configured' && (
           <p className={styles.lead}>Sign in is not switched on for this copy of the app.</p>
@@ -46,7 +49,7 @@ export default function SignInPage() {
         {status === 'needs-pin' && <ChoosePin />}
         {status === 'locked' && <EnterPin />}
       </section>
-      <p className={styles.footer}>Amara Guest, by StellaXafe Technologies Limited</p>
+      <p className={styles.footer}>Amara, by StellaXafe Technologies Limited</p>
     </main>
   )
 }

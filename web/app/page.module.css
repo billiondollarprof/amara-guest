@@ -12,9 +12,11 @@
 .mark {
   margin: 0;
   color: var(--gold-ink);
-  letter-spacing: 0.3em;
   font-size: 13px;
   font-weight: 600;
+  /* The logo keeps its own letters: no capitals or spacing from here. */
+  text-transform: none;
+  letter-spacing: normal;
 }
 .title {
   margin: 0;

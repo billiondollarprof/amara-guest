@@ -16,8 +16,20 @@ const serif = Playfair_Display({ subsets: ['latin'], variable: '--font-serif' })
 const sans = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-sans' })
 
 // 2. What the browser and search engines see.
+// The name is Amara (Anthony, 2026-12-15); the address is amaraguest.com.
+// The tab shows Amara's mark, as Amara does (public/favicon.ico, icon.svg).
 export const metadata: Metadata = {
-  title: 'Amara Guest',
+  title: 'Amara',
+  applicationName: 'Amara',
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/favicon-32.png', sizes: '32x32', type: 'image/png' },
+    ],
+    apple: '/apple-touch-icon.png',
+  },
+  manifest: '/manifest.webmanifest',
   description: 'Luxury in-room TV displays, Concierge and Private Opinions for hotels.',
 }
 

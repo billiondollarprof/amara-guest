@@ -20,6 +20,8 @@ import { useVenueLoad, VenueProvider } from '@/lib/venues/context'
 import { GoneNotice } from './_shell/GoneNotice'
 import { SetupVenue } from './_shell/SetupVenue'
 import { Shell } from './_shell/Shell'
+import { BootScreen } from '@/lib/brand/BootScreen'
+import { Logo } from '@/lib/brand/Logo'
 import styles from './_shell/welcome.module.css'
 
 export default function StaffAppLayout({ children }: { children: React.ReactNode }) {
@@ -35,16 +37,10 @@ export default function StaffAppLayout({ children }: { children: React.ReactNode
     router.replace('/sign-in/')
   }, [status, router])
 
-  if (status !== 'ready') return null
+  if (status !== 'ready') return <BootScreen />
 
   // ===== 1. Loading, or a problem loading ===================================
-  if (load.kind === 'loading')
-    return (
-      <div className={styles.loading} role="status">
-        <span className={styles.loadingMark}>A</span>
-        <span>Opening your venue…</span>
-      </div>
-    )
+  if (load.kind === 'loading') return <BootScreen line="Opening your venue" />
   if (load.kind === 'problem')
     return (
       <div className={styles.loading}>
@@ -61,7 +57,7 @@ export default function StaffAppLayout({ children }: { children: React.ReactNode
       <div className={styles.split}>
         <aside className={styles.picture}>
           <p className={styles.pictureMark}>
-            Amara <em>Guest</em>
+            <Logo size={40} />
           </p>
           <p className={styles.pictureLine}>Every guest, welcomed by name.</p>
         </aside>

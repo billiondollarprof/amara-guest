@@ -21,7 +21,7 @@ export default function ServicesPage() {
         picture="lamp"
         eyebrow={venue.name}
         title="Services"
-        line="We build your website and booking, made to work with Amara Guest."
+        line="We build your website and booking, made to work with Amara."
       />
       <ServicesPanel key={venue.id} db={db} venue={venue} canEdit={canEdit} />
     </>

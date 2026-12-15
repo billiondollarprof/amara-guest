@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Background -->
+  <rect width="512" height="512" fill="#0B1C0F"/>
+  <!-- Outer arc: bright mint, from lower-left to upper-right -->
+  <path d="M 58 440 A 368 368 0 0 0 376 132"
+        fill="none" stroke="#68CFA4" stroke-width="30" stroke-linecap="round"/>
+  <!-- Inner arc: muted green, tighter radius -->
+  <path d="M 118 476 A 270 270 0 0 0 360 186"
+        fill="none" stroke="#3E7B58" stroke-width="24" stroke-linecap="round"/>
+  <!-- Outer dot: golden orange -->
+  <circle cx="376" cy="132" r="34" fill="#E9A020"/>
+  <!-- Inner dot: dark olive -->
+  <circle cx="360" cy="186" r="24" fill="#8A6D14"/>
+</svg>

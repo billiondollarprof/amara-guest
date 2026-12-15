@@ -404,6 +404,27 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     web/components/options/OptionSelect.tsx, SearchSelect.tsx and
     web/lib/options/options.ts. Status: said back, waiting for his yes.
 
+50. **2026-12-15. Amara's logo, its breathing loader, glass, the tab icon.**
+    "Get the Amara complete logo and use it cleanly even in the loading.
+    The name of this app is also Amara but its url is what is called
+    Amaraguest.com." "Check the way Amara loads with its logo/icon
+    breathing and make sure this behaves like that." Amara's glassy panels
+    and trays "feel premium, we can obviously take that too", and borrow
+    Amara's best layouts, made more premium. "When loading the platform at
+    the tab the logo of the platform shows and it's sleek." Studied: Amara
+    testing index.html (boot screen amaraBootGlow, .logo-mark and
+    .logo-name, .how-step and .pricing-founding-band glass, the nav),
+    public/icon.svg, logo-mark.svg, favicons. Status: built and on testing.
+    lib/brand (Logo, LogoMark, BootScreen): the mark and Am*ara* in the top
+    bar, sign in, set up, the landing page and the TV; the opening screen
+    breathes as Amara's does; the tab says Amara with Amara's icons and an
+    app manifest; "Amara Guest" left the screens. Glass: the top bar
+    (blurred), panels and windows (Amara's ivory pane, gold hairline, lit
+    top edge); the menu tray solid ivory so its words read. Fixed on the
+    way: the build dropped the plain backdrop-filter when both forms were
+    written, so no blur showed in Chrome (the tab bar included). Next, if
+    he wants it: more of Amara's layouts, screen by screen.
+
 ## Waiting on Anthony
 
 - **New Supabase (full access) and Cloudflare keys** (2026-12-15). He

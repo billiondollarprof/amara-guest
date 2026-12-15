@@ -17,6 +17,8 @@
 
 import { useEffect, useState } from 'react'
 import { ask, askShow, markSeen, nextAskIn, seenHere, type Show, type TvState } from './link'
+import { BootScreen } from '@/lib/brand/BootScreen'
+import { Logo } from '@/lib/brand/Logo'
 import { HotelShow } from './HotelShow'
 import { RestaurantShow } from './RestaurantShow'
 import { Welcome } from './Welcome'
@@ -101,8 +103,10 @@ export default function TvPage() {
   // ===== 4. The screen =======================================================
   return (
     <main className={styles.screen}>
-      <p className={styles.mark}>Amara Guest</p>
-      {state.kind === 'starting' && <p className={styles.quiet}>One moment…</p>}
+      {state.kind === 'starting' && <BootScreen />}
+      <p className={styles.mark}>
+        <Logo size={44} />
+      </p>
       {state.kind === 'offline' && (
         <p className={styles.quiet} role="status">
           Connecting to the internet…
@@ -119,7 +123,7 @@ export default function TvPage() {
             ))}
           </p>
           <p className={styles.how}>
-            In Amara Guest, open Rooms, choose this room, then Pair a TV and type this code.
+            In Amara, open Rooms, choose this room, then Pair a TV and type this code.
           </p>
         </section>
       )}

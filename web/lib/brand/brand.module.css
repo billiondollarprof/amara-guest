@@ -1,0 +1,111 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * lib/brand/brand.module.css: Amara's logo and the opening screen, matched
+ * from Amara's index.html (.logo, .logo-name, #amara-boot-screen).
+ */
+
+/* 1. The logo: mark, then the name. */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.logo svg {
+  flex: none;
+  display: block;
+}
+.name {
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  color: #fff;
+}
+.name em {
+  font-style: normal;
+  color: var(--gold);
+}
+/* On ivory the bright gold is too faint, so "ara" takes the darker gold. */
+.onLight {
+  color: var(--emerald);
+}
+.onLight em {
+  color: var(--gold-ink);
+}
+
+/* 2. The opening screen: Amara's deep green, the mark breathing. */
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  padding: 24px;
+  background: radial-gradient(120% 80% at 50% 38%, #12231b 0%, #0c1612 60%);
+  animation: arrive 0.35s ease both;
+}
+.bootLogo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.breathe {
+  display: inline-flex;
+  padding: 10px;
+  border-radius: 50%;
+  animation:
+    glow 2.2s ease-in-out infinite,
+    swell 2.2s ease-in-out infinite;
+}
+.bootLine {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(201, 168, 76, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 18px rgba(201, 168, 76, 0);
+  }
+}
+@keyframes swell {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot,
+  .breathe,
+  .bootLine {
+    animation: none;
+  }
+}

@@ -7,13 +7,31 @@
  */
 
 /* 3. Panels and words. */
+/* A pane of glass on the ivory, as Amara's panels are: a white wash, a gold
+   hairline, a soft shadow and a lit top edge. No backdrop blur here: it
+   would make every floating window inside a panel open inside the panel
+   (a blur turns the panel into the window's frame), and the ivory behind
+   is plain, so a blur would show nothing. */
 .panel {
-  background: #fff;
-  border: 1px solid var(--line);
+  position: relative;
+  background: linear-gradient(158deg, rgba(255, 255, 255, 0.92), rgba(250, 248, 244, 0.78));
+  border: 1px solid rgba(184, 134, 11, 0.16);
   border-radius: 16px;
-  box-shadow: 0 4px 14px rgba(8, 42, 32, 0.04);
+  box-shadow:
+    0 10px 30px rgba(8, 42, 32, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
   padding: 20px;
   margin-bottom: 16px;
+}
+.panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 22%;
+  right: 22%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(184, 134, 11, 0.4), transparent);
+  pointer-events: none;
 }
 .panelTitle {
   margin: 0 0 14px;
@@ -187,9 +205,14 @@
   max-width: 440px;
   max-height: calc(100dvh - 32px);
   overflow: auto;
-  background: #fff;
+  /* Frosted glass over the blurred page, with Amara's gold top line. */
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(18px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.7);
   border-radius: 18px;
-  box-shadow: 0 24px 60px rgba(8, 42, 32, 0.3);
+  box-shadow:
+    0 24px 60px rgba(8, 42, 32, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
   background-image: linear-gradient(90deg, transparent, var(--gold), transparent);
   background-size: 100% 3px;
   background-repeat: no-repeat;

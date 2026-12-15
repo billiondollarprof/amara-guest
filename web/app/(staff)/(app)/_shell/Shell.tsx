@@ -21,6 +21,7 @@ import { useAuth } from '@/lib/auth/session'
 import { JOB_WORDS } from '@amara/shared'
 import { useVenue } from '@/lib/venues/context'
 import { warm } from '@/lib/early/warm'
+import { LogoMark } from '@/lib/brand/Logo'
 import { Icon } from '@/lib/ui/Icon'
 import { MoreMenu } from './MoreMenu'
 import { moreItems, navItems } from './nav'
@@ -69,11 +70,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <header className={styles.bar}>
         <div className={styles.brand}>
           <span className={styles.mark} aria-hidden="true">
-            A
+            <LogoMark size={34} />
           </span>
           <div className={styles.names}>
             <span className={styles.product}>
-              Amara <em>Guest</em>
+              Am<em>ara</em>
             </span>
             <span className={styles.venue}>{venue.name}</span>
           </div>
