@@ -1,0 +1,131 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * sign-in-photos.module.css: the hotel pictures behind the sign in card,
+ * and the emerald veil over them (SignInPhotos.tsx).
+ *
+ * Full screen on every phone (Anthony, 2026-12-15, white at the top and
+ * bottom on his iPhone). Two causes, both closed here:
+ *   1. The page under the card was ivory. When Safari's bars shrink or the
+ *      page bounces, the page itself shows: now emerald while this layer
+ *      is on screen (section 5).
+ *   2. The picture sat on the page box, which ends where the screen did
+ *      when the page loaded. Now it is fixed to the whole screen and
+ *      reaches a little past every edge, so a bounce never shows an edge.
+ */
+
+/* ===== 1. The layer behind the card ===== */
+.photos {
+  position: fixed;
+  /* A little past each edge, so Safari's bounce never shows a gap. */
+  inset: -60px 0;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--emerald-deep);
+  pointer-events: none;
+}
+
+/* ===== 2. One picture: hidden until its turn, then fades in slowly ===== */
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  transition: opacity 2.5s ease-in-out;
+  will-change: transform, opacity;
+}
+.showing {
+  opacity: 1;
+  z-index: 1;
+}
+/* The picture going out stays fully there underneath, still moving, while
+   the next one fades in on top. So the screen never dips to plain green. */
+.leaving {
+  opacity: 1;
+}
+
+/* ===== 3. The slow zoom and drift, a different way for each picture =====
+   It lasts the whole turn plus the fade out (8 + 2.5 seconds), so a
+   picture never stops moving. Each move names its own animation, because
+   some phones ignore an animation name given through a variable. */
+.driftRight.showing,
+.driftRight.leaving {
+  animation: drift-right 10.5s ease-in-out forwards;
+}
+.driftLeft.showing,
+.driftLeft.leaving {
+  animation: drift-left 10.5s ease-in-out forwards;
+}
+.rise.showing,
+.rise.leaving {
+  animation: rise 10.5s ease-in-out forwards;
+}
+.settle.showing,
+.settle.leaving {
+  animation: settle 10.5s ease-in-out forwards;
+}
+
+@keyframes drift-right {
+  from {
+    transform: scale(1.04) translate(-2.5%, 1%);
+  }
+  to {
+    transform: scale(1.18) translate(2.5%, -1.5%);
+  }
+}
+@keyframes drift-left {
+  from {
+    transform: scale(1.18) translate(2.5%, 1.5%);
+  }
+  to {
+    transform: scale(1.04) translate(-2.5%, -1%);
+  }
+}
+@keyframes rise {
+  from {
+    transform: scale(1.06) translate(0, 2.5%);
+  }
+  to {
+    transform: scale(1.18) translate(0, -2.5%);
+  }
+}
+/* Starts close and settles back: the "zooming out" Anthony described. */
+@keyframes settle {
+  from {
+    transform: scale(1.22);
+  }
+  to {
+    transform: scale(1.04);
+  }
+}
+
+/* ===== 4. The emerald veil, the same one the page had before ===== */
+.veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(
+    160deg,
+    rgba(8, 42, 32, 0.78),
+    rgba(8, 42, 32, 0.55) 45%,
+    rgba(8, 42, 32, 0.85)
+  );
+}
+
+/* ===== 5. The page behind, emerald while the pictures are on screen =====
+   The first draw already has this (the sign in page is exported as HTML
+   with the layer in it), so the ivory never flashes. */
+:global(html):has(.photos),
+:global(body):has(.photos) {
+  background: var(--emerald-deep);
+}
+
+/* ===== 6. Less motion: the first picture, still ===== */
+@media (prefers-reduced-motion: reduce) {
+  .photo {
+    transition: none;
+    animation: none !important;
+  }
+}

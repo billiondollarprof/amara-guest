@@ -6,6 +6,11 @@ once its first section is done and its facts are in OPEN.md.
 
 ## 1. Do first, in this order
 
+Status 2026-12-15 (next session): step 1 built and on testing (OPEN.md
+47); step 2 checked, the deploy of 8979fa8 passed. The two scheduled
+tasks in section 3 were no longer found; the Supabase and Cloudflare keys
+in section 5 are gone until Anthony makes new ones.
+
 1. **Sign in screen, Anthony 2026-12-15 08:03 (with a screenshot).**
    - "I'm not seeing multiple image animation just like in Rema ... image
      displaying animated slowly ... moving out and zooming in and another

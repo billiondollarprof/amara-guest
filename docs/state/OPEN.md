@@ -196,12 +196,6 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     2026-12-14: the photo headers built and on testing: the picture
     drifts a little closer and to the side over 40 seconds, then back;
     still on devices set to reduce motion. The landing page later.
-33. **2026-12-14. A sign in for checking the app.** myamarabusiness@gmail.com
-    added as a user on the testing site (confirmed, no password; sign in is
-    the email code). The session's network now allows the testing site and
-    its database, so the agent can sign in for real checks with a one-time
-    link from Supabase. Status: done.
-
 34. **2026-12-14. Removed things go after 30 days.** "Things in the
     removed list ... disappear after 30 days, except they are put back
     into the system before the 30 days expiry period." Status: recorded 2026-12-14, to build after the
@@ -382,9 +376,15 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 47. **2026-12-15. Sign in: moving pictures, full screen.** "Multiple image
     animation just like in Rema ... zooming in and another image coming
     out"; "the image is not on full screen" (white at top and bottom on his
-    iPhone). Details in docs/state/HANDOVER.md section 1. Status: next.
+    iPhone). Status 2026-12-15: on testing (SESSIONS.md); waits for him to
+    look on his iPhone.
 
 ## Waiting on Anthony
+
+- **New Supabase and Cloudflare keys here** (2026-12-15: "I will have to
+  make new ones but before then u can be working and be using GitHub").
+  GitHub's secrets still deploy. Until then: no SQL or advisor from here;
+  database work is checked locally and reaches testing through GitHub.
 
 - **RESEND_API_KEY as a GitHub secret** (2026-12-13). Supabase's free plan
   only lets the sign in email show the code when it is sent through our own
@@ -406,8 +406,9 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 
 ## Set up (2026-12-13)
 
-- A scheduled task, "Amara Guest: keep building", wakes this session every
-  2 hours to take the next step in `docs/product/BUILD.md` section 9.
+- A scheduled task, "Amara Guest: keep building", woke the session every
+  2 hours (BUILD.md section 9). On 2026-12-15 it and the 06:00 go live
+  task were gone. Not remade without Anthony's word.
 
 - Supabase, new account: `amara-guest-testing` (ref nohdmnlvvadxcrfmyomi)
   and `amara-guest-live` (ref vsfrgbvcqcuhljdlwjze), both eu-west-1.

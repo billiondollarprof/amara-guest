@@ -17,6 +17,7 @@ import { useAuth } from '@/lib/auth/session'
 import { takeReturn } from '@/lib/auth/return'
 import { EmailStep } from './EmailStep'
 import { ChoosePin, EnterPin } from './PinStep'
+import { SignInPhotos } from './SignInPhotos'
 import styles from './sign-in.module.css'
 
 export default function SignInPage() {
@@ -29,6 +30,7 @@ export default function SignInPage() {
 
   return (
     <main className={styles.page}>
+      <SignInPhotos />
       <section className={styles.card} aria-busy={status === 'loading' || status === 'ready'}>
         <p className={styles.mark}>Amara Guest</p>
         <h1 className={styles.title}>{TITLES[status]}</h1>

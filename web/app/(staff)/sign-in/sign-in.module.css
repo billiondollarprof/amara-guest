@@ -1,8 +1,8 @@
 /* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
 /*
- * sign-in.module.css: the sign in card, floating over a photograph of a
- * hotel reception under an emerald veil (Rhema's sign in, in Amara's
- * colours). White card, rounded, with a gold top line; emerald for the one
+ * sign-in.module.css: the sign in card, floating over hotel pictures
+ * that move and take turns under an emerald veil (sign-in-photos.module.css;
+ * Rhema's sign in, in Amara's colours). White card, rounded, with a gold top line; emerald for the one
  * main button. Large touch targets (48px).
  */
 
@@ -12,16 +12,12 @@
   min-height: 100dvh;
   display: grid;
   place-items: center;
-  padding: 32px 16px 72px;
-  background:
-    linear-gradient(
-      160deg,
-      rgba(8, 42, 32, 0.78),
-      rgba(8, 42, 32, 0.55) 45%,
-      rgba(8, 42, 32, 0.85)
-    ),
-    url('/img/reception.webp') center / cover no-repeat,
-    var(--emerald-deep);
+  /* Clear of the notch and the home bar on a phone. */
+  padding: max(32px, env(safe-area-inset-top)) 16px max(72px, env(safe-area-inset-bottom));
+}
+/* The card and the footer sit above the moving pictures (SignInPhotos). */
+.page > :not(:first-child) {
+  z-index: 1;
 }
 .card {
   position: relative;
