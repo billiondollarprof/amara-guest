@@ -8,8 +8,11 @@
 #   1. (plain Postgres only) loads the Supabase stand-in;
 #   2. applies every migration, oldest first;
 #   3. runs every test in supabase/tests;
-#   4. applies every undo file, newest first, then every migration and every
-#      test again, to prove each change can be taken back and redone.
+#   4. applies every undo file, newest first, then every migration again;
+#   5. plants an outside hotel and restaurant full of everyday rows
+#      (supabase/tests/outside_hotels.sql) and runs every test again, so a
+#      test that reaches past its own venues fails here, not on a real
+#      database (2026-12-15).
 # It stops at the first failure.
 #
 # Usage: scripts/db-test.sh <database-url> --plain
@@ -72,5 +75,10 @@ done
 left=$(psql "$DB_URL" -tA -c "select count(*) from pg_tables where schemaname = 'public'")
 [ "$left" = "0" ] || { echo "FAIL: $left tables left after every undo"; exit 1; }
 apply_migrations
-run_tests
 echo "== Undo and redo worked"
+
+# ===== 5. Every test again, beside venues that are not its own ================
+echo "== Planting an outside hotel and restaurant, then every test again"
+run "$HERE/supabase/tests/outside_hotels.sql"
+run_tests
+echo "== Every test passed beside other venues"

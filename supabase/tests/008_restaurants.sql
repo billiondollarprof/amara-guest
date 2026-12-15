@@ -71,18 +71,18 @@ reset role;
 do $$
 declare d public.dishes;
 begin
-  select * into d from public.dishes where name = 'Pepper soup';
+  select * into d from public.dishes where venue_id in (select id from public.venues where created_at = now()) and name = 'Pepper soup';
   if d.id is null or d.section <> 'Soups' or d.note <> 'Catfish' then
     raise exception 'FAIL 3: not tidied: [%] [%] [%]', d.section, d.name, d.note;
   end if;
-  if (select note from public.dishes where name = 'Grilled fish') is not null then
+  if (select note from public.dishes where venue_id in (select id from public.venues where created_at = now()) and name = 'Grilled fish') is not null then
     raise exception 'FAIL 3: an empty note was kept';
   end if;
-  if (select count(*) from public.activity_log where action = 'dish_added'
+  if (select count(*) from public.activity_log where venue_id in (select id from public.venues where created_at = now()) and action = 'dish_added'
       and venue_id = current_setting('test.a')::uuid) <> 4 then
     raise exception 'FAIL 3: dishes were not logged';
   end if;
-  if exists (select 1 from public.activity_log where action like 'dish%'
+  if exists (select 1 from public.activity_log where venue_id in (select id from public.venues where created_at = now()) and action like 'dish%'
       and (coalesce(record_id, '') ilike '%jollof%')) then
     raise exception 'FAIL 3: a dish name reached the log';
   end if;
@@ -95,7 +95,7 @@ set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a2"}'
 do $$
 declare n integer;
 begin
-  select count(*) into n from public.dishes;
+  select count(*) into n from public.dishes where venue_id in (select id from public.venues where created_at = now());
   if n <> 4 then raise exception 'FAIL 4: front desk sees % dishes', n; end if;
   update public.dishes set price_minor = 1 where name = 'Zobo';
   if found then raise exception 'FAIL 4: front desk changed a price'; end if;
@@ -114,7 +114,7 @@ set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1"}'
 do $$
 begin
   begin
-    delete from public.dishes where name = 'Zobo';
+    delete from public.dishes where venue_id in (select id from public.venues where created_at = now()) and name = 'Zobo';
     raise exception 'FAIL 5: a dish was deleted';
   exception when insufficient_privilege then null;
   end;

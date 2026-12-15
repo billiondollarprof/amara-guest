@@ -45,7 +45,7 @@ end $$;
 reset role;
 do $$
 begin
-  if (select archived_at from public.payments where id = current_setting('test.p')::uuid) is not null then
+  if (select archived_at from public.payments where venue_id in (select id from public.venues where created_at = now()) and id = current_setting('test.p')::uuid) is not null then
     raise exception 'FAIL 1: the payment was removed';
   end if;
 end $$;
@@ -66,11 +66,11 @@ end $$;
 reset role;
 do $$
 begin
-  if (select archived_by from public.payments where id = current_setting('test.p')::uuid)
+  if (select archived_by from public.payments where venue_id in (select id from public.venues where created_at = now()) and id = current_setting('test.p')::uuid)
      is distinct from '00000000-0000-0000-0000-0000000000a3'::uuid then
     raise exception 'FAIL 2: the payment does not say who removed it';
   end if;
-  if (select count(*) from public.activity_log where action = 'payment_removed') is distinct from 1::bigint then
+  if (select count(*) from public.activity_log where venue_id in (select id from public.venues where created_at = now()) and action = 'payment_removed') is distinct from 1::bigint then
     raise exception 'FAIL 2: the removal was not logged once';
   end if;
 end $$;
@@ -92,11 +92,11 @@ select public.restore_payment(current_setting('test.p')::uuid);
 reset role;
 do $$
 begin
-  if (select archived_at from public.payments where id = current_setting('test.p')::uuid) is not null
-     or (select archived_by from public.payments where id = current_setting('test.p')::uuid) is not null then
+  if (select archived_at from public.payments where venue_id in (select id from public.venues where created_at = now()) and id = current_setting('test.p')::uuid) is not null
+     or (select archived_by from public.payments where venue_id in (select id from public.venues where created_at = now()) and id = current_setting('test.p')::uuid) is not null then
     raise exception 'FAIL 3: the payment did not come back whole';
   end if;
-  if not exists (select 1 from public.activity_log where action = 'payment_restored') then
+  if not exists (select 1 from public.activity_log where venue_id in (select id from public.venues where created_at = now()) and action = 'payment_restored') then
     raise exception 'FAIL 3: putting it back was not logged';
   end if;
 end $$;

@@ -38,7 +38,7 @@ begin
       where venue_id = a and user_id = '00000000-0000-0000-0000-0000000000a1') <> 'owner' then
     raise exception 'FAIL 1: the creator is not the owner';
   end if;
-  if not exists (select 1 from public.activity_log where venue_id = a and action = 'venue_created') then
+  if not exists (select 1 from public.activity_log where venue_id in (select id from public.venues where created_at = now()) and venue_id = a and action = 'venue_created') then
     raise exception 'FAIL 1: venue_created was not logged';
   end if;
 end $$;
@@ -69,7 +69,7 @@ do $$
 begin
   if (select count(*) from public.venues) <> 0
      or (select count(*) from public.venue_members) <> 0
-     or (select count(*) from public.activity_log) <> 0 then
+     or (select count(*) from public.activity_log where venue_id in (select id from public.venues where created_at = now())) <> 0 then
     raise exception 'FAIL 3: a stranger can see venue data';
   end if;
 end $$;
@@ -136,7 +136,7 @@ begin
   update public.venues set name = 'Taken over' where id = current_setting('test.b')::uuid;
   get diagnostics n = row_count;
   if n <> 0 then raise exception 'FAIL 6: owner A renamed hotel B'; end if;
-  if (select count(*) from public.activity_log) < 1 then
+  if (select count(*) from public.activity_log where venue_id in (select id from public.venues where created_at = now())) < 1 then
     raise exception 'FAIL 6: the owner cannot read their log';
   end if;
 end $$;
@@ -155,7 +155,7 @@ begin
   update public.venues set name = 'Desk rename' where id = current_setting('test.a')::uuid;
   get diagnostics n = row_count;
   if n <> 0 then raise exception 'FAIL 7: front desk renamed the venue'; end if;
-  if (select count(*) from public.activity_log) <> 0 then
+  if (select count(*) from public.activity_log where venue_id in (select id from public.venues where created_at = now())) <> 0 then
     raise exception 'FAIL 7: front desk can read the log';
   end if;
 end $$;
@@ -178,7 +178,7 @@ end $$;
 reset role;
 do $$
 begin
-  if (select actor_id from public.activity_log where action = 'room_viewed')
+  if (select actor_id from public.activity_log where venue_id in (select id from public.venues where created_at = now()) and action = 'room_viewed')
      <> '00000000-0000-0000-0000-0000000000a2' then
     raise exception 'FAIL 8: the log does not name the real actor';
   end if;

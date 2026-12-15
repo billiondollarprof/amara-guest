@@ -22,7 +22,7 @@ reset role;
 insert into public.venue_members (venue_id, user_id, role)
 values (current_setting('test.a')::uuid, '00000000-0000-0000-0000-0000000000a2', 'front_desk');
 
-create temporary table r as select number, id, venue_id from public.rooms;
+create temporary table r as select number, id, venue_id from public.rooms where venue_id in (select id from public.venues where created_at = now());
 grant select on r to authenticated;
 -- Two made up TV secrets, already hashed (the Worker hashes; we never see a secret).
 select set_config('test.tv1', repeat('1', 64), true), set_config('test.tv2', repeat('2', 64), true);
@@ -100,8 +100,8 @@ end $$;
 reset role;
 do $$
 begin
-  if exists (select 1 from private.tv_devices where room_id in
-      (select id from public.rooms where venue_id in
+  if exists (select 1 from private.tv_devices where venue_id in (select id from public.venues where created_at = now()) and room_id in
+      (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and venue_id in
         (select id from public.venues where created_at = now()))) then
     raise exception 'FAIL 3: a refused pairing left a TV paired';
   end if;
@@ -146,10 +146,10 @@ end $$;
 reset role;
 do $$
 begin
-  if not exists (select 1 from public.activity_log where action = 'tv_paired') then
+  if not exists (select 1 from public.activity_log where venue_id in (select id from public.venues where created_at = now()) and action = 'tv_paired') then
     raise exception 'FAIL 4: pairing not logged';
   end if;
-  if (select last_seen_at from private.tv_devices where token_hash = current_setting('test.tv1')) is null then
+  if (select last_seen_at from private.tv_devices where venue_id in (select id from public.venues where created_at = now()) and token_hash = current_setting('test.tv1')) is null then
     raise exception 'FAIL 4: last seen not kept';
   end if;
 end $$;
@@ -176,7 +176,7 @@ end $$;
 reset role;
 do $$
 begin
-  if exists (select 1 from private.tv_devices where token_hash = current_setting('test.tv2') and room_id is not null) then
+  if exists (select 1 from private.tv_devices where venue_id in (select id from public.venues where created_at = now()) and token_hash = current_setting('test.tv2') and room_id is not null) then
     raise exception 'FAIL 5: a locked out person paired anyway';
   end if;
   -- The wait ends after 15 minutes.
@@ -252,14 +252,14 @@ select public.pair_tv(current_setting('test.a')::uuid,
   (select id from r where number = '103' and venue_id = current_setting('test.a')::uuid),
   current_setting('test.code1'));
 update public.rooms set archived_at = now()
-where id = (select id from r where number = '103' and venue_id = current_setting('test.a')::uuid);
+where id = (select id from r where venue_id in (select id from public.venues where created_at = now()) and number = '103' and venue_id = current_setting('test.a')::uuid);
 reset role;
 do $$
 begin
-  if exists (select 1 from private.tv_devices where room_id is not null and token_hash = current_setting('test.tv1')) then
+  if exists (select 1 from private.tv_devices where venue_id in (select id from public.venues where created_at = now()) and room_id is not null and token_hash = current_setting('test.tv1')) then
     raise exception 'FAIL 8: an archived room kept its TV';
   end if;
-  if not exists (select 1 from public.activity_log where action = 'tv_unpaired') then
+  if not exists (select 1 from public.activity_log where venue_id in (select id from public.venues where created_at = now()) and action = 'tv_unpaired') then
     raise exception 'FAIL 8: unpairing not logged';
   end if;
 end $$;

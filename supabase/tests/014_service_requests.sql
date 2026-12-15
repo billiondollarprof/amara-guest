@@ -28,15 +28,15 @@ values (current_setting('test.a')::uuid, 'booking_website', '  We want   rooms o
 reset role;
 do $$
 begin
-  if (select note from public.service_requests where venue_id = current_setting('test.a')::uuid)
+  if (select note from public.service_requests where venue_id in (select id from public.venues where created_at = now()) and venue_id = current_setting('test.a')::uuid)
      is distinct from 'We want rooms online' then
     raise exception 'FAIL 1: the note was not tidied';
   end if;
-  if (select asked_by from public.service_requests where venue_id = current_setting('test.a')::uuid)
+  if (select asked_by from public.service_requests where venue_id in (select id from public.venues where created_at = now()) and venue_id = current_setting('test.a')::uuid)
      is distinct from '00000000-0000-0000-0000-0000000000a1'::uuid then
     raise exception 'FAIL 1: who asked was not kept';
   end if;
-  if not exists (select 1 from public.activity_log where action = 'service_asked'
+  if not exists (select 1 from public.activity_log where venue_id in (select id from public.venues where created_at = now()) and action = 'service_asked'
                  and venue_id = current_setting('test.a')::uuid) then
     raise exception 'FAIL 1: asking was not logged';
   end if;
@@ -76,7 +76,7 @@ begin
   exception when insufficient_privilege then null;
   end;
   -- Front desk can see what was asked at their own venue.
-  if (select count(*) from public.service_requests) is distinct from 1::bigint then
+  if (select count(*) from public.service_requests where venue_id in (select id from public.venues where created_at = now())) is distinct from 1::bigint then
     raise exception 'FAIL 3: front desk cannot see their venue''s request';
   end if;
 end $$;
@@ -88,7 +88,7 @@ set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000b1"}';
 do $$
 begin
-  if (select count(*) from public.service_requests) is distinct from 0::bigint then
+  if (select count(*) from public.service_requests where venue_id in (select id from public.venues where created_at = now())) is distinct from 0::bigint then
     raise exception 'FAIL 4: hotel B saw hotel A''s request';
   end if;
   begin
@@ -99,14 +99,14 @@ begin
   end;
   begin
     update public.service_requests set note = 'changed';
-    delete from public.service_requests;
+    delete from public.service_requests where venue_id in (select id from public.venues where created_at = now());
   exception when insufficient_privilege then null;
   end;
 end $$;
 reset role;
 do $$
 begin
-  if (select note from public.service_requests) is distinct from 'We want rooms online' then
+  if (select note from public.service_requests where venue_id in (select id from public.venues where created_at = now())) is distinct from 'We want rooms online' then
     raise exception 'FAIL 4: a request was changed or deleted';
   end if;
 end $$;

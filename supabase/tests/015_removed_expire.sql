@@ -22,19 +22,19 @@ insert into public.room_types (venue_id, name) values
   (current_setting('test.a')::uuid, 'Used type');
 insert into public.rooms (venue_id, number, room_type_id)
 select current_setting('test.a')::uuid, n,
-       case when n = '101' then (select id from public.room_types where name = 'Used type') end
+       case when n = '101' then (select id from public.room_types where venue_id in (select id from public.venues where created_at = now()) and name = 'Used type') end
 from unnest(array['101', '102', '103']) n;
 insert into public.guests (venue_id, name, phone) values (current_setting('test.a')::uuid, 'Guest A', '+2348030000001');
 insert into public.stays (venue_id, guest_id, room_id, visit_number)
 select g.venue_id, g.id, r.id, 1 from public.guests g, public.rooms r
-where r.number = '101' and r.venue_id = g.venue_id
+where r.venue_id in (select id from public.venues where created_at = now()) and r.number = '101' and r.venue_id = g.venue_id
   and g.venue_id = current_setting('test.a')::uuid;
 insert into public.payments (venue_id, stay_id, amount_minor, method)
 select venue_id, id, 7500000, 'cash' from public.stays
-where venue_id = current_setting('test.a')::uuid;
+where venue_id in (select id from public.venues where created_at = now()) and venue_id = current_setting('test.a')::uuid;
 insert into public.payments (venue_id, stay_id, amount_minor, method)
 select venue_id, id, 1000000, 'pos' from public.stays
-where venue_id = current_setting('test.a')::uuid;
+where venue_id in (select id from public.venues where created_at = now()) and venue_id = current_setting('test.a')::uuid;
 insert into public.dishes (venue_id, section, name) values
   (current_setting('test.a')::uuid, 'Mains', 'Old dish'),
   (current_setting('test.a')::uuid, 'Mains', 'New dish');
@@ -59,7 +59,7 @@ begin
   exception when object_not_in_prerequisite_state then null;
   end;
   begin
-    perform public.restore_payment((select id from public.payments where amount_minor = 7500000));
+    perform public.restore_payment((select id from public.payments where venue_id in (select id from public.venues where created_at = now()) and amount_minor = 7500000));
     raise exception 'FAIL 1: a payment removed 40 days ago was put back';
   exception when object_not_in_prerequisite_state then null;
   end;
@@ -100,17 +100,17 @@ reset role;
 select private.purge_removed();
 do $$
 begin
-  if exists (select 1 from public.payments where amount_minor = 7500000) then
+  if exists (select 1 from public.payments where venue_id in (select id from public.venues where created_at = now()) and amount_minor = 7500000) then
     raise exception 'FAIL 3: an old removed payment was kept';
   end if;
-  if not exists (select 1 from public.activity_log where action = 'payment_deleted' and amount_minor = 7500000) then
+  if not exists (select 1 from public.activity_log where venue_id in (select id from public.venues where created_at = now()) and action = 'payment_deleted' and amount_minor = 7500000) then
     raise exception 'FAIL 3: the deleted payment left no log line with its amount';
   end if;
-  if not exists (select 1 from public.payments where amount_minor = 1000000) then
+  if not exists (select 1 from public.payments where venue_id in (select id from public.venues where created_at = now()) and amount_minor = 1000000) then
     raise exception 'FAIL 3: a payment removed yesterday was deleted';
   end if;
-  if exists (select 1 from public.dishes where name = 'Old dish')
-     or not exists (select 1 from public.dishes where name = 'New dish') then
+  if exists (select 1 from public.dishes where venue_id in (select id from public.venues where created_at = now()) and name = 'Old dish')
+     or not exists (select 1 from public.dishes where venue_id in (select id from public.venues where created_at = now()) and name = 'New dish') then
     raise exception 'FAIL 3: dishes were not cleaned up by age';
   end if;
   if exists (select 1 from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '102') then
@@ -122,13 +122,13 @@ begin
   if not exists (select 1 from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '103') then
     raise exception 'FAIL 3: a room removed yesterday was deleted';
   end if;
-  if exists (select 1 from public.room_types where name = 'Old type') then
+  if exists (select 1 from public.room_types where venue_id in (select id from public.venues where created_at = now()) and name = 'Old type') then
     raise exception 'FAIL 3: an old type no room uses was kept';
   end if;
-  if not exists (select 1 from public.room_types where name = 'Used type') then
+  if not exists (select 1 from public.room_types where venue_id in (select id from public.venues where created_at = now()) and name = 'Used type') then
     raise exception 'FAIL 3: a type a room uses was deleted';
   end if;
-  if (select count(*) from public.activity_log where action in ('dish_deleted', 'room_deleted', 'room_type_deleted'))
+  if (select count(*) from public.activity_log where venue_id in (select id from public.venues where created_at = now()) and action in ('dish_deleted', 'room_deleted', 'room_type_deleted'))
      is distinct from 3::bigint then
     raise exception 'FAIL 3: each deletion was not logged once';
   end if;
@@ -139,7 +139,7 @@ end $$;
 select private.purge_removed();
 do $$
 begin
-  if (select count(*) from public.activity_log where action like '%_deleted') is distinct from 4::bigint then
+  if (select count(*) from public.activity_log where venue_id in (select id from public.venues where created_at = now()) and action like '%_deleted') is distinct from 4::bigint then
     raise exception 'FAIL 4: a second run logged again';
   end if;
 end $$;

@@ -20,7 +20,7 @@ select set_config('test.b', public.create_venue('Hotel B')::text, true);
 insert into public.rooms (venue_id, number) values (current_setting('test.b')::uuid, '101');
 reset role;
 
-create temporary table r as select number, id, venue_id from public.rooms;
+create temporary table r as select number, id, venue_id from public.rooms where venue_id in (select id from public.venues where created_at = now());
 grant select on r to authenticated;
 select set_config('test.r101', (select id::text from r where number = '101' and venue_id = current_setting('test.a')::uuid), true),
        set_config('test.r102', (select id::text from r where number = '102' and venue_id = current_setting('test.a')::uuid), true),
@@ -173,7 +173,7 @@ end $$;
 reset role;
 do $$
 begin
-  if (select welcome_shown_at from public.stays where id = current_setting('test.stay102')::uuid) is not null then
+  if (select welcome_shown_at from public.stays where venue_id in (select id from public.venues where created_at = now()) and id = current_setting('test.stay102')::uuid) is not null then
     raise exception 'FAIL 6: room 102''s welcome was marked';
   end if;
 end $$;

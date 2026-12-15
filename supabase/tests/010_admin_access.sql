@@ -51,7 +51,7 @@ begin
   if not exists (select 1 from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '103') then
     raise exception 'FAIL 2: the supervisor could not add a room';
   end if;
-  if not exists (select 1 from public.activity_log where venue_id = current_setting('test.a')::uuid) then
+  if not exists (select 1 from public.activity_log where venue_id in (select id from public.venues where created_at = now()) and venue_id = current_setting('test.a')::uuid) then
     raise exception 'FAIL 2: the supervisor cannot read the activity log';
   end if;
 end $$;

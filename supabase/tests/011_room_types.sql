@@ -34,14 +34,14 @@ insert into public.room_types (venue_id, name, price_minor) values
 reset role;
 do $$
 begin
-  if not exists (select 1 from public.room_types where name = 'Standard room' and price_minor = 4500000) then
+  if not exists (select 1 from public.room_types where venue_id in (select id from public.venues where created_at = now()) and name = 'Standard room' and price_minor = 4500000) then
     raise exception 'FAIL 1: the name was not tidied or the price not kept';
   end if;
-  if (select count(*) from public.activity_log where action = 'room_type_added'
+  if (select count(*) from public.activity_log where venue_id in (select id from public.venues where created_at = now()) and action = 'room_type_added'
       and venue_id = current_setting('test.a')::uuid) is distinct from 2 then
     raise exception 'FAIL 1: adds were not logged';
   end if;
-  if (select source from public.room_types where name = 'Suite' and venue_id = current_setting('test.a')::uuid) is distinct from 'staff' then
+  if (select source from public.room_types where venue_id in (select id from public.venues where created_at = now()) and name = 'Suite' and venue_id = current_setting('test.a')::uuid) is distinct from 'staff' then
     raise exception 'FAIL 1: a typed price is not marked as from staff';
   end if;
 end $$;
@@ -55,10 +55,10 @@ where venue_id = current_setting('test.a')::uuid and name = 'Suite';
 reset role;
 do $$
 begin
-  if (select price_minor from public.room_types where venue_id = current_setting('test.a')::uuid and name = 'Suite') is distinct from 12000000 then
+  if (select price_minor from public.room_types where venue_id in (select id from public.venues where created_at = now()) and venue_id = current_setting('test.a')::uuid and name = 'Suite') is distinct from 12000000 then
     raise exception 'FAIL 2: the supervisor could not set the price';
   end if;
-  if not exists (select 1 from public.activity_log where action = 'room_price_changed'
+  if not exists (select 1 from public.activity_log where venue_id in (select id from public.venues where created_at = now()) and action = 'room_price_changed'
       and actor_id = '00000000-0000-0000-0000-0000000000a3') then
     raise exception 'FAIL 2: the price change was not logged';
   end if;
@@ -70,7 +70,7 @@ set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a2"}';
 do $$
 begin
-  if (select count(*) from public.room_types) is distinct from 2 then
+  if (select count(*) from public.room_types where venue_id in (select id from public.venues where created_at = now())) is distinct from 2 then
     raise exception 'FAIL 3: front desk does not see exactly its own two types';
   end if;
   begin
@@ -84,7 +84,7 @@ update public.room_types set price_minor = 1 where venue_id = current_setting('t
 reset role;
 do $$
 begin
-  if exists (select 1 from public.room_types where price_minor = 1) then
+  if exists (select 1 from public.room_types where venue_id in (select id from public.venues where created_at = now()) and price_minor = 1) then
     raise exception 'FAIL 3: front desk changed a price';
   end if;
 end $$;
@@ -123,27 +123,27 @@ reset role;
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1"}';
 update public.rooms set room_type_id = (
-  select id from public.room_types where venue_id = current_setting('test.a')::uuid and name = 'Suite')
+  select id from public.room_types where venue_id in (select id from public.venues where created_at = now()) and venue_id = current_setting('test.a')::uuid and name = 'Suite')
 where number = '101';
 reset role;
 do $$
-declare b_type uuid := (select id from public.room_types where venue_id = current_setting('test.b')::uuid);
+declare b_type uuid := (select id from public.room_types where venue_id in (select id from public.venues where created_at = now()) and venue_id = current_setting('test.b')::uuid);
 begin
-  if (select t.name from public.rooms r join public.room_types t on t.id = r.room_type_id where r.number = '101') is distinct from 'Suite' then
+  if (select t.name from public.rooms r join public.room_types t on t.id = r.room_type_id where r.venue_id in (select id from public.venues where created_at = now()) and r.number = '101') is distinct from 'Suite' then
     raise exception 'FAIL 5: the room did not take its type';
   end if;
   perform set_config('role', 'authenticated', true);
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1"}', true);
   begin
-    update public.rooms set room_type_id = b_type where number = '101';
+    update public.rooms set room_type_id = b_type where venue_id in (select id from public.venues where created_at = now()) and number = '101';
     raise exception 'FAIL 5: a room took another hotel''s type';
   exception when foreign_key_violation then null;
   end;
   -- Front desk cannot move a room to a cheaper type.
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a2"}', true);
-  update public.rooms set room_type_id = null where number = '101';
+  update public.rooms set room_type_id = null where venue_id in (select id from public.venues where created_at = now()) and number = '101';
   perform set_config('role', 'postgres', true);
-  if (select room_type_id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '101') is null then
+  if (select room_type_id from public.rooms where venue_id = current_setting('test.a')::uuid and number = '101') is null then
     raise exception 'FAIL 5: front desk changed a room''s type';
   end if;
 end $$;
@@ -156,7 +156,7 @@ set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1"}'
 do $$
 begin
   begin
-    delete from public.room_types where venue_id = current_setting('test.a')::uuid;
+    delete from public.room_types where venue_id in (select id from public.venues where created_at = now()) and venue_id = current_setting('test.a')::uuid;
     raise exception 'FAIL 6: the owner deleted a type';
   exception when insufficient_privilege then null;
   end;

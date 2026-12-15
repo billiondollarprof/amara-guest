@@ -61,7 +61,7 @@ set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1"}'
 do $$
 begin
   begin
-    perform ticket from public.venue_photos;
+    perform ticket from public.venue_photos where venue_id in (select id from public.venues where created_at = now());
     raise exception 'FAIL 2: the owner read a ticket';
   exception when insufficient_privilege then null;
   end;
@@ -121,7 +121,7 @@ end $$;
 reset role;
 do $$
 begin
-  if (select count(*) from public.activity_log where action = 'photo_added') <> 1 then
+  if (select count(*) from public.activity_log where venue_id in (select id from public.venues where created_at = now()) and action = 'photo_added') <> 1 then
     raise exception 'FAIL 3: the picture was not logged once';
   end if;
 end $$;
@@ -165,8 +165,8 @@ update public.venue_photos set title = 'Desk was here';
 reset role;
 do $$
 begin
-  if (select title from public.venue_photos where object_key = current_setting('test.k1')) <> 'The pool at dusk' then
-    raise exception 'FAIL 5: the title is %', (select title from public.venue_photos where object_key = current_setting('test.k1'));
+  if (select title from public.venue_photos where venue_id in (select id from public.venues where created_at = now()) and object_key = current_setting('test.k1')) <> 'The pool at dusk' then
+    raise exception 'FAIL 5: the title is %', (select title from public.venue_photos where venue_id in (select id from public.venues where created_at = now()) and object_key = current_setting('test.k1'));
   end if;
 end $$;
 \echo 'PASS 5: admin titles and orders pictures; front desk changes nothing'
@@ -225,10 +225,10 @@ end $$;
 reset role;
 do $$
 begin
-  if (select count(*) from public.activity_log where action = 'photo_deleted') <> 1 then
+  if (select count(*) from public.activity_log where venue_id in (select id from public.venues where created_at = now()) and action = 'photo_deleted') <> 1 then
     raise exception 'FAIL 7: the removed picture was not logged as deleted';
   end if;
-  if not exists (select 1 from public.venue_photos where object_key = 'venues/a/fill-2') then
+  if not exists (select 1 from public.venue_photos where venue_id in (select id from public.venues where created_at = now()) and object_key = 'venues/a/fill-2') then
     raise exception 'FAIL 7: a picture removed 2 days ago was deleted';
   end if;
 end $$;
@@ -244,7 +244,7 @@ set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1"}';
 do $$
 begin
-  if (select archived_at from public.venue_photos where object_key = 'venues/a/fill-2') is not null then
+  if (select archived_at from public.venue_photos where venue_id in (select id from public.venues where created_at = now()) and object_key = 'venues/a/fill-2') is not null then
     raise exception 'FAIL 8: a picture removed 2 days ago could not be put back';
   end if;
   begin

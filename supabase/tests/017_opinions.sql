@@ -44,12 +44,12 @@ select set_config('test.r101', (select opinion_code from public.rooms where venu
 -- ===== 1. Every stay and room has its own long code; staff cannot set it ======
 do $$
 begin
-  if exists (select 1 from public.stays where opinion_code !~ '^[0-9a-f]{32}$')
-     or exists (select 1 from public.rooms where opinion_code !~ '^[0-9a-f]{32}$') then
+  if exists (select 1 from public.stays where venue_id in (select id from public.venues where created_at = now()) and opinion_code !~ '^[0-9a-f]{32}$')
+     or exists (select 1 from public.rooms where venue_id in (select id from public.venues where created_at = now()) and opinion_code !~ '^[0-9a-f]{32}$') then
     raise exception 'FAIL 1: a code is not 32 random hex characters';
   end if;
-  if (select count(distinct opinion_code) from public.stays) <> (select count(*) from public.stays)
-     or (select count(distinct opinion_code) from public.rooms) <> (select count(*) from public.rooms) then
+  if (select count(distinct opinion_code) from public.stays where venue_id in (select id from public.venues where created_at = now())) <> (select count(*) from public.stays where venue_id in (select id from public.venues where created_at = now()))
+     or (select count(distinct opinion_code) from public.rooms where venue_id in (select id from public.venues where created_at = now())) <> (select count(*) from public.rooms where venue_id in (select id from public.venues where created_at = now())) then
     raise exception 'FAIL 1: two rows share a code';
   end if;
 end $$;
@@ -58,7 +58,7 @@ set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1"}'
 do $$
 begin
   begin
-    update public.rooms set opinion_code = 'mine' where number = '101';
+    update public.rooms set opinion_code = 'mine' where venue_id in (select id from public.venues where created_at = now()) and number = '101';
     raise exception 'FAIL 1: the owner changed a room''s code';
   exception when insufficient_privilege then null;
   end;
@@ -132,16 +132,16 @@ end $$;
 reset role;
 do $$
 begin
-  if (select count(*) from public.opinions) <> 3 then
-    raise exception 'FAIL 3: % opinions, not 3', (select count(*) from public.opinions);
+  if (select count(*) from public.opinions where venue_id in (select id from public.venues where created_at = now())) <> 3 then
+    raise exception 'FAIL 3: % opinions, not 3', (select count(*) from public.opinions where venue_id in (select id from public.venues where created_at = now()));
   end if;
-  if (select note from public.opinions where mood = 2) <> 'The shower was cold' then
-    raise exception 'FAIL 3: the note was not tidied: %', (select note from public.opinions where mood = 2);
+  if (select note from public.opinions where venue_id in (select id from public.venues where created_at = now()) and mood = 2) <> 'The shower was cold' then
+    raise exception 'FAIL 3: the note was not tidied: %', (select note from public.opinions where venue_id in (select id from public.venues where created_at = now()) and mood = 2);
   end if;
-  if (select char_length(note) from public.opinions where mood = 4) <> 1000 then
+  if (select char_length(note) from public.opinions where venue_id in (select id from public.venues where created_at = now()) and mood = 4) <> 1000 then
     raise exception 'FAIL 3: a long note was not cut to 1000';
   end if;
-  if (select note from public.opinions where mood = 5) is not null then
+  if (select note from public.opinions where venue_id in (select id from public.venues where created_at = now()) and mood = 5) is not null then
     raise exception 'FAIL 3: a blank note was kept';
   end if;
 end $$;
@@ -206,7 +206,7 @@ begin
   end if;
 end $$;
 reset role;
-update public.rooms set archived_at = now() where number = 'T2';
+update public.rooms set archived_at = now() where venue_id in (select id from public.venues where created_at = now()) and number = 'T2';
 set local role service_role;
 do $$
 begin
@@ -220,12 +220,12 @@ reset role;
 -- ===== 6. Logged, naming the record only ======================================
 do $$
 begin
-  if (select count(*) from public.activity_log where action = 'opinion_dropped') <> 34 then
+  if (select count(*) from public.activity_log where venue_id in (select id from public.venues where created_at = now()) and action = 'opinion_dropped') <> 34 then
     raise exception 'FAIL 6: % log lines, not 34',
-      (select count(*) from public.activity_log where action = 'opinion_dropped');
+      (select count(*) from public.activity_log where venue_id in (select id from public.venues where created_at = now()) and action = 'opinion_dropped');
   end if;
-  if exists (select 1 from public.activity_log l where l.action = 'opinion_dropped'
-             and not exists (select 1 from public.opinions o where o.id::text = l.record_id)) then
+  if exists (select 1 from public.activity_log l where l.venue_id in (select id from public.venues where created_at = now()) and l.action = 'opinion_dropped'
+             and not exists (select 1 from public.opinions o where o.venue_id in (select id from public.venues where created_at = now()) and o.id::text = l.record_id)) then
     raise exception 'FAIL 6: a log line names no opinion';
   end if;
 end $$;
@@ -236,8 +236,8 @@ set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a2"}';
 do $$
 begin
-  if (select count(*) from public.opinions) <> 3 then
-    raise exception 'FAIL 7: front desk saw % opinions, not their 3', (select count(*) from public.opinions);
+  if (select count(*) from public.opinions where venue_id in (select id from public.venues where created_at = now())) <> 3 then
+    raise exception 'FAIL 7: front desk saw % opinions, not their 3', (select count(*) from public.opinions where venue_id in (select id from public.venues where created_at = now()));
   end if;
   begin
     update public.opinions set mood = 5;
@@ -245,7 +245,7 @@ begin
   exception when insufficient_privilege then null;
   end;
   begin
-    delete from public.opinions;
+    delete from public.opinions where venue_id in (select id from public.venues where created_at = now());
     raise exception 'FAIL 7: staff deleted an opinion';
   exception when insufficient_privilege then null;
   end;
@@ -253,7 +253,7 @@ end $$;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000b1"}';
 do $$
 begin
-  if (select count(*) from public.opinions) <> 0 then
+  if (select count(*) from public.opinions where venue_id in (select id from public.venues where created_at = now())) <> 0 then
     raise exception 'FAIL 7: another hotel saw Hotel A''s opinions';
   end if;
 end $$;

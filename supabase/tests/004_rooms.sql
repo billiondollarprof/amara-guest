@@ -28,11 +28,11 @@ insert into public.rooms (venue_id, number, floor, name)
 values (current_setting('test.a')::uuid, '  Garden Suite  ', '  ', '  ');
 do $$
 begin
-  if (select count(*) from public.rooms) <> 11 then raise exception 'FAIL 1: 11 rooms expected'; end if;
+  if (select count(*) from public.rooms where venue_id in (select id from public.venues where created_at = now())) <> 11 then raise exception 'FAIL 1: 11 rooms expected'; end if;
   if not exists (select 1 from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = 'Garden Suite' and floor is null and name is null) then
     raise exception 'FAIL 1: spaces were not tidied';
   end if;
-  if (select count(*) from public.activity_log where action = 'room_added') <> 11 then
+  if (select count(*) from public.activity_log where venue_id in (select id from public.venues where created_at = now()) and action = 'room_added') <> 11 then
     raise exception 'FAIL 1: each new room should be logged';
   end if;
 end $$;
@@ -61,14 +61,14 @@ reset role;
 -- ===== 3. Archive, then the number is free; nothing is deleted ===============
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1"}';
-update public.rooms set archived_at = now() where number = '110';
+update public.rooms set archived_at = now() where venue_id in (select id from public.venues where created_at = now()) and number = '110';
 insert into public.rooms (venue_id, number) values (current_setting('test.a')::uuid, '110');
 do $$
 begin
   if (select count(*) from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '110') <> 2 then
     raise exception 'FAIL 3: archived room should stay, and the number be free';
   end if;
-  if not exists (select 1 from public.activity_log where action = 'room_archived') then
+  if not exists (select 1 from public.activity_log where venue_id in (select id from public.venues where created_at = now()) and action = 'room_archived') then
     raise exception 'FAIL 3: archiving was not logged';
   end if;
   begin delete from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '109';
@@ -84,8 +84,8 @@ set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a2"}'
 do $$
 declare n int;
 begin
-  if (select count(*) from public.rooms) <> 12 then raise exception 'FAIL 4: desk should see 12 rooms'; end if;
-  update public.rooms set name = 'Desk rename' where number = '101';
+  if (select count(*) from public.rooms where venue_id in (select id from public.venues where created_at = now())) <> 12 then raise exception 'FAIL 4: desk should see 12 rooms'; end if;
+  update public.rooms set name = 'Desk rename' where venue_id in (select id from public.venues where created_at = now()) and number = '101';
   get diagnostics n = row_count;
   if n <> 0 then raise exception 'FAIL 4: front desk renamed a room'; end if;
   begin insert into public.rooms (venue_id, number) values (current_setting('test.a')::uuid, '999');
@@ -108,7 +108,7 @@ begin
   update public.rooms set name = 'Taken' where venue_id = current_setting('test.b')::uuid;
   get diagnostics n = row_count;
   if n <> 0 then raise exception 'FAIL 5: renamed a hotel B room'; end if;
-  begin update public.rooms set venue_id = current_setting('test.b')::uuid where number = '101';
+  begin update public.rooms set venue_id = current_setting('test.b')::uuid where venue_id in (select id from public.venues where created_at = now()) and number = '101';
     raise exception 'FAIL 5: moved a room to hotel B';
   exception when insufficient_privilege then null; end;
 end $$;

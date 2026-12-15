@@ -23,7 +23,7 @@ insert into public.venue_members (venue_id, user_id, role)
 values (current_setting('test.a')::uuid, '00000000-0000-0000-0000-0000000000a2', 'front_desk');
 
 create temporary table r as
-  select number, id, venue_id from public.rooms;
+  select number, id, venue_id from public.rooms where venue_id in (select id from public.venues where created_at = now());
 grant select on r to authenticated;
 
 -- ===== 1. Phones are cleaned to one shape ===================================
@@ -48,20 +48,20 @@ begin
     (select id from r where number = '101' and venue_id = current_setting('test.a')::uuid),
     '  Ada   Obi ', '0803 123 4567');
   if v.visit_number <> 1 or v.gold then raise exception 'FAIL 2: first visit expected'; end if;
-  if (select name from public.guests) <> 'Ada Obi' then raise exception 'FAIL 2: name not tidied'; end if;
+  if (select name from public.guests where venue_id in (select id from public.venues where created_at = now())) <> 'Ada Obi' then raise exception 'FAIL 2: name not tidied'; end if;
   perform set_config('test.stay1', v.stay_id::text, true);
 end $$;
 reset role;
 do $$
 begin
   if not exists (select 1 from public.activity_log
-                 where action = 'checked_in' and record_id = current_setting('test.stay1')) then
+                 where venue_id in (select id from public.venues where created_at = now()) and action = 'checked_in' and record_id = current_setting('test.stay1')) then
     raise exception 'FAIL 2: not logged';
   end if;
   -- "Obi" and the phone digits: an id is written in 0-9 and a-f, so it can
   -- never contain them by chance ("ada" can, and did).
   if exists (select 1 from public.activity_log
-             where record_id ilike '%obi%' or action ilike '%obi%'
+             where venue_id in (select id from public.venues where created_at = now()) and record_id ilike '%obi%' or action ilike '%obi%'
                 or record_id like '%8031234567%') then
     raise exception 'FAIL 2: the log names the guest';
   end if;
@@ -91,7 +91,7 @@ do $$
 begin
   begin
     insert into public.stays (venue_id, guest_id, room_id, visit_number)
-    select venue_id, guest_id, room_id, 1 from public.stays where checked_out_at is null limit 1;
+    select venue_id, guest_id, room_id, 1 from public.stays where venue_id in (select id from public.venues where created_at = now()) and checked_out_at is null limit 1;
     raise exception 'FAIL 3: the database allowed two open stays in one room';
   exception when unique_violation then null; end;
 end $$;
@@ -105,8 +105,8 @@ set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a2"}'
 do $$
 declare v record;
 begin
-  perform public.check_out((select id from public.stays where checked_out_at is null));
-  if exists (select 1 from public.stays where checked_out_at is null) then raise exception 'FAIL 4: still open'; end if;
+  perform public.check_out((select id from public.stays where venue_id in (select id from public.venues where created_at = now()) and checked_out_at is null));
+  if exists (select 1 from public.stays where venue_id in (select id from public.venues where created_at = now()) and checked_out_at is null) then raise exception 'FAIL 4: still open'; end if;
   select * into v from public.check_in(current_setting('test.a')::uuid,
     (select id from r where number = '103' and venue_id = current_setting('test.a')::uuid), 'Ada Obi', '+2348031234567');
   if v.visit_number <> 2 or v.gold then raise exception 'FAIL 4: visit 2 expected'; end if;
@@ -118,12 +118,12 @@ set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a2"}'
 do $$
 declare v record;
 begin
-  perform public.check_out((select id from public.stays where checked_out_at is null));
+  perform public.check_out((select id from public.stays where venue_id in (select id from public.venues where created_at = now()) and checked_out_at is null));
   select * into v from public.check_in(current_setting('test.a')::uuid,
     (select id from r where number = '101' and venue_id = current_setting('test.a')::uuid), 'Ada Obi', '0803-123-4567');
   if v.visit_number <> 3 or not v.gold then raise exception 'FAIL 4: visit 3 and Gold List expected'; end if;
-  if (select count(*) from public.guests) <> 1 then raise exception 'FAIL 4: the same phone made a new guest'; end if;
-  begin perform public.check_out((select id from public.stays where checked_out_at is not null limit 1));
+  if (select count(*) from public.guests where venue_id in (select id from public.venues where created_at = now())) <> 1 then raise exception 'FAIL 4: the same phone made a new guest'; end if;
+  begin perform public.check_out((select id from public.stays where venue_id in (select id from public.venues where created_at = now()) and checked_out_at is not null limit 1));
     raise exception 'FAIL 4: checked out twice';
   exception when invalid_parameter_value then null; end;
 end $$;
@@ -179,7 +179,7 @@ set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000b1"}'
 select public.check_in(current_setting('test.b')::uuid,
   (select id from r where venue_id = current_setting('test.b')::uuid), 'Guest B');
 reset role;
-select set_config('test.stay_b', (select id::text from public.stays where venue_id = current_setting('test.b')::uuid), true);
+select set_config('test.stay_b', (select id::text from public.stays where venue_id in (select id from public.venues where created_at = now()) and venue_id = current_setting('test.b')::uuid), true);
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1"}';
 do $$
@@ -192,7 +192,7 @@ reset role;
 \echo 'PASS 6: hotel A cannot check in to, use rooms of, or check out of hotel B'
 
 -- ===== 7. An archived room takes no guests ===================================
-update public.rooms set archived_at = now() where number = '102' and venue_id = current_setting('test.a')::uuid;
+update public.rooms set archived_at = now() where venue_id in (select id from public.venues where created_at = now()) and number = '102' and venue_id = current_setting('test.a')::uuid;
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a2"}';
 do $$

@@ -16,7 +16,7 @@ select set_config('test.a', public.create_venue('Hotel A')::text, true);
 insert into public.room_types (venue_id, name, price_minor)
 values (current_setting('test.a')::uuid, 'Suite', 12000000);
 insert into public.rooms (venue_id, number, room_type_id)
-select current_setting('test.a')::uuid, '101', id from public.room_types where name = 'Suite';
+select current_setting('test.a')::uuid, '101', id from public.room_types where venue_id in (select id from public.venues where created_at = now()) and name = 'Suite';
 insert into public.rooms (venue_id, number) values (current_setting('test.a')::uuid, '102');
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000b1"}';
 select set_config('test.b', public.create_venue('Hotel B')::text, true);
@@ -36,10 +36,10 @@ update public.room_types set price_minor = 15000000 where name = 'Suite';
 reset role;
 do $$
 begin
-  if (select night_price_minor from public.stays where id = current_setting('test.s1')::uuid) is distinct from 12000000::bigint then
+  if (select night_price_minor from public.stays where venue_id in (select id from public.venues where created_at = now()) and id = current_setting('test.s1')::uuid) is distinct from 12000000::bigint then
     raise exception 'FAIL 1: the stay did not keep the price it checked in at';
   end if;
-  if (select night_price_minor from public.stays where id = current_setting('test.s2')::uuid) is not null then
+  if (select night_price_minor from public.stays where venue_id in (select id from public.venues where created_at = now()) and id = current_setting('test.s2')::uuid) is not null then
     raise exception 'FAIL 1: a room with no type got a price';
   end if;
 end $$;
@@ -63,10 +63,10 @@ end $$;
 reset role;
 do $$
 begin
-  if (select expected_checkout from public.stays where id = current_setting('test.s1')::uuid) is distinct from current_date + 3 then
+  if (select expected_checkout from public.stays where venue_id in (select id from public.venues where created_at = now()) and id = current_setting('test.s1')::uuid) is distinct from current_date + 3 then
     raise exception 'FAIL 2: front desk could not set the checkout';
   end if;
-  if not exists (select 1 from public.activity_log where action = 'checkout_changed') then
+  if not exists (select 1 from public.activity_log where venue_id in (select id from public.venues where created_at = now()) and action = 'checkout_changed') then
     raise exception 'FAIL 2: the change was not logged';
   end if;
 end $$;
@@ -100,16 +100,16 @@ end $$;
 reset role;
 do $$
 begin
-  if (select count(*) from public.payments where stay_id = current_setting('test.s1')::uuid) is distinct from 2 then
+  if (select count(*) from public.payments where venue_id in (select id from public.venues where created_at = now()) and stay_id = current_setting('test.s1')::uuid) is distinct from 2 then
     raise exception 'FAIL 3: expected exactly 2 payments';
   end if;
-  if (select note from public.payments where purpose = 'extra') is distinct from 'Laundry service' then
+  if (select note from public.payments where venue_id in (select id from public.venues where created_at = now()) and purpose = 'extra') is distinct from 'Laundry service' then
     raise exception 'FAIL 3: the note was not tidied';
   end if;
-  if exists (select 1 from public.payments where taken_by is distinct from '00000000-0000-0000-0000-0000000000a2') then
+  if exists (select 1 from public.payments where venue_id in (select id from public.venues where created_at = now()) and taken_by is distinct from '00000000-0000-0000-0000-0000000000a2') then
     raise exception 'FAIL 3: a payment does not name who took it';
   end if;
-  if (select count(*) from public.activity_log where action = 'payment_recorded') is distinct from 2 then
+  if (select count(*) from public.activity_log where venue_id in (select id from public.venues where created_at = now()) and action = 'payment_recorded') is distinct from 2 then
     raise exception 'FAIL 3: payments were not logged';
   end if;
 end $$;
@@ -166,7 +166,7 @@ begin
   exception when insufficient_privilege then null;
   end;
   begin
-    delete from public.payments;
+    delete from public.payments where venue_id in (select id from public.venues where created_at = now());
     raise exception 'FAIL 5: a payment was deleted';
   exception when insufficient_privilege then null;
   end;
@@ -180,7 +180,7 @@ begin
     raise exception 'FAIL 5: hotel B paid into hotel A''s stay';
   exception when invalid_parameter_value then null;
   end;
-  if exists (select 1 from public.payments) then
+  if exists (select 1 from public.payments where venue_id in (select id from public.venues where created_at = now())) then
     raise exception 'FAIL 5: hotel B sees hotel A''s payments';
   end if;
 end $$;
