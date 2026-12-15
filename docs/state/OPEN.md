@@ -379,6 +379,10 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     "Most of the settings are done there." In the beginning StellaXafe sets
     hotels up and connects their numbers. Status: repeated back; waits for
     his yes.
+47. **2026-12-15. Sign in: moving pictures, full screen.** "Multiple image
+    animation just like in Rema ... zooming in and another image coming
+    out"; "the image is not on full screen" (white at top and bottom on his
+    iPhone). Details in docs/state/HANDOVER.md section 1. Status: next.
 
 ## Waiting on Anthony
 

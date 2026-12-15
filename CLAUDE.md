@@ -106,7 +106,8 @@ Anthony's rule (2026-12-13). Use skill `research` in `.claude/skills/`.
 
 ## 6. Start of every session
 
-1. Read `docs/state/OPEN.md`. It holds what Anthony asked for and decided.
+1. Read `docs/state/HANDOVER.md` if it exists, then `docs/state/OPEN.md`.
+   OPEN.md holds what Anthony asked for and decided.
 2. Open `docs/product/PLAN.md` when the work touches how the product works.
 3. Open `docs/product/TV-APP.md` when the work touches the TV or the
    Android app.
