@@ -21,12 +21,10 @@
  * room from the TV, or say why a token was refused beyond "unknown". A
  * guest's name reaches the TV only while their welcome is due (tv_now).
  */
+import { rpc, type DbEnv } from './db'
 
 // ===== 1. What this needs from the Worker's settings =========================
-export interface TvEnv {
-  SUPABASE_URL?: string
-  SUPABASE_SECRET_KEY?: string
-}
+export type TvEnv = DbEnv
 
 const TOKEN = /^[A-Za-z0-9_-]{43}$/
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
@@ -44,16 +42,7 @@ export async function hashToken(token: string): Promise<string> {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
-// ===== 3. Calling the database as the Worker =================================
-async function rpc(env: TvEnv, name: string, args: Record<string, unknown>): Promise<unknown> {
-  const res = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/${name}`, {
-    method: 'POST',
-    headers: { apikey: env.SUPABASE_SECRET_KEY ?? '', 'content-type': 'application/json' },
-    body: JSON.stringify(args),
-  })
-  if (!res.ok) throw new Error(`rpc ${name} ${res.status}`)
-  return res.json()
-}
+// ===== 3. Calling the database as the Worker (db.ts) =========================
 
 const first = (rows: unknown): Record<string, unknown> | undefined =>
   Array.isArray(rows) ? (rows[0] as Record<string, unknown> | undefined) : undefined

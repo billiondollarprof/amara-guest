@@ -109,7 +109,10 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     (welcome restyled, details at the foot, idle loop). The hotel TV's
     Private Opinions card after 24 hours (3.4) is built, 2026-12-14. Next:
     each venue's own picture upload (3.2, needs R2 checked on Cloudflare
-    with Anthony there), then the /o/ page itself (4.1).
+    with Anthony there). The /o/ page itself (4.1) is built, 2026-12-15:
+    guests can drop an opinion from the TV's QR code. Next: the staff
+    screen that lists opinions (4.1b, Private Opinions behind the menu
+    icon for now, unless Anthony wants it on the bottom bar).
 
 26. **2026-12-14. Home shows analytics, not the Gold List.** "The home
     screen shouldn't have too much ... gold list already has a button of

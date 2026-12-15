@@ -22,6 +22,7 @@ import { check, chromium, finish, json, serve, shotsFolder } from './lib.mjs'
 const { encode } = createRequire(import.meta.url)('uqr')
 const SHOTS = shotsFolder()
 const site = serve()
+const SCREEN_CODE = 'fedcba9876543210fedcba9876543210'
 const TOKEN = 'tv2'.padEnd(43, 'x')
 
 // ===== 1. A stand-in Worker for The Saffron Table ============================
@@ -51,6 +52,7 @@ async function worker(route) {
       kind: tv.kind,
       thankYouMinutes: tv.thankYouMinutes,
       currency: 'NGN',
+      opinionsCode: SCREEN_CODE,
       dishes: tv.dishes,
     })
   return json(route, { error: 'not_found' }, 404)
@@ -138,8 +140,8 @@ check(
 const qr = page.getByRole('img', { name: 'QR code for Private Opinions' })
 const qrValue = await qr.getAttribute('data-qr')
 check(
-  qrValue === `${site.base}/o/`,
-  `the QR code holds this site's Private Opinions page (${qrValue})`,
+  qrValue === `${site.base}/o/?c=${SCREEN_CODE}`,
+  `the QR code holds Private Opinions with this screen's code (${qrValue})`,
 )
 const drawn = ((await qr.locator('path').getAttribute('d')) ?? '').split('M').length - 1
 const made = encode(qrValue, { ecc: 'M', border: 0 }).data.flat().filter(Boolean).length
@@ -228,7 +230,8 @@ await context.close()
 // ===== 7. Where the QR code leads, on a phone ================================
 ;({ context, page } = await openTv({ width: 390, height: 844 }))
 await page.goto(`${site.base}/o/`)
-await page.getByRole('heading', { name: 'Thank you for scanning.' }).waitFor()
+// No code in the address (an old QR code): the page says so plainly.
+await page.getByRole('heading', { name: 'This link has closed.' }).waitFor()
 const wide = await page.evaluate(() => document.documentElement.scrollWidth)
 check(wide <= 390, 'the Private Opinions page fits a phone')
 await shot(page, 't5-opinions-phone')

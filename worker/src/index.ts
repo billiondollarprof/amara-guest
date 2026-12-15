@@ -12,6 +12,7 @@
  */
 import { withSecurityHeaders } from './headers'
 import { checkLimit, type LimitBindings } from './limits'
+import { opinionsRoute } from './opinions'
 import { tvRoute, type TvEnv } from './tv'
 
 // 1. What the Worker is given by Cloudflare (wrangler.jsonc).
@@ -26,6 +27,8 @@ async function api(request: Request, url: URL, env: Env): Promise<Response> {
   }
   const tv = await tvRoute(request, url, env)
   if (tv) return tv
+  const opinions = await opinionsRoute(request, url, env)
+  if (opinions) return opinions
   return Response.json({ error: 'not_found' }, { status: 404 })
 }
 

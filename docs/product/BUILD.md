@@ -216,11 +216,23 @@ hour by default (a setting), the thank-you with the QR code.
       yes or no only), and the room's TV wakes on "How is your stay so far?"
       with a QR code to /o/ on the ivory card, about 3 minutes, once per
       wake (`supabase/tests/016_tv_opinions_card.sql`,
-      `scripts/screens/tv-opinions.mjs`). Still to do with 4.1: not again
-      once the guest has dropped an opinion. Ticked once seen on a real TV.
+      `scripts/screens/tv-opinions.mjs`). Since 4.1 the card stops once the
+      stay has given its opinion. Ticked once seen on a real TV.
 
 ### Phase 4: guests and staff
-- [ ] 4.1 Private Opinions on the phone (chat-like, emoji first).
+- [ ] 4.1 Private Opinions on the phone (chat-like, emoji first). Built
+      2026-12-15: every stay and every room has its own long random code;
+      the TV's QR code carries it (/o/?c=...). The phone page asks, offers
+      five faces, answers in kind (a sad face gets one apology and "for
+      anything urgent, please call the front desk"), takes an optional
+      note up to 1000 characters, sends once, and thanks. One opinion per
+      hotel stay, open until 7 days after checkout; a restaurant screen
+      takes up to 30 an hour. Only the Worker can drop one
+      (GET and POST /api/opinions, 6 a minute per address); staff read
+      their own venue's and can never change or delete them
+      (`supabase/tests/017_opinions.sql`, `worker/src/opinions.test.ts`,
+      `scripts/screens/opinions.mjs`). Still to do: the staff screen that
+      lists them (4.1b). Ticked once a real guest has dropped one on testing.
 - [ ] 4.2 Concierge on the TV, and Requests for staff.
 - [ ] 4.3 The check-in webhook and its keys.
 - [ ] 4.4 Services tab. Legal pages and FAQ.

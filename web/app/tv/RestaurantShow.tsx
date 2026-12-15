@@ -36,8 +36,15 @@ import styles from './show.module.css'
 // connection does not start the hour again.
 export const THANKS_KEY = 'amara-guest-tv-thanks'
 // Where the QR code leads: Private Opinions on the guest's phone (PLAN.md
-// section 3). BUILD 4.1 makes that page; until then it says it opens soon.
+// section 3, BUILD 4.1), with this screen's or stay's code, so the opinion
+// reaches the right place. Without a code the page says the link closed.
 export const OPINIONS_PATH = '/o/'
+
+export function opinionsAddress(origin: string, code: string | null | undefined): string {
+  return code && /^[0-9a-f]{32}$/.test(code)
+    ? `${origin}${OPINIONS_PATH}?c=${code}`
+    : `${origin}${OPINIONS_PATH}`
+}
 // More pages than this and the dashes become a count ("3 / 40").
 const MAX_DASHES = 15
 
@@ -60,8 +67,8 @@ export function RestaurantShow({ venue, show }: { venue: string; show: Show }) {
   useEffect(() => {
     // Start this TV's hour now if it has never thanked the room.
     lastThanks()
-    void Promise.resolve().then(() => setUrl(`${location.origin}${OPINIONS_PATH}`))
-  }, [])
+    void Promise.resolve().then(() => setUrl(opinionsAddress(location.origin, show.opinionsCode)))
+  }, [show.opinionsCode])
 
   // ===== 1. Move on when the page's time is up ===============================
   useEffect(() => {

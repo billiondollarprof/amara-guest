@@ -26,7 +26,7 @@ import { BRAND_SECONDS, PAGE_SECONDS, STAY_CARD_SECONDS, STAY_CARD_WORDS } from 
 import type { Details } from './link'
 import { hasDetails, InfoStrip } from './InfoStrip'
 import { Qr } from './Qr'
-import { OPINIONS_PATH } from './RestaurantShow'
+import { opinionsAddress } from './RestaurantShow'
 import { tvFonts } from './fonts'
 import styles from './show.module.css'
 
@@ -42,9 +42,10 @@ type Props = {
   room: string
   details: Details | undefined
   opinionsDue?: boolean
+  opinionsCode?: string | null
 }
 
-export function HotelShow({ venue, room, details, opinionsDue = false }: Props) {
+export function HotelShow({ venue, room, details, opinionsDue = false, opinionsCode }: Props) {
   // 0 is the name; then each picture; the last page is "Good to know",
   // when the hotel has told guests anything.
   const count = DEFAULT_SLIDES.length + (hasDetails(details) ? 2 : 1)
@@ -55,8 +56,8 @@ export function HotelShow({ venue, room, details, opinionsDue = false }: Props) 
   const [url, setUrl] = useState('')
 
   useEffect(() => {
-    void Promise.resolve().then(() => setUrl(`${location.origin}${OPINIONS_PATH}`))
-  }, [])
+    void Promise.resolve().then(() => setUrl(opinionsAddress(location.origin, opinionsCode)))
+  }, [opinionsCode])
 
   // ===== 1. Move on when the page's time is up ===============================
   useEffect(() => {

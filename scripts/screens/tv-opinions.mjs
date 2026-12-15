@@ -18,6 +18,7 @@ import { check, chromium, finish, json, serve, shotsFolder } from './lib.mjs'
 const SHOTS = shotsFolder()
 const site = serve()
 const TOKEN = 'tv1'.padEnd(43, 'x')
+const STAY_CODE = '0123456789abcdef0123456789abcdef'
 
 // ===== 1. A stand-in Worker ==================================================
 // due: what /api/tv/show says (undefined: an older Worker that never sends it).
@@ -37,6 +38,7 @@ async function worker(route) {
       thankYouMinutes: 60,
       currency: 'NGN',
       ...(tv.due === undefined ? {} : { opinionsDue: tv.due }),
+      opinionsCode: tv.due ? STAY_CODE : null,
       details: { wifiName: 'Palm-Guest', wifiPassword: 'sunshine-test', dial: [] },
       dishes: [],
     })
@@ -92,7 +94,10 @@ check(
 )
 check(/private/i.test(words) && /under a minute/i.test(words), 'it says private and quick')
 const qr = await card(page).locator('[data-qr]').getAttribute('data-qr')
-check(qr === `${site.base}/o/`, `the QR code goes to Private Opinions (${qr})`)
+check(
+  qr === `${site.base}/o/?c=${STAY_CODE}`,
+  `the QR code goes to Private Opinions with this stay's code (${qr})`,
+)
 check(!/ada|test guest/i.test(words), 'no guest name on the card')
 check(
   (await page.locator('main').innerText()).toLowerCase().includes('room 101'),
