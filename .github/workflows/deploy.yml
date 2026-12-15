@@ -133,6 +133,13 @@ jobs:
           curl -fsS -X POST "$base/api/tv/pair/start" | grep -qE '"code":"[A-HJ-NP-Z]{6}"' \
             || { echo "FAIL: a TV cannot get a pairing code"; exit 1; }
           curl -fsS "$base/tv/" | grep -q 'aria-label="AmaraGuest"' || { echo "FAIL: TV page"; exit 1; }
+          # The TVs' live line is wired (BUILD 3.3): a plain GET is told to use a
+          # WebSocket, and a nudge without a sign in is refused, not "not set up".
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$base/api/tv/live")
+          [ "$code" = 426 ] || { echo "FAIL: the live line answered $code"; exit 1; }
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$base/api/tv/nudge" \
+            -d '{"venueId":"11111111-2222-4333-8444-555555555555"}')
+          [ "$code" = 401 ] || { echo "FAIL: a nudge without sign in answered $code"; exit 1; }
           # The build must carry this project's address, or sign in cannot work.
           curl -fsS "$base/sign-in/" | grep -o '/_next/static/[^"]*\.js' | sort -u | while read -r f; do
             curl -fsS "$base$f"; done | grep -q "$NEXT_PUBLIC_SUPABASE_URL" \
