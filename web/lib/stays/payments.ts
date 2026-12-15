@@ -43,6 +43,8 @@ function problem(error: { message?: string; code?: string }): string {
   if (m === 'just_recorded')
     return 'That payment was recorded a moment ago. If it really is a second one, wait 3 minutes.'
   if (m === 'checkout_day_out_of_range') return 'Please pick a day after they came, within a year.'
+  if (m === 'room_booked')
+    return 'The room is booked from an earlier day. Please pick a day before that booking.'
   if (m.includes('not open') || m.includes('not here')) return 'That guest has already checked out.'
   if (m.toLowerCase().includes('fetch') || m.toLowerCase().includes('network'))
     return 'No connection. Check the internet, then try again.'

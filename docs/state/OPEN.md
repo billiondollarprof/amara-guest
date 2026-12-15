@@ -272,7 +272,8 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     everything is already filled in. A booked or occupied room is not
     offered. Bookings sit inside Check-Ins, kept uncluttered. Each hotel
     gets its own webhook address, so whatever booking system it uses can
-    connect. Status: building (BUILD B.1 to B.4), after access.
+    connect. Status: B.1 (the database) built and on testing; B.2 (the
+    screens in Check-Ins) next, then B.3 and B.4.
 39. **2026-12-14. Services, behind the menu icon.** The hotel or
     restaurant can ask StellaXafe to build their booking website, their
     own hotel website, or a restaurant website for ordering food; we

@@ -43,6 +43,9 @@ insert into public.venue_photos (venue_id, object_key, title, state)
 values (current_setting('test.venue_b')::uuid, 'venues/b/test', 'B pool', 'ready');
 insert into public.venue_invites (venue_id, email, role)
 values (current_setting('test.venue_b')::uuid, 'invited-b@test.amara', 'front_desk');
+insert into public.bookings (venue_id, room_id, guest_name, arrives_on, leaves_on)
+select venue_id, id, 'Booked B', current_date + 40, current_date + 42
+from public.rooms where venue_id = current_setting('test.venue_b')::uuid;
 
 -- ===== The check, on every table =============================================
 do $$

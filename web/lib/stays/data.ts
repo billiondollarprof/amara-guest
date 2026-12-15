@@ -43,6 +43,7 @@ type Answer<T> = { data: T; problem: null } | { data: null; problem: string }
 function problem(error: { message?: string; code?: string }): string {
   const m = error.message ?? ''
   if (m === 'room_occupied') return 'That room already has a guest. Check them out first.'
+  if (m === 'room_booked') return 'That room is booked for tonight. Please pick another room.'
   if (m === 'just_checked_in') return 'That guest was checked in a moment ago.'
   if (m.includes('needs a name')) return 'Please give the guest’s name.'
   if (m.includes('phone number')) return 'That phone number does not look right.'

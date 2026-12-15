@@ -218,6 +218,11 @@ Tick each step only when it is built, used, attacked and verified.
       number is enough; its type comes from the room), arrival, departure
       (when the paid time ends unless extended), where it came from. A
       booked or occupied room is not offered for those days.
+      Built 2026-12-15: migrations 20261215130000_bookings (bookings;
+      book, booking_change, booking_cancel, booking_check_in, rooms_free)
+      and 20261215130100_bookings_desk (a walk-in is refused a room booked
+      for tonight; a stay cannot run into the next booking). Test 023 (9
+      checks, 7 planted faults caught). Ticked with B.2, once used.
 - [ ] B.2 Bookings inside Check-Ins, uncluttered: today's arrivals, then
       the rest; New booking; Check in on a booking with one tap, nothing
       typed again.
