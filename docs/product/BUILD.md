@@ -176,7 +176,7 @@ Tick each step only when it is built, used, attacked and verified.
       `scripts/screens/tv.mjs`). Ticked once a real TV pairs on testing.
 
 ### Phase 2A: access and booking (Anthony's yes, 2026-12-15). Do these next.
-- [ ] S.1 Services: each service shows services@amaraguest.com, with the
+- [x] S.1 Services: each service shows services@amaraguest.com, with the
       email already written ("keep it professional"). Mail arrives once
       amaraguest.com is bought and its email is set up.
 - [ ] A.1 Jobs and access in the database. Jobs: owner, manager,

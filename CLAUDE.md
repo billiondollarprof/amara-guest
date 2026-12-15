@@ -26,7 +26,8 @@ particular to Amara Guest. Where this file is stricter, this file wins.
 - **No file over 500 lines** (Anthony, 2026-12-13). Split it before it gets
   there.
 - **Feature names**: Private Opinions, Gold List, Concierge, Check-Ins,
-  Welcome. Never "reviews". Use the names in `docs/product/PLAN.md`.
+  Signature Welcome (Anthony, 2026-12-15; the TV still says "Welcome, Mr
+  Anthony"). Never "reviews". Use the names in `docs/product/PLAN.md`.
 - **No hyphen as a dash in copy, no em dashes.** Amara's Rule 6-A carries
   over: a hyphen only where the word needs one.
 

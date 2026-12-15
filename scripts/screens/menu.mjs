@@ -105,6 +105,24 @@ for (const [name, heading] of [
   check((await menu().count()) === 0, `the menu shuts after ${name}`)
 }
 
+// Services: each card offers the email, already written, to the right place.
+const mail = page.getByRole('link', {
+  name: 'Email services@amaraguest.com about your booking website',
+})
+const href = decodeURIComponent((await mail.getAttribute('href')) ?? '')
+check(
+  href.startsWith('mailto:services@amaraguest.com?subject=Your booking website: ') &&
+    href.includes('Hello Amara team,') &&
+    href.includes('the details and the cost') &&
+    !/[\u2014]/.test(href),
+  'each service offers services@amaraguest.com with the email written',
+)
+check(
+  (await page.getByRole('link', { name: /^Email services@/ }).count()) ===
+    (await page.getByRole('button', { name: /^Ask about/ }).count()),
+  'every service has the email beside Ask',
+)
+
 // Services: Cancel sends nothing; a double tap sends once; thank you.
 await page.getByRole('button', { name: 'Ask about your booking website' }).click()
 await page.getByRole('button', { name: 'Cancel' }).click()

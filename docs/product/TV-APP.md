@@ -119,5 +119,5 @@ with gold. A slow gold dust in the background.
 - Restaurants: dish slides (section, name, price) in the same style, and
   the thank-you with the QR code every N minutes (their setting, 1 hour
   by default). It names nobody.
-- Built on what exists: BUILD 3.1 (the welcome) takes this look, 3.2 (the
+- Built on what exists: BUILD 3.1 (the Signature Welcome) takes this look, 3.2 (the
   picture show) becomes the slides, R.4 the restaurant loop.

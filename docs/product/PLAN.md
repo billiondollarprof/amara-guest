@@ -89,7 +89,7 @@ The tables, first version:
 2. **Check in.** The front desk checks the guest in: name, phone, room.
    Or the hotel's own system sends it to our webhook. The system counts the
    guest's visits at this hotel.
-3. **The welcome.** If the TV is on, it changes at once (section 6). If it
+3. **The Signature Welcome.** If the TV is on, it changes at once (section 6). If it
    is off, nothing is lost: the stay is saved, and when the guest switches
    the TV on, the TV asks "who is in my room?" and shows the welcome then.
    This answers Anthony's question about the TV being off: we never need to

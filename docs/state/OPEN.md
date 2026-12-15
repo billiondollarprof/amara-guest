@@ -299,7 +299,10 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     StellaXafe to answer. **Decided 2026-12-15**: each service shows an
     email to write to, services@amaraguest.com, with the message already
     written for them ("keep it professional"). Needs amaraguest.com bought
-    and its email set up before mail arrives.
+    and its email set up before mail arrives. Email built 2026-12-15
+    (BUILD S.1): "Or email services@amaraguest.com" under each Ask, for
+    those who can ask; it opens their mail with the subject and message
+    written.
 41. **2026-12-15. A premium name for the TV's "shout out".** "Is the
     word shout out right to use? I want something that sounds premium and
     luxury as a name. You can go on and do the research." Status
@@ -309,7 +312,8 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     **Decided 2026-12-15: Signature Welcome** ("The arrival ... sounds like
     a movie name. Signature welcome is okay. Let's go with that"). Rename
     the feature in screens and docs; the TV's own words stay "Welcome,
-    Mr Anthony".
+    Mr Anthony". Done 2026-12-15: the docs and the code header use it; no
+    staff screen named the feature, so none changed.
 42. **2026-12-15. R2 for hotel pictures, first.** "You can go with the R2
     first. Let's see if it works." He thinks R2 was set up before, maybe
     with a card, maybe on another account: check. On mail: "I know that
@@ -317,7 +321,10 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     Found 2026-12-15: R2 is already on in his account (another project's
     bucket is there), so no card step. The connector here may read R2 but
     not make buckets, so the testing deploy makes them. Status: built
-    (BUILD 3.2), on testing once the testing deploy has run.
+    (BUILD 3.2) and on testing. The testing deploy of 2026-12-15 made the
+    bucket amara-guest-pictures-testing and passed. The testing database
+    has no venue yet, so the first real upload waits for his first venue
+    there. The live bucket is made by the first live deploy.
 40. **2026-12-14. Automations, behind the menu icon.** Check out thank you
     messages and other messages, a pay as you go add on. A restaurant that
     wants to thank its customers chooses how to collect their numbers.

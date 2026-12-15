@@ -3,7 +3,10 @@
  * services/ServicesPanel.tsx: each service as a card with "Ask about
  * this". Asking opens a short note (optional) and sends it to StellaXafe.
  *
- * Why: request 39 (Anthony, 2026-12-14).
+ * Why: request 39 (Anthony, 2026-12-14). Each card also offers an email
+ * to services@amaraguest.com with the message already written (BUILD S.1,
+ * 2026-12-15: "keep it professional"). Mail arrives once the domain's
+ * email is set up.
  *
  * Never: let front desk ask (it starts a paid job; the database refuses
  * it too). They see the services and who can ask.
@@ -16,6 +19,23 @@ import { askService, servicesFor, type Service } from '@/lib/services/data'
 import type { Venue } from '@/lib/venues/data'
 import styles from '@/lib/ui/panels.module.css'
 import own from './services.module.css'
+
+// 1. The services address, and the email each card writes for the asker.
+export const SERVICES_EMAIL = 'services@amaraguest.com'
+
+export function serviceEmail(service: Service, venue: Venue): string {
+  const subject = `${service.title}: ${venue.name}`
+  const body = [
+    'Hello Amara team,',
+    '',
+    `We would like to know more about ${service.title.toLowerCase()} for ${venue.name}.`,
+    'Please get in touch with the details and the cost.',
+    '',
+    'Thank you.',
+  ].join('\n')
+  const q = `subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+  return `mailto:${SERVICES_EMAIL}?${q}`
+}
 
 type Props = { db: SupabaseClient; venue: Venue; canEdit: boolean }
 
@@ -71,6 +91,15 @@ export function ServicesPanel({ db, venue, canEdit }: Props) {
               >
                 Ask about this
               </button>
+            )}
+            {canEdit && asking?.key !== service.key && (
+              <a
+                className={own.email}
+                href={serviceEmail(service, venue)}
+                aria-label={`Email ${SERVICES_EMAIL} about ${service.title.toLowerCase()}`}
+              >
+                Or email {SERVICES_EMAIL}
+              </a>
             )}
             {asking?.key === service.key && (
               <div className={own.form}>

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * tv/Welcome.tsx: the welcome on a room's TV, once per stay.
+ * tv/Welcome.tsx: the Signature Welcome on a room's TV, once per stay.
  *
  * Three kinds (PLAN.md section 5.3, words in shared/src/greeting.ts):
  *   first visit   "Welcome, Ada"            ribbons and a soft chime
