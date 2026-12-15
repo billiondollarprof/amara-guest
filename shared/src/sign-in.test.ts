@@ -1,6 +1,6 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 import { describe, expect, it } from 'vitest'
-import { cleanEmail, digitsOnly, signInStatus, type SignInFacts } from './sign-in'
+import { cleanEmail, digitsOnly, safeReturn, signInStatus, type SignInFacts } from './sign-in'
 
 const MIN = 60 * 1000
 const base: SignInFacts = {
@@ -66,5 +66,24 @@ describe('digitsOnly', () => {
   it('keeps digits only, up to the length', () => {
     expect(digitsOnly('12 3-4a56789', 6)).toBe('123456')
     expect(digitsOnly('١٢٣٤', 4)).toBe('')
+  })
+})
+
+describe('safeReturn', () => {
+  it('keeps a screen on this site', () => {
+    expect(safeReturn('/check-ins/')).toBe('/check-ins/')
+    expect(safeReturn('/in-house/?q=Ada')).toBe('/in-house/?q=Ada')
+  })
+  it('refuses anything that could leave the site, and the sign in page', () => {
+    for (const bad of [
+      null,
+      '',
+      'https://evil.example/',
+      '//evil.example/',
+      '/\\evil.example',
+      'check-ins',
+      '/sign-in/',
+    ])
+      expect(safeReturn(bad)).toBeNull()
   })
 })

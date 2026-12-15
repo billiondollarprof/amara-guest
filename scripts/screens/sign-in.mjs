@@ -192,6 +192,14 @@ await page.getByLabel('Your PIN').fill('2580')
 await page.waitForURL('**/home/')
 check(true, 'the right PIN unlocks')
 
+// After the PIN, back to the screen the person was on, not always Home.
+await page.goto(`${BASE}/rooms/?from=test`)
+await page.getByRole('button', { name: 'Lock' }).click()
+await page.waitForURL('**/sign-in/')
+await page.getByLabel('Your PIN').fill('2580')
+await page.waitForURL('**/rooms/?from=test')
+check(true, 'unlocking goes back to the screen it locked on')
+
 // 15 minutes without use: move the last use, and the sign in itself, back.
 async function ageSession(minutes) {
   await page.evaluate((minutes) => {
@@ -237,7 +245,8 @@ await page.getByRole('heading', { name: 'Choose your PIN' }).waitFor()
 check(true, 'after the email code, a new PIN')
 await page.getByLabel('New PIN', { exact: true }).fill('4826')
 await page.getByLabel('New PIN again').fill('4826')
-await page.waitForURL('**/home/')
+// The 15 minute lock above happened on Rooms, so it goes back there.
+await page.waitForURL('**/rooms/?from=test')
 check(db.pin === '4826' && db.fails === 0, 'the new PIN is saved and the lock cleared')
 
 // A day away signs out.
@@ -267,7 +276,10 @@ await page.getByRole('button', { name: 'Send me a code' }).click()
 await page.getByLabel('The code from the email').fill('123456')
 await page.getByLabel('Your PIN').waitFor()
 await page.getByLabel('Your PIN').fill('4826')
-await page.waitForURL('**/home/')
+// Signed out on Rooms after a day away, so signing back in returns there.
+await page.waitForURL('**/rooms/?from=test')
+check(true, 'signing back in returns to the screen it left')
+await page.goto(`${BASE}/home/`)
 await page.getByRole('button', { name: 'Sign out' }).click()
 await page.waitForURL('**/sign-in/')
 await page.reload()

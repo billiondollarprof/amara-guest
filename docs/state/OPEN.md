@@ -332,6 +332,38 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     shaped for hospitality. Status 2026-12-14: the coming soon
     screen is built and on testing.
 
+43. **2026-12-15. "Show me what you are building": the app link and his
+    sign in.** "You've not even given me the app link to log in ... I want
+    to be seeing what you are building now ... have you been clicking
+    through buttons? Have you been making sure the database is sending
+    what you are building?" Status 2026-12-15: walked the testing site end
+    to end as a real account on the real testing database (set up, rooms,
+    room types, check in, TV paired, Signature Welcome, Private Opinion,
+    picture in R2, check out). Found and fixed: prefetch files looping on
+    redirects; seven database tests that broke once a real hotel existed
+    (now a guard plants an outside hotel before every local run); the PIN
+    always going to Home. His account myamarabusiness@gmail.com is owner of
+    "Amara Test Hotel" on testing.
+44. **2026-12-15. Private Opinions: the AI reply, no review asking, a
+    chat that feels alive, voice later.** His words: "it's only when
+    someone drops an opinion ... the AI is able to read whatever it is they
+    dropped and respond to them accordingly ... they can be asked if they
+    would love to be reached out to by the management ... especially for
+    those ones who say that they are sad." "No more asking for Google
+    review ... If we want to even ask for Google review, it will be at
+    checkout": the next morning checkout thank you message thanks the guest
+    and then invites a review on Google or wherever the business collects
+    them. "This opinion side is just for opinions from the guests." The
+    chat: "slick, modern"; a sound like "pom" when a message sends and when
+    the reply comes; before each reply a short delay with a typing sign
+    (about 500 milliseconds), even for today's written replies. Voice: "the
+    person can use their voice ... and the app transcribes it", but "we may
+    not include it in the beginning until we have the budget for it";
+    another session is researching voice for the pharmacy app and Slack
+    Safe too. Status: typing sign and sounds to build now; the AI reply and
+    the "would you like the manager to contact you" step wait for his yes
+    on the plan; voice recorded for later.
+
 ## Waiting on Anthony
 
 - **RESEND_API_KEY as a GitHub secret** (2026-12-13). Supabase's free plan

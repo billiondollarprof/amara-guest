@@ -6,13 +6,15 @@
  * Why: one address for every sign in step, so a refresh at any point lands
  * on the right step, and nothing is ever half signed in.
  *
- * Never: hold any venue or guest data. Once ready, it moves on to /home/.
+ * Never: hold any venue or guest data. Once ready, it moves on to the
+ * screen the person was on (auth/return.ts), or Home.
  */
 'use client'
 
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/lib/auth/session'
+import { takeReturn } from '@/lib/auth/return'
 import { EmailStep } from './EmailStep'
 import { ChoosePin, EnterPin } from './PinStep'
 import styles from './sign-in.module.css'
@@ -22,7 +24,7 @@ export default function SignInPage() {
   const router = useRouter()
 
   useEffect(() => {
-    if (status === 'ready') router.replace('/home/')
+    if (status === 'ready') router.replace(takeReturn())
   }, [status, router])
 
   return (

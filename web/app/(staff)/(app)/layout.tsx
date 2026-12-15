@@ -14,6 +14,7 @@
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/lib/auth/session'
+import { rememberReturn } from '@/lib/auth/return'
 import { useVenueLoad, VenueProvider } from '@/lib/venues/context'
 import { SetupVenue } from './_shell/SetupVenue'
 import { Shell } from './_shell/Shell'
@@ -25,7 +26,9 @@ export default function StaffAppLayout({ children }: { children: React.ReactNode
   const load = useVenueLoad()
 
   useEffect(() => {
-    if (status !== 'ready' && status !== 'loading') router.replace('/sign-in/')
+    if (status === 'ready' || status === 'loading') return
+    rememberReturn(location.pathname + location.search)
+    router.replace('/sign-in/')
   }, [status, router])
 
   if (status !== 'ready') return null

@@ -52,3 +52,12 @@ export function cleanEmail(typed: string): string | null {
 export function digitsOnly(typed: string, length: number): string {
   return typed.replace(/[^0-9]/g, '').slice(0, length)
 }
+
+// ===== Where to go back to after sign in or the PIN =========================
+// Only an address on this site that starts with one "/" is kept, and never
+// the sign in page itself, so the app can never be sent somewhere else.
+export function safeReturn(path: string | null): string | null {
+  if (!path || !path.startsWith('/') || path.startsWith('//') || path.includes('\\')) return null
+  if (path.startsWith('/sign-in')) return null
+  return path
+}
