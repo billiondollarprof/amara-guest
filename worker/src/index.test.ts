@@ -79,3 +79,24 @@ describe('rate limits', () => {
     expect((await worker.fetch(from('/api/health'), env)).status).toBe(200)
   })
 })
+
+// The prefetch files: "%21" is asked for by its real name "!", so
+// Cloudflare's files do not redirect round and round (2026-12-15).
+describe('prefetch files', () => {
+  it('asks the files for "!" when the browser wrote "%21"', async () => {
+    const asked: string[] = []
+    const env = makeEnv()
+    env.ASSETS = {
+      fetch: async (r: Request) => (asked.push(new URL(r.url).pathname), new Response('page')),
+    } as unknown as Fetcher
+    const path = '/rooms/__next.%21KHN0YWZmKQ.%21KGFwcCk.rooms.__PAGE__.txt?_rsc=abc'
+    const res = await worker.fetch(from(path), env)
+    expect(res.status).toBe(200)
+    expect(asked).toEqual(['/rooms/__next.!KHN0YWZmKQ.!KGFwcCk.rooms.__PAGE__.txt'])
+  })
+  it('leaves every other path as it came', async () => {
+    const { prefetchName } = await import('./index')
+    expect(prefetchName(new URL('https://x/rooms/__next.!KH.txt'))).toBeNull()
+    expect(prefetchName(new URL('https://x/a%21b/'))).toBeNull()
+  })
+})

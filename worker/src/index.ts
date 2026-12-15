@@ -5,7 +5,8 @@
  *
  * Why: one small program on Cloudflare handles everything a static page
  * cannot do alone. Screen files are served by Cloudflare without running
- * this Worker (wrangler.jsonc, run_worker_first only for /api/*).
+ * this Worker (wrangler.jsonc, run_worker_first), except /api/* and the
+ * screens' prefetch files (section 3).
  *
  * Never: talk to Supabase with the service key before the caller is checked,
  * or send an error's details to the caller.
@@ -35,10 +36,25 @@ async function api(request: Request, url: URL, env: Env): Promise<Response> {
   return Response.json({ error: 'not_found' }, { status: 404 })
 }
 
-// 3. Every request: screen files go straight to the files; API calls are
+// 3. The screens' prefetch files are named with "!" (Next.js writes a
+//    route group such as (staff) as "!" and its name in base64). A browser
+//    asks for them with "!" written as "%21"; Cloudflare's files answer that
+//    with a redirect to "!", which the browser writes as "%21" again, round
+//    and round (seen on testing, 2026-12-15). So these come here first and
+//    are asked for by their real name.
+export function prefetchName(url: URL): URL | null {
+  if (!url.pathname.includes('/__next.') || !/%21/i.test(url.pathname)) return null
+  const real = new URL(url)
+  real.pathname = url.pathname.replace(/%21/gi, '!')
+  return real
+}
+
+// 4. Every request: screen files go straight to the files; API calls are
 //    capped first. Any unexpected error becomes a plain 500 with no detail.
 async function route(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url)
+  const prefetch = prefetchName(url)
+  if (prefetch) return env.ASSETS.fetch(new Request(prefetch, request))
   if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request)
   const limited = await checkLimit(env, request, url.pathname)
   if (limited) return limited
@@ -50,12 +66,12 @@ async function route(request: Request, env: Env): Promise<Response> {
   }
 }
 
-// 4. Every response leaves with the security headers.
+// 5. Every response leaves with the security headers.
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     return withSecurityHeaders(await route(request, env))
   },
-  // 5. Every night (wrangler.jsonc, triggers): the pictures clean up.
+  // 6. Every night (wrangler.jsonc, triggers): the pictures clean up.
   async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
     const gone = await cleanUpPhotos(env)
     console.log('pictures cleaned up', gone)
