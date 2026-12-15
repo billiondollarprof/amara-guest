@@ -109,7 +109,7 @@ export async function removePayment(db: SupabaseClient, paymentId: string): Prom
       data: null,
       problem:
         error.code === '42501'
-          ? 'Only the owner, a manager or a supervisor with admin access can remove a payment.'
+          ? 'Only someone with admin access can remove a payment.'
           : problem(error),
     }
   return { data: true, problem: null }
@@ -122,7 +122,7 @@ export async function restorePayment(db: SupabaseClient, paymentId: string): Pro
       data: null,
       problem:
         error.code === '42501'
-          ? 'Only the owner, a manager or a supervisor with admin access can put a payment back.'
+          ? 'Only someone with admin access can put a payment back.'
           : problem(error),
     }
   return { data: true, problem: null }

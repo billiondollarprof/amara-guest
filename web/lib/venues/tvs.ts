@@ -20,8 +20,7 @@ function problem(error: { message?: string; code?: string }): string {
   const m = (error.message ?? '').toLowerCase()
   if (m.includes('fetch') || m.includes('network'))
     return 'No connection. Check the internet, then try again.'
-  if (error.code === '42501')
-    return 'Only the owner, a manager or a supervisor with admin access can change the TV.'
+  if (error.code === '42501') return 'Only someone with admin access can change the TV.'
   if (m.includes('not available')) return 'This room cannot take a TV right now.'
   return 'That did not save. Please try again.'
 }

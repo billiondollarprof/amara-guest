@@ -4,7 +4,7 @@
  * (for admin access) adding a type with one tap on a usual name.
  *
  * Why: Anthony, 2026-12-14: every room has a price, one price per type of
- * room, set by the owner, a manager or a supervisor with admin access, never front desk.
+ * room, set by someone with admin access, never front desk.
  * Front desk sees the prices, so they can tell a guest.
  *
  * Never: offer to add or change a price to front desk (the database
@@ -79,7 +79,7 @@ export function RoomTypes({ db, venueId, currency, canEdit, types, inUse, onChan
         <p className={styles.quiet}>
           {canEdit
             ? 'No room types yet. Add each kind of room with its price a night.'
-            : 'No room types yet. The owner, a manager or a supervisor with admin access adds them.'}
+            : 'No room types yet. Someone with admin access adds them.'}
         </p>
       )}
       {live.length > 0 && (

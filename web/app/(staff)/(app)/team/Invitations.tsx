@@ -30,6 +30,7 @@ import {
   ticksOf,
   type Invite,
 } from '@/lib/venues/team'
+import { useVenue } from '@/lib/venues/context'
 import styles from '@/lib/ui/panels.module.css'
 import own from './team.module.css'
 
@@ -50,6 +51,7 @@ const TAG = {
 } as const
 
 export function Invitations({ db, venueId, venueName, myJob, canEdit, invites, reload }: Props) {
+  const { top } = useVenue()
   const [copied, setCopied] = useState<string | null>(null)
   const [shown, setShown] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
@@ -111,7 +113,7 @@ export function Invitations({ db, venueId, venueName, myJob, canEdit, invites, r
         {invites.map((i) => {
           const state = inviteState(i)
           const [words, colour] = TAG[state]
-          const may = canEdit && mayManage(myJob, canEdit, i.role)
+          const may = canEdit && mayManage(myJob, canEdit, i.role, top)
           return (
             <li key={i.id} className={own.line}>
               <span className={own.main}>

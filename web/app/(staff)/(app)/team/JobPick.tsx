@@ -4,9 +4,9 @@
  * the person's window; picking a job sets the access ticks underneath
  * (AccessTicks, OPEN.md 45).
  *
- * Why: Rhema's "pick, never type" rule. Seven jobs at most, so buttons.
+ * Why: Rhema's "pick, never type" rule. Eight jobs at most, so buttons (Rhema: up to 8).
  *
- * Never: offer the owner job, or manager to anyone but the owner
+ * Never: offer the owner job, or manager or admin to anyone but the top person
  * (shared/access.ts, jobsToGive).
  */
 'use client'

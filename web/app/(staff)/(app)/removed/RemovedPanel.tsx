@@ -83,8 +83,7 @@ export function RemovedPanel({ db, venue, canEdit }: Props) {
   if (!canEdit)
     return (
       <p className={styles.quiet}>
-        The Removed list is for the owner, a manager or a supervisor with admin access. Ask one of
-        them to put anything back.
+        The Removed list is for those with admin access. Ask one of them to put anything back.
       </p>
     )
   if (problem && !loaded)

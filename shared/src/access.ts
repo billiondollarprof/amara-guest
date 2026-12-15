@@ -3,7 +3,8 @@
  * shared/access.ts: the jobs at a venue, and what each one may do on the
  * screens (BUILD A.1).
  *
- * Why: Anthony, 2026-12-15. Owner and manager have admin access. A
+ * Why: Anthony, 2026-12-15. Owner, manager and admin (a job of its own,
+ * OPEN.md 48) have admin access. A
  * supervisor sees everything and changes nothing, unless an admin gives
  * them admin access. Front desk works the desk. Kitchen, bar, storekeeper
  * and housekeeping get their own sides with the Inventory Tracker.
@@ -16,6 +17,7 @@
 export type Job =
   | 'owner'
   | 'manager'
+  | 'admin'
   | 'supervisor'
   | 'front_desk'
   | 'kitchen'
@@ -27,6 +29,7 @@ export type Job =
 export const JOB_WORDS: Record<Job, string> = {
   owner: 'Owner',
   manager: 'Manager',
+  admin: 'Admin',
   supervisor: 'Supervisor',
   front_desk: 'Front desk',
   kitchen: 'Kitchen',
@@ -59,9 +62,14 @@ export const TICK_WORDS: [keyof Ticks, string][] = [
   ['admin', 'Admin: set up the venue, invite staff, remove things'],
 ]
 
+// The jobs that always have all four ticks (20261215110000_register.sql).
+export function hasEverything(job: Job): boolean {
+  return job === 'owner' || job === 'manager' || job === 'admin'
+}
+
 // The ticks a job starts with (private.job_ticks in the database).
 export function jobTicks(job: Job): Ticks {
-  const full = job === 'owner' || job === 'manager'
+  const full = hasEverything(job)
   return {
     desk: full || job === 'front_desk',
     guests: full || job === 'supervisor' || job === 'front_desk',
@@ -70,11 +78,11 @@ export function jobTicks(job: Job): Ticks {
   }
 }
 
-// What a person may do, from their job and their ticks. The owner and
-// managers always have everything; admin access includes everything;
+// What a person may do, from their job and their ticks. The owner,
+// managers and admins always have everything; admin access includes everything;
 // seeing everything includes the guests.
 export function accessFromTicks(job: Job, ticks: Ticks): Access {
-  const canEdit = job === 'owner' || job === 'manager' || ticks.admin
+  const canEdit = hasEverything(job) || ticks.admin
   const seesAll = canEdit || ticks.all
   return {
     canEdit,
@@ -94,10 +102,15 @@ export function accessFor(job: Job, adminAccess: boolean): Access {
 }
 
 // ===== 3. The team: who may change whom (20261215070000_team.sql) ===========
-// Nobody is invited or made owner. Only the owner deals with managers.
-export function jobsToGive(myJob: Job): Job[] {
+// Nobody is invited or made owner. Only the top person deals with managers
+// and admins: the owner, or whoever set the venue up (private.is_top,
+// 20261215110000_register.sql). top: whether this person is that one.
+const TOP_ONLY: Job[] = ['manager', 'admin']
+
+export function jobsToGive(myJob: Job, top: boolean = myJob === 'owner'): Job[] {
   const all: Job[] = [
     'manager',
+    'admin',
     'supervisor',
     'front_desk',
     'kitchen',
@@ -105,24 +118,27 @@ export function jobsToGive(myJob: Job): Job[] {
     'storekeeper',
     'housekeeping',
   ]
-  return myJob === 'owner' ? all : all.filter((j) => j !== 'manager')
+  return top ? all : all.filter((j) => !TOP_ONLY.includes(j))
 }
 
 // May someone with admin access change, or take off, a person with this
 // job? Never the owner, never themselves (the caller checks that), and a
-// manager only by the owner.
+// manager or an admin only by the top person.
 // canEdit: whether the person asking has admin access (accessFromTicks).
-export function mayManage(myJob: Job, canEdit: boolean, theirJob: Job): boolean {
+export function mayManage(
+  myJob: Job,
+  canEdit: boolean,
+  theirJob: Job,
+  top: boolean = myJob === 'owner',
+): boolean {
   if (!canEdit) return false
   if (theirJob === 'owner') return false
-  if (theirJob === 'manager') return myJob === 'owner'
+  if (TOP_ONLY.includes(theirJob)) return top
   return true
 }
 
 // The job as the team list says it.
 // Admin access on a job that does not carry it is said out loud.
 export function jobLine(job: Job, adminAccess: boolean): string {
-  return job !== 'owner' && job !== 'manager' && adminAccess
-    ? `${JOB_WORDS[job]}, admin access`
-    : JOB_WORDS[job]
+  return !hasEverything(job) && adminAccess ? `${JOB_WORDS[job]}, admin access` : JOB_WORDS[job]
 }

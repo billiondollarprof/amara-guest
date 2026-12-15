@@ -98,8 +98,7 @@ function problem(error: { message?: string; code?: string }): string {
   if (m.includes('their own')) return 'Nobody changes their own job. Ask another admin.'
   if (m.includes('for a manager')) return 'Only the owner can do this for a manager.'
   if (m.includes('changes the owner')) return 'Nobody changes the owner.'
-  if (error.code === '42501')
-    return 'Only the owner, a manager or a supervisor with admin access can do this.'
+  if (error.code === '42501') return 'Only someone with admin access can do this.'
   if (error.code === '22023') return 'That has already changed. The list is up to date now.'
   return 'That did not save. Please try again.'
 }

@@ -103,6 +103,10 @@ function startingMeals(venue: Venue, canEdit: boolean): Times {
 export function DetailsPanel({ db, venue, canEdit, onSaved }: Props) {
   const [name, setName] = useState(venue.name)
   const [wifiName, setWifiName] = useState(venue.wifi_name ?? '')
+  // Where it is, asked at set up; the location may be added here later.
+  const [address, setAddress] = useState(venue.address ?? '')
+  const [city, setCity] = useState(venue.city ?? '')
+  const [country, setCountry] = useState(venue.country ?? '')
   const [wifiPassword, setWifiPassword] = useState(venue.wifi_password ?? '')
   // The admin's meal times; for front desk, a meal the admin left open
   // starts from what this device remembers.
@@ -121,6 +125,14 @@ export function DetailsPanel({ db, venue, canEdit, onSaved }: Props) {
     event.preventDefault()
     const tidy = name.replace(/\s+/g, ' ').trim()
     if (!tidy) return setProblem('Please keep a name.')
+    const place = {
+      address: address.replace(/\s+/g, ' ').trim(),
+      city: city.replace(/\s+/g, ' ').trim(),
+      country: country.replace(/\s+/g, ' ').trim(),
+    }
+    if (canEdit && venue.city && !place.city) return setProblem('Please keep the city.')
+    if (canEdit && venue.country && place.country.length < 2)
+      return setProblem('Please keep the country.')
     for (const m of MEALS) {
       const wrong = mealProblem(m.label, meals[m.key] ?? { from: '', to: '' }, m.pastMidnight)
       if (isHotel && wrong) return setProblem(wrong)
@@ -146,6 +158,9 @@ export function DetailsPanel({ db, venue, canEdit, onSaved }: Props) {
       name: tidy,
       wifi_name: wifiName.trim() || null,
       wifi_password: wifiPassword.trim() || null,
+      address: place.address || null,
+      city: place.city || null,
+      country: place.country || null,
     }
     if (isHotel) {
       const lines = readyDial(dial)
@@ -172,11 +187,7 @@ export function DetailsPanel({ db, venue, canEdit, onSaved }: Props) {
   return (
     <form className={styles.panel} onSubmit={save} noValidate>
       <h2 className={styles.panelTitle}>What guests are told</h2>
-      {!canEdit && (
-        <p className={styles.quiet}>
-          Only the owner, a manager or a supervisor with admin access can change these.
-        </p>
-      )}
+      {!canEdit && <p className={styles.quiet}>Only someone with admin access can change these.</p>}
       <label className={styles.label} htmlFor="venue-name">
         Name
       </label>
@@ -188,6 +199,48 @@ export function DetailsPanel({ db, venue, canEdit, onSaved }: Props) {
         disabled={!canEdit}
         onChange={(e) => setName(e.target.value)}
       />
+      <label className={styles.label} htmlFor="venue-address">
+        Location (street and area)
+      </label>
+      <input
+        id="venue-address"
+        className={styles.field}
+        value={address}
+        maxLength={160}
+        autoComplete="street-address"
+        disabled={!canEdit}
+        onChange={(e) => setAddress(e.target.value)}
+      />
+      <div className={styles.row}>
+        <div>
+          <label className={styles.label} htmlFor="venue-city">
+            City
+          </label>
+          <input
+            id="venue-city"
+            className={styles.field}
+            value={city}
+            maxLength={80}
+            autoComplete="address-level2"
+            disabled={!canEdit}
+            onChange={(e) => setCity(e.target.value)}
+          />
+        </div>
+        <div>
+          <label className={styles.label} htmlFor="venue-country">
+            Country
+          </label>
+          <input
+            id="venue-country"
+            className={styles.field}
+            value={country}
+            maxLength={60}
+            autoComplete="country-name"
+            disabled={!canEdit}
+            onChange={(e) => setCountry(e.target.value)}
+          />
+        </div>
+      </div>
       <div className={styles.row}>
         <div>
           <label className={styles.label} htmlFor="wifi-name">

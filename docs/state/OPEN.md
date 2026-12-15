@@ -362,12 +362,16 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     person who registers can be asked during registration who ... is the
     owner, the manager or the admin ... one of those will register, and
     because they have the admin access they will be able to invite the
-    others." Built after 45.
+    others." Status 2026-12-15: built and on testing (SESSIONS.md): "You
+    are" the owner, a manager or the admin; country, city, location;
+    location changeable in Details. Question for him: a manager or admin
+    who registers cannot yet invite the real owner.
 48. **2026-12-15. Positions: admin, several managers, area supervisors.**
     "The admin can be a job on its own now." "They used to have Manager
     one, Manager two, Manager three in a hotel ... a supervisor is
     assigned maybe supervisor for Kitchen, Bar, different areas." Status:
-    design repeated back; waits for his yes.
+    admin as its own job is built (with 46). Manager titles and supervisor
+    areas: design repeated back; wait for his yes.
 47. **2026-12-15. Sign in: moving pictures, full screen.** "Multiple image
     animation just like in Rema ... zooming in and another image coming
     out"; "the image is not on full screen" (white at top and bottom on his

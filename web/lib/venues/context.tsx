@@ -29,6 +29,9 @@ type VenueState = {
   role: Role
   // A supervisor given admin access (shared/access.ts, mayManage).
   adminAccess: boolean
+  // The owner, or whoever set the venue up: they deal with managers and
+  // admins (private.is_top, 20261215110000_register.sql).
+  top: boolean
   // What this person may do here (shared/access.ts).
   canEdit: boolean
   canDesk: boolean
@@ -104,6 +107,7 @@ export function useVenueLoad(): VenueLoad {
         venue: mine.venue,
         role: mine.role,
         adminAccess: mine.admin_access === true,
+        top: mine.role === 'owner' || (!!userId && mine.venue.created_by === userId),
         ...accessFromTicks(mine.role, {
           desk: mine.can_desk ?? jobTicks(mine.role).desk,
           guests: mine.can_guests ?? jobTicks(mine.role).guests,
@@ -115,7 +119,7 @@ export function useVenueLoad(): VenueLoad {
         reload,
       },
     }
-  }, [problem, client, venues, gone, chosenId, choose, replace, reload])
+  }, [problem, client, userId, venues, gone, chosenId, choose, replace, reload])
 }
 
 export function VenueProvider({

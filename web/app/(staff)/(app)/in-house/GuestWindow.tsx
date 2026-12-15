@@ -201,8 +201,8 @@ export function GuestWindow({
         <h3 className={styles.subTitle}>The bill</h3>
         {guest.nightPriceMinor === null ? (
           <p className={styles.quiet}>
-            No price a night yet. The owner, a manager or a supervisor with admin access sets it
-            under Rooms, Room types and prices.
+            No price a night yet. Someone with admin access sets it under Rooms, Room types and
+            prices.
           </p>
         ) : (
           <dl className={own.bill}>

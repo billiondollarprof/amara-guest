@@ -24,6 +24,7 @@ import {
   tidyName,
   type Member,
 } from '@/lib/venues/team'
+import { useVenue } from '@/lib/venues/context'
 import { AccessTicks } from './AccessTicks'
 import { JobPick } from './JobPick'
 import styles from '@/lib/ui/panels.module.css'
@@ -39,6 +40,7 @@ type Props = {
 }
 
 export function MemberWindow({ db, venueId, venueName, myJob, member, onDone, onClose }: Props) {
+  const { top } = useVenue()
   const [name, setName] = useState(member.full_name ?? '')
   const [job, setJob] = useState<Job>(member.role)
   const [ticks, setTicks] = useState<Ticks>(ticksOf(member))
@@ -144,7 +146,7 @@ export function MemberWindow({ db, venueId, venueName, myJob, member, onDone, on
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
-            <JobPick jobs={jobsToGive(myJob)} job={job} onJob={pickJob} />
+            <JobPick jobs={jobsToGive(myJob, top)} job={job} onJob={pickJob} />
             <AccessTicks job={job} value={ticks} onChange={setTicks} />
             {problem && (
               <p className={styles.problem} role="alert">

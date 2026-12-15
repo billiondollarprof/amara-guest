@@ -39,6 +39,12 @@ export type Venue = {
   currency: string
   // Hotels: numbers to dial from the room phone, shown on the TV.
   dial_numbers: DialNumber[]
+  // Where the venue is, asked when it is set up (OPEN.md 46).
+  country?: string | null
+  city?: string | null
+  address?: string | null
+  // Who set it up: they deal with managers and admins (private.is_top).
+  created_by?: string | null
 }
 
 export type DialNumber = { number: string; label: string }
@@ -74,16 +80,19 @@ function problem(error: { message?: string; code?: string }): string {
   if (m.includes('dial_numbers')) return 'Please check the numbers: up to 6, each with a name.'
   if (m.includes('thank_you_minutes')) return 'Please pick between 15 minutes and 12 hours.'
   if (m.includes('timezone')) return 'Please pick the time zone from the list.'
+  if (m === 'country') return 'Please pick the country.'
+  if (m === 'city') return 'Please give the city.'
+  if (m === 'address') return 'Please use a shorter address.'
+  if (m === 'role') return 'Please say who you are here.'
   if (m.includes('fetch') || m.includes('network'))
     return 'No connection. Check the internet, then try again.'
-  if (error.code === '42501')
-    return 'Only the owner, a manager or a supervisor with admin access can change this.'
+  if (error.code === '42501') return 'Only someone with admin access can change this.'
   return 'That did not save. Please try again.'
 }
 
 // ===== 2. Venues =============================================================
 const VENUE_FIELDS =
-  'id, name, kind, timezone, wifi_name, wifi_password, breakfast_from, breakfast_to, lunch_from, lunch_to, dinner_from, dinner_to, checkout_time, thank_you_minutes, currency, dial_numbers'
+  'id, name, kind, timezone, wifi_name, wifi_password, breakfast_from, breakfast_to, lunch_from, lunch_to, dinner_from, dinner_to, checkout_time, thank_you_minutes, currency, dial_numbers, country, city, address, created_by'
 
 export async function myVenues(db: SupabaseClient, userId: string): Promise<Answer<MyVenue[]>> {
   const { data, error } = await db
@@ -95,16 +104,29 @@ export async function myVenues(db: SupabaseClient, userId: string): Promise<Answ
   return { data: (data ?? []) as unknown as MyVenue[], problem: null }
 }
 
-export async function createVenue(
-  db: SupabaseClient,
-  name: string,
-  kind: VenueKind,
-  timezone: string,
-): Promise<Answer<string>> {
-  const { data, error } = await db.rpc('create_venue', {
-    p_name: name,
-    p_kind: kind,
-    p_timezone: timezone,
+// Who sets the venue up: the owner, a manager or the admin (OPEN.md 46).
+export type Registrant = 'owner' | 'manager' | 'admin'
+
+export type NewVenue = {
+  name: string
+  kind: VenueKind
+  timezone: string
+  role: Registrant
+  country: string
+  city: string
+  // Street and area. May wait until later.
+  address: string
+}
+
+export async function registerVenue(db: SupabaseClient, v: NewVenue): Promise<Answer<string>> {
+  const { data, error } = await db.rpc('register_venue', {
+    p_name: v.name,
+    p_kind: v.kind,
+    p_timezone: v.timezone,
+    p_role: v.role,
+    p_country: v.country,
+    p_city: v.city,
+    p_address: v.address || null,
   })
   if (error) return { data: null, problem: problem(error) }
   return { data: data as string, problem: null }

@@ -18,6 +18,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { JOB_WORDS, jobLine, mayManage, type Job } from '@amara/shared'
 import { nameOf, restoreMember, type Member } from '@/lib/venues/team'
 import type { Venue } from '@/lib/venues/data'
+import { useVenue } from '@/lib/venues/context'
 import { MemberWindow } from './MemberWindow'
 import styles from '@/lib/ui/panels.module.css'
 import own from './team.module.css'
@@ -37,7 +38,8 @@ export function StaffTab({ db, venue, myJob, canEdit, members, day, reload }: Pr
   const [busy, setBusy] = useState<string | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   const [saved, setSaved] = useState<string | null>(null)
-  const may = (job: Job) => mayManage(myJob, canEdit, job)
+  const { top } = useVenue()
+  const may = (job: Job) => mayManage(myJob, canEdit, job, top)
 
   const onTeam = members.filter((m) => !m.removed_at)
   const takenOff = members.filter((m) => m.removed_at)
@@ -109,9 +111,7 @@ export function StaffTab({ db, venue, myJob, canEdit, members, day, reload }: Pr
           })}
         </ul>
         {!canEdit && (
-          <p className={styles.quiet}>
-            The owner, a manager or someone with admin access invites people and changes jobs.
-          </p>
+          <p className={styles.quiet}>Someone with admin access invites people and changes jobs.</p>
         )}
       </section>
 

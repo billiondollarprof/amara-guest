@@ -12,7 +12,7 @@
  * sends nothing; Send again); the link fills in the sign in email;
  * inviting someone taken off before (Cancel, Keep the old job); a person's
  * window (name and ticks saved, and still there after a refresh; take off
- * asked first; Put back). A manager cannot give manager or open the owner.
+ * asked first; Put back). A manager cannot give manager or admin, or open the owner.
  * A plain supervisor sees and changes nothing. Ticks decide: kitchen with
  * "see everything" has Team; front desk with admin access can invite;
  * front desk without has no Team. Someone taken off is told so. Widths
@@ -245,8 +245,11 @@ check(await said('Please pick their job.'), 'no job picked is caught')
 check(calls('team_invite_person').length === 0, 'nothing was sent for a wrong invite')
 const jobs = await form().getByRole('radio').allInnerTexts()
 check(
-  jobs.length === 7 && jobs.includes('Manager') && !jobs.includes('Owner'),
-  `the owner may give 7 jobs, manager among them, never owner (${jobs.join(', ')})`,
+  jobs.length === 8 &&
+    jobs.includes('Manager') &&
+    jobs.includes('Admin') &&
+    !jobs.includes('Owner'),
+  `the owner may give 8 jobs, manager and admin among them, never owner (${jobs.join(', ')})`,
 )
 check((await ticked(form())) === 'false,false,false,false', 'no job yet: no ticks')
 check(await tick(form(), 0).isDisabled(), 'no job yet: the ticks wait for a job')
@@ -425,8 +428,8 @@ check(
 )
 await page.getByRole('tab', { name: 'Invite' }).click()
 check(
-  !(await form().getByRole('radio').allInnerTexts()).includes('Manager'),
-  'a manager cannot give manager',
+  !(await form().getByRole('radio').allInnerTexts()).some((j) => j === 'Manager' || j === 'Admin'),
+  'a manager who did not set the venue up cannot give manager or admin',
 )
 db.team[0].role = 'owner'
 db.team[1].role = 'manager'

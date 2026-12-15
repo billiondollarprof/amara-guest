@@ -285,7 +285,7 @@ check(
   'front desk has no way to Removed',
 )
 await page.goto(`${site.base}/removed/`)
-await page.getByText('The Removed list is for the owner').waitFor()
+await page.getByText('The Removed list is for those with admin access').waitFor()
 check(
   (await page.getByRole('button', { name: /^Put back/ }).count()) === 0,
   'front desk sees who can, and no Put back',

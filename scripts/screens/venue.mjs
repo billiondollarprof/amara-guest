@@ -53,7 +53,7 @@ async function supabase(route) {
       })),
     )
   }
-  if (path === '/rest/v1/rpc/create_venue') {
+  if (path === '/rest/v1/rpc/register_venue') {
     const venue = {
       id: id(),
       name: body.p_name,
@@ -67,6 +67,10 @@ async function supabase(route) {
       thank_you_minutes: 60,
       currency: 'NGN',
       dial_numbers: [],
+      country: body.p_country,
+      city: body.p_city,
+      address: body.p_address,
+      created_by: USER.id,
     }
     db.venues.push(venue)
     db.members.push({ venue_id: venue.id, user_id: USER.id })
@@ -147,6 +151,7 @@ await page.getByRole('heading', { name: 'Set up your venue' }).waitFor()
 check(true, 'a new owner is asked to set up the venue')
 await shot('v1-setup')
 
+await page.getByRole('radio', { name: 'The owner' }).click()
 await page.getByRole('button', { name: 'Set up my hotel' }).click()
 check(
   await page
@@ -156,7 +161,11 @@ check(
   'no name is refused',
 )
 await page.getByLabel('Its name').fill('  The   Palm Court ')
-await page.getByRole('radio', { name: 'Other' }).click()
+await page.getByLabel('City').fill('Lagos')
+await page
+  .getByRole('radiogroup', { name: 'Time zone' })
+  .getByRole('radio', { name: 'Other' })
+  .click()
 await page.getByLabel('Find the time zone').fill('Mars/Olympus')
 await page.getByRole('button', { name: 'Set up my hotel' }).click()
 check(
@@ -376,7 +385,7 @@ check(
 await fromMenu(page, 'Details')
 await page.getByRole('heading', { level: 1, name: 'Details' }).waitFor()
 check(
-  await page.getByText('Only the owner, a manager or a supervisor with admin access').isVisible(),
+  await page.getByText('Only someone with admin access').isVisible(),
   'front desk is told who can change details',
 )
 check(await page.getByLabel('Wi-Fi name').isDisabled(), 'front desk sees the Wi-Fi read only')
@@ -422,9 +431,7 @@ await page.reload()
 await page.getByRole('heading', { level: 1, name: 'Details' }).waitFor()
 check(
   (await page.getByLabel('Wi-Fi name').isDisabled()) &&
-    (await page
-      .getByText('Only the owner, a manager or a supervisor with admin access')
-      .isVisible()),
+    (await page.getByText('Only someone with admin access').isVisible()),
   'a supervisor without admin access sees the details and changes nothing',
 )
 
@@ -438,7 +445,7 @@ await page.keyboard.press('Escape')
 check(
   !(await page.getByLabel('Wi-Fi name').isDisabled()) &&
     (await page.getByLabel('Lunch starts').isEnabled()) &&
-    (await page.getByText('Only the owner, a manager or a supervisor').count()) === 0 &&
+    (await page.getByText('Only someone with admin access').count()) === 0 &&
     supervisorMenu.includes('Supervisor, admin access'),
   'a supervisor with admin access can change the details, and the menu says so',
 )

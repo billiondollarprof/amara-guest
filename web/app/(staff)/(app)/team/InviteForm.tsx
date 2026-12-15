@@ -22,6 +22,7 @@ import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { JOB_WORDS, jobTicks, jobsToGive, type Job, type Ticks } from '@amara/shared'
 import { invite, nameOf, tidyEmail, tidyName, type Member } from '@/lib/venues/team'
+import { useVenue } from '@/lib/venues/context'
 import { AccessTicks } from './AccessTicks'
 import { JobPick } from './JobPick'
 import styles from '@/lib/ui/panels.module.css'
@@ -40,6 +41,7 @@ type Props = {
 const NO_TICKS: Ticks = { desk: false, guests: false, all: false, admin: false }
 
 export function InviteForm({ db, venueId, myJob, members, day, onInvited }: Props) {
+  const { top } = useVenue()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [job, setJob] = useState<Job | null>(null)
@@ -130,7 +132,7 @@ export function InviteForm({ db, venueId, myJob, members, day, onInvited }: Prop
             />
           </div>
         </div>
-        <JobPick jobs={jobsToGive(myJob)} job={job} onJob={pickJob} />
+        <JobPick jobs={jobsToGive(myJob, top)} job={job} onJob={pickJob} />
         <AccessTicks job={job} value={ticks} onChange={setTicks} />
         {problem && (
           <p className={styles.problem} role="alert">

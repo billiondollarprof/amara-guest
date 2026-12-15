@@ -59,6 +59,17 @@ describe('the team', () => {
     expect(jobsToGive('manager')).not.toContain('manager')
     expect(jobsToGive('supervisor')).toHaveLength(6)
   })
+  it('whoever set the venue up gives manager and admin; nobody else but the owner', () => {
+    expect(jobsToGive('owner')).toContain('admin')
+    expect(jobsToGive('admin')).not.toContain('admin')
+    expect(jobsToGive('admin', true)).toEqual(expect.arrayContaining(['manager', 'admin']))
+    expect(jobsToGive('manager', true)).not.toContain('owner')
+    expect(mayManage('admin', true, 'admin')).toBe(false)
+    expect(mayManage('admin', true, 'manager')).toBe(false)
+    expect(mayManage('admin', true, 'admin', true)).toBe(true)
+    expect(mayManage('manager', true, 'owner', true)).toBe(false)
+    expect(mayManage('admin', true, 'kitchen')).toBe(true)
+  })
   it('admin access manages everyone but the owner; managers only by the owner', () => {
     expect(mayManage('owner', true, 'manager')).toBe(true)
     expect(mayManage('manager', true, 'manager')).toBe(false)
@@ -74,6 +85,7 @@ describe('the team', () => {
     expect(jobLine('front_desk', true)).toBe('Front desk, admin access')
     expect(jobLine('front_desk', false)).toBe('Front desk')
     expect(jobLine('manager', true)).toBe('Manager')
+    expect(jobLine('admin', true)).toBe('Admin')
   })
 })
 
@@ -83,6 +95,7 @@ describe('the access ticks (OPEN.md 45)', () => {
     expect(jobTicks('supervisor')).toEqual({ desk: false, guests: true, all: true, admin: false })
     expect(jobTicks('kitchen')).toEqual({ desk: false, guests: false, all: false, admin: false })
     expect(jobTicks('manager')).toEqual({ desk: true, guests: true, all: true, admin: true })
+    expect(jobTicks('admin')).toEqual({ desk: true, guests: true, all: true, admin: true })
   })
   it('access follows the ticks', () => {
     const none = { desk: false, guests: false, all: false, admin: false }
@@ -104,5 +117,11 @@ describe('the access ticks (OPEN.md 45)', () => {
     const none = { desk: false, guests: false, all: false, admin: false }
     expect(accessFromTicks('manager', none).canEdit).toBe(true)
     expect(accessFromTicks('owner', none).canDesk).toBe(true)
+    expect(accessFromTicks('admin', none)).toEqual({
+      canEdit: true,
+      canDesk: true,
+      seesGuests: true,
+      seesAll: true,
+    })
   })
 })

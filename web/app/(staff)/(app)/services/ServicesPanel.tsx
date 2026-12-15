@@ -64,9 +64,7 @@ export function ServicesPanel({ db, venue, canEdit }: Props) {
     <section className={styles.panel} aria-label="Services">
       <h2 className={styles.panelTitle}>What we can build for you</h2>
       {!canEdit && (
-        <p className={styles.quiet}>
-          The owner, a manager or a supervisor with admin access can ask for any of these.
-        </p>
+        <p className={styles.quiet}>Someone with admin access can ask for any of these.</p>
       )}
       {sent && (
         <p className={styles.saved} role="status">
