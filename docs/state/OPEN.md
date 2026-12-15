@@ -196,19 +196,6 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     2026-12-14: the photo headers built and on testing: the picture
     drifts a little closer and to the side over 40 seconds, then back;
     still on devices set to reduce motion. The landing page later.
-34. **2026-12-14. Removed things go after 30 days.** "Things in the
-    removed list ... disappear after 30 days, except they are put back
-    into the system before the 30 days expiry period." Status: recorded 2026-12-14, to build after the
-    work in hand. Decided 2026-12-14: yes. Payments leave the list after 30
-    days but their activity log line is kept ("keep the log, especially
-    for payments"). Status 2026-12-14: built and on testing (migration
-    20261214210000_removed_expire). Put back works for 30 days and is
-    refused after; every night at 03:10 Lagos time the database deletes
-    payments and dishes removed over 30 days ago, and rooms and room types
-    nothing else points at (a room a past guest stayed in is kept, so
-    their history stays whole, but cannot come back). Each deletion leaves
-    a log line; a payment's line keeps its amount. The Removed screen
-    shows the days left on each.
 35. **2026-12-14. A menu icon, and the main things as buttons.** "Use
     hamburger menu and put some things behind the menu icon to keep the
     screen simple. And keep the major things as visible buttons across
@@ -375,10 +362,15 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     owner, the manager or the admin ... one of those will register, and
     because they have the admin access they will be able to invite the
     others." Built after 45.
+48. **2026-12-15. Positions: admin, several managers, area supervisors.**
+    "The admin can be a job on its own now." "They used to have Manager
+    one, Manager two, Manager three in a hotel ... a supervisor is
+    assigned maybe supervisor for Kitchen, Bar, different areas." Status:
+    design repeated back; waits for his yes.
 47. **2026-12-15. Sign in: moving pictures, full screen.** "Multiple image
     animation just like in Rema ... zooming in and another image coming
     out"; "the image is not on full screen" (white at top and bottom on his
-    iPhone). Status 2026-12-15: on testing; waits for his iPhone check.
+    iPhone). Status: on testing; waits for his iPhone check.
 
 ## Waiting on Anthony
 
