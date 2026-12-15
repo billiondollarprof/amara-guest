@@ -235,7 +235,12 @@ Tick each step only when it is built, used, attacked and verified.
 - [x] B.3 Each hotel's own webhook address and key, for its booking
       system: new, changed and cancelled bookings, check in, check out.
 - [ ] B.4 A small test booking system on its own address that sends
-      bookings to B.3 the way a real one would, to prove it works.
+      bookings to B.3 the way a real one would, to prove it works. Built
+      and checked: its own Worker (`test-pms/wrangler.jsonc`,
+      `worker/src/test-pms/`, 8 tests; `scripts/screens/test-pms.mjs`),
+      deployed with testing only, reaching the testing Worker by a service
+      binding. The deploy's smoke test sends a made up key through it and
+      expects unknown_key back. Ticked once a real key has sent a booking.
 
 ### Phase 2R: restaurants (Anthony, 2026-12-14: "yes ... do it now")
 A restaurant is its own kind of venue: no rooms, no check ins, no Gold

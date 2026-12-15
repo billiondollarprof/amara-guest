@@ -1,0 +1,16 @@
+// Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
+// test-pms/wrangler.jsonc: the test booking system (BUILD B.4), its own
+// Worker on its own address. It sends to the TESTING Worker only, through
+// a service binding. Deployed with the testing deploy, never with live.
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "amara-guest-test-pms",
+  "main": "../worker/src/test-pms/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "services": [{ "binding": "HOOK", "service": "amara-guest-testing" }],
+  "ratelimits": [
+    { "name": "LIMIT_SEND", "namespace_id": "4301", "simple": { "limit": 30, "period": 60 } },
+  ],
+}

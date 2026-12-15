@@ -274,7 +274,9 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     gets its own webhook address, so whatever booking system it uses can
     connect. Status: B.1 (the database), B.2 (Bookings inside Check-Ins)
     and B.3 (each hotel's webhook: Details, Booking system) built and on
-    testing; B.4 (the test booking system) next.
+    testing; B.4 (the test booking system, its own Worker at
+    amara-guest-test-pms.billiondollarprof.workers.dev, testing only) built
+    and checked; waits for one real run with a key from Details.
 39. **2026-12-14. Services, behind the menu icon.** The hotel or
     restaurant can ask StellaXafe to build their booking website, their
     own hotel website, or a restaurant website for ordering food; we

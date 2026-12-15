@@ -110,6 +110,13 @@ jobs:
           else
             printf '%s' "$key" | npx wrangler secret put SUPABASE_SECRET_KEY --env testing
           fi
+      - name: The test booking system, testing only (BUILD B.4)
+        if: inputs.target != 'live'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: npx wrangler deploy -c test-pms/wrangler.jsonc
       - name: Smoke test, the address just deployed
         run: |
           name=$([ "${{ inputs.target }}" = live ] && echo amara-guest || echo amara-guest-testing)
@@ -130,4 +137,14 @@ jobs:
           curl -fsS "$base/sign-in/" | grep -o '/_next/static/[^"]*\.js' | sort -u | while read -r f; do
             curl -fsS "$base$f"; done | grep -q "$NEXT_PUBLIC_SUPABASE_URL" \
             || { echo "FAIL: the build has no Supabase address"; exit 1; }
+          # The test booking system reaches the hook and the database: a made
+          # up key goes all the way through and comes back unknown_key.
+          if [ "${{ inputs.target }}" != live ]; then
+            pms="https://amara-guest-test-pms.billiondollarprof.workers.dev"
+            curl -fsS "$pms/" | grep -q 'Test booking system' || { echo "FAIL: test booking system page"; exit 1; }
+            fake="agh_$(printf '0%.0s' $(seq 1 64))"
+            curl -fsS -X POST "$pms/send" -H 'content-type: application/json' \
+              -d "{\"key\":\"$fake\",\"message\":{\"event\":\"cancel\",\"id\":\"SMOKE-1\"}}" \
+              | grep -q '"result":"unknown_key"' || { echo "FAIL: the test booking system cannot reach the hook"; exit 1; }
+          fi
           echo "Smoke test passed on $base"
