@@ -3,6 +3,9 @@
  * details/page.tsx: the Details screen. What guests are told: Wi-Fi,
  * breakfast, checkout time, and the venue's own pictures on the TVs.
  *
+ * Admins of a hotel also get the Booking system panel (BUILD B.3): the
+ * address and key the hotel's own booking system sends to.
+ *
  * Admins also get the way to Removed here (request 29): everything taken
  * off at the venue, ready to put back.
  *
@@ -13,6 +16,7 @@
 import Link from 'next/link'
 import { PageHead } from '@/lib/ui/PageHead'
 import { useVenue } from '@/lib/venues/context'
+import { BookingSystem } from './BookingSystem'
 import { DetailsPanel } from './DetailsPanel'
 import { Pictures } from './Pictures'
 import styles from '@/lib/ui/panels.module.css'
@@ -29,6 +33,9 @@ export default function DetailsPage() {
       />
       <DetailsPanel key={venue.id} db={db} venue={venue} canEdit={canEdit} onSaved={replace} />
       <Pictures key={`pictures-${venue.id}`} db={db} venueId={venue.id} canEdit={canEdit} />
+      {canEdit && venue.kind === 'hotel' && (
+        <BookingSystem key={`hooks-${venue.id}`} db={db} venueId={venue.id} />
+      )}
       {canEdit && (
         <section className={styles.panel} aria-label="Removed">
           <h2 className={styles.panelTitle}>Removed</h2>

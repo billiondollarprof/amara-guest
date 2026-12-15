@@ -46,6 +46,10 @@ values (current_setting('test.venue_b')::uuid, 'invited-b@test.amara', 'front_de
 insert into public.bookings (venue_id, room_id, guest_name, arrives_on, leaves_on)
 select venue_id, id, 'Booked B', current_date + 40, current_date + 42
 from public.rooms where venue_id = current_setting('test.venue_b')::uuid;
+insert into public.venue_hook_keys (venue_id, key_hash, key_hint)
+values (current_setting('test.venue_b')::uuid, repeat('b', 64), 'bbbb');
+insert into public.hook_events (venue_id, event, external_ref, result)
+values (current_setting('test.venue_b')::uuid, 'booking', 'RES-B', 'ok');
 
 -- ===== The check, on every table =============================================
 do $$

@@ -13,6 +13,7 @@
  */
 import { withSecurityHeaders } from './headers'
 import { checkLimit, type LimitBindings } from './limits'
+import { hooksRoute } from './hooks'
 import { opinionsRoute } from './opinions'
 import { cleanUpPhotos, photosRoute, type PhotosEnv } from './photos'
 import { tvRoute, type TvEnv } from './tv'
@@ -33,6 +34,8 @@ async function api(request: Request, url: URL, env: Env): Promise<Response> {
   if (opinions) return opinions
   const photos = await photosRoute(request, url, env)
   if (photos) return photos
+  const hooks = await hooksRoute(request, url, env)
+  if (hooks) return hooks
   return Response.json({ error: 'not_found' }, { status: 404 })
 }
 

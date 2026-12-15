@@ -100,6 +100,8 @@ async function supabase(route) {
   }
   if (path === '/rest/v1/stays' && req.method() === 'GET') return json(route, [])
   if (path === '/rest/v1/rpc/room_tvs') return json(route, [])
+  if (path === '/rest/v1/venue_hook_keys') return json(route, [])
+  if (path === '/rest/v1/hook_events') return json(route, [])
   if (path === '/rest/v1/rooms' && req.method() === 'GET')
     return json(
       route,

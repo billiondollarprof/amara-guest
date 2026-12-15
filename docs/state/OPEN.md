@@ -272,8 +272,9 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     everything is already filled in. A booked or occupied room is not
     offered. Bookings sit inside Check-Ins, kept uncluttered. Each hotel
     gets its own webhook address, so whatever booking system it uses can
-    connect. Status: B.1 (the database) and B.2 (Bookings inside Check-Ins)
-    built and on testing; B.3 (each hotel's webhook) next, then B.4.
+    connect. Status: B.1 (the database), B.2 (Bookings inside Check-Ins)
+    and B.3 (each hotel's webhook: Details, Booking system) built and on
+    testing; B.4 (the test booking system) next.
 39. **2026-12-14. Services, behind the menu icon.** The hotel or
     restaurant can ask StellaXafe to build their booking website, their
     own hotel website, or a restaurant website for ordering food; we
@@ -390,6 +391,18 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     animation just like in Rema ... zooming in and another image coming
     out"; "the image is not on full screen" (white at top and bottom on his
     iPhone). Status: on testing; waits for his iPhone check.
+
+49. **2026-12-15. Pick lists, the Rhema formula.** "When you have a list
+    to pick from and the list is more than 3, it becomes drop down (down
+    pointing triangle) so you select the option and in cases where more
+    than one option is allowed you select" more than one. "If the option
+    you want is not listed, you pick Other and the system asks you for the
+    name and when you enter it, the system remembers it for next time so
+    it becomes part of the options for that person and stays in that
+    person's device, but if someone with admin access added it onto a list
+    then it becomes part of the options everybody sees." Studied: Rhema
+    web/components/options/OptionSelect.tsx, SearchSelect.tsx and
+    web/lib/options/options.ts. Status: said back, waiting for his yes.
 
 ## Waiting on Anthony
 

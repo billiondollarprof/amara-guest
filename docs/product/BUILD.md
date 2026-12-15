@@ -232,7 +232,7 @@ Tick each step only when it is built, used, attacked and verified.
       another day, nights as buttons, only the rooms free for those
       nights (typed when more than 8). The booking opens to Check in,
       Change or Cancel booking (asked first). Screen check bookings.mjs.
-- [ ] B.3 Each hotel's own webhook address and key, for its booking
+- [x] B.3 Each hotel's own webhook address and key, for its booking
       system: new, changed and cancelled bookings, check in, check out.
 - [ ] B.4 A small test booking system on its own address that sends
       bookings to B.3 the way a real one would, to prove it works.

@@ -99,6 +99,8 @@ async function supabase(route) {
       '/rest/v1/rooms',
       '/rest/v1/room_types',
       '/rest/v1/venue_photos',
+      '/rest/v1/venue_hook_keys',
+      '/rest/v1/hook_events',
       '/rest/v1/stays',
       '/rest/v1/guests',
       '/rest/v1/payments',
