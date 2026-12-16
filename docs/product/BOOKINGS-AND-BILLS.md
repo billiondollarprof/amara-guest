@@ -193,3 +193,34 @@ because the full record is there."
   50; he makes them and sends them; we cut each dish out, size it, convert
   it and load it as a default with its name. The same for every other
   place that needs placeholder pictures.
+
+## 11. Smart search, and search on the TV (2026-12-16, evening)
+
+Anthony: "I also want the system to be smart ... we don't need AI for this
+one, it's code."
+
+- **No exact match: say so, then offer what is close.** "This exact name
+  is not on the menu, but you might be looking for one of these." The
+  system knows which foods are alike, so even when no word typed appears
+  in any dish's name or line, it still offers similar dishes to check.
+  His examples: someone types "ofada rice", or "native soup", and the hotel
+  has neither by that name.
+- **How, without AI**: every dish carries categories beyond its section
+  and cuisine (African, continental and so on): rice dishes, soups and
+  stews, swallows, grills, pepper soups, small chops, juices, cocktails,
+  beers and so on. A built in word list ties the names people type to
+  those categories (ofada, jollof, fried rice: rice dishes; native soup,
+  egusi, banga, ogbono: soups). A search with no match finds the
+  categories of what was typed and offers the dishes in them. The
+  catalogue of section 10 brings each dish's categories with it.
+- **A dish on the other department's menu**: the link goes straight to
+  it. The other menu opens with the dish searched for among the first few
+  you see, not opened, just there at the top. It opens at once, with no
+  loading, because the app keeps every menu loaded in the background.
+- **Guests narrow the list as they type**, the same as staff: on the
+  phone menu (QR) and on the TV.
+- **Search on the TV**: a search box at the top of the TV's menu. OK on it
+  opens the TV's own keyboard (Android TV's floating keyboard). If that
+  keyboard cannot be made to appear, Amara Guest's own keyboard shows on
+  the screen: the arrows move between the letters, OK types one, and the
+  list narrows as letters are added.
