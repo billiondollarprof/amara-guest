@@ -90,6 +90,7 @@ export const PAGE = `<!doctype html>
       </div>
       <div class="row">
         <div id="arrives-box"><label for="arrives">Arrives</label><input id="arrives" type="date"></div>
+        <div id="paid-box"><label for="paid">Paid so far</label><input id="paid" autocomplete="off" inputmode="decimal" placeholder="120000"></div>
       </div>
       <label for="leaves">Leaves</label>
       <input id="leaves" type="date">
@@ -127,6 +128,8 @@ var MEANING = {
   unknown_room: 'This hotel has no room by that number.',
   unknown_room_type: 'This hotel has no room type by that name.',
   no_room_free: 'Every room of that type is taken for those days.',
+  room_type_mismatch: 'That room is not of that room type.',
+  bad_paid: 'The amount paid is not a number.',
   unknown_booking: 'There is no booking with that reference.',
   room_booked: 'That room is booked for those nights.',
   room_occupied: 'Someone is in that room now.',
@@ -152,6 +155,7 @@ function shape() {
   $('walkin-row').hidden = e !== 'check_in'
   $('guest').hidden = !(e === 'booking' || (e === 'check_in' && $('walkin').checked))
   $('arrives-box').hidden = e !== 'booking'
+  $('paid-box').hidden = e !== 'booking'
 }
 function message() {
   var e = $('event').value
@@ -159,6 +163,7 @@ function message() {
   if (e === 'booking' || (e === 'check_in' && $('walkin').checked)) {
     m.name = $('name').value; m.phone = $('phone').value; m.room = $('room').value; m.room_type = $('room_type').value; m.leaves = $('leaves').value
     if (e === 'booking') m.arrives = $('arrives').value
+    if (e === 'booking' && $('paid').value) m.paid = $('paid').value
   }
   return m
 }

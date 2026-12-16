@@ -171,3 +171,25 @@ because the full record is there."
 - **Rules for all of it**: click through every button, break it on
   purpose and see it refused, check the layout and the look on every
   screen size, and refuse the same action twice in a short time.
+
+## 10. A ready catalogue of dishes, with default pictures (2026-12-16, later)
+
+- **Amara Guest comes loaded with dishes**: intercontinental, African and
+  Nigerian (jollof rice, egusi, pepper soup, suya and so on), drinks too.
+  Each has its name and a default picture.
+- **Setting up the menu is picking, not typing**: the admin ticks the
+  dishes the hotel serves, puts its price, and it is on the menu. "Other"
+  is always there to add a dish of its own, with its own picture.
+- **A hotel's own picture replaces ours** for that dish. No picture of
+  their own: ours shows. A picture of jollof rice is much the same
+  everywhere, and it keeps every menu colourful.
+- **What a hotel must upload itself** is what has to be true: pictures of
+  its own sections for the TV, and its logo. Everything else may use the
+  defaults. Restaurants the same.
+- **Every picture is turned into WebP** (a picture format that is small to
+  download but stays sharp): small file, same quality, uploads included.
+- **Making the defaults**: Canva first. If Canva cannot (credits gone),
+  give Anthony prompts to make collages of dishes, as many as needed, even
+  50; he makes them and sends them; we cut each dish out, size it, convert
+  it and load it as a default with its name. The same for every other
+  place that needs placeholder pictures.

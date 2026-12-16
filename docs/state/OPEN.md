@@ -420,7 +420,8 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 65. **2026-12-16. Orders by phone, payments by department, check out and
     receipts** (decided, to build): `docs/product/BOOKINGS-AND-BILLS.md`
     sections 5 to 9 (9: menus by department with pictures and search;
-    order by TV, hotel QR or phone call). Go ahead given 2026-12-16.
+    order by TV, hotel QR or phone call; 10: a ready catalogue of dishes
+    with default pictures, WebP). Go ahead given 2026-12-16.
 
 ## Waiting on Anthony
 

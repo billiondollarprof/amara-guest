@@ -28,9 +28,10 @@ export interface PmsEnv {
 
 // 1. What may be sent. The same shape a real booking system sends
 //    (supabase/migrations/20261215170100_booking_hook_event.sql, and
-//    room_type from 20261216110000_hook_room_type.sql).
+//    room_type from 20261216110000_hook_room_type.sql, paid from
+//    20261216170100_hook_paid.sql).
 const EVENTS = ['booking', 'cancel', 'check_in', 'check_out']
-const FIELDS = ['event', 'id', 'name', 'phone', 'room', 'room_type', 'arrives', 'leaves']
+const FIELDS = ['event', 'id', 'name', 'phone', 'room', 'room_type', 'arrives', 'leaves', 'paid']
 const KEY = /^agh_[0-9a-f]{64}$/
 
 // 2. Keeps only the fields the hook reads, each a short string.

@@ -41,6 +41,8 @@ export const HOOK_STATUS: Record<string, number> = {
   unknown_room: 404,
   unknown_room_type: 404,
   no_room_free: 409,
+  room_type_mismatch: 409,
+  bad_paid: 400,
   unknown_booking: 404,
   room_booked: 409,
   room_occupied: 409,

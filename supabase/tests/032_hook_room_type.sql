@@ -5,7 +5,8 @@
 -- that type is chosen; a second booking gets the next; when all are taken
 -- the answer is no_room_free; a type the hotel lacks is unknown_room_type;
 -- another hotel's room of the same type name is never chosen; a change of
--- days keeps the room while it is free; a room number still wins; a walk-in
+-- days keeps the room while it is free; a room number sent with its own type
+-- is booked (a different type is refused, test 036); a walk-in
 -- by type checks in. Made up people; rolled back.
 -- =============================================================================
 \set ON_ERROR_STOP on
@@ -89,13 +90,15 @@ begin
   got := pg_temp.send(pg_temp.book('T4', jsonb_build_object(
     'arrives', pg_temp.d(1), 'leaves', pg_temp.d(2))));
   if got <> 'bad_room' then raise exception 'FAIL 2: no room and no type answered %', got; end if;
-  got := pg_temp.send(pg_temp.book('T4', jsonb_build_object('room', '303', 'room_type', 'Deluxe',
+  -- Room and type both sent and agreeing: that room. (Disagreeing is
+  -- room_type_mismatch since 20261216170100_hook_paid, test 036.)
+  got := pg_temp.send(pg_temp.book('T4', jsonb_build_object('room', '303', 'room_type', 'Standard',
     'arrives', pg_temp.d(1), 'leaves', pg_temp.d(2))));
   if got <> 'ok' or pg_temp.room_of('T4') <> '303' then
-    raise exception 'FAIL 2: the room number did not win (% in %)', got, pg_temp.room_of('T4');
+    raise exception 'FAIL 2: the room number sent was not booked (% in %)', got, pg_temp.room_of('T4');
   end if;
 end $$;
-\echo 'PASS 2: an unknown type, no room at all, and a room number that wins'
+\echo 'PASS 2: an unknown type, no room at all, and the room number sent with its type'
 
 -- ===== 3. A change of days keeps its room; a walk-in by type checks in ==========
 do $$

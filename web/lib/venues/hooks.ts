@@ -111,6 +111,8 @@ const RESULT_WORDS: Record<string, string> = {
   unknown_room: 'no such room here',
   unknown_room_type: 'no such room type here',
   no_room_free: 'no room of that type free',
+  room_type_mismatch: 'the room is not of that type',
+  bad_paid: 'the amount paid was not understood',
   unknown_booking: 'no such booking here',
   room_booked: 'the room is booked then',
   room_occupied: 'someone is in the room',
