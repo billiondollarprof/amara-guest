@@ -71,3 +71,27 @@ export function sortSections(sections: string[]): string[] {
   }
   return unique.sort((a, b) => place(a) - place(b) || a.localeCompare(b, 'en'))
 }
+
+// ===== Finding a dish as you type ============================================
+// "jol" finds "Jollof rice"; "rice chick" finds "Jollof rice and chicken"
+// (every word typed starts a word of the dish, its section or its line);
+// "creme" finds "Crème brûlée". Nothing typed: everything.
+export type Findable = { name: string; section: string; note?: string | null }
+
+function plain(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+}
+
+export function findDishes<T extends Findable>(dishes: readonly T[], typed: string): T[] {
+  const asked = plain(typed)
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+  if (asked.length === 0) return [...dishes]
+  return dishes.filter((d) => {
+    const words = plain(`${d.name} ${d.section} ${d.note ?? ''}`).split(/[^a-z0-9]+/)
+    return asked.every((a) => words.some((w) => w.startsWith(a)))
+  })
+}

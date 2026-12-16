@@ -6,7 +6,8 @@
  *
  * Checks: the Menu shows a tab for the Kitchen and the Bar, each with only
  * its own dishes; a dish added on the Bar's tab starts in Drinks, is sold
- * by the Bar, and is sent as the Bar's; the Departments panel renames the
+ * by the Bar, and is sent as the Bar's; Find a dish narrows the list as
+ * you type and points to the other department's menu; the Departments panel renames the
  * Bar and gives it a number, refuses an empty name and a number with
  * letters (sending nothing), a double tap saves once, the tab takes the new
  * name, and it is still there after a refresh; front desk sees the names
@@ -152,6 +153,33 @@ check(
 check(/Bar menu \(2\)/.test(await menuList(page).innerText()), 'and shows on the bar menu')
 await page.getByRole('tab', { name: 'Kitchen' }).click()
 check(!/Palm Sunset/.test(await menuList(page).innerText()), 'and not on the kitchen menu')
+
+// ===== 3b. Find a dish, as you type =========================================
+const find = page.getByLabel('Find a dish')
+await find.fill('pep')
+words = await menuList(page).innerText()
+check(
+  /Pepper soup/.test(words) && !/Jollof/.test(words),
+  '"pep" narrows the kitchen to Pepper soup',
+)
+await find.fill('chap')
+words = await menuList(page).innerText()
+check(
+  /Nothing here matches “chap”/.test(words),
+  'a drink looked for on the kitchen says nothing here matches',
+)
+await page.getByRole('button', { name: '1 on the Bar menu' }).click()
+words = await menuList(page).innerText()
+check(
+  (await page.getByRole('tab', { name: 'Bar' }).getAttribute('aria-selected')) === 'true' &&
+    /Chapman/.test(words) &&
+    !/Palm Sunset/.test(words),
+  'and points to the bar, which opens on Chapman alone',
+)
+await page.screenshot({ path: `${SHOTS}/hm4-find-390.png`, fullPage: true })
+await find.fill('')
+check(/Palm Sunset/.test(await menuList(page).innerText()), 'cleared, the whole menu is back')
+await page.getByRole('tab', { name: 'Kitchen' }).click()
 
 // ===== 4. Naming the bar, and its number =====================================
 const bar = page.getByRole('form', { name: 'The bar' })

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 import { describe, expect, it } from 'vitest'
-import { everyWords, formatPrice, parsePrice, priceForEditing, sortSections } from './menu'
+import {
+  everyWords,
+  findDishes,
+  formatPrice,
+  parsePrice,
+  priceForEditing,
+  sortSections,
+} from './menu'
 
 describe('parsePrice', () => {
   it('reads what staff type', () => {
@@ -57,5 +64,35 @@ describe('sortSections', () => {
       'Cocktails',
       'Wine',
     ])
+  })
+})
+
+describe('finding a dish as you type', () => {
+  const menu = [
+    { name: 'Jollof rice and chicken', section: 'Mains', note: 'Smoky party jollof' },
+    { name: 'Crème brûlée', section: 'Desserts', note: null },
+    { name: 'Chapman', section: 'Drinks' },
+    { name: 'Pepper soup', section: 'Soups', note: 'Goat meat' },
+  ]
+  const names = (typed: string) => findDishes(menu, typed).map((d) => d.name)
+  it('finds by the first letters of any word', () => {
+    expect(names('jol')).toEqual(['Jollof rice and chicken'])
+    expect(names('rice chick')).toEqual(['Jollof rice and chicken'])
+    expect(names('CHAP')).toEqual(['Chapman'])
+  })
+  it('reads the section and the line too', () => {
+    expect(names('drinks')).toEqual(['Chapman'])
+    expect(names('goat')).toEqual(['Pepper soup'])
+  })
+  it('ignores accents, and needs every word', () => {
+    expect(names('creme brulee')).toEqual(['Crème brûlée'])
+    expect(names('jollof soup')).toEqual([])
+  })
+  it('matches the start of a word, not the middle', () => {
+    expect(names('pman')).toEqual([])
+  })
+  it('gives everything for nothing typed, or only spaces and marks', () => {
+    expect(names('')).toHaveLength(4)
+    expect(names('  ,. ')).toHaveLength(4)
   })
 })

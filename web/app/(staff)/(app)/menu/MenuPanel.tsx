@@ -8,6 +8,8 @@
  * this list is what guests see, in the same order. At a hotel the menu is
  * split by department, Kitchen and Bar, each its own menu on the TVs
  * (BOOKINGS-AND-BILLS.md section 9): a switch at the top picks which.
+ * Find a dish narrows the list as you type, and points to the other
+ * department's menu when the dish is there instead.
  *
  * Never: show another venue's dishes (RLS), or hide that a dish is sold
  * out or taken off.
@@ -16,7 +18,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { formatPrice, sortSections } from '@amara/shared'
+import { findDishes, formatPrice, sortSections } from '@amara/shared'
 import { listDishes, type Dish } from '@/lib/menu/data'
 import type { Department, Job } from '@/lib/menu/departments'
 import { AddDish } from './AddDish'
@@ -43,6 +45,7 @@ export function MenuPanel({ db, venueId, currency, canEdit, departments }: Props
   const [problem, setProblem] = useState<string | null>(null)
   const [open, setOpen] = useState<Dish | null>(null)
   const [showOff, setShowOff] = useState(false)
+  const [find, setFind] = useState('')
 
   // ===== 1. Load =============================================================
   const load = useCallback(async () => {
@@ -68,7 +71,7 @@ export function MenuPanel({ db, venueId, currency, canEdit, departments }: Props
   )
   const known = useMemo(() => sortSections(live.map((d) => d.section)), [live])
   const groups = useMemo(() => {
-    const list = showOff ? off : live
+    const list = findDishes(showOff ? off : live, find)
     return sortSections(list.map((d) => d.section)).map(
       (section) =>
         [
@@ -78,7 +81,24 @@ export function MenuPanel({ db, venueId, currency, canEdit, departments }: Props
             .sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name)),
         ] as const,
     )
-  }, [live, off, showOff])
+  }, [live, off, showOff, find])
+  // Searching at a hotel: the other department's dishes that match, so a
+  // drink looked for on the kitchen's menu can be found on the bar's.
+  const elsewhere =
+    split && find.trim()
+      ? (departments ?? [])
+          .filter((d) => d.job !== job)
+          .map((d) => ({
+            dep: d,
+            n: findDishes(
+              (dishes ?? []).filter(
+                (x) => !!x.archived_at === showOff && (x.department ?? 'kitchen') === d.job,
+              ),
+              find,
+            ).length,
+          }))
+          .filter((e) => e.n > 0)
+      : []
   const nextOrder = (dishes ?? []).reduce((most, d) => Math.max(most, d.sort_order), 0) + 1
 
   // ===== 3. Keep the list in step with saves ================================
@@ -144,7 +164,36 @@ export function MenuPanel({ db, venueId, currency, canEdit, departments }: Props
             {soldOut} sold out for now. Your screens skip {soldOut === 1 ? 'it' : 'them'}.
           </p>
         )}
-        {groups.length === 0 && (
+        {(showOff ? off : live).length > 0 && (
+          <div className={styles.find}>
+            <label className={panels.label} htmlFor={`find-${venueId}`}>
+              Find a dish
+            </label>
+            <input
+              id={`find-${venueId}`}
+              type="search"
+              className={panels.field}
+              value={find}
+              placeholder="A few letters of its name"
+              autoComplete="off"
+              onChange={(e) => setFind(e.target.value)}
+            />
+          </div>
+        )}
+        {groups.length > 0 || (showOff ? off : live).length === 0 ? null : (
+          <p className={panels.quiet}>Nothing here matches “{find.trim()}”.</p>
+        )}
+        {elsewhere.map(({ dep, n }) => (
+          <button
+            key={dep.job}
+            type="button"
+            className={panels.link}
+            onClick={() => setJob(dep.job)}
+          >
+            {n} on the {dep.name} menu
+          </button>
+        ))}
+        {(showOff ? off : live).length === 0 && (
           <p className={panels.quiet}>
             {showOff
               ? 'Nothing taken off.'

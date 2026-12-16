@@ -422,8 +422,8 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     sections 5 to 9 (9: menus by department with pictures and search;
     order by TV, hotel QR or phone call; 10: a ready catalogue of dishes
     with default pictures, WebP). Go ahead given 2026-12-16. Done so far:
-    Kitchen and Bar menus, renamed and numbered, each its own TV tile.
-    Next: search, pictures, hotel QR, phone orders, then sections 6 to 8.
+    Kitchen and Bar menus, renamed and numbered, each its own TV tile;
+    Find a dish on the staff Menu. Next: pictures, hotel QR, phone orders, then sections 6 to 8.
 
 ## Waiting on Anthony
 
