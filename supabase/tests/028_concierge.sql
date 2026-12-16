@@ -186,11 +186,12 @@ begin
     raise exception 'FAIL 4: done was not logged exactly once';
   end if;
 end $$;
--- Done, the same thing may be asked again.
+-- Done, the same thing may be asked again (the 18 made up ones cleared
+-- first, as the database's owner: the Worker never touches the table).
+delete from public.concierge_requests where kind = 'pillows';
 set local role service_role;
 do $$
 begin
-  delete from public.concierge_requests where kind = 'pillows';
   if public.tv_ask(repeat('c5', 32), 'towels', null) <> 'ok' then
     raise exception 'FAIL 4: towels could not be asked again once done';
   end if;
