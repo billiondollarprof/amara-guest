@@ -409,24 +409,24 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     them. Requests show on each job's own page. Details is settings; the
     food menu is the kitchen's job, and the system joins it all up.
 59. **2026-12-16. A back button on every page, as Rhema** (built).
-60. **2026-12-16. Nothing wraps to 2 lines**: no amount, name or number
-    (a bill in In house did, on a phone). Reopened the same day: fixed on
-    every screen, checked with long values (skill align, WRAP and SPILL).
 61. **2026-12-16. Skills and notes in Drive, a runbook, checks 3 times.**
     Every skill also written up in his Drive (never finished, always
     improving); clean code, headers, a runbook of sections and what
     connects to what; a skill that checks work 3 times against the ask.
-62. **2026-12-16. Rooms are set up once, by admin, like stock** (built):
-    type picked or made (with its price) as rooms are added; booking
-    system may send room_type alone (first free room of it is chosen).
 63. **2026-12-16. Booking handshake** (decided, to build): a booking brings
     room type, room number, name, phone, amount paid; type and room agree.
     Each hotel sets its rule: full payment, part, or none. Paid and owed
     show on the bill. Check in always takes money. Unpaid booked room:
     not bookable again, but a walk-in may check in there; paid: nobody.
-64. **2026-12-16. "…" opens on a tap, as Rhema's LogLine**; never on money
-    or a single name (adjust the layout); fine on the top bar name and on
-    names of several words.
+    Rooms show "Booked, unpaid" with the booker's name; a tap offers
+    "Transfer this room to another guest" (his words, 2026-12-16).
+65. **2026-12-16. Orders by phone, payments by department, receipts.**
+    Kitchen, bar and others pick an in house guest and tick a phoned
+    order; it goes on that guest's bill. Admin may let a department take
+    payment for its own sales only (advice: all through front desk);
+    front desk takes payment for everything; every payment on the guest's
+    record. Prices set only by admin. Receipts: one department's items,
+    one item (room alone), or the whole stay. Say-back sent; waits his yes.
 
 ## Waiting on Anthony
 
