@@ -41,3 +41,22 @@ if [ "${1:-}" = "--start" ]; then echo "Local database is running on port $PORT.
 psql "postgresql://postgres@127.0.0.1:$PORT/postgres" -q \
   -c "drop database if exists amara_local" -c "create database amara_local" > /dev/null
 "$HERE/scripts/db-test.sh" "$URL" --plain
+
+# ===== 4. Every test again, beside the made up demo data =======================
+# Testing holds the demo data (supabase/seed/testing-demo.sql), and the deploy
+# runs these same tests there. A test that only passes on an empty database
+# fails there, so it fails here first (found 2026-12-16, test 028).
+echo "== Every test again, beside the demo data"
+psql "$URL" -q -v ON_ERROR_STOP=1 > /dev/null <<'SQL'
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000ade00', 'demo-owner@test.amaraguest')
+on conflict (id) do nothing;
+insert into public.venues (name, kind, created_by) values
+  ('Demo Hotel', 'hotel', '00000000-0000-0000-0000-0000000ade00'),
+  ('Demo Restaurant', 'restaurant', '00000000-0000-0000-0000-0000000ade00');
+SQL
+psql "$URL" -q -v ON_ERROR_STOP=1 -f "$HERE/supabase/seed/testing-demo.sql" > /dev/null
+for test in "$HERE"/supabase/tests/0*.sql; do
+  psql "$URL" -q -v ON_ERROR_STOP=1 -f "$test" > /dev/null 2>&1 \
+    || { echo "FAIL: $(basename "$test") fails beside the demo data"; psql "$URL" -q -v ON_ERROR_STOP=1 -f "$test" 2>&1 | grep -m3 "ERROR\|FAIL"; exit 1; }
+done
+echo "== Every test passed beside the demo data"

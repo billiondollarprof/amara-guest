@@ -95,7 +95,10 @@ end $$;
 reset role;
 do $$
 begin
-  if exists (select 1 from public.concierge_requests) then
+  -- This test's own venues only: testing also holds made up demo requests
+  -- (supabase/seed/testing-demo.sql), and this runs with full rights.
+  if exists (select 1 from public.concierge_requests
+             where venue_id in (current_setting('test.c')::uuid, current_setting('test.d')::uuid)) then
     raise exception 'FAIL 2: a refused ask left a request';
   end if;
 end $$;
