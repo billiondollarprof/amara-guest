@@ -53,6 +53,8 @@ type Props = {
   venue: string
   room: string
   details: Details | undefined
+  // For the prices on the kitchen's menu in the Concierge.
+  currency?: string
   opinionsDue?: boolean
   opinionsCode?: string | null
   // The hotel's own pictures (BUILD 3.2); empty plays Amara's.
@@ -65,6 +67,7 @@ export function HotelShow({
   venue,
   room,
   details,
+  currency = 'NGN',
   opinionsDue = false,
   opinionsCode,
   photos = [],
@@ -141,7 +144,9 @@ export function HotelShow({
       {(here !== 0 || asking || helping) && <p className={styles.corner}>{venue}</p>}
       <p className={styles.room}>{room}</p>
 
-      {helping && <Concierge details={details} onClose={() => setHelping(false)} />}
+      {helping && (
+        <Concierge details={details} currency={currency} onClose={() => setHelping(false)} />
+      )}
 
       {here === 0 && !asking && !helping && (
         <section key="brand" className={styles.brand} aria-label="Welcome">

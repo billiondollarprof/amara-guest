@@ -18,7 +18,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { mayServe, requestOrder, requestWords } from '@amara/shared'
+import { mayServe, requestLine, requestOrder } from '@amara/shared'
 import { listRequests, markDone, roomWords, type GuestRequest } from '@/lib/requests/data'
 import { ServeWindow } from '@/lib/requests/ServeWindow'
 import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
@@ -154,7 +154,7 @@ export function RequestsPanel({ db, venueId, timezone, currency, role, desk }: P
               <div className={own.body}>
                 <p className={own.top}>
                   <strong className={own.room}>{roomWords(r.room)}</strong>
-                  <span className={own.what}>{requestWords(r.kind, r.choice)}</span>
+                  <span className={own.what}>{requestLine(r.kind, r.choice, r.items)}</span>
                 </p>
                 <p className={own.meta}>
                   {r.done_at
@@ -166,7 +166,7 @@ export function RequestsPanel({ db, venueId, timezone, currency, role, desk }: P
                 <button
                   type="button"
                   className={own.done}
-                  aria-label={`Done: ${roomWords(r.room)}, ${requestWords(r.kind, r.choice)}`}
+                  aria-label={`Done: ${roomWords(r.room)}, ${requestLine(r.kind, r.choice, r.items)}`}
                   onClick={() => setAsking(r)}
                 >
                   {r.kind === 'room_service' ? 'Sent' : 'Done'}
@@ -193,7 +193,7 @@ export function RequestsPanel({ db, venueId, timezone, currency, role, desk }: P
       )}
       {asking && asking.kind !== 'room_service' && (
         <ConfirmWindow
-          title={`${requestWords(asking.kind, asking.choice)}: done?`}
+          title={`${requestLine(asking.kind, asking.choice, asking.items)}: done?`}
           why={`${roomWords(asking.room)}. It moves to Done with your name. This cannot be undone.`}
           action="Mark done"
           doing="Marking…"

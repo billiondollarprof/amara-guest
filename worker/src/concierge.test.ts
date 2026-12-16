@@ -40,7 +40,13 @@ describe('GET /api/tv/concierge', () => {
     const calls = database({ kind: 'hotel', off: ['taxi'], guest: true, asks: [], room: 'x' })
     const res = await worker.fetch(offer(), env)
     expect(res.status).toBe(200)
-    expect(await res.json()).toEqual({ kind: 'hotel', off: ['taxi'], guest: true, asks: [] })
+    expect(await res.json()).toEqual({
+      kind: 'hotel',
+      off: ['taxi'],
+      guest: true,
+      asks: [],
+      menu: [],
+    })
     expect(calls[0]).toEqual({
       name: 'tv_concierge',
       args: { p_token_hash: await hashToken(TOKEN) },
@@ -92,6 +98,59 @@ describe('POST /api/tv/ask', () => {
     ])
       expect((await worker.fetch(ask(body), env)).status).toBe(400)
     expect((await worker.fetch(new Request('https://x/api/tv/ask'), env)).status).toBe(405)
+    expect(calls).toHaveLength(0)
+  })
+})
+
+const DISH = '0b6f4c3e-1a2b-4c5d-8e9f-0a1b2c3d4e5f'
+const order = (body: unknown, token = TOKEN) =>
+  new Request('https://x/api/tv/order', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}` },
+    body: typeof body === 'string' ? body : JSON.stringify(body),
+  })
+
+describe('POST /api/tv/order', () => {
+  it('passes the menu to the TV', async () => {
+    const menu = [{ id: DISH, section: 'Mains', name: 'Jollof rice', priceMinor: 450000 }]
+    database({ kind: 'hotel', off: [], guest: true, asks: [], menu })
+    expect(((await (await worker.fetch(offer(), env)).json()) as { menu: unknown }).menu).toEqual(
+      menu,
+    )
+  })
+  it('orders with dish ids and counts only, never a price', async () => {
+    const calls = database('ok')
+    const res = await worker.fetch(
+      order({ items: [{ dish: DISH, qty: 2, price: 1, name: 'free' }], room: '101' }),
+      env,
+    )
+    expect(res.status).toBe(200)
+    expect(calls[0]).toEqual({
+      name: 'tv_order',
+      args: { p_token_hash: await hashToken(TOKEN), p_items: [{ dish: DISH, qty: 2 }] },
+    })
+  })
+  it('says sold_out when a dish went off the menu', async () => {
+    database('sold_out')
+    const res = await worker.fetch(order({ items: [{ dish: DISH, qty: 1 }] }), env)
+    expect(res.status).toBe(409)
+    expect(await res.json()).toEqual({ result: 'sold_out' })
+  })
+  it('refuses a bad order before the database', async () => {
+    const calls = database('ok')
+    for (const body of [
+      { items: [] },
+      { items: [{ dish: 'Jollof rice', qty: 1 }] },
+      { items: [{ dish: DISH, qty: 0 }] },
+      { items: [{ dish: DISH, qty: 21 }] },
+      { items: [{ dish: DISH, qty: 1.5 }] },
+      { items: [{ dish: DISH, qty: '2' }] },
+      { items: Array.from({ length: 21 }, () => ({ dish: DISH, qty: 1 })) },
+      { items: 'everything' },
+      'not json',
+    ])
+      expect((await worker.fetch(order(body), env)).status).toBe(400)
+    expect((await worker.fetch(new Request('https://x/api/tv/order'), env)).status).toBe(405)
     expect(calls).toHaveLength(0)
   })
 })

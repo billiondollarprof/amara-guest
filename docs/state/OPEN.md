@@ -388,7 +388,7 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     windows, the PIN, the guest's bill, requests to jobs, the TV menu,
     Other on pick lists, opinions access, the bottom bar, files and space.
     `docs/product/HOTEL-OPS.md`. Status: item 1 (confirm windows, PIN)
-    live; items 2 (bill) and 3 (requests to jobs) built; next 4. Hotel QR: opinions only.
+    live; items 2 to 4 built (bill, requests, TV menu); next 6. QR: opinions only.
 53. **2026-12-16. Native apps for the TV and the staff phone.**
     `docs/product/NATIVE-APPS.md`. Company account; waits for his D-U-N-S
     number, then the Play account.

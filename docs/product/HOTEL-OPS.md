@@ -95,6 +95,11 @@ Rhema parts to study before each piece (rule 3A): `web/app/bills`,
 4. **The kitchen's menu on the TV.** The hotel's dishes, with prices, in
    the Concierge; ordering sends to the kitchen. Each tile also shows the
    number to dial ("or dial 2 for Housekeeping").
+   Built 2026-12-16: MenuPanel.tsx on the TV (right adds, left takes away,
+   Send order); the TV sends dish ids and counts only, tv_order keeps them
+   with the menu's names (migration 20261216150000_tv_menu.sql, test 034);
+   the kitchen's window comes ticked with the order. Each tile finds its
+   number by the hotel's own names for its numbers (dialFor).
 5. **Watching TV.** Back on the Concierge returns to the pictures; Back on
    the pictures leaves for the TV's channels in the Android TV app (a web
    page on its own cannot switch a TV to channels). The pictures say

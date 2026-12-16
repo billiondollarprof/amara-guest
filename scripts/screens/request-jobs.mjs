@@ -4,7 +4,8 @@
  * does it, and the kitchen's room service goes on the bill (HOTEL-OPS.md
  * item 3, 20261216130000_request_jobs.sql), as the people who use it.
  *
- * Checks: the kitchen sees room service only, housekeeping towels only, the
+ * Checks: an order from the TV's menu reads as its dishes and comes
+ * ticked in the window; the kitchen sees room service only, housekeeping towels only, the
  * front desk everything, the bar nothing (no card at all); Sent opens the
  * kitchen's window with the menu (no sold out dish, no dish without a
  * price); the count and the total add up; Cancel sends nothing; Done sends
@@ -250,6 +251,46 @@ check(
 )
 check(!list.includes('Fresh towels'), 'and none of another room')
 await page.screenshot({ path: `${SHOTS}/rj-2-guest-window-390.png`, fullPage: true })
+await context.close()
+
+// ===== 4. An order from the TV's menu comes ticked already =====================
+db.requests = [
+  {
+    id: 'r-menu',
+    stay_id: stayIn(0),
+    kind: 'room_service',
+    choice: null,
+    items: [
+      { dish: 'd1', qty: 2, name: 'Jollof rice' },
+      { dish: 'd2', qty: 1, name: 'Chapman' },
+    ],
+    asked_at: at(1),
+    done_at: null,
+    room: room(0),
+  },
+]
+db.served = []
+;({ context, page } = await open('kitchen', 320))
+check(
+  (await card(page).innerText()).includes('Room service: 2 × Jollof rice, Chapman'),
+  'the card says what was ordered on the TV',
+)
+await card(page)
+  .getByRole('button', { name: /^Done: .*Room service/ })
+  .click()
+await asking(page).getByText('Jollof rice').waitFor()
+check(
+  (await asking(page).innerText()).includes('₦11,500'),
+  'the order comes ticked: 2 Jollof and a Chapman, ₦11,500',
+)
+await page.screenshot({ path: `${SHOTS}/rj-3-tv-order-320.png` })
+await asking(page).getByRole('button', { name: 'One less Chapman' }).click()
+await asking(page).getByRole('button', { name: 'Done, put on the bill' }).click()
+await page.waitForTimeout(600)
+check(
+  JSON.stringify(db.served[0]?.p_items) === JSON.stringify([{ dish: 'd1', qty: 2 }]),
+  'the kitchen can change it to what really went up',
+)
 await context.close()
 
 check(errors.length === 0, `no page errors (${errors.join(' | ')})`)

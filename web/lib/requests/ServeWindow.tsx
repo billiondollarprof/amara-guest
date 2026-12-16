@@ -7,7 +7,9 @@
  * Why: Anthony, 2026-12-16: "Food given without payment is entered by the
  * kitchen, so front desk sees the balance." Rhema's shape: the pharmacy
  * dispenses and the drugs go on the bill (components/work/PharmacyCard.tsx).
- * Used on Home and on Requests, so it lives here.
+ * Used on Home and on Requests, so it lives here. An order from the TV's
+ * menu comes ticked already (HOTEL-OPS.md item 4); the kitchen changes it
+ * to what really went up.
  *
  * Never: let a price be typed (the menu's price is used, and the database
  * checks it); offer a sold out dish or one with no price; charge twice for
@@ -36,7 +38,10 @@ type Props = {
 
 export function ServeWindow({ db, venueId, currency, request, onDone, onCancel }: Props) {
   const [dishes, setDishes] = useState<Dish[] | null>(null)
-  const [count, setCount] = useState<Map<string, number>>(new Map())
+  // What the guest ordered on the TV, ticked to start with.
+  const [count, setCount] = useState<Map<string, number>>(
+    () => new Map((request.items ?? []).map((i) => [i.dish, Math.min(20, i.qty)])),
+  )
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   // Set at once, before the screen redraws, so two quick taps run once.
@@ -46,10 +51,14 @@ export function ServeWindow({ db, venueId, currency, request, onDone, onCancel }
   useEffect(() => {
     void listDishes(db, venueId).then((answer) => {
       if (answer.problem !== null) setProblem(answer.problem)
-      else
-        setDishes(
-          answer.data.filter((d) => !d.archived_at && !d.sold_out && (d.price_minor ?? 0) > 0),
+      else {
+        const on = answer.data.filter(
+          (d) => !d.archived_at && !d.sold_out && (d.price_minor ?? 0) > 0,
         )
+        setDishes(on)
+        // A dish ordered but since taken off the menu cannot be ticked.
+        setCount((now) => new Map([...now].filter(([id]) => on.some((d) => d.id === id))))
+      }
     })
   }, [db, venueId])
 

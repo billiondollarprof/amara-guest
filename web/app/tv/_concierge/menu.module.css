@@ -1,0 +1,137 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * menu.module.css: the kitchen's menu in the Concierge (MenuPanel.tsx), in
+ * the TV's glass and gold. One dish per row: name, price, and how many. The
+ * row the remote is on lights its gold edge. Sized from the screen.
+ * Never wraps a name or a price: a long name is cut with "…" (it is still
+ * read out whole), and a price is never cut.
+ */
+.menu {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  min-height: 0;
+  max-width: 64vw;
+}
+.how {
+  margin: -1.6vh 0 2.4vh;
+  font-weight: 300;
+  font-size: max(13px, 1.05vw);
+  color: rgba(246, 241, 231, 0.75);
+}
+.list {
+  max-height: 46vh;
+  overflow: hidden;
+  padding: 0.6vh 0.6vw;
+}
+.item {
+  display: block;
+}
+.section {
+  margin: 1.8vh 0 1vh;
+  font-size: max(10px, 0.72vw);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #c9a84c;
+}
+.item:first-child .section {
+  margin-top: 0;
+}
+.dish {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 2vw;
+  margin-bottom: 1.2vh;
+  padding: 1.4vh 1.4vw;
+  background: linear-gradient(180deg, rgba(246, 241, 231, 0.08), rgba(246, 241, 231, 0.03));
+  border: 1px solid rgba(201, 168, 76, 0.24);
+  border-radius: 0.8vw;
+  outline: none;
+  transition:
+    border-color 0.25s ease,
+    background 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.dish.on,
+.send.on {
+  border-color: #d9bd6a;
+  background: linear-gradient(180deg, rgba(217, 189, 106, 0.22), rgba(217, 189, 106, 0.08));
+  box-shadow:
+    0 0 0 1px #d9bd6a,
+    0 0 3vh rgba(217, 189, 106, 0.3);
+}
+.name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--tv-serif), serif;
+  font-weight: 500;
+  font-size: max(20px, 1.8vw);
+}
+.price {
+  white-space: nowrap;
+  font-size: max(15px, 1.3vw);
+  color: #f3d98c;
+}
+.count {
+  display: flex;
+  align-items: center;
+  gap: 1vw;
+}
+.step {
+  display: grid;
+  place-items: center;
+  width: max(32px, 2.6vw);
+  height: max(32px, 2.6vw);
+  padding: 0;
+  font: inherit;
+  font-size: max(18px, 1.5vw);
+  line-height: 1;
+  color: inherit;
+  background: rgba(246, 241, 231, 0.08);
+  border: 1px solid rgba(201, 168, 76, 0.4);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.n {
+  min-width: 2ch;
+  text-align: center;
+  font-size: max(18px, 1.5vw);
+  font-variant-numeric: tabular-nums;
+}
+.send {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2vw;
+  /* In line with the dish rows, which sit inside the list's padding. */
+  margin: 1.6vh 0.6vw 0;
+  padding: 2vh 1.8vw;
+  font: inherit;
+  font-size: max(17px, 1.5vw);
+  white-space: nowrap;
+  color: inherit;
+  background: rgba(246, 241, 231, 0.06);
+  border: 1px solid rgba(201, 168, 76, 0.4);
+  border-radius: 999px;
+  cursor: pointer;
+  outline: none;
+}
+.send:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.total {
+  font-variant-numeric: tabular-nums;
+  color: #f3d98c;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dish {
+    transition: none;
+  }
+}

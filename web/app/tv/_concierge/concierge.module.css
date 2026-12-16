@@ -97,6 +97,11 @@
   font-size: max(12px, 0.95vw);
   color: rgba(246, 241, 231, 0.72);
 }
+.dial {
+  font-size: max(11px, 0.85vw);
+  letter-spacing: 0.06em;
+  color: rgba(243, 217, 140, 0.85);
+}
 .state {
   justify-self: start;
   margin-top: 0.6vh;

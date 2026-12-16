@@ -22,7 +22,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { mayServe, requestOrder, requestWords } from '@amara/shared'
+import { mayServe, requestLine, requestOrder } from '@amara/shared'
 import { listRequests, markDone, roomWords, type GuestRequest } from '@/lib/requests/data'
 import { ServeWindow } from '@/lib/requests/ServeWindow'
 import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
@@ -95,13 +95,13 @@ export function RequestsCard({ db, venueId, currency, role, desk }: Props) {
           <li key={r.id} className={styles.row}>
             <span className={styles.roomPill}>{r.room?.number ?? '?'}</span>
             <span className={styles.rowMain}>
-              <Cut className={styles.rowName}>{requestWords(r.kind, r.choice)}</Cut>
+              <Cut className={styles.rowName}>{requestLine(r.kind, r.choice, r.items)}</Cut>
               <span className={styles.rowMeta}>{ago(r.asked_at, now)}</span>
             </span>
             <button
               type="button"
               className={styles.doneButton}
-              aria-label={`Done: ${roomWords(r.room)}, ${requestWords(r.kind, r.choice)}`}
+              aria-label={`Done: ${roomWords(r.room)}, ${requestLine(r.kind, r.choice, r.items)}`}
               onClick={() => setOpen(r)}
             >
               {r.kind === 'room_service' ? 'Sent' : 'Done'}
@@ -125,7 +125,7 @@ export function RequestsCard({ db, venueId, currency, role, desk }: Props) {
       )}
       {open && open.kind !== 'room_service' && (
         <ConfirmWindow
-          title={`${requestWords(open.kind, open.choice)}: done?`}
+          title={`${requestLine(open.kind, open.choice, open.items)}: done?`}
           why={`${roomWords(open.room)}. It moves to Done with your name.`}
           action="Mark done"
           doing="Marking…"

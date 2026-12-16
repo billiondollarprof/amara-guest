@@ -6,8 +6,10 @@ import {
   CONCIERGE_ITEMS,
   clockWords,
   conciergeOffer,
+  dialFor,
   mayServe,
   requestJob,
+  requestLine,
   requestOrder,
   requestWords,
 } from './concierge'
@@ -88,5 +90,28 @@ describe('who does each request', () => {
     expect(mayServe('housekeeping', false, 'taxi')).toBe(false)
     expect(mayServe('bar', false, 'room_service')).toBe(false)
     expect(mayServe('front_desk', true, 'towels')).toBe(true)
+  })
+})
+
+describe('an order from the TV', () => {
+  it('reads as the dishes and how many', () => {
+    const items = [
+      { dish: 'a', qty: 2, name: 'Jollof rice' },
+      { dish: 'b', qty: 1, name: 'Chapman' },
+    ]
+    expect(requestLine('room_service', null, items)).toBe('Room service: 2 × Jollof rice, Chapman')
+    expect(requestLine('room_service', null, [])).toBe('Room service')
+    expect(requestLine('taxi', 'now', null)).toBe('A taxi, as soon as possible')
+  })
+  it("finds the number to dial by the hotel's own names", () => {
+    const dial = [
+      { number: '0', label: 'Reception' },
+      { number: '2', label: 'House Keeping' },
+      { number: '5', label: 'Room service' },
+    ]
+    expect(dialFor('towels', dial)).toBe('2')
+    expect(dialFor('room_service', dial)).toBe('5')
+    expect(dialFor('taxi', dial)).toBe('0')
+    expect(dialFor('towels', [{ number: '9', label: 'Spa' }])).toBeNull()
   })
 })

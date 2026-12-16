@@ -11,12 +11,15 @@
  * concierge_done marks once, and logs it); read another venue's (RLS).
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import type { OrderLine } from '@amara/shared'
 
 export type GuestRequest = {
   id: string
   stay_id: string
   kind: string
   choice: string | null
+  // Room service ordered from the TV's menu (HOTEL-OPS.md item 4).
+  items?: OrderLine[] | null
   asked_at: string
   done_at: string | null
   room: { number: string; name: string | null } | null
@@ -24,7 +27,7 @@ export type GuestRequest = {
 
 type Answer<T> = { data: T; problem: null } | { data: null; problem: string }
 
-const FIELDS = 'id, stay_id, kind, choice, asked_at, done_at, room:rooms(number, name)'
+const FIELDS = 'id, stay_id, kind, choice, items, asked_at, done_at, room:rooms(number, name)'
 
 function problem(error: { message?: string; code?: string }): string {
   const m = (error.message ?? '').toLowerCase()

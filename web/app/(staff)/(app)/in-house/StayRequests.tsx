@@ -15,7 +15,7 @@
 
 import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { requestWords } from '@amara/shared'
+import { requestLine } from '@amara/shared'
 import { listStayRequests, type GuestRequest } from '@/lib/requests/data'
 import { Cut } from '@/lib/ui/Cut'
 import styles from '@/lib/ui/panels.module.css'
@@ -48,7 +48,7 @@ export function StayRequests({ db, stayId, timezone }: Props) {
         {list.map((r) => (
           <li key={r.id}>
             <Cut className={own.one}>
-              {requestWords(r.kind, r.choice)} · {at(r.asked_at)}
+              {requestLine(r.kind, r.choice, r.items)} · {at(r.asked_at)}
             </Cut>
             <span className={r.done_at ? own.paid : own.owes}>
               {r.done_at ? 'Done' : 'Waiting'}

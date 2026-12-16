@@ -147,6 +147,42 @@ export function requestWords(kind: string, choice: string | null): string {
   return `${item.title}, ${kind === 'late_checkout' ? `until ${picked}` : picked.charAt(0).toLowerCase() + picked.slice(1)}`
 }
 
+// Room service ordered from the TV's menu: "2 × Jollof rice, Chapman".
+export type OrderLine = { dish: string; qty: number; name: string }
+
+export function orderWords(items: readonly OrderLine[]): string {
+  return items.map((i) => (i.qty > 1 ? `${i.qty} × ${i.name}` : i.name)).join(', ')
+}
+
+// How any request reads to staff, with the dishes when it was an order.
+export function requestLine(
+  kind: string,
+  choice: string | null,
+  items?: readonly OrderLine[] | null,
+): string {
+  if (kind === 'room_service' && items && items.length > 0)
+    return `Room service: ${orderWords(items)}`
+  return requestWords(kind, choice)
+}
+
+// ===== The number to dial for a request (HOTEL-OPS.md item 4) ================
+// The hotel names its numbers itself ("Housekeeping", "Reception"), so the
+// tile finds its job's number by the usual words for that job.
+const DIAL_WORDS: Record<RequestJob, string[]> = {
+  kitchen: ['kitchen', 'room service', 'restaurant', 'dining', 'food'],
+  housekeeping: ['housekeeping', 'house keeping', 'laundry'],
+  front_desk: ['front desk', 'reception', 'frontdesk', 'concierge'],
+}
+
+export function dialFor(
+  kind: string,
+  dial: readonly { number: string; label: string }[],
+): string | null {
+  const words = DIAL_WORDS[requestJob(kind)]
+  const found = dial.find((d) => words.some((w) => d.label.toLowerCase().includes(w)))
+  return found?.number ?? null
+}
+
 // ===== 3. The order on the staff screen =====================================
 // Waiting ones first, the oldest at the top (asked first, served first);
 // then the done ones, the most recently done first.

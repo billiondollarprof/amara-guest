@@ -8,6 +8,9 @@
  *                            Bearer token (the TV's secret).
  *   POST /api/tv/ask         { kind, choice }: the guest asks for something
  *                            with the remote. Bearer token.
+ *   POST /api/tv/order       { items: [{ dish, qty }] }: the guest orders
+ *                            room service from the menu (HOTEL-OPS.md item
+ *                            4). Dish ids and counts only. Bearer token.
  *
  * Why: PLAN.md section 7. Nobody is signed in at a TV; the TV's secret says
  * which room it is, and the database decides everything else (tv_ask):
@@ -23,6 +26,7 @@ import { hashToken } from './tv'
 const TOKEN = /^[A-Za-z0-9_-]{43}$/
 const KIND = /^[a-z_]{2,20}$/
 const CHOICE = /^[0-9a-z:]{1,5}$/
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const noStore = { 'cache-control': 'no-store' }
 
 // What tv_ask's word becomes for the TV: the status, and the word itself.
@@ -34,6 +38,23 @@ const STATUS: Record<string, number> = {
   off: 409,
   no_guest: 409,
   busy: 429,
+  sold_out: 409,
+}
+
+// An order as the database takes it, rebuilt from only the two fields, or
+// null when anything is off: 1 to 20 lines, a dish id and a whole count of 1
+// to 20 each.
+export function orderItems(sent: unknown): { dish: string; qty: number }[] | null {
+  if (!Array.isArray(sent) || sent.length < 1 || sent.length > 20) return null
+  const items: { dish: string; qty: number }[] = []
+  for (const line of sent) {
+    const dish = (line as { dish?: unknown } | null)?.dish
+    const qty = (line as { qty?: unknown } | null)?.qty
+    if (typeof dish !== 'string' || !UUID.test(dish)) return null
+    if (typeof qty !== 'number' || !Number.isInteger(qty) || qty < 1 || qty > 20) return null
+    items.push({ dish, qty })
+  }
+  return items
 }
 
 export async function conciergeRoute(
@@ -43,7 +64,8 @@ export async function conciergeRoute(
 ): Promise<Response | null> {
   const isOffer = url.pathname === '/api/tv/concierge'
   const isAsk = url.pathname === '/api/tv/ask'
-  if (!isOffer && !isAsk) return null
+  const isOrder = url.pathname === '/api/tv/order'
+  if (!isOffer && !isAsk && !isOrder) return null
   if (!env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY)
     return Response.json({ error: 'not_set_up' }, { status: 503 })
   if (request.method !== (isOffer ? 'GET' : 'POST'))
@@ -61,9 +83,24 @@ export async function conciergeRoute(
       return Response.json({ error: 'unknown' }, { status: 401 })
     // Only what the TV needs, whatever else the database sends one day.
     return Response.json(
-      { kind: offer.kind, off: offer.off, guest: offer.guest, asks: offer.asks },
+      {
+        kind: offer.kind,
+        off: offer.off,
+        guest: offer.guest,
+        asks: offer.asks,
+        menu: Array.isArray(offer.menu) ? offer.menu : [],
+      },
       { headers: noStore },
     )
+  }
+
+  if (isOrder) {
+    const body = (await request.json().catch(() => null)) as { items?: unknown } | null
+    const items = orderItems(body?.items)
+    if (!items) return Response.json({ result: 'bad' }, { status: 400 })
+    const word = await rpc(env, 'tv_order', { p_token_hash: hash, p_items: items })
+    const result = typeof word === 'string' && word in STATUS ? word : 'bad'
+    return Response.json({ result }, { status: STATUS[result], headers: noStore })
   }
 
   const sent = (await request.json().catch(() => null)) as {

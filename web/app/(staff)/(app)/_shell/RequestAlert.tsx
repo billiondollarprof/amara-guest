@@ -19,7 +19,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { requestWords } from '@amara/shared'
+import { requestLine } from '@amara/shared'
 import { newestWaiting, roomWords, type GuestRequest } from '@/lib/requests/data'
 import styles from './shell.module.css'
 
@@ -95,7 +95,8 @@ export function RequestAlert({ db, venueId }: Props) {
   return (
     <div className={styles.alert} role="alert">
       <p className={styles.alertWords}>
-        <strong>{roomWords(request.room)}</strong> {requestWords(request.kind, request.choice)}
+        <strong>{roomWords(request.room)}</strong>{' '}
+        {requestLine(request.kind, request.choice, request.items)}
         {waiting > 1 && <span className={styles.alertMore}> · {waiting} waiting</span>}
       </p>
       <Link href="/requests/" className={styles.alertOpen} onClick={() => setFresh(null)}>

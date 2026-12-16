@@ -9,7 +9,9 @@
  *
  * Why: Anthony, 2026-12-13: "a concierge, every possible concierge you can
  * think of". Each tile shows its own request's state ("Asked at 9:12 pm",
- * "Done"), so the guest knows it arrived.
+ * "Done"), so the guest knows it arrived, and the number to dial for it
+ * ("or dial 2"). Room service opens the kitchen's menu (MenuPanel.tsx,
+ * HOTEL-OPS.md item 4) when the hotel has priced dishes on it.
  *
  * Never: let a guest type; show another stay's requests (the database gives
  * this stay's only); promise a time the hotel has not agreed to.
@@ -20,6 +22,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   clockWords,
   conciergeOffer,
+  dialFor,
   gridMove,
   isArrow,
   isBack,
@@ -29,15 +32,24 @@ import {
 import type { Details } from '../link'
 import { hasDetails } from '../InfoStrip'
 import { GoodToKnow } from './GoodToKnow'
-import { readOffer, sendAsk, type Ask, type Offer } from './talk'
+import { MenuPanel } from './MenuPanel'
+import { readOffer, sendAsk, sendOrder, type Ask, type Offer } from './talk'
 import styles from './concierge.module.css'
 
 const COLS = 4
 const IDLE_MS = 60_000
 const INFO = 'info'
+const MENU = 'menu'
 
-type Props = { details: Details | undefined; onClose: () => void }
-type Tile = { key: string; group: string; title: string; line: string; item?: ConciergeItem }
+type Props = { details: Details | undefined; currency: string; onClose: () => void }
+type Tile = {
+  key: string
+  group: string
+  title: string
+  line: string
+  dial?: string | null
+  item?: ConciergeItem
+}
 
 // "Asked at 9:12 pm" or "Done", from this stay's newest request of a kind.
 function stateWords(asks: Ask[], kind: string): string | null {
@@ -49,7 +61,7 @@ function stateWords(asks: Ask[], kind: string): string | null {
   return `Asked at ${clockWords(hhmm)}`
 }
 
-export function Concierge({ details, onClose }: Props) {
+export function Concierge({ details, currency, onClose }: Props) {
   const [offer, setOffer] = useState<Offer | null>(null)
   const [at, setAt] = useState(0)
   // The open panel: a kind's choices, or Good to know.
@@ -78,6 +90,7 @@ export function Concierge({ details, onClose }: Props) {
     }
   }, [])
 
+  const menu = offer?.menu ?? []
   const tiles: Tile[] = [
     ...(hasDetails(details)
       ? [
@@ -93,11 +106,13 @@ export function Concierge({ details, onClose }: Props) {
       key: item.kind,
       group: item.group,
       title: item.title,
-      line: item.line,
+      line: item.kind === 'room_service' && menu.length > 0 ? 'Order from our menu' : item.line,
+      dial: dialFor(item.kind, details?.dial ?? []),
       item,
     })),
   ]
-  const open = panel && panel !== INFO ? tiles.find((t) => t.key === panel)?.item : undefined
+  const open =
+    panel && panel !== INFO && panel !== MENU ? tiles.find((t) => t.key === panel)?.item : undefined
   const choices = open?.choices ?? []
 
   // ===== 2. Asking ===========================================================
@@ -113,10 +128,28 @@ export function Concierge({ details, onClose }: Props) {
     },
     [sending, refresh],
   )
+  // An order from the menu. Sent: back to the tiles. Not sent: the menu
+  // stays, with what was chosen, so the guest can try again.
+  const order = useCallback(
+    async (items: { dish: string; qty: number }[]) => {
+      if (sending) return
+      setSending(true)
+      const sent = await sendOrder(items)
+      setSending(false)
+      setNote(sent)
+      if (sent.ok) setPanel(null)
+      void refresh()
+    },
+    [sending, refresh],
+  )
   const press = useCallback(
     (tile: Tile | undefined) => {
       if (!tile) return
       setNote(null)
+      if (tile.key === 'room_service' && menu.length > 0 && offer?.guest) {
+        setPanel(MENU)
+        return
+      }
       if (tile.key === INFO || tile.item?.choices) {
         setPanel(tile.key)
         setPick(0)
@@ -124,7 +157,7 @@ export function Concierge({ details, onClose }: Props) {
       }
       void ask(tile.key, null)
     },
-    [ask],
+    [ask, menu.length, offer?.guest],
   )
 
   // ===== 3. The remote, and going back to the pictures after a minute =======
@@ -149,7 +182,8 @@ export function Concierge({ details, onClose }: Props) {
         else onClose()
         return
       }
-      if (panel === INFO) return
+      // The menu works its own rows (MenuPanel.tsx).
+      if (panel === INFO || panel === MENU) return
       if (panel) {
         if (isOk(e.key)) void ask(panel, choices[pick]?.[0] ?? null)
         else setPick((p) => gridMove(p, e.key, choices.length, COLS))
@@ -200,6 +234,7 @@ export function Concierge({ details, onClose }: Props) {
                 <span className={styles.group}>{tile.group}</span>
                 <span className={styles.tileTitle}>{tile.title}</span>
                 <span className={styles.line}>{tile.line}</span>
+                {tile.dial && <span className={styles.dial}>or dial {tile.dial}</span>}
                 {state && (
                   <span className={`${styles.state} ${state === 'Done' ? styles.done : ''}`}>
                     {state}
@@ -212,6 +247,16 @@ export function Concierge({ details, onClose }: Props) {
       )}
 
       {panel === INFO && <GoodToKnow details={details} />}
+
+      {panel === MENU && (
+        <MenuPanel
+          dishes={menu}
+          currency={currency}
+          sending={sending}
+          dial={dialFor('room_service', details?.dial ?? [])}
+          onSend={(items) => void order(items)}
+        />
+      )}
 
       {open && (
         <div className={styles.panel} aria-label={open.title}>
