@@ -18,7 +18,7 @@
  */
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 import { isGold, welcomeKind, welcomeLines, GOLD_LIST_FROM_VISIT } from '@amara/shared'
 import { startRibbons } from './ribbons'
 import { playChime } from './chime'
@@ -100,7 +100,11 @@ export function Welcome({
       <div className={styles.words}>
         <h1 className={styles.title}>
           <span className={styles.greet}>{greeting}</span>
-          {name && <span className={styles.name}>{name}</span>}
+          {name && (
+            <span className={styles.name} style={{ '--chars': [...name].length } as CSSProperties}>
+              {name}
+            </span>
+          )}
         </h1>
         <p className={styles.line}>{words.line}</p>
         {gold && (

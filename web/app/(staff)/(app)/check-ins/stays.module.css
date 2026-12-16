@@ -22,7 +22,9 @@
   margin-top: 2px;
   font-size: 13px;
   color: var(--ink);
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .visit {
   display: block;
@@ -92,14 +94,18 @@
   font-size: 18px;
   font-weight: 600;
   color: var(--emerald);
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .bookingGuest {
   grid-area: guest;
   font-size: 15px;
   font-weight: 600;
   color: var(--ink);
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .bookingWhen {
   grid-area: when;

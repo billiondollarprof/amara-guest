@@ -315,7 +315,9 @@
 }
 .rowName {
   font-weight: 600;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .rowMeta {
   font-size: 13px;

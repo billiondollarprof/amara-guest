@@ -13,7 +13,7 @@
 /* 2. One row: a button for admin access, plain for front desk. */
 .type {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
     'name price'
     'rooms price';
@@ -38,7 +38,9 @@ button.type:hover {
 .typeName {
   grid-area: name;
   font-weight: 600;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .typeRooms {
   grid-area: rooms;
@@ -51,4 +53,5 @@ button.type:hover {
   color: var(--emerald);
   font-weight: 600;
   text-align: right;
+  white-space: nowrap;
 }

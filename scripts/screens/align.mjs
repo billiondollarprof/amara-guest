@@ -26,11 +26,13 @@ import {
   finish,
   serve,
   signedIn,
+  spilledText,
   SUPA,
   wrappedMoney,
   wrappedText,
 } from './lib.mjs'
 import { newHotel, newRestaurant } from './hotel.mjs'
+import { longValues } from './long.mjs'
 
 const { alignmentFaults } = createRequire(import.meta.url)('../align/alignRules.cjs')
 const site = serve()
@@ -93,14 +95,16 @@ const VALUES =
 
 // ===== 3. Walk them all ======================================================
 const browser = await chromium.launch()
-for (const screen of SCREENS) {
-  const label = `${screen.path}${screen.as ? ` (${screen.as})` : ''}`
+// Every screen twice: as it is, then with big money and long names
+// (long.mjs), so a layout that only fits short values is caught (OPEN 60).
+for (const screen of [...SCREENS, ...SCREENS.map((s) => ({ ...s, long: true }))]) {
+  const label = `${screen.path}${screen.as ? ` (${screen.as})` : ''}${screen.long ? ' [long values]' : ''}`
   const seen = new Map()
   for (const width of WIDTHS) {
     const context = await browser.newContext({ viewport: { width, height: 900 } })
     await signedIn(context, site.base)
     const db = screen.restaurant ? newRestaurant() : newHotel()
-    await context.route(`${SUPA}/**`, db.answer)
+    await context.route(`${SUPA}/**`, screen.long ? longValues(db.answer) : db.answer)
     const page = await context.newPage()
     await page.goto(site.base + screen.path)
     await page.getByText(screen.ready).first().waitFor()
@@ -118,6 +122,7 @@ for (const screen of SCREENS) {
     const split = [
       ...(await wrappedMoney(body)).map((m) => `WRAP: the amount ${m} takes 2 lines`),
       ...(await wrappedText(body, VALUES)).map((t) => `WRAP: "${t}" takes 2 lines`),
+      ...(await page.evaluate(spilledText)).map((t) => `SPILL: "${t}" runs past its box`),
     ]
     for (const fault of [
       ...(await alignmentFaults(page)),

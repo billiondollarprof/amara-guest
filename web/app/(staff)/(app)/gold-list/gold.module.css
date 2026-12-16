@@ -18,8 +18,12 @@
   border-bottom: 1px solid var(--line);
 }
 .itemName {
+  max-width: 100%;
+  min-width: 0;
   font-weight: 600;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .itemMeta {
   font-size: 13px;

@@ -94,8 +94,15 @@
   margin-top: 0.6vh;
   padding: 0 0.2em 0.12em;
   font-style: italic;
-  font-size: max(44px, 7vw);
-  overflow-wrap: anywhere;
+  /* One line, always (OPEN 60): a long name gets a smaller size, worked out
+     from its length (--chars, set in Welcome.tsx), and a cut with "…" only
+     if it is longer than any real name. */
+  font-size: max(24px, min(7vw, calc(176vw / var(--chars, 12))));
+  max-width: 92vw;
+  margin-inline: auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   background: linear-gradient(180deg, #f3dd93, #c9a84c 70%);
   -webkit-background-clip: text;
   background-clip: text;

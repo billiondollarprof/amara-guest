@@ -85,7 +85,7 @@
   letter-spacing: 0.18em;
   text-transform: uppercase;
   max-width: 80vw;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .motto {
   margin: 2.4vh 0 0;
@@ -144,7 +144,9 @@
   font-family: var(--tv-serif), serif;
   font-size: max(20px, 2.1vw);
   line-height: 1.15;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .leader {
   align-self: end;
@@ -165,7 +167,7 @@
   font-weight: 300;
   font-size: max(13px, 1.1vw);
   color: rgba(246, 241, 231, 0.72);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 /* 4. The thank-you: the words on the left, the QR code on an ivory card. */

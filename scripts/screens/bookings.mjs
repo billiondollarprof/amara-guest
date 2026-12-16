@@ -34,6 +34,7 @@ import {
   serve,
   shotsFolder,
   signedIn,
+  layoutWordFaults,
 } from './lib.mjs'
 import { VENUE, day } from './hotel.mjs'
 
@@ -389,6 +390,10 @@ for (const width of [320, 360, 390, 768, 1280, 1920]) {
   await page.setViewportSize({ width, height: 900 })
   const wide = await page.evaluate(() => document.documentElement.scrollWidth)
   check(wide <= width, `no sideways scroll at ${width} (${wide})`)
+  {
+    const faults = await layoutWordFaults(page)
+    check(faults.length === 0, `nothing wraps or spills at ${width} (${faults.join(' | ')})`)
+  }
   if (width === 320) {
     await page.getByRole('button', { name: 'New booking' }).click()
     await dialog().waitFor()

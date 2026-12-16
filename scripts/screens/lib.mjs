@@ -176,3 +176,45 @@ export async function wrappedText(locator, selector) {
     return found
   }, selector)
 }
+
+// Text that runs past its own box (OPEN 60): a figure or a name wider than
+// the space it has, which spills over its neighbours or the card's edge.
+// Cut with an ellipsis on purpose is fine; spilling is not. Runs in the page.
+export function spilledText() {
+  const out = []
+  const root = document.querySelector('main') ?? document.body
+  for (const el of root.querySelectorAll('*')) {
+    const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())
+    if (!own) continue
+    const style = getComputedStyle(el)
+    if (style.display === 'none' || style.visibility === 'hidden') continue
+    if (style.textOverflow === 'ellipsis') continue
+    // Kept for screen readers only (1px, clipped): nobody sees it spill.
+    if (style.clipPath !== 'none' || el.getBoundingClientRect().width <= 1) continue
+    // A block (or grid, flex) box: its text is wider than the box.
+    if (style.display !== 'inline' && el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1) {
+      out.push(el.textContent.trim().slice(0, 40))
+      continue
+    }
+    // An inline piece: it ends past its parent's right edge.
+    if (style.display === 'inline' && el.parentElement) {
+      const parent = el.parentElement.getBoundingClientRect()
+      if (el.getBoundingClientRect().right > parent.right + 1)
+        out.push(el.textContent.trim().slice(0, 40))
+    }
+  }
+  return out
+}
+
+// All three at once, for any script's widths loop (OPEN 60): amounts that
+// break, names and figures that take 2 lines, and text spilling its box.
+const ONE_LINE =
+  'dd, b, strong, [class*="amount"], [class*="Name"], [class*="name"], [class*="number"], [class*="Number"], [class*="figure"]'
+export async function layoutWordFaults(page) {
+  const body = page.locator('body')
+  return [
+    ...(await wrappedMoney(body)).map((m) => `the amount ${m} takes 2 lines`),
+    ...(await wrappedText(body, ONE_LINE)).map((t) => `"${t}" takes 2 lines`),
+    ...(await page.evaluate(spilledText)).map((t) => `"${t}" runs past its box`),
+  ]
+}

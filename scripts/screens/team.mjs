@@ -35,6 +35,7 @@ import {
   signedIn,
   asking,
   typePin,
+  layoutWordFaults,
 } from './lib.mjs'
 
 import { db, supabase, ticks } from './team-db.mjs'
@@ -357,6 +358,10 @@ for (const width of [320, 768, 1280]) {
     await page.getByText('Ngozi Ade').or(list().getByText('Chidi Okafor')).first().waitFor()
     const wide = await page.evaluate(() => document.documentElement.scrollWidth)
     check(wide <= width, `no sideways scroll at ${width}${tab} (${wide})`)
+    {
+      const faults = await layoutWordFaults(page)
+      check(faults.length === 0, `nothing wraps or spills at ${width} (${faults.join(' | ')})`)
+    }
     await shot(`t8-team${tab ? '-invite' : ''}-${width}`)
   }
 }

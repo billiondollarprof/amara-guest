@@ -12,7 +12,7 @@
  * Usage: build web/ (as for the other screen checks), then:
  *   node scripts/screens/tv-welcome.mjs [folder for screenshots]
  */
-import { check, chromium, finish, json, serve, shotsFolder } from './lib.mjs'
+import { check, chromium, finish, json, serve, shotsFolder, layoutWordFaults } from './lib.mjs'
 
 const SHOTS = shotsFolder()
 const site = serve()
@@ -203,6 +203,10 @@ for (const [w, h, name] of [
     box.x >= 0 && box.x + box.width <= w && box.y >= 0 && size[0] <= w && size[1] <= h,
     `a long name fits a ${name} TV`,
   )
+  {
+    const faults = await layoutWordFaults(page)
+    check(faults.length === 0, `nothing wraps or spills at ${name} (${faults.join(' | ')})`)
+  }
   check(box.height > h * 0.08, `the name is large enough to read from the bed at ${name}`)
   const strip = page.getByRole('definition').first()
   await strip.waitFor()

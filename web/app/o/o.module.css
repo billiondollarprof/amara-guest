@@ -34,7 +34,7 @@
   font-family: var(--font-serif), Georgia, serif;
   font-size: 1.6rem;
   color: var(--emerald);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .quiet {
   margin: 24px 0;
@@ -81,7 +81,7 @@
   max-width: 85%;
   padding: 14px 16px;
   line-height: 1.5;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   animation: arrive 360ms ease-out both;
 }
 .them {

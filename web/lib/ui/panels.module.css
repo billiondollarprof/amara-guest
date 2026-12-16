@@ -180,13 +180,18 @@
   font-size: 18px;
   font-weight: 600;
   color: var(--emerald);
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .roomName {
   display: block;
+  max-width: 100%;
   font-size: 12px;
   color: #5a5f63;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* 6. The floating window (Rhema's rule: confirmations float and block). */

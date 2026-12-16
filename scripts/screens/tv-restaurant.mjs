@@ -17,7 +17,7 @@
  *   node scripts/screens/tv-restaurant.mjs [folder for screenshots]
  */
 import { createRequire } from 'node:module'
-import { check, chromium, finish, json, serve, shotsFolder } from './lib.mjs'
+import { check, chromium, finish, json, layoutWordFaults, serve, shotsFolder } from './lib.mjs'
 
 const { encode } = createRequire(import.meta.url)('uqr')
 const SHOTS = shotsFolder()
@@ -198,6 +198,10 @@ for (const [width, height] of [
   )
   const price = await page.getByText('₦12,500').boundingBox()
   check(price && price.x + price.width <= width, `the price stays on screen at ${width}`)
+  {
+    const faults = await layoutWordFaults(page)
+    check(faults.length === 0, `nothing wraps or spills at ${width} (${faults.join(' | ')})`)
+  }
   if (width === 1280) await shot(page, 't4-long-720')
   await context.close()
 }

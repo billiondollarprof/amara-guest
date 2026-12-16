@@ -1,32 +1,43 @@
 /* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
 /* inhouse.module.css: the In house screen and a guest's window. */
 
-/* 1. Three figures across the top: guests in, collected, still to pay. */
+/* 1. Three figures at the top: guests in, collected, still to pay. On a
+   phone, three rows like a receipt, the label left and the figure right,
+   so no figure ever breaks or spills, however big (OPEN 60). From 600px
+   wide, three across. */
 .summary {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 6px;
   padding-bottom: 14px;
   border-bottom: 1px solid var(--line);
 }
+.summary > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
 .figure {
   display: block;
+  order: 2;
   font-size: 20px;
   font-weight: 700;
   color: var(--emerald);
   font-variant-numeric: lining-nums tabular-nums;
   white-space: nowrap;
 }
-/* A phone: the figures shrink a little, never break (OPEN 60). */
-@media (max-width: 379px) {
-  .figure {
-    font-size: 17px;
-  }
+@media (min-width: 600px) {
   .summary {
-    gap: 8px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .summary > div {
+    display: block;
   }
 }
 .figureLabel {
+  order: 1;
   font-size: 13px;
   color: #5a5f63;
 }
@@ -143,7 +154,9 @@
 .facts dd {
   margin: 2px 0 0;
   font-weight: 600;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .facts a {
   color: var(--emerald);

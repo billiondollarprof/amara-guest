@@ -27,6 +27,30 @@ measure the same way.
    fault is fixed at its source, usually in `web/lib/ui/panels.module.css`
    so every screen gets the fix. A misreading is fixed in the measurer,
    with a line saying why, and the same change goes to Rhema's copy.
+4a. **Nothing wraps, nothing spills** (Anthony, 2026-12-16: "I don't want
+   anything wrapping or numbers spilling to the next line"). The walk also
+   flags, as WRAP and SPILL:
+   - an amount (₦...) on 2 lines;
+   - a name, a room number, an amount or a figure (`ONE_LINE` in
+     `scripts/screens/lib.mjs`) on 2 lines;
+   - text that runs past its own box.
+
+   It runs every screen twice: once with the made up hotel, once with
+   **long values** (`scripts/screens/long.mjs`: every amount times 37, every
+   name with " Oluwaseyifunmi-Adebayo" on the end). Short test values hide
+   this fault, which is how a ₦1,383,500 bill broke on an iPhone.
+   The fix is one of three, in this order:
+   - make room (the figure goes under its label, as a receipt row, on a phone);
+   - one line with "…" (`white-space: nowrap; overflow: hidden;
+     text-overflow: ellipsis`, with `min-width: 0` on the flex or grid child);
+   - for a big heading such as the TV welcome, a size worked out from the
+     length of the words.
+
+   Never `overflow-wrap: anywhere` on a name or a number: it cuts
+   "₦1,383,500" into "₦1,383,50" and "0". Screens the walk does not cover
+   (team, bookings, check-ins, the opinion page, the TV) call
+   `layoutWordFaults(page)` in their own widths loop. A new screen script
+   does the same.
 5. **Never** take a screen out of the list, or add `data-align-skip`, to
    get green.
 6. **Run it again** until every line passes, then the other screen checks
@@ -38,3 +62,9 @@ measure the same way.
   off each other's middle at 320 (the main button's top margin), and the
   gap under the photo header (20px) not matching the gap between cards
   (16px). Both fixed in the shared styles.
+- 2026-12-16: a ₦1,383,500 bill wrapped in In house on an iPhone. The
+  walk only used short amounts, so it never saw it. Added the WRAP and
+  SPILL checks, the long values pass, and the check in every screen
+  script. Found and fixed 20 places that used `overflow-wrap: anywhere`.
+- This skill is never finished. Each time a fault gets past it, add the
+  check that would have caught it, here and in the script.

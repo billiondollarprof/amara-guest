@@ -16,7 +16,7 @@
  * Usage: build web/ (as for the other screen checks), then:
  *   node scripts/screens/tv-concierge.mjs [folder for screenshots]
  */
-import { check, chromium, finish, json, serve, shotsFolder } from './lib.mjs'
+import { check, chromium, finish, json, serve, shotsFolder, layoutWordFaults } from './lib.mjs'
 
 const SHOTS = shotsFolder()
 const site = serve()
@@ -236,6 +236,10 @@ for (const [name, width, height] of [
     (b) => b.left >= 0 && b.top >= 0 && b.right <= width + 0.5 && b.bottom <= height + 0.5,
   )
   check(inside, `the whole Concierge is on a ${name} screen`)
+  {
+    const faults = await layoutWordFaults(page)
+    check(faults.length === 0, `nothing wraps or spills at ${name} (${faults.join(' | ')})`)
+  }
   if (name === '720p') await page.screenshot({ path: `${SHOTS}/c4-concierge-720.png` })
   await context.close()
 }

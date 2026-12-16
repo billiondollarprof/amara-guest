@@ -15,7 +15,9 @@ yourself." And for Amara Guest, 2026-12-14: "You visualize everything."
    sign-in, venue, check-ins, tv, home and align. Each presses its
    buttons as made up staff and asserts where each one lands.
 3. **A new screen gets its own check** in `scripts/screens/`, and its
-   entry in `align.mjs`.
+   entry in `align.mjs`. A screen script with its own widths loop also
+   calls `layoutWordFaults(page)` there, so no amount or name wraps to 2
+   lines (skill `align`, step 4a).
 4. **Look at the screenshots** the checks save (pass a folder as the first
    argument) at 320, 390 and 1280, and the TV at 1920 by 1080. Judge them
    with skills `beauty` and `ux`. A passing check proves a value, not a

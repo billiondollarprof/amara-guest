@@ -71,7 +71,7 @@
   margin: 0 0 20px;
   line-height: 1.55;
   font-size: 15px;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .label {
   display: block;

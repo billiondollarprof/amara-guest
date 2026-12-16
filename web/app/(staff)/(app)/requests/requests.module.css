@@ -42,7 +42,7 @@
   font-variant-numeric: lining-nums tabular-nums;
 }
 .what {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .meta {
   margin: 6px 0 0;

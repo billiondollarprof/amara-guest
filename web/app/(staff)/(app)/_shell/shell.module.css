@@ -378,7 +378,7 @@
   flex: 1 1 180px;
   min-width: 0;
   margin: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .alertMore {
   color: #5a5f63;

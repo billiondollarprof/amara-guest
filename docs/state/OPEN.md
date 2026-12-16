@@ -412,8 +412,8 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 59. **2026-12-16. A back button on every page, as Rhema** (built): to the page you
     came from (most phones and computers have none of their own).
 60. **2026-12-16. Nothing wraps to 2 lines**: no amount, name or number
-    (a bill in In house did, on a phone). Fixed and checked on every
-    screen in the align walk, 2026-12-16.
+    (a bill in In house did, on a phone). Reopened the same day: fixed on
+    every screen, checked with long values (skill align, WRAP and SPILL).
 61. **2026-12-16. Skills and notes in Drive, a runbook, checks 3 times.**
     Every skill (layout, design, screen checks, security) also written up
     in his Drive, so a session without this repo can rebuild it; each

@@ -193,7 +193,7 @@
   margin: 0;
   font-family: var(--tv-serif), serif;
   font-size: max(26px, 2.6vw);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 /* 4. What happened, and how to work it. */

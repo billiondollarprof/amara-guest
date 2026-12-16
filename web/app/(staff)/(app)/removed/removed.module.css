@@ -25,7 +25,9 @@
 }
 .what {
   font-weight: 600;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-variant-numeric: lining-nums;
 }
 .meta {

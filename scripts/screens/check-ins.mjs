@@ -30,6 +30,7 @@ import {
   serve,
   shotsFolder,
   signedIn,
+  layoutWordFaults,
 } from './lib.mjs'
 
 const SHOTS = shotsFolder()
@@ -345,6 +346,10 @@ for (const width of [320, 360, 390, 768, 1280, 1920]) {
   await page.getByRole('heading', { name: /rooms in use$/ }).waitFor()
   const wide = await page.evaluate(() => document.documentElement.scrollWidth)
   check(wide <= width, `no sideways scroll at ${width} (${wide})`)
+  {
+    const faults = await layoutWordFaults(page)
+    check(faults.length === 0, `nothing wraps or spills at ${width} (${faults.join(' | ')})`)
+  }
   const tabs = await page.locator('nav[aria-label="Screens"] a:visible').count()
   check(tabs === 5, `5 places along the bottom at ${width} (${tabs})`)
   const last = await page.locator('nav[aria-label="Screens"] a:visible').last().boundingBox()

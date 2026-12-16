@@ -13,7 +13,7 @@
  * Usage: build web/ (as for the other screen checks), then:
  *   node scripts/screens/opinions.mjs [folder for screenshots]
  */
-import { check, chromium, finish, json, serve, shotsFolder } from './lib.mjs'
+import { check, chromium, finish, json, serve, shotsFolder, layoutWordFaults } from './lib.mjs'
 
 const SHOTS = shotsFolder()
 const site = serve()
@@ -196,6 +196,10 @@ for (const width of [320, 390, 768, 1280]) {
   await page.getByLabel('Your note (you may leave it empty)').fill('W'.repeat(300))
   const spill = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
   check(spill <= 0, `nothing spills sideways at ${width} (${spill})`)
+  {
+    const faults = await layoutWordFaults(page)
+    check(faults.length === 0, `nothing wraps or spills at ${width} (${faults.join(' | ')})`)
+  }
   if (width === 320) await page.screenshot({ path: `${SHOTS}/p4-opinions-320.png` })
   if (width === 1280) await page.screenshot({ path: `${SHOTS}/p5-opinions-1280.png` })
   await context.close()
