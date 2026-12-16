@@ -426,7 +426,7 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     Find a dish on the staff Menu. Next: section 11 (smart search), 12
     (dish photo, restaurant screens), then
     pictures, hotel QR, phone orders, then sections 6 to 8. Paused by
-    Anthony until next week (2026-12-16): his weekly limit.
+    Anthony until next week (2026-12-16): both scheduled tasks are off.
 
 ## Waiting on Anthony
 
