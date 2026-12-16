@@ -409,7 +409,7 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     bar), the Gold List and bills, unless that tick is taken off for
     them. Requests show on each job's own page. Details is settings; the
     food menu is the kitchen's job, and the system joins it all up.
-59. **2026-12-16. A back button on every page, as Rhema**: to the page you
+59. **2026-12-16. A back button on every page, as Rhema** (built): to the page you
     came from (most phones and computers have none of their own).
 60. **2026-12-16. Nothing wraps to 2 lines**: no amount, name or number
     (a bill in In house did, on a phone). Fixed and checked on every

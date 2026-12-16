@@ -9,7 +9,9 @@
  * Lock screen and Sign out; Escape and a tap outside shut it; each item
  * lands on its screen; Lock screen asks for the PIN. Services: the owner
  * asks, Cancel sends nothing, a double tap sends once, the answer says
- * thank you; front desk sees who can ask and no Ask. Widths 320 to 1920.
+ * thank you; front desk sees who can ask and no Ask. Back (OPEN 59): none
+ * on Home, to the page you came from, Home when opened first. Widths 320 to
+ * 1920.
  *
  * Usage: build web/ with NEXT_PUBLIC_SUPABASE_URL set to the testing
  * address, then: node scripts/screens/menu.mjs [folder for screenshots]
@@ -200,7 +202,45 @@ check(
 )
 await eats.close()
 
-// ===== 5. Widths ==============================================================
+// ===== 5. Back (OPEN 59): to the page you came from ===========================
+const backCtx = await browser.newContext({ viewport: { width: 390, height: 844 } })
+await signedIn(backCtx, site.base)
+await backCtx.route(`${SUPA}/**`, answer)
+const nav = await backCtx.newPage()
+const back = () => nav.getByRole('button', { name: 'Back', exact: true })
+await nav.goto(`${site.base}/home/`)
+await nav.getByRole('heading', { level: 1, name: /^Good/ }).waitFor()
+check((await back().count()) === 0, 'Home has no Back')
+await nav
+  .getByRole('navigation', { name: 'Screens' })
+  .first()
+  .getByRole('link', { name: 'Rooms' })
+  .click()
+await nav.waitForURL(/\/rooms\/$/)
+await nav
+  .getByRole('navigation', { name: 'Screens' })
+  .first()
+  .getByRole('link', { name: 'In house' })
+  .click()
+await nav.waitForURL(/\/in-house\/$/)
+await back().click()
+await nav.waitForURL(/\/rooms\/$/)
+check(true, 'Back from In house returns to Rooms, where it came from (not Home)')
+await back().click()
+await nav.waitForURL(/\/home\/$/)
+check(true, 'Back again returns to Home')
+// A screen opened first, from a link or a refresh, goes Home.
+await nav.goto(`${site.base}/details/`)
+await back().waitFor()
+await back().click()
+await nav.waitForURL(/\/home\/$/)
+check(true, 'Back on a screen opened first goes Home, never out of the app')
+const b = await (await nav.goto(`${site.base}/rooms/`), back()).boundingBox()
+check(b && b.width <= 44 && b.x < 20, `Back is a slim arrow at the corner (${b?.x}, ${b?.width})`)
+await nav.screenshot({ path: `${SHOTS}/m4-back-390.png` })
+await backCtx.close()
+
+// ===== 6. Widths ==============================================================
 const fresh = await browser.newContext()
 await signedIn(fresh, site.base)
 await fresh.route(`${SUPA}/**`, answer)

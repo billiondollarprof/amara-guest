@@ -55,6 +55,25 @@
   gap: 12px;
   min-width: 0;
 }
+.back {
+  /* Back: a slim arrow at the corner, as Rhema's (request 240i: "it doesn't
+     take space. Just be at the corner"). */
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-right: -4px;
+  border: 1px solid rgba(247, 243, 234, 0.25);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f7f3ea;
+  cursor: pointer;
+}
+.back:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(201, 168, 76, 0.6);
+}
 .mark {
   /* The AmaraGuest mark alone, bare, as Amara's own bar shows it. */
   flex: none;

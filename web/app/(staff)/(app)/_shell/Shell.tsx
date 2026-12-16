@@ -16,7 +16,7 @@
 
 import { useEffect } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useAuth } from '@/lib/auth/session'
 import { JOB_WORDS } from '@amara/shared'
 import { useVenue } from '@/lib/venues/context'
@@ -28,10 +28,30 @@ import { RequestAlert } from './RequestAlert'
 import { moreItems, navItems } from './nav'
 import styles from './shell.module.css'
 
+// ===== 0. Back (OPEN 59, Rhema's request 171b) ===============================
+// Kept outside the component, because each screen may draw the shell again:
+// a flag inside it would forget every move and always go Home (Rhema's own
+// finding, 2026-11-10).
+let lastSeenPath: string | null = null
+let movedInApp = false
+
 export function Shell({ children }: { children: React.ReactNode }) {
   const { lock, signOut, email } = useAuth()
   const { db, venue, venues, role, canEdit, canDesk, seesGuests, seesAll, choose } = useVenue()
   const path = usePathname()
+  const router = useRouter()
+
+  // Remember that a move happened inside the app, so Back knows there is a
+  // page to go back to. A screen opened first (a link, a refresh) has none.
+  useEffect(() => {
+    if (lastSeenPath && lastSeenPath !== path) movedInApp = true
+    lastSeenPath = path
+  }, [path])
+  const home = path === '/home/' || path === '/home'
+  function goBack() {
+    if (movedInApp) router.back()
+    else router.push('/home/')
+  }
 
   // Load what staff need once they are in a venue (request 30).
   useEffect(() => {
@@ -70,6 +90,19 @@ export function Shell({ children }: { children: React.ReactNode }) {
       {/* ===== 1. The top bar ===== */}
       <header className={styles.bar}>
         <div className={styles.brand}>
+          {/* Back, on every screen but Home: most phones and computers have
+              no back button of their own (Anthony, 2026-12-16). */}
+          {!home && (
+            <button
+              type="button"
+              className={styles.back}
+              onClick={goBack}
+              aria-label="Back"
+              title="Back"
+            >
+              <Icon name="back" size={20} />
+            </button>
+          )}
           <span className={styles.mark}>
             <LogoMark size={38} label="AmaraGuest" />
           </span>
