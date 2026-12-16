@@ -52,6 +52,8 @@ insert into public.hook_events (venue_id, event, external_ref, result)
 values (current_setting('test.venue_b')::uuid, 'booking', 'RES-B', 'ok');
 insert into public.concierge_requests (venue_id, room_id, stay_id, kind)
 select venue_id, room_id, id, 'towels' from public.stays where venue_id = current_setting('test.venue_b')::uuid;
+insert into public.stay_charges (venue_id, stay_id, what, area, amount_minor)
+select venue_id, id, 'Dinner B', 'kitchen', 1500000 from public.stays where venue_id = current_setting('test.venue_b')::uuid;
 
 -- ===== The check, on every table =============================================
 do $$

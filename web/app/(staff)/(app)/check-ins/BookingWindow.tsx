@@ -98,7 +98,12 @@ export function BookingWindow(props: Props) {
           </h2>
           <p className={styles.lead}>
             Room {roomNumber}, {days}, {nightsWords(booking.arrives_on, booking.leaves_on)}.
-            {booking.guest_phone ? ` ${booking.guest_phone}.` : ''}
+            {booking.guest_phone ? (
+              <>
+                {' '}
+                <span className={styles.nowrap}>{booking.guest_phone}</span>.
+              </>
+            ) : null}
           </p>
           {booking.arrives_on < today && due && (
             <p className={styles.quiet}>

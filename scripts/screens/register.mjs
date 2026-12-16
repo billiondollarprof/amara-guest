@@ -104,6 +104,7 @@ async function supabase(route) {
       '/rest/v1/stays',
       '/rest/v1/guests',
       '/rest/v1/payments',
+      '/rest/v1/stay_charges',
       '/rest/v1/venue_invites',
       '/rest/v1/rpc/room_tvs',
     ].includes(path)

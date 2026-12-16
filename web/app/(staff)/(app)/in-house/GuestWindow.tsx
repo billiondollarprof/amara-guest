@@ -1,16 +1,18 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
  * in-house/GuestWindow.tsx: one guest's stay in a floating window: their
- * phone, when they came, when they are due out (and changing it), the bill,
- * the payments so far, and taking a payment.
+ * phone, when they came, when they are due out (and changing it), the bill
+ * (BillLines), putting something they took on it, and taking a payment.
  *
  * Why: Anthony, 2026-12-14 (request 31), as Rhema shows a patient's bill:
  * what it costs, what was paid, what is left, and who took each payment.
  *
- * Admin access may also take a wrong payment off the bill, after asking; it
- * goes to the Removed list and can be put back (request 29).
+ * Admin access may also take a wrong payment or charge off the bill, with
+ * the PIN; it goes to the Removed list and can be put back (request 29).
  *
- * Check out happens here too, with a warning when the room is not paid.
+ * Check out happens here too, and waits until the bill is paid. Only admin
+ * access lets a guest leave owing, with the PIN, and it is logged
+ * (HOTEL-OPS.md item 2; the database refuses anyone else).
  *
  * Never: take a payment twice for one tap (the database refuses a repeat
  * within 3 minutes too); change a stay of a guest who has left.
@@ -20,11 +22,14 @@
 import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { dayIn, formatPrice, nightWords } from '@amara/shared'
+import { checkOutOwing, removeCharge, type Charge } from '@/lib/stays/charges'
 import { checkOut } from '@/lib/stays/data'
 import { nudgeTvs } from '@/lib/stays/nudge'
-import { METHODS, removePayment, setCheckout, type Payment } from '@/lib/stays/payments'
+import { removePayment, setCheckout, type Payment } from '@/lib/stays/payments'
 import type { Venue } from '@/lib/venues/data'
 import { PinWindow } from '@/lib/ui/PinWindow'
+import { BillLines } from './BillLines'
+import { ChargeForm } from './ChargeForm'
 import { PaymentForm } from './PaymentForm'
 import { dayWords, type GuestInHouse } from './useInHouse'
 import styles from '@/lib/ui/panels.module.css'
@@ -34,7 +39,8 @@ type Props = {
   db: SupabaseClient
   venue: Venue
   guest: GuestInHouse
-  // Admin access: may take a wrong payment off the bill.
+  // Admin access: may take a wrong payment or charge off the bill, and let
+  // a guest leave owing.
   canEdit: boolean
   // Front desk or admin access: may extend, take payments and check out.
   // A supervisor without admin access only looks (BUILD A.1).
@@ -62,14 +68,19 @@ export function GuestWindow({
   onCheckedOut,
   onClose,
 }: Props) {
-  const { stay, bill, nights } = guest
+  const { stay, bill } = guest
   const money = (minor: number | null) => formatPrice(minor ?? 0, venue.currency) || '0'
   const came = dayIn(new Date(stay.checked_in_at), venue.timezone)
+  // What is still to pay (0 when there is nothing to go by), as the
+  // database counts it before check out.
+  const owes = bill.owedMinor ?? 0
   const [paying, setPaying] = useState(false)
+  const [adding, setAdding] = useState(false)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const [saved, setSaved] = useState<string | null>(null)
   const [removing, setRemoving] = useState<Payment | null>(null)
+  const [unloading, setUnloading] = useState<Charge | null>(null)
   const [leaving, setLeaving] = useState(false)
 
   // Escape closes the window, as people expect.
@@ -91,7 +102,6 @@ export function GuestWindow({
     onChanged()
   }
 
-  const methodWord = new Map(METHODS.map((m) => [m.key, m.label]))
   const cameAt = new Date(stay.checked_in_at).toLocaleString('en-GB', {
     timeZone: venue.timezone,
     weekday: 'short',
@@ -121,9 +131,9 @@ export function GuestWindow({
               {guest.type ? `, ${guest.type.name}` : ''}
             </dd>
           </div>
-          <div>
+          <div className={own.phoneFact}>
             <dt>Phone</dt>
-            <dd>
+            <dd className={own.phone}>
               {stay.guest.phone ? (
                 <a href={`tel:${stay.guest.phone}`}>{stay.guest.phone}</a>
               ) : (
@@ -131,7 +141,7 @@ export function GuestWindow({
               )}
             </dd>
           </div>
-          <div>
+          <div className={own.cameFact}>
             <dt>Checked in</dt>
             <dd>{cameAt}</dd>
           </div>
@@ -141,7 +151,7 @@ export function GuestWindow({
           </div>
         </dl>
 
-        {!paying && canDesk && (
+        {!paying && !adding && canDesk && (
           <>
             <span className={styles.label} id="due-out-pick">
               Extend or shorten the stay
@@ -177,85 +187,37 @@ export function GuestWindow({
           </>
         )}
 
-        <h3 className={styles.subTitle}>The bill</h3>
-        {guest.nightPriceMinor === null ? (
-          <p className={styles.quiet}>
-            No price a night yet. Someone with admin access sets it under Rooms, Room types and
-            prices.
-          </p>
-        ) : (
-          <dl className={own.bill}>
-            <div>
-              <dt>
-                {nightWords(nights.nights)}
-                {nights.soFar ? ' so far' : ''} at {money(guest.nightPriceMinor)}
-                {guest.priceFromToday ? ' (today’s price)' : ''}
-              </dt>
-              <dd>{money(bill.roomMinor)}</dd>
-            </div>
-            <div>
-              <dt>Paid for the room</dt>
-              <dd>{money(bill.paidRoomMinor)}</dd>
-            </div>
-            <div className={own.total}>
-              <dt>Still to pay</dt>
-              <dd className={bill.owedMinor ? own.owes : own.paid}>
-                {bill.owedMinor ? money(bill.owedMinor) : 'Paid in full'}
-              </dd>
-            </div>
-          </dl>
-        )}
-        <dl className={own.bill}>
-          {bill.paidExtrasMinor > 0 && (
-            <div>
-              <dt>Extras paid</dt>
-              <dd>{money(bill.paidExtrasMinor)}</dd>
-            </div>
-          )}
-          <div>
-            <dt>Collected from this guest</dt>
-            <dd>{money(bill.collectedMinor)}</dd>
-          </div>
-        </dl>
-
-        {guest.payments.length > 0 && (
-          <ul className={own.payments} aria-label="Payments">
-            {guest.payments.map((p) => (
-              <li key={p.id}>
-                <span>
-                  {new Date(p.taken_at).toLocaleString('en-GB', {
-                    timeZone: venue.timezone,
-                    day: 'numeric',
-                    month: 'short',
-                    hour: 'numeric',
-                    minute: '2-digit',
-                  })}
-                  {' · '}
-                  {methodWord.get(p.method)}
-                  {p.purpose === 'extra' ? ` · ${p.note ?? 'Extra'}` : ''}
-                </span>
-                <span className={own.amount}>
-                  {money(p.amount_minor)}
-                  {canEdit && (
-                    <button
-                      type="button"
-                      className={own.remove}
-                      disabled={busy}
-                      aria-label={`Remove the payment of ${money(p.amount_minor)}`}
-                      onClick={() => {
-                        setSaved(null)
-                        setPaying(false)
-                        setLeaving(false)
-                        setRemoving(p)
-                      }}
-                    >
-                      Remove
-                    </button>
-                  )}
-                </span>
-              </li>
-            ))}
-          </ul>
+        <BillLines
+          venue={venue}
+          guest={guest}
+          canEdit={canEdit}
+          busy={busy}
+          onRemoveCharge={(c) => {
+            setSaved(null)
+            setPaying(false)
+            setLeaving(false)
+            setUnloading(c)
+          }}
+          onRemovePayment={(p) => {
+            setSaved(null)
+            setPaying(false)
+            setLeaving(false)
+            setRemoving(p)
+          }}
+        />
+        {canDesk && !paying && !adding && (
+          <button
+            type="button"
+            className={own.addLine}
+            disabled={busy}
+            onClick={() => {
+              setSaved(null)
+              setProblem(null)
+              setAdding(true)
+            }}
+          >
+            Add to the bill
+          </button>
         )}
 
         {problem && (
@@ -269,7 +231,20 @@ export function GuestWindow({
           </p>
         )}
 
-        {paying ? (
+        {adding ? (
+          <ChargeForm
+            db={db}
+            stayId={stay.id}
+            guestName={stay.guest.name}
+            currency={venue.currency}
+            onDone={(line) => {
+              setAdding(false)
+              setSaved(line)
+              onChanged()
+            }}
+            onCancel={() => setAdding(false)}
+          />
+        ) : paying ? (
           <PaymentForm
             db={db}
             stayId={stay.id}
@@ -295,6 +270,12 @@ export function GuestWindow({
                   disabled={busy}
                   onClick={() => {
                     setSaved(null)
+                    setProblem(null)
+                    // Not paid: only admin access may let them leave owing.
+                    if (owes && !canEdit)
+                      return setProblem(
+                        `${money(owes)} is still to pay. Take the payment first. Only someone with admin access can let a guest leave owing.`,
+                      )
                     setLeaving(true)
                   }}
                 >
@@ -315,15 +296,26 @@ export function GuestWindow({
             )}
           </div>
         )}
-        {leaving && (
+        {leaving && owes > 0 && (
+          <PinWindow
+            title={`Let ${stay.guest.name} leave owing ${money(owes)}?`}
+            why="They check out without paying. What they owe stays on their record, in your name, and it is logged."
+            action="Let them leave owing"
+            doing="Checking out…"
+            danger
+            run={async (pin) => (await checkOutOwing(db, stay.id, pin)).problem}
+            onDone={() => {
+              setLeaving(false)
+              nudgeTvs(db, venue.id)
+              onCheckedOut(stay.guest.name)
+            }}
+            onCancel={() => setLeaving(false)}
+          />
+        )}
+        {leaving && owes === 0 && (
           <PinWindow
             title={`Check out ${stay.guest.name}?`}
             why={`${guest.room?.number ?? 'The room'} becomes free and its TV goes back to the welcome screen.`}
-            warn={
-              bill.owedMinor
-                ? `${money(bill.owedMinor)} is still to pay for the room. Take the payment first, or check out anyway.`
-                : null
-            }
             action="Check out"
             doing="Checking out…"
             run={async (pin) => (await checkOut(db, stay.id, pin)).problem}
@@ -351,6 +343,24 @@ export function GuestWindow({
               onChanged()
             }}
             onCancel={() => setRemoving(null)}
+          />
+        )}
+        {unloading && (
+          <PinWindow
+            title={`Take ${unloading.what} off the bill?`}
+            why={`${money(unloading.amount_minor)} no longer counts on the bill. It goes to Removed, where someone with admin access can put it back.`}
+            action="Remove it"
+            doing="Removing…"
+            danger
+            run={async (pin) => (await removeCharge(db, unloading.id, pin)).problem}
+            onDone={() => {
+              setSaved(
+                `${unloading.what} taken off the bill. It is under Removed if you need it back.`,
+              )
+              setUnloading(null)
+              onChanged()
+            }}
+            onCancel={() => setUnloading(null)}
           />
         )}
       </div>

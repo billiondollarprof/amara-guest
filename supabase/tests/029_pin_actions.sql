@@ -12,14 +12,16 @@ begin;
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000e1', 'owner-e@test.amara'),
   ('00000000-0000-0000-0000-0000000000e2', 'desk-e@test.amara'),
-  ('00000000-0000-0000-0000-0000000000e3', 'house-e@test.amara');
+  ('00000000-0000-0000-0000-0000000000e3', 'house-e@test.amara'),
+  ('00000000-0000-0000-0000-0000000000e4', 'desk2-e@test.amara');
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000e1"}';
 select set_config('test.e', public.create_venue('Hotel E')::text, true);
 reset role;
 insert into public.venue_members (venue_id, user_id, role) values
   (current_setting('test.e')::uuid, '00000000-0000-0000-0000-0000000000e2', 'front_desk'),
-  (current_setting('test.e')::uuid, '00000000-0000-0000-0000-0000000000e3', 'housekeeping');
+  (current_setting('test.e')::uuid, '00000000-0000-0000-0000-0000000000e3', 'housekeeping'),
+  (current_setting('test.e')::uuid, '00000000-0000-0000-0000-0000000000e4', 'front_desk');
 insert into public.rooms (venue_id, number) values
   (current_setting('test.e')::uuid, '601'), (current_setting('test.e')::uuid, '602');
 -- The owner's PIN is 2580, front desk's 1470; housekeeping has none.
@@ -107,8 +109,18 @@ begin
   exception when insufficient_privilege then null;
   end;
 end $$;
--- Housekeeping has no PIN: no_pin, nothing happens.
+-- Housekeeping cannot check a guest out, PIN or not, and spends no try.
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000e3"}';
+do $$
+begin
+  begin
+    perform public.check_out(current_setting('test.s')::uuid, '1234');
+    raise exception 'FAIL 3: housekeeping checked a guest out';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+-- A second front desk with no PIN yet: no_pin, nothing happens.
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000e4"}';
 do $$
 begin
   if public.check_out(current_setting('test.s')::uuid, '1234') <> 'no_pin' then

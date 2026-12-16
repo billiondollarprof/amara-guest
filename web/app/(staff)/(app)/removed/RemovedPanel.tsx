@@ -3,7 +3,7 @@
  * removed/RemovedPanel.tsx: what was removed at the venue, newest first in
  * each group, each with Put back.
  *
- * Groups: payments and room types (hotel), dishes (restaurant), rooms or
+ * Groups: payments, bill charges and room types (hotel), dishes (restaurant), rooms or
  * screens and pictures (both). Removing only marks a row, so putting it back is the same
  * row, whole. After 30 days it leaves the list and the database deletes it
  * (request 34; a room a past stay points at is kept but cannot come back).
@@ -21,6 +21,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { formatPrice } from '@amara/shared'
 import { listDishes, saveDish, type Dish } from '@/lib/menu/data'
 import { removedPayments, restorePayment, type RemovedPayment } from '@/lib/stays/payments'
+import { removedCharges, restoreCharge, type RemovedCharge } from '@/lib/stays/charges'
 import { listRooms, saveRoom, type Room, type Venue } from '@/lib/venues/data'
 import { listRoomTypes, saveRoomType, type RoomType } from '@/lib/venues/roomTypes'
 import { listPhotos, savePhoto, type Photo } from '@/lib/venues/photos'
@@ -52,6 +53,7 @@ export function RemovedPanel({ db, venue, canEdit }: Props) {
   const [types, setTypes] = useState<RoomType[]>([])
   const [dishes, setDishes] = useState<Dish[]>([])
   const [payments, setPayments] = useState<RemovedPayment[]>([])
+  const [charges, setCharges] = useState<RemovedCharge[]>([])
   const [photos, setPhotos] = useState<Photo[]>([])
   const [loaded, setLoaded] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
@@ -59,19 +61,21 @@ export function RemovedPanel({ db, venue, canEdit }: Props) {
   const [busy, setBusy] = useState<string | null>(null)
 
   const load = useCallback(async () => {
-    const [r, t, d, p, ph] = await Promise.all([
+    const [r, t, d, p, ph, c] = await Promise.all([
       listRooms(db, venue.id),
       hotel ? listRoomTypes(db, venue.id) : null,
       hotel ? null : listDishes(db, venue.id),
       hotel ? removedPayments(db, venue.id) : null,
       listPhotos(db, venue.id),
+      hotel ? removedCharges(db, venue.id) : null,
     ])
-    const first = [r, t, d, p, ph].find((a) => a && a.problem !== null)
+    const first = [r, t, d, p, ph, c].find((a) => a && a.problem !== null)
     if (first?.problem) return setProblem(first.problem)
     setRooms(r.data ?? [])
     setTypes(t?.data ?? [])
     setDishes(d?.data ?? [])
     setPayments(p?.data ?? [])
+    setCharges(c?.data ?? [])
     setPhotos(ph.data ?? [])
     setLoaded(true)
   }, [db, venue.id, hotel])
@@ -120,6 +124,17 @@ export function RemovedPanel({ db, venue, canEdit }: Props) {
           when: when(p.archived_at),
           back: async () => answerOf(await restorePayment(db, p.id)),
         })),
+    })
+  if (hotel)
+    groups.push({
+      title: 'On guests’ bills',
+      lines: newestFirst(charges).map((c) => ({
+        key: c.id,
+        what: `${c.what}, ${formatPrice(c.amount_minor, venue.currency)}`,
+        detail: 'Back on the guest’s bill',
+        when: when(c.archived_at),
+        back: async () => answerOf(await restoreCharge(db, c.id)),
+      })),
     })
   groups.push({
     title: hotel ? 'Rooms' : 'Screens',

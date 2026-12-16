@@ -91,7 +91,12 @@ export async function supabase(route) {
     ['/rest/v1/rooms', '/rest/v1/room_types', '/rest/v1/venue_photos', '/rest/v1/stays'].includes(
       path,
     ) ||
-    ['/rest/v1/guests', '/rest/v1/payments', '/rest/v1/rpc/room_tvs'].includes(path)
+    [
+      '/rest/v1/guests',
+      '/rest/v1/payments',
+      '/rest/v1/stay_charges',
+      '/rest/v1/rpc/room_tvs',
+    ].includes(path)
   )
     return json(route, [])
   if (path === '/rest/v1/rpc/team_list') {

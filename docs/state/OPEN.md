@@ -415,12 +415,20 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 52. **2026-12-16. Run the hotel the way Rhema runs the hospital.** Confirm
     windows, the PIN, the guest's bill, requests to jobs, the TV menu,
     Other on pick lists, opinions access, the bottom bar, files and space.
-    `docs/product/HOTEL-OPS.md`. Status: his yes given 2026-12-16; item 1
-    (confirm windows and PIN) being built. Hotel QR is for opinions only.
+    `docs/product/HOTEL-OPS.md`. Status: item 1 (confirm windows, PIN)
+    live 2026-12-16; item 2 (the guest's bill) being built. Hotel QR is
+    for opinions only.
 53. **2026-12-16. Native apps for the TV and the staff phone.** Side
     loaded first, then the Play Store; iPhone later. Researched:
     `docs/product/NATIVE-APPS.md`. Company account decided: he gets the
     D-U-N-S number first, then the Play account. Waits for that.
+54. **2026-12-16. Forgot PIN, a weak network, Rhema's security.** "Just
+    like we did in RHEMA ... forgot pin ... even if the network is not
+    strong ... note them down and document them." `docs/product/SECURITY.md`
+    (22 features). Asked him about a PIN that opens with no network.
+55. **2026-12-16. Print a receipt after every payment**, with the hotel's
+    name and logo; no logo: a well designed first letter of its name, used
+    everywhere a logo goes, the TV included. Next after the bill (52.2).
 
 ## Waiting on Anthony
 

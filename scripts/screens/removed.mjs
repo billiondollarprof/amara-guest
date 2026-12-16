@@ -120,6 +120,18 @@ const db = {
       archived_at: null,
     },
   ],
+  // A dinner taken off a past guest's bill 2 days ago.
+  charges: [
+    {
+      id: 'c-1',
+      stay_id: 's-old',
+      what: 'Dinner',
+      area: 'kitchen',
+      amount_minor: 1500000,
+      added_at: ago(3),
+      archived_at: ago(2),
+    },
+  ],
   calls: [],
 }
 const eq = (url, key) => (url.searchParams.get(key) ?? '').replace(/^eq\./, '')
@@ -181,6 +193,19 @@ async function supabase(route) {
     p.archived_at = removing ? new Date().toISOString() : null
     return json(route, removing ? 'done' : null)
   }
+  if (path === '/rest/v1/stay_charges') {
+    const removed = (url.searchParams.get('archived_at') ?? '').startsWith('not.')
+    return json(
+      route,
+      db.charges.filter((c) => (removed ? c.archived_at : !c.archived_at)),
+    )
+  }
+  if (path === '/rest/v1/rpc/restore_charge') {
+    db.calls.push('restore_charge')
+    if (!admin) return json(route, { code: '42501', message: 'not allowed' }, 403)
+    db.charges.find((x) => x.id === body.p_charge_id).archived_at = null
+    return json(route, null)
+  }
   if (path === '/rest/v1/venue_photos') return json(route, [])
   return json(route, { message: `not stood in: ${req.method()} ${path}` }, 404)
 }
@@ -206,7 +231,7 @@ await page.getByRole('heading', { level: 1, name: 'Removed' }).waitFor()
 check(page.url().endsWith('/removed/'), 'Details opens Removed for the owner')
 let text = await removedList().innerText()
 check(
-  text.includes('Removed (3)') && text.includes('301') && text.includes('Garden'),
+  text.includes('Removed (4)') && text.includes('301') && text.includes('Garden'),
   'Removed lists the removed room and the removed type',
 )
 check(
@@ -261,6 +286,15 @@ check(
   (await removedList().getByRole('listitem').filter({ hasText: 'Ada Test' }).count()) === 0,
   'and it leaves the list',
 )
+
+// A charge taken off a bill comes back the same way.
+check(
+  (await removedList().innerText()).includes('Dinner, ₦15,000'),
+  'a charge taken off a bill is listed under On guests’ bills',
+)
+await removedList().getByRole('button', { name: 'Put back Dinner, ₦15,000' }).click()
+await page.getByText('Dinner, ₦15,000 is back.').waitFor()
+check(!db.charges[0].archived_at, 'Put back returns the charge to the bill')
 
 // A room whose number is used again is refused in plain words.
 await removedList().getByRole('button', { name: 'Put back 101' }).click()

@@ -358,3 +358,8 @@
 .room:disabled:hover {
   transform: none;
 }
+
+/* A phone number or other short code never breaks across lines. */
+.nowrap {
+  white-space: nowrap;
+}

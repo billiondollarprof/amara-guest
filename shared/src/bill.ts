@@ -7,9 +7,13 @@
  *     (its room type's price then).
  *   - Nights run from the day the guest came to the day they are due out.
  *     With no checkout day set yet, the nights so far, at least one.
- *   - Payments are for the room or for an extra. Only room payments reduce
- *     what is still to pay for the room; extras are money in for something
- *     else. Collected is everything taken.
+ *   - Whatever the guest takes (food, drinks, laundry) is a charge on the
+ *     bill (Anthony, 2026-12-16, HOTEL-OPS.md item 2).
+ *   - Payments are for the bill or for an extra paid on the spot. Only bill
+ *     payments reduce what is still to pay; an extra settles itself.
+ *     Collected is everything taken.
+ *   - The same sum is private.bill_owed in the database, which refuses a
+ *     check out while anything is owed. Change both together.
  *
  * Days are counted in the venue's own time zone, so a guest who checks in
  * at 23:30 in Lagos has the Lagos day, whatever the server's clock says.
@@ -52,14 +56,18 @@ export function nightsFor(
 
 // ===== 3. The bill ===========================================================
 export type PaymentLine = { amount_minor: number; purpose: 'room' | 'extra' }
+export type ChargeLine = { amount_minor: number }
 
 export type Bill = {
   // Nights times the price a night; null when the stay has no price.
   roomMinor: number | null
+  // Everything the guest took, on the bill.
+  chargesMinor: number
   paidRoomMinor: number
   paidExtrasMinor: number
   collectedMinor: number
-  // Still to pay for the room; null when there is no price to go by.
+  // Still to pay: the nights and the charges, less bill payments. null
+  // when there is no price a night and nothing else on the bill.
   owedMinor: number | null
 }
 
@@ -67,6 +75,7 @@ export function billFor(
   nights: number,
   nightPriceMinor: number | null,
   payments: PaymentLine[],
+  charges: ChargeLine[] = [],
 ): Bill {
   let paidRoomMinor = 0
   let paidExtrasMinor = 0
@@ -74,13 +83,17 @@ export function billFor(
     if (p.purpose === 'extra') paidExtrasMinor += p.amount_minor
     else paidRoomMinor += p.amount_minor
   }
+  let chargesMinor = 0
+  for (const c of charges) chargesMinor += c.amount_minor
   const roomMinor = nightPriceMinor === null ? null : nights * nightPriceMinor
+  const nothingToGoBy = roomMinor === null && chargesMinor === 0
   return {
     roomMinor,
+    chargesMinor,
     paidRoomMinor,
     paidExtrasMinor,
     collectedMinor: paidRoomMinor + paidExtrasMinor,
-    owedMinor: roomMinor === null ? null : Math.max(0, roomMinor - paidRoomMinor),
+    owedMinor: nothingToGoBy ? null : Math.max(0, (roomMinor ?? 0) + chargesMinor - paidRoomMinor),
   }
 }
 

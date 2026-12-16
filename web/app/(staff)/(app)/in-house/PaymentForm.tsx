@@ -1,10 +1,11 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
  * in-house/PaymentForm.tsx: take one payment: how much, how it was paid,
- * and whether it is for the room or an extra (and which extra).
+ * and whether it is towards the bill or an extra paid on the spot (and
+ * which extra).
  *
  * Why: pick, never type, except the amount. The amount starts at what is
- * still to pay for the room, so a full payment is one tap.
+ * still to pay on the bill, so a full payment is one tap.
  *
  * Never: send a payment twice for one tap (the window waits; the database
  * refuses the same amount by the same person within 3 minutes). It asks
@@ -29,7 +30,7 @@ type Props = {
   db: SupabaseClient
   stayId: string
   currency: string
-  // What is still to pay for the room, to start the amount at.
+  // What is still to pay on the bill, to start the amount at.
   suggestMinor: number | null
   onDone: (line: string) => void
   onCancel: () => void
@@ -87,7 +88,7 @@ export function PaymentForm({ db, stayId, currency, suggestMinor, onDone, onCanc
           className={chip(purpose === 'room')}
           onClick={() => setPurpose('room')}
         >
-          The room
+          The bill
         </button>
         <button
           type="button"
@@ -193,7 +194,7 @@ export function PaymentForm({ db, stayId, currency, suggestMinor, onDone, onCanc
           why={
             ready.note
               ? `It goes on the guest’s bill as paid for ${ready.note}, in your name.`
-              : 'It goes on the guest’s bill as paid for the room, in your name.'
+              : 'It goes on the guest’s bill as paid, in your name.'
           }
           action="Take it"
           doing="Taking…"

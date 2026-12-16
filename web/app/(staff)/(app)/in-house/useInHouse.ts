@@ -1,7 +1,8 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * in-house/useInHouse.ts: loads who is in now, their rooms, the room types
- * and every payment for those stays, in one go, and works out each bill.
+ * in-house/useInHouse.ts: loads who is in now, their rooms, the room types,
+ * every payment and everything on their bills, in one go, and works out
+ * each bill.
  *
  * Why: the list shows what each guest still owes, so the bills are needed
  * before the list is drawn, not one window at a time.
@@ -15,6 +16,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { billFor, nightsFor, type Bill, type Nights } from '@amara/shared'
 import { openStays, type OpenStay } from '@/lib/stays/data'
 import { paymentsFor, type Payment } from '@/lib/stays/payments'
+import { chargesFor, type Charge } from '@/lib/stays/charges'
 import { listRooms, type Room, type Venue } from '@/lib/venues/data'
 import { listRoomTypes, type RoomType } from '@/lib/venues/roomTypes'
 import { keep, keptNow } from '@/lib/early/kept'
@@ -30,6 +32,7 @@ export type GuestInHouse = {
   nights: Nights
   bill: Bill
   payments: Payment[]
+  charges: Charge[]
 }
 
 export function useInHouse(db: SupabaseClient, venue: Venue) {
@@ -41,6 +44,9 @@ export function useInHouse(db: SupabaseClient, venue: Venue) {
   const [rooms, setRooms] = useState<Room[]>(() => keptNow<Room[]>('rooms', venue.id) ?? [])
   const [types, setTypes] = useState<RoomType[]>(() => keptNow<RoomType[]>('types', venue.id) ?? [])
   const [payments, setPayments] = useState<Payment[]>(() => early ?? [])
+  const [charges, setCharges] = useState<Charge[]>(
+    () => keptNow<Charge[]>('charges', venue.id) ?? [],
+  )
   const [problem, setProblem] = useState<string | null>(null)
 
   const load = useCallback(async () => {
@@ -50,15 +56,15 @@ export function useInHouse(db: SupabaseClient, venue: Venue) {
       listRoomTypes(db, venue.id),
     ])
     if (s.problem !== null) return setProblem(s.problem)
-    const p = await paymentsFor(
-      db,
-      s.data.map((x) => x.id),
-    )
+    const ids = s.data.map((x) => x.id)
+    const [p, c] = await Promise.all([paymentsFor(db, ids), chargesFor(db, ids)])
     if (p.problem !== null) return setProblem(p.problem)
+    if (c.problem !== null) return setProblem(c.problem)
     setProblem(null)
     setStays(s.data)
     setRooms(r.data ?? [])
     setTypes(t.data ?? [])
+    setCharges(keep('charges', venue.id, c.data))
     setPayments(keep('payments', venue.id, p.data))
   }, [db, venue.id])
 
@@ -77,6 +83,7 @@ export function useInHouse(db: SupabaseClient, venue: Venue) {
       const nightPriceMinor = own ?? type?.price_minor ?? null
       const nights = nightsFor(stay.checked_in_at, stay.expected_checkout, now, venue.timezone)
       const mine = payments.filter((p) => p.stay_id === stay.id)
+      const taken = charges.filter((c) => c.stay_id === stay.id)
       return {
         stay,
         room,
@@ -84,11 +91,12 @@ export function useInHouse(db: SupabaseClient, venue: Venue) {
         nightPriceMinor,
         priceFromToday: own === null && nightPriceMinor !== null,
         nights,
-        bill: billFor(nights.nights, nightPriceMinor, mine),
+        bill: billFor(nights.nights, nightPriceMinor, mine, taken),
         payments: mine,
+        charges: taken,
       }
     })
-  }, [stays, rooms, types, payments, venue.timezone])
+  }, [stays, rooms, types, payments, charges, venue.timezone])
 
   return { loading: stays === null, problem, guests, reload: load }
 }

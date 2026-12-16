@@ -177,6 +177,11 @@ check((await title()) === 'Set up your venue', 'a refresh stays signed in and un
 
 await page.getByRole('button', { name: 'Lock' }).click()
 await page.waitForURL('**/sign-in/')
+// The address changes before the page draws: wait for the heading.
+await page
+  .getByRole('heading', { name: 'Unlock' })
+  .waitFor({ timeout: 5000 })
+  .catch(() => {})
 check((await title()) === 'Unlock', 'Lock asks for the PIN')
 await page.getByLabel('Your PIN').fill('0000')
 check(

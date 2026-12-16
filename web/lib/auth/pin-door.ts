@@ -16,6 +16,9 @@ export const PIN_LOCKED = 'locked'
 const WORDS: Record<string, string> = {
   wrong_pin: 'That PIN is not right. Please try again.',
   no_pin: 'You have no PIN yet. Sign out, then sign in again to choose one.',
+  // Check out while money is owed (20261216070000_guest_bill). The screen
+  // asks for payment first, so this only shows if a charge landed meanwhile.
+  owes: 'Something is still to pay. Take the payment first.',
 }
 
 type Door = { value: string; problem: null } | { value: null; problem: string }

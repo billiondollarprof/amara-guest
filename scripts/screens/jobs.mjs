@@ -83,7 +83,13 @@ async function supabase(route) {
   if (path === '/rest/v1/rpc/team_accept') return json(route, 0)
   // RLS: only the jobs that deal with guests read them.
   if (
-    ['/rest/v1/stays', '/rest/v1/guests', '/rest/v1/payments', '/rest/v1/bookings'].includes(path)
+    [
+      '/rest/v1/stays',
+      '/rest/v1/guests',
+      '/rest/v1/payments',
+      '/rest/v1/stay_charges',
+      '/rest/v1/bookings',
+    ].includes(path)
   )
     return json(route, seesGuests() && path === '/rest/v1/stays' ? [STAY] : [])
   if (path.startsWith('/rest/v1/rpc/')) {

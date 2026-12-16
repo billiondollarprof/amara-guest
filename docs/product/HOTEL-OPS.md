@@ -72,6 +72,11 @@ Rhema parts to study before each piece (rule 3A): `web/app/bills`,
    until it is paid; only admin access can let a guest leave owing, with
    the PIN, and it is logged. History: each person's takings this shift,
    and the shift before, for the handover.
+   Built 2026-12-16 (2a, the bill): `stay_charges`, `add_charge`,
+   `remove_charge` (admin, PIN), `stay_owed`, check out answers "owes",
+   `check_out_owing` (admin, PIN, logged as left_owing). In house shows
+   every line and has "Add to the bill" (Kitchen, Bar, Laundry, Services).
+   Next (2b): the shift takings, after studying Rhema's shifts.
 3. **Requests to the right jobs.** Food to the kitchen, towels and
    cleaning to housekeeping, taxi and late checkout to the front desk. A
    notification on those people's screens; no Requests button. The

@@ -43,6 +43,7 @@ describe('billFor', () => {
     ])
     expect(bill).toEqual({
       roomMinor: 36_000_000,
+      chargesMinor: 0,
       paidRoomMinor: 12_000_000,
       paidExtrasMinor: 500_000,
       collectedMinor: 12_500_000,
@@ -52,6 +53,24 @@ describe('billFor', () => {
   it('never owes less than nothing, and knows when there is no price', () => {
     expect(billFor(1, 100, [{ amount_minor: 500, purpose: 'room' }]).owedMinor).toBe(0)
     expect(billFor(2, null, []).owedMinor).toBeNull()
+  })
+  it('adds what the guest took to the bill, as the database does', () => {
+    // The same numbers as supabase/tests/030_guest_bill.sql.
+    const charges = [{ amount_minor: 1_200_000 }]
+    expect(billFor(2, 5_000_000, [], charges).owedMinor).toBe(11_200_000)
+    const paid = billFor(
+      2,
+      5_000_000,
+      [
+        { amount_minor: 10_000_000, purpose: 'room' },
+        { amount_minor: 300_000, purpose: 'extra' },
+      ],
+      charges,
+    )
+    expect(paid.chargesMinor).toBe(1_200_000)
+    expect(paid.owedMinor).toBe(1_200_000)
+    // No price a night, but a dinner on the bill: the dinner is owed.
+    expect(billFor(1, null, [], charges).owedMinor).toBe(1_200_000)
   })
   it('words the nights', () => {
     expect(nightWords(1)).toBe('1 night')

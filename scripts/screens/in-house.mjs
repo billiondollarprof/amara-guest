@@ -1,7 +1,8 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
  * screens/in-house.mjs: use In house in a real browser as front desk, with
- * a stand-in Supabase that takes payments the way record_payment does.
+ * a stand-in Supabase (in-house-db.mjs) that takes payments the way
+ * record_payment does.
  *
  * Checks: Home's In house card opens In house and one guest; the list shows
  * each guest's room, due out and what they owe; search by name, room and
@@ -10,10 +11,12 @@
  * what is owed) and for an extra; a double tap takes one payment; a
  * repeat within 3 minutes is refused in plain words; no amount or no
  * method is refused; Cancel takes nothing; a refresh keeps it; a guest
- * with no price says where to set it; checking out from the guest's window
- * (in the middle, with the PIN; a warning when the room is unpaid; Cancel
- * and a wrong PIN send nothing); widths
- * 320 to 1920.
+ * with no price says where to set it; putting what a guest took on the
+ * bill (picked, priced, asked first, once for a double tap, Cancel sends
+ * nothing); check out waits while anything is owed, for front desk; once
+ * paid, it checks out in the middle with the PIN (Cancel and a wrong PIN
+ * send nothing); admin access lets a guest leave owing, with the PIN, and
+ * takes a charge off with the PIN; widths 320 to 1920.
  *
  * The names are made up. Never a real guest here.
  *
@@ -22,144 +25,19 @@
  */
 import {
   SUPA,
-  USER,
   check,
   chromium,
   finish,
-  json,
   serve,
   shotsFolder,
   signedIn,
   asking,
-  pinWord,
   typePin,
 } from './lib.mjs'
+import { db, supabase } from './in-house-db.mjs'
 
 const SHOTS = shotsFolder()
 const site = serve()
-
-// ===== 1. A stand-in database ================================================
-const VENUE = {
-  id: '00000000-0000-0000-0000-0000000000b1',
-  name: 'The Palm Court',
-  kind: 'hotel',
-  timezone: 'Africa/Lagos',
-  wifi_name: null,
-  wifi_password: null,
-  breakfast_from: null,
-  breakfast_to: null,
-  lunch_from: null,
-  lunch_to: null,
-  dinner_from: null,
-  dinner_to: null,
-  checkout_time: '12:00:00',
-  thank_you_minutes: 60,
-  currency: 'NGN',
-  dial_numbers: [],
-}
-const SUITE = {
-  id: 't-suite',
-  name: 'Suite',
-  price_minor: 12000000,
-  sort_order: 0,
-  archived_at: null,
-}
-const room = (n, type) => ({
-  id: `room-${n}`,
-  number: String(n),
-  floor: String(n)[0],
-  name: null,
-  room_type_id: type,
-  archived_at: null,
-})
-// Ada came 2 days ago; Bo today, in a room with no type; Chi yesterday.
-const ago = (days) => new Date(Date.now() - days * 86_400_000).toISOString()
-const stay = (id, roomId, name, phone, days, price) => ({
-  id,
-  room_id: roomId,
-  visit_number: 1,
-  checked_in_at: ago(days),
-  expected_checkout: null,
-  night_price_minor: price,
-  checked_out_at: null,
-  guest: { name, phone, gold_since: null },
-})
-const db = {
-  rooms: [room(101, 't-suite'), room(102, null), room(201, 't-suite')],
-  stays: [
-    stay('s-ada', 'room-101', 'Ada Test', '+2348030000001', 2, 12000000),
-    stay('s-bo', 'room-102', 'Bo Test', null, 0, null),
-    stay('s-chi', 'room-201', 'Chi Test', '+2348030000003', 1, 12000000),
-  ],
-  payments: [],
-  calls: 0,
-  slow: 0,
-}
-let nextId = 1
-const wait = (ms) => new Promise((r) => setTimeout(r, ms))
-
-async function supabase(route) {
-  const req = route.request()
-  const url = new URL(req.url())
-  const body = req.postDataJSON?.() ?? null
-  const path = url.pathname
-  if (path === '/auth/v1/user') return json(route, USER)
-  if (path === '/rest/v1/rpc/my_pin_state') return json(route, 'set')
-  if (path === '/rest/v1/venue_members') return json(route, [{ role: 'front_desk', venue: VENUE }])
-  if (path === '/rest/v1/rooms') return json(route, db.rooms)
-  if (path === '/rest/v1/room_types') return json(route, [SUITE])
-  if (path === '/rest/v1/guests') return json(route, [])
-  if (path === '/rest/v1/rpc/room_tvs') return json(route, [])
-  if (path === '/rest/v1/stays')
-    return json(
-      route,
-      db.stays.filter((s) => !s.checked_out_at),
-    )
-  if (path === '/rest/v1/payments') {
-    const ids = (url.searchParams.get('stay_id') ?? '').replace(/^in\.\(|\)$/g, '').split(',')
-    return json(
-      route,
-      db.payments.filter((p) => ids.includes(p.stay_id)),
-    )
-  }
-  if (path === '/rest/v1/rpc/check_out') {
-    const word = pinWord(body)
-    if (word) return json(route, word)
-    db.checkouts = (db.checkouts ?? 0) + 1
-    const s = db.stays.find((x) => x.id === body.p_stay_id)
-    s.checked_out_at = new Date().toISOString()
-    return json(route, 'done')
-  }
-  if (path === '/rest/v1/rpc/set_checkout') {
-    const s = db.stays.find((x) => x.id === body.p_stay_id)
-    s.expected_checkout = body.p_day
-    return json(route, null)
-  }
-  if (path === '/rest/v1/rpc/record_payment') {
-    db.calls++
-    if (db.slow) await wait(db.slow)
-    const recent = db.payments.find(
-      (p) =>
-        p.stay_id === body.p_stay_id &&
-        p.amount_minor === body.p_amount_minor &&
-        Date.now() - Date.parse(p.taken_at) < 180_000,
-    )
-    if (recent) return json(route, { code: '23505', message: 'just_recorded' }, 409)
-    const made = {
-      id: `p-${nextId++}`,
-      stay_id: body.p_stay_id,
-      amount_minor: body.p_amount_minor,
-      method: body.p_method,
-      purpose: body.p_purpose,
-      note: body.p_note,
-      taken_at: new Date().toISOString(),
-    }
-    db.payments.push(made)
-    return json(route, made.id)
-  }
-  if (path === '/rest/v1/venue_photos') return json(route, [])
-  return json(route, { message: `not stood in: ${req.method()} ${path}` }, 404)
-}
 
 // ===== 2. As front desk ======================================================
 const browser = await chromium.launch()
@@ -331,7 +209,7 @@ check(
 )
 await asking(page).getByRole('button', { name: 'Take it', exact: true }).click()
 await win().getByText('₦5,000 by POS recorded for Laundry.').waitFor()
-await win().getByText('Extras paid').waitFor()
+await win().getByText('Extras paid on the spot').waitFor()
 const bill = await win().innerText()
 check(
   bill.includes('Extras paid') && bill.includes('₦125,000') && bill.includes('₦240,000'),
@@ -341,6 +219,58 @@ check(
   db.payments[1].purpose === 'extra' && db.payments[1].note === 'Laundry',
   'the extra is saved with what it was for',
 )
+
+// Put what Ada took on the bill: picked, priced, asked first, once.
+await win().getByRole('button', { name: 'Add to the bill' }).click()
+await win().getByRole('button', { name: 'Add to the bill' }).last().click()
+check(
+  (await win().getByRole('alert').innerText()).includes('what it was'),
+  'nothing picked is refused',
+)
+await win().getByRole('button', { name: 'Dinner' }).click()
+await win().getByRole('button', { name: 'Add to the bill' }).last().click()
+check((await win().getByRole('alert').innerText()).includes('price'), 'no price is refused')
+await win().getByRole('button', { name: 'Cancel' }).click()
+check(!db.chargeCalls, 'Cancel and refusals put nothing on the bill')
+await win().getByRole('button', { name: 'Add to the bill' }).click()
+await win().getByRole('button', { name: 'Bar' }).click()
+check(
+  (await win().getByRole('button', { name: 'Minibar' }).count()) === 1 &&
+    (await win().getByRole('button', { name: 'Dinner' }).count()) === 0,
+  'each area offers what it usually sells',
+)
+await win().getByRole('button', { name: 'Kitchen' }).click()
+await win().getByRole('button', { name: 'Other' }).click()
+await win().getByLabel('Type what it was').fill('  Pepper   soup ')
+await win().getByLabel(/Price/).fill('15,000')
+await win().getByRole('button', { name: 'Add to the bill' }).last().click()
+check(
+  (await asking(page).innerText()).includes('Add Pepper soup, ₦15,000?'),
+  'it asks "Add Pepper soup, ₦15,000?" first, tidied',
+)
+await shot('h2b-add-to-bill-ask')
+await asking(page).getByRole('button', { name: 'Cancel' }).click()
+check(!db.chargeCalls, 'Cancel on "Add it?" puts nothing on')
+await win().getByRole('button', { name: 'Add to the bill' }).last().click()
+db.slow = 400
+const addIt = asking(page).getByRole('button', { name: 'Add it', exact: true })
+await addIt.click()
+await addIt.click({ force: true, timeout: 300 }).catch(() => {})
+await win().getByText('Pepper soup, ₦15,000 added to the bill.').waitFor()
+db.slow = 0
+check(db.chargeCalls === 1 && db.charges[0].area === 'kitchen', 'a double tap adds it once')
+await win().getByText('₦255,000', { exact: true }).waitFor()
+const withSoup = await win().innerText()
+check(
+  withSoup.includes('Pepper soup') && withSoup.includes('Kitchen'),
+  'the bill shows the line, where it came from, and still to pay goes up by it',
+)
+check(
+  (await win()
+    .getByRole('button', { name: /Take Pepper soup off/ })
+    .count()) === 0,
+  'front desk cannot take a charge off',
+)
 await shot('h2-guest-window')
 await win().getByRole('button', { name: 'Close' }).click()
 
@@ -349,12 +279,12 @@ await page.reload()
 await page.getByRole('heading', { level: 1, name: 'In house' }).waitFor()
 await list().waitFor()
 check(
-  (await row('Ada Test').innerText()).includes('₦240,000 to pay'),
-  'after a refresh, Ada still owes ₦240,000',
+  (await row('Ada Test').innerText()).includes('₦255,000 to pay'),
+  'after a refresh, Ada still owes ₦255,000, with the soup',
 )
 const top = await page.locator('section[aria-label="Guests in house"] > div').first().innerText()
 check(
-  top.includes('₦125,000') && top.includes('₦360,000'),
+  top.includes('₦125,000') && top.includes('₦375,000'),
   `the totals add up (${top.replace(/\n/g, ' ')})`,
 )
 
@@ -367,14 +297,29 @@ check(
 )
 await win().getByRole('button', { name: 'Close' }).click()
 
-// Check out from the guest's window: it warns about an unpaid room, Keep
-// them in sends nothing, Check out takes them off the list.
+// Check out waits while Chi owes: front desk is told to take the payment
+// first, and nothing is sent.
 await row('Chi Test').click()
+await win().getByRole('button', { name: 'Check out', exact: true }).click()
+check(
+  (await win().getByRole('alert').innerText()).includes(
+    '₦120,000 is still to pay. Take the payment first.',
+  ),
+  'front desk checking out a guest who owes is told to take the payment first',
+)
+check((await asking(page).count()) === 0 && !db.checkouts, 'and nothing is asked or sent')
+await shot('h3a-check-out-owes')
+// Chi pays, then checks out in the middle with the PIN.
+await win().getByRole('button', { name: 'Take a payment' }).click()
+await win().getByRole('button', { name: 'Card' }).click()
+await win().getByRole('button', { name: 'Record payment' }).click()
+await asking(page).getByRole('button', { name: 'Take it', exact: true }).click()
+await win().getByText('Paid in full').waitFor()
 await win().getByRole('button', { name: 'Check out', exact: true }).click()
 const leaving = asking(page)
 check(
-  (await leaving.innerText()).includes('₦120,000 is still to pay'),
-  'checking out a guest who owes says how much first',
+  (await leaving.innerText()).includes('Check out Chi Test?'),
+  'once paid, check out asks in the middle',
 )
 await shot('h3-check-out-pin')
 await leaving.getByRole('button', { name: 'Cancel' }).click()
@@ -387,6 +332,7 @@ check(!db.checkouts, 'a wrong PIN checks nobody out')
 await typePin(page)
 await page.getByText('Chi Test is checked out. The room is free.').waitFor()
 check(db.checkouts === 1 && !!db.stays[2].checked_out_at, 'Check out checks the guest out once')
+check(!db.refusedOwes, 'the screen never sent a check out the database would refuse')
 // The list reloads after the message shows; give it up to 5 seconds.
 await row('Chi Test')
   .first()
@@ -396,6 +342,41 @@ check(
   (await win().count()) === 0 && (await row('Chi Test').count()) === 0,
   'the window shuts and Chi leaves the list',
 )
+check(errors.length === 0, `no page errors (${errors.join(' | ')})`)
+
+// ===== 2b. As admin access ===================================================
+db.role = 'owner'
+await page.goto(`${site.base}/in-house/`)
+await row('Ada Test').click()
+// Take the soup off, with the PIN.
+await win().getByRole('button', { name: 'Take Pepper soup off the bill' }).click()
+check(
+  (await asking(page).innerText()).includes('Take Pepper soup off the bill?'),
+  'taking a charge off asks in the middle',
+)
+await typePin(page)
+await win().getByText('Pepper soup taken off the bill.').waitFor()
+check(!!db.charges[0].archived_at, 'admin access takes a charge off with the PIN')
+await win().getByText('₦240,000', { exact: true }).waitFor()
+check(true, 'still to pay drops by the charge')
+// Let Ada leave owing: in the middle, danger, the PIN.
+await win().getByRole('button', { name: 'Check out', exact: true }).click()
+check(
+  (await asking(page).innerText()).includes('Let Ada Test leave owing ₦240,000?'),
+  'admin access is asked "Let Ada Test leave owing ₦240,000?"',
+)
+await shot('h3b-leave-owing')
+await asking(page).getByRole('button', { name: 'Cancel' }).click()
+check(!db.leftOwing, 'Cancel lets nobody leave owing')
+await win().getByRole('button', { name: 'Check out', exact: true }).click()
+await typePin(page, '1111')
+await asking(page).getByText('That PIN is not right').waitFor()
+check(!db.leftOwing, 'a wrong PIN lets nobody leave owing')
+await typePin(page)
+await page.getByText('Ada Test is checked out. The room is free.').waitFor()
+check(db.leftOwing === 1 && !!db.stays[0].checked_out_at, 'Ada leaves owing, once')
+db.stays[0].checked_out_at = null
+db.role = 'front_desk'
 db.stays[2].checked_out_at = null
 check(errors.length === 0, `no page errors (${errors.join(' | ')})`)
 
@@ -409,7 +390,12 @@ for (const width of [320, 360, 390, 768, 1280, 1920]) {
   await row('Ada Test').click()
   const box = await win().boundingBox()
   check(box && box.x >= 0 && box.x + box.width <= width, `the window fits at ${width}`)
+  const lines = await win()
+    .locator('a[href^="tel:"]')
+    .evaluate((a) => a.getClientRects().length)
+  check(lines === 1, `the phone number is on one line at ${width} (${lines})`)
   if (width === 1280) await shot('h3-desktop')
+  if (width === 320) await shot('h3-phone-320')
   await page.keyboard.press('Escape')
 }
 

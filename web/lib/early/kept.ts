@@ -16,7 +16,8 @@
 const kept = new Map<string, unknown>()
 
 // ===== 1. The key: what it is, and which venue ===============================
-export type KeptName = 'rooms' | 'stays' | 'gold' | 'dishes' | 'types' | 'tvs' | 'payments'
+export type KeptName =
+  'rooms' | 'stays' | 'gold' | 'dishes' | 'types' | 'tvs' | 'payments' | 'charges'
 const key = (name: KeptName, venueId: string) => `${venueId}:${name}`
 
 // ===== 2. Read and write =====================================================
