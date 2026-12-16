@@ -413,13 +413,13 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     Every skill also written up in his Drive (never finished, always
     improving); clean code, headers, a runbook of sections and what
     connects to what; a skill that checks work 3 times against the ask.
-63. **2026-12-16. Booking handshake** (decided, to build): a booking brings
-    room type, room number, name, phone, amount paid; type and room agree.
-    Each hotel sets its rule: full payment, part, or none. Paid and owed
-    show on the bill. Check in always takes money. Unpaid booked room:
-    not bookable again, but a walk-in may check in there; paid: nobody.
-    Rooms show "Booked, unpaid" with the booker's name; a tap offers
-    "Transfer this room to another guest" (his words, 2026-12-16).
+63. **2026-12-16. Booking handshake** (decided, to build): booking brings
+    type, room, name, phone, amount paid; type and room agree. Each hotel
+    sets its rule: full, part or no payment. Paid and owed on the bill.
+    Check in takes money. "Booked, unpaid" (booker's name) may be
+    transferred to a walk-in, not booked again. Paid: nobody else, but
+    "Expired" once its nights pass; release (changed mind or expired) by
+    front desk or admin, with the PIN, asking refund (how much) or none.
 65. **2026-12-16. Orders by phone, payments by department, receipts.**
     Kitchen, bar and others pick an in house guest and tick a phoned
     order; it goes on that guest's bill. Admin may let a department take
