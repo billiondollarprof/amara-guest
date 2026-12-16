@@ -19,6 +19,7 @@ import { saveRoom, type Room, type VenueKind } from '@/lib/venues/data'
 import type { RoomType } from '@/lib/venues/roomTypes'
 import type { RoomTv } from '@/lib/venues/tvs'
 import { TvSection } from './TvSection'
+import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
 import styles from '@/lib/ui/panels.module.css'
 
 type Props = {
@@ -159,114 +160,104 @@ export function RoomWindow({
         aria-labelledby="room-window-title"
         onClick={(e) => e.stopPropagation()}
       >
-        {confirming ? (
-          <>
-            <h2 id="room-window-title" className={styles.panelTitle}>
-              Archive {room.number}?
-            </h2>
-            <p className={styles.lead}>
-              {restaurant
-                ? 'It leaves the list and the screen stops showing anything. You can bring it back at any time.'
-                : 'It leaves the list and its TV stops showing anything. Past stays keep it, and you can bring it back at any time.'}
+        <form onSubmit={saveDetails} noValidate>
+          <h2 id="room-window-title" className={styles.panelTitle}>
+            {room.number}
+          </h2>
+          <label className={styles.label} htmlFor="room-number">
+            {restaurant ? 'Where the screen is' : 'Number or name on the door'}
+          </label>
+          <input
+            id="room-number"
+            className={styles.field}
+            value={number}
+            maxLength={40}
+            disabled={!canEdit}
+            onChange={(e) => setNumber(e.target.value)}
+          />
+          {!restaurant && (
+            <>
+              <label className={styles.label} htmlFor="room-name">
+                A name guests see (if it has one)
+              </label>
+              <input
+                id="room-name"
+                className={styles.field}
+                value={name}
+                maxLength={80}
+                placeholder="Ocean View Suite"
+                disabled={!canEdit}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </>
+          )}
+          <label className={styles.label} htmlFor="room-floor">
+            {restaurant ? 'Area' : 'Floor'}
+          </label>
+          <input
+            id="room-floor"
+            className={styles.field}
+            value={floor}
+            maxLength={40}
+            disabled={!canEdit}
+            onChange={(e) => setFloor(e.target.value)}
+          />
+          {!restaurant && (
+            <TypePick types={types} value={typeId} disabled={!canEdit} onChange={setTypeId} />
+          )}
+          {problem && (
+            <p className={styles.problem} role="alert">
+              {problem}
             </p>
-            {problem && (
-              <p className={styles.problem} role="alert">
-                {problem}
-              </p>
-            )}
-            <div className={styles.windowActions}>
-              <button type="button" className={styles.link} onClick={() => setConfirming(false)}>
-                Keep it
+          )}
+          <div className={styles.windowActions}>
+            {canEdit && !archived && (
+              <button type="button" className={styles.link} onClick={() => setConfirming(true)}>
+                Archive
               </button>
+            )}
+            {canEdit && archived && (
               <button
                 type="button"
-                className={styles.primary}
+                className={styles.link}
                 disabled={busy}
-                onClick={() => void save({ archived_at: new Date().toISOString() })}
+                onClick={() => void save({ archived_at: null })}
               >
-                Archive {room.number}
+                Bring it back
               </button>
-            </div>
-          </>
-        ) : (
-          <form onSubmit={saveDetails} noValidate>
-            <h2 id="room-window-title" className={styles.panelTitle}>
-              {room.number}
-            </h2>
-            <label className={styles.label} htmlFor="room-number">
-              {restaurant ? 'Where the screen is' : 'Number or name on the door'}
-            </label>
-            <input
-              id="room-number"
-              className={styles.field}
-              value={number}
-              maxLength={40}
-              disabled={!canEdit}
-              onChange={(e) => setNumber(e.target.value)}
-            />
-            {!restaurant && (
-              <>
-                <label className={styles.label} htmlFor="room-name">
-                  A name guests see (if it has one)
-                </label>
-                <input
-                  id="room-name"
-                  className={styles.field}
-                  value={name}
-                  maxLength={80}
-                  placeholder="Ocean View Suite"
-                  disabled={!canEdit}
-                  onChange={(e) => setName(e.target.value)}
-                />
-              </>
             )}
-            <label className={styles.label} htmlFor="room-floor">
-              {restaurant ? 'Area' : 'Floor'}
-            </label>
-            <input
-              id="room-floor"
-              className={styles.field}
-              value={floor}
-              maxLength={40}
-              disabled={!canEdit}
-              onChange={(e) => setFloor(e.target.value)}
-            />
-            {!restaurant && (
-              <TypePick types={types} value={typeId} disabled={!canEdit} onChange={setTypeId} />
-            )}
-            {problem && (
-              <p className={styles.problem} role="alert">
-                {problem}
-              </p>
-            )}
-            <div className={styles.windowActions}>
-              {canEdit && !archived && (
-                <button type="button" className={styles.link} onClick={() => setConfirming(true)}>
-                  Archive
-                </button>
-              )}
-              {canEdit && archived && (
-                <button
-                  type="button"
-                  className={styles.link}
-                  disabled={busy}
-                  onClick={() => void save({ archived_at: null })}
-                >
-                  Bring it back
-                </button>
-              )}
-              <button type="button" className={styles.link} onClick={onClose}>
-                Close
+            <button type="button" className={styles.link} onClick={onClose}>
+              Close
+            </button>
+            {canEdit && !archived && (
+              <button type="submit" className={styles.primary} disabled={busy}>
+                {busy ? 'Saving…' : 'Save'}
               </button>
-              {canEdit && !archived && (
-                <button type="submit" className={styles.primary} disabled={busy}>
-                  {busy ? 'Saving…' : 'Save'}
-                </button>
-              )}
-            </div>
-          </form>
+            )}
+          </div>
+        </form>
+        {confirming && (
+          <ConfirmWindow
+            title={`Archive ${room.number}?`}
+            why={
+              restaurant
+                ? 'It leaves the list and the screen stops showing anything. You can bring it back at any time.'
+                : 'It leaves the list and its TV stops showing anything. Past stays keep it, and you can bring it back at any time.'
+            }
+            action={`Archive ${room.number}`}
+            doing="Archiving…"
+            danger
+            run={async () => {
+              const answer = await saveRoom(db, room.id, { archived_at: new Date().toISOString() })
+              if (answer.problem !== null) return answer.problem
+              onSaved(answer.data)
+              return null
+            }}
+            onDone={onClose}
+            onCancel={() => setConfirming(false)}
+          />
         )}
-        {!confirming && !archived && (
+        {!archived && (
           <TvSection
             db={db}
             venueId={venueId}

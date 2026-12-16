@@ -211,7 +211,7 @@ begin
   begin perform public.team_change(b, '00000000-0000-0000-0000-0000000000b7', 'front_desk');
     raise exception 'FAIL 5: a supervisor changed their own job';
   exception when insufficient_privilege then null; end;
-  begin perform public.team_remove(b, '00000000-0000-0000-0000-0000000000b7');
+  begin perform private.team_remove(b, '00000000-0000-0000-0000-0000000000b7');
     raise exception 'FAIL 5: a supervisor took themselves off';
   exception when insufficient_privilege then null; end;
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c1"}', true);
@@ -231,17 +231,17 @@ do $$
 declare b uuid := current_setting('test.b')::uuid;
 begin
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b2"}', true);
-  perform public.team_remove(b, '00000000-0000-0000-0000-0000000000b4');
-  begin perform public.team_remove(b, '00000000-0000-0000-0000-0000000000b4');
+  perform private.team_remove(b, '00000000-0000-0000-0000-0000000000b4');
+  begin perform private.team_remove(b, '00000000-0000-0000-0000-0000000000b4');
     raise exception 'FAIL 6: taken off twice';
   exception when invalid_parameter_value then null; end;
   begin perform public.team_change(b, '00000000-0000-0000-0000-0000000000b4', 'bar');
     raise exception 'FAIL 6: the job of someone taken off was changed';
   exception when invalid_parameter_value then null; end;
-  begin perform public.team_remove(b, '00000000-0000-0000-0000-0000000000b1');
+  begin perform private.team_remove(b, '00000000-0000-0000-0000-0000000000b1');
     raise exception 'FAIL 6: a manager took the owner off';
   exception when insufficient_privilege then null; end;
-  begin perform public.team_remove(b, '00000000-0000-0000-0000-0000000000b2');
+  begin perform private.team_remove(b, '00000000-0000-0000-0000-0000000000b2');
     raise exception 'FAIL 6: a manager took themselves off';
   exception when insufficient_privilege then null; end;
 
@@ -272,7 +272,7 @@ do $$
 declare b uuid := current_setting('test.b')::uuid;
 begin
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b1"}', true);
-  perform public.team_remove(b, '00000000-0000-0000-0000-0000000000b4');
+  perform private.team_remove(b, '00000000-0000-0000-0000-0000000000b4');
   perform public.team_invite(b, 'desk-b@test.amara', 'supervisor', true);
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b4"}', true);
   if public.team_accept() <> 1 then

@@ -11,6 +11,7 @@
  * a night already taken and keep the log (20261215130000_bookings.sql).
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { pinDoor } from '@/lib/auth/pin-door'
 import type { CheckedIn } from '@/lib/stays/data'
 import type { MealTimes } from '@/lib/venues/meals'
 
@@ -118,9 +119,14 @@ export async function changeBooking(
   return { data: true, problem: null }
 }
 
-export async function cancelBooking(db: SupabaseClient, bookingId: string): Promise<Answer<true>> {
-  const { error } = await db.rpc('booking_cancel', { p_booking_id: bookingId })
-  if (error) return { data: null, problem: problem(error) }
+// With the person's PIN (20261216050000_pin_actions).
+export async function cancelBooking(
+  db: SupabaseClient,
+  bookingId: string,
+  pin: string,
+): Promise<Answer<true>> {
+  const door = await pinDoor(db, 'booking_cancel', { p_booking_id: bookingId }, pin, problem)
+  if (door.problem !== null) return { data: null, problem: door.problem }
   return { data: true, problem: null }
 }
 

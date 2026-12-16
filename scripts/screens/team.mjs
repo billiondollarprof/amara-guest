@@ -33,6 +33,8 @@ import {
   serve,
   shotsFolder,
   signedIn,
+  asking,
+  typePin,
 } from './lib.mjs'
 
 import { db, supabase, ticks } from './team-db.mjs'
@@ -270,13 +272,22 @@ check(
   'after a refresh the name and the unticked desk are kept',
 )
 await win.getByRole('button', { name: 'Take off the team' }).click()
-await win.getByRole('heading', { name: 'Take Ada Obi off the team?' }).waitFor()
-await win.getByRole('button', { name: 'Take them off' }).click()
+const ask = asking(page)
+await ask.getByRole('heading', { name: 'Take Ada Obi off the team?' }).waitFor()
+await ask.getByRole('button', { name: 'Cancel' }).click()
+check(
+  (await page.getByRole('dialog').count()) === 1,
+  'Cancel on "Take off?" keeps the window open and Ada on the team',
+)
+await win.getByRole('button', { name: 'Take off the team' }).click()
+await typePin(page, '1111')
+await ask.getByText('That PIN is not right').waitFor()
+await typePin(page)
 const off = page.locator('section[aria-labelledby="off-title"]')
 await off.getByText('Ada Obi').waitFor()
 await off.getByRole('listitem').filter({ hasText: 'Ada Obi' }).getByRole('button').click()
 await page.getByText('Ada Obi is back on the team.').waitFor()
-check(true, 'take off asks first, then Put back returns them')
+check(true, 'take off asks first with the PIN, then Put back returns them')
 
 // ===== 6. Others: a manager, a plain supervisor, the ticks decide ==========
 const asMe = async (role, extra = {}) => {

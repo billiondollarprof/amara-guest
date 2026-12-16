@@ -21,7 +21,20 @@
  * Usage: build web/ with NEXT_PUBLIC_SUPABASE_URL set to the testing
  * address, then: node scripts/screens/bookings.mjs [folder for screenshots]
  */
-import { SUPA, USER, check, chromium, finish, json, serve, shotsFolder, signedIn } from './lib.mjs'
+import {
+  asking,
+  pinWord,
+  typePin,
+  SUPA,
+  USER,
+  check,
+  chromium,
+  finish,
+  json,
+  serve,
+  shotsFolder,
+  signedIn,
+} from './lib.mjs'
 import { VENUE, day } from './hotel.mjs'
 
 const SHOTS = shotsFolder()
@@ -148,9 +161,10 @@ async function supabase(route) {
     return json(route, null)
   }
   if (path === '/rest/v1/rpc/booking_cancel') {
+    if (pinWord(body)) return json(route, pinWord(body))
     count('booking_cancel', body)
     db.bookings.find((x) => x.id === body.p_booking_id).status = 'cancelled'
-    return json(route, null)
+    return json(route, 'done')
   }
   if (path === '/rest/v1/rpc/booking_check_in') {
     count('booking_check_in', body)
@@ -330,18 +344,19 @@ await page
   .catch(() => {})
 check((await list('later')).includes('4 nights'), 'the list shows the new nights')
 
-// Cancel booking asks first; Keep the booking sends nothing.
+// Cancel booking asks first, in the middle, with the PIN; Cancel there
+// sends nothing.
 await page.locator('section[aria-label="Bookings"] button', { hasText: 'Funmi Test' }).click()
 await dialog().getByRole('button', { name: 'Cancel booking' }).click()
 check(
-  (await dialog().getByRole('heading').innerText()).includes('Cancel Funmi Test’s booking?'),
+  (await asking(page).getByRole('heading').innerText()).includes('Cancel Funmi Test’s booking?'),
   'Cancel booking asks first',
 )
 await shot('b5-cancel-asks')
-await dialog().getByRole('button', { name: 'Keep the booking' }).click()
-check(!db.calls.booking_cancel, 'Keep the booking sends nothing')
+await asking(page).getByRole('button', { name: 'Cancel', exact: true }).click()
+check(!db.calls.booking_cancel, 'Cancel sends nothing')
 await dialog().getByRole('button', { name: 'Cancel booking' }).click()
-await dialog().getByRole('button', { name: 'Cancel the booking' }).click()
+await typePin(page)
 await dialog().waitFor({ state: 'detached' })
 check(db.calls.booking_cancel === 1, 'Cancel the booking cancels it once')
 check(!(await list('later')).includes('Funmi Test'), 'the cancelled booking leaves the list')

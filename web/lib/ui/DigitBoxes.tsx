@@ -11,7 +11,7 @@
 'use client'
 
 import { digitsOnly } from '@amara/shared'
-import styles from './sign-in.module.css'
+import styles from './digits.module.css'
 
 type Props = {
   length: number

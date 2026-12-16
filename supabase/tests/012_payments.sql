@@ -190,7 +190,7 @@ reset role;
 -- ===== 6. A guest who has left can still settle; their checkout is closed ======
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a2"}';
-select public.check_out(current_setting('test.s2')::uuid);
+select private.check_out(current_setting('test.s2')::uuid);
 select public.record_payment(current_setting('test.s2')::uuid, 700000, 'transfer');
 do $$
 begin

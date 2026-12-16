@@ -29,6 +29,7 @@ import {
   rememberMeals,
 } from '@/lib/venues/meals'
 import { MealTimes } from '../details/MealTimes'
+import { PinWindow } from '@/lib/ui/PinWindow'
 import styles from '@/lib/ui/panels.module.css'
 
 type Props = {
@@ -78,16 +79,22 @@ export function StayWindow({ db, venue, room, stay, onCheckedIn, onCheckedOut, o
     onCheckedIn(tidy, answer.data)
   }
 
-  // ===== 2. Check out ========================================================
-  async function submitOut() {
-    if (!stay) return
-    setBusy(true)
-    setProblem(null)
-    const answer = await checkOut(db, stay.id)
-    setBusy(false)
-    if (answer.problem !== null) return setProblem(answer.problem)
-    nudgeTvs(db, venue.id)
-    onCheckedOut(stay.guest.name)
+  // ===== 2. Check out, with the PIN (HOTEL-OPS.md item 1) =====================
+  if (stay) {
+    return (
+      <PinWindow
+        title={`Check out ${stay.guest.name}?`}
+        why={`${room.number} becomes free and its TV goes back to the welcome screen. ${visitWords(stay.visit_number)}.`}
+        action="Check out"
+        doing="Checking out…"
+        run={async (pin) => (await checkOut(db, stay.id, pin)).problem}
+        onDone={() => {
+          nudgeTvs(db, venue.id)
+          onCheckedOut(stay.guest.name)
+        }}
+        onCancel={onClose}
+      />
+    )
   }
 
   return (
@@ -99,88 +106,58 @@ export function StayWindow({ db, venue, room, stay, onCheckedIn, onCheckedOut, o
         aria-labelledby="stay-window-title"
         onClick={(e) => e.stopPropagation()}
       >
-        {stay ? (
-          <>
-            <h2 id="stay-window-title" className={styles.panelTitle}>
-              Check out {stay.guest.name}?
-            </h2>
-            <p className={styles.lead}>
-              {room.number} becomes free and its TV goes back to the welcome screen.{' '}
-              {visitWords(stay.visit_number)}.
+        <form onSubmit={submitIn} noValidate>
+          <h2 id="stay-window-title" className={styles.panelTitle}>
+            Check in to {room.number}
+          </h2>
+          <label className={styles.label} htmlFor="guest-name">
+            Guest’s name
+          </label>
+          <input
+            id="guest-name"
+            className={styles.field}
+            value={name}
+            maxLength={80}
+            autoComplete="off"
+            autoFocus
+            onChange={(e) => setName(e.target.value)}
+          />
+          <label className={styles.label} htmlFor="guest-phone">
+            WhatsApp number (so we know them next time)
+          </label>
+          <input
+            id="guest-phone"
+            className={styles.field}
+            value={phone}
+            type="tel"
+            inputMode="tel"
+            maxLength={24}
+            autoComplete="off"
+            placeholder="0803 123 4567"
+            onChange={(e) => setPhone(e.target.value)}
+          />
+          {open.length > 0 && (
+            <MealTimes
+              meals={open.map((m) => m.key)}
+              times={meals}
+              idPrefix="stay-"
+              onChange={setMeals}
+            />
+          )}
+          {problem && (
+            <p className={styles.problem} role="alert">
+              {problem}
             </p>
-            {problem && (
-              <p className={styles.problem} role="alert">
-                {problem}
-              </p>
-            )}
-            <div className={styles.windowActions}>
-              <button type="button" className={styles.link} disabled={busy} onClick={onClose}>
-                Keep them in
-              </button>
-              <button
-                type="button"
-                className={styles.primary}
-                disabled={busy}
-                onClick={() => void submitOut()}
-              >
-                {busy ? 'Checking out…' : 'Check out'}
-              </button>
-            </div>
-          </>
-        ) : (
-          <form onSubmit={submitIn} noValidate>
-            <h2 id="stay-window-title" className={styles.panelTitle}>
-              Check in to {room.number}
-            </h2>
-            <label className={styles.label} htmlFor="guest-name">
-              Guest’s name
-            </label>
-            <input
-              id="guest-name"
-              className={styles.field}
-              value={name}
-              maxLength={80}
-              autoComplete="off"
-              autoFocus
-              onChange={(e) => setName(e.target.value)}
-            />
-            <label className={styles.label} htmlFor="guest-phone">
-              WhatsApp number (so we know them next time)
-            </label>
-            <input
-              id="guest-phone"
-              className={styles.field}
-              value={phone}
-              type="tel"
-              inputMode="tel"
-              maxLength={24}
-              autoComplete="off"
-              placeholder="0803 123 4567"
-              onChange={(e) => setPhone(e.target.value)}
-            />
-            {open.length > 0 && (
-              <MealTimes
-                meals={open.map((m) => m.key)}
-                times={meals}
-                idPrefix="stay-"
-                onChange={setMeals}
-              />
-            )}
-            {problem && (
-              <p className={styles.problem} role="alert">
-                {problem}
-              </p>
-            )}
-            <div className={styles.windowActions}>
-              <button type="button" className={styles.link} disabled={busy} onClick={onClose}>
-                Cancel
-              </button>
-              <button type="submit" className={styles.primary} disabled={busy}>
-                {busy ? 'Checking in…' : 'Check in'}
-              </button>
-            </div>
-          </form>
-        )}
+          )}
+          <div className={styles.windowActions}>
+            <button type="button" className={styles.link} disabled={busy} onClick={onClose}>
+              Cancel
+            </button>
+            <button type="submit" className={styles.primary} disabled={busy}>
+              {busy ? 'Checking in…' : 'Check in'}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   )

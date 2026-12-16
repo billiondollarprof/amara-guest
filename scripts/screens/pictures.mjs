@@ -17,7 +17,18 @@
  */
 import { writeFileSync } from 'node:fs'
 import { deflateSync } from 'node:zlib'
-import { SUPA, USER, check, chromium, finish, json, serve, shotsFolder, signedIn } from './lib.mjs'
+import {
+  asking,
+  SUPA,
+  USER,
+  check,
+  chromium,
+  finish,
+  json,
+  serve,
+  shotsFolder,
+  signedIn,
+} from './lib.mjs'
 
 const SHOTS = shotsFolder()
 const site = serve()
@@ -212,8 +223,16 @@ check(
 await page.waitForTimeout(500)
 await page.screenshot({ path: `${SHOTS}/q1-pictures-390.png`, fullPage: true })
 
-// Remove: off the list, into Removed with Put back.
+// Remove: asks first; Cancel keeps it; then off the list, into Removed.
 await panel().getByRole('button', { name: 'Remove' }).first().click()
+check(
+  (await asking(page).innerText()).includes('Remove this picture?'),
+  'Remove asks first, in the middle',
+)
+await asking(page).getByRole('button', { name: 'Cancel' }).click()
+check((await panel().innerText()).includes('3 of 12'), 'Cancel keeps the picture')
+await panel().getByRole('button', { name: 'Remove' }).first().click()
+await asking(page).getByRole('button', { name: 'Remove', exact: true }).click()
 await panel().getByText('Removed. It is in Removed for 30 days.').waitFor()
 check((await panel().innerText()).includes('2 of 12'), 'Remove takes it off')
 await page.goto(`${site.base}/removed/`)

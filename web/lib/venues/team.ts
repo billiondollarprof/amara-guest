@@ -12,6 +12,7 @@
  * (20261215070000_team.sql); shared/access.ts only keeps the screen honest.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { pinDoor } from '@/lib/auth/pin-door'
 import type { Area, Job, Ticks } from '@amara/shared'
 
 // ===== 1. Shapes =============================================================
@@ -217,13 +218,22 @@ export async function changeMember(
   return done(error)
 }
 
+// With the person's PIN (20261216050000_pin_actions).
 export async function removeMember(
   db: SupabaseClient,
   venueId: string,
   userId: string,
+  pin: string,
 ): Promise<Answer<true>> {
-  const { error } = await db.rpc('team_remove', { p_venue_id: venueId, p_user_id: userId })
-  return done(error)
+  const door = await pinDoor(
+    db,
+    'team_remove',
+    { p_venue_id: venueId, p_user_id: userId },
+    pin,
+    problem,
+  )
+  if (door.problem !== null) return { data: null, problem: door.problem }
+  return { data: true, problem: null }
 }
 
 export async function restoreMember(

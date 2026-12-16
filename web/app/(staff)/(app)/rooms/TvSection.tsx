@@ -15,6 +15,7 @@
 import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { pairTv, unpairTv, type RoomTv } from '@/lib/venues/tvs'
+import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
 import styles from '@/lib/ui/panels.module.css'
 
 type Props = {
@@ -62,17 +63,6 @@ export function TvSection({ db, venueId, roomId, tv, canEdit, restaurant, onChan
     onChanged()
   }
 
-  async function unpair() {
-    setBusy(true)
-    setProblem(null)
-    const answer = await unpairTv(db, roomId)
-    setBusy(false)
-    setConfirming(false)
-    if (answer.problem !== null) return setProblem(answer.problem)
-    setSaved('TV unpaired. It now shows a new code.')
-    onChanged()
-  }
-
   return (
     <div className={styles.tvBox} role="group" aria-label="TV">
       <p className={styles.label}>TV</p>
@@ -116,32 +106,31 @@ export function TvSection({ db, venueId, roomId, tv, canEdit, restaurant, onChan
           </button>
         </div>
       )}
-      {canEdit && tv && !confirming && (
+      {canEdit && tv && (
         <button type="button" className={styles.link} onClick={() => setConfirming(true)}>
           Unpair TV
         </button>
       )}
-      {canEdit && tv && confirming && (
-        <div>
-          <p className={styles.lead}>
-            {restaurant
+      {confirming && (
+        <ConfirmWindow
+          title="Unpair this TV?"
+          why={
+            restaurant
               ? 'The TV stops showing your menu and shows a new code instead.'
-              : 'The TV stops showing this room and shows a new code instead.'}
-          </p>
-          <div className={styles.windowActions}>
-            <button type="button" className={styles.link} onClick={() => setConfirming(false)}>
-              Keep it
-            </button>
-            <button
-              type="button"
-              className={styles.primary}
-              disabled={busy}
-              onClick={() => void unpair()}
-            >
-              Unpair TV
-            </button>
-          </div>
-        </div>
+              : 'The TV stops showing this room and shows a new code instead.'
+          }
+          action="Unpair TV"
+          doing="Unpairing…"
+          danger
+          run={async () => (await unpairTv(db, roomId)).problem}
+          onDone={() => {
+            setConfirming(false)
+            setProblem(null)
+            setSaved('TV unpaired. It now shows a new code.')
+            onChanged()
+          }}
+          onCancel={() => setConfirming(false)}
+        />
       )}
       {problem && (
         <p className={styles.problem} role="alert">

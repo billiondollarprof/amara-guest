@@ -8,6 +8,8 @@
  * from venue.mjs (db.types, db.rooms), and venue.mjs's check and shot.
  */
 
+import { asking } from './lib.mjs'
+
 export async function roomTypeChecks({ page, db, check, shot }) {
   // Room types and their prices.
   const types = page.getByRole('region', { name: 'Room types and prices' })
@@ -82,10 +84,10 @@ export async function roomTypeChecks({ page, db, check, shot }) {
   // An unused type is removed after asking.
   await types.getByRole('button', { name: /Standard/ }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click()
-  await page.getByRole('button', { name: 'Keep it' }).click()
-  check(!db.types[0].archived_at, 'Keep it removes nothing')
+  await asking(page).getByRole('button', { name: 'Cancel' }).click()
+  check(!db.types[0].archived_at, 'Cancel removes nothing')
   await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click()
-  await page.getByRole('button', { name: 'Remove Standard' }).click()
+  await asking(page).getByRole('button', { name: 'Remove Standard' }).click()
   await page.getByRole('dialog').waitFor({ state: 'detached' })
   check(
     !!db.types[0].archived_at && !(await types.getByRole('list').innerText()).includes('Standard'),

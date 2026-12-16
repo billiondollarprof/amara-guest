@@ -18,6 +18,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { MOODS, needsAttention, opinionCounts, opinionOrder } from '@amara/shared'
 import { listOpinions, markHandled, type Opinion } from '@/lib/opinions/data'
 import type { VenueKind } from '@/lib/venues/data'
+import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
 import styles from '@/lib/ui/panels.module.css'
 import own from './opinions.module.css'
 
@@ -44,7 +45,8 @@ export function OpinionsPanel({ db, venueId, kind, timezone, canMark }: Props) {
   const [list, setList] = useState<Opinion[] | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   const [filter, setFilter] = useState<Filter>('all')
-  const [busy, setBusy] = useState<string | null>(null)
+  // The one waiting for "Are you sure?" (HOTEL-OPS.md item 1).
+  const [asking, setAsking] = useState<Opinion | null>(null)
 
   // ===== 1. Load ==============================================================
   const load = useCallback(async () => {
@@ -60,15 +62,13 @@ export function OpinionsPanel({ db, venueId, kind, timezone, canMark }: Props) {
   }, [load])
 
   // ===== 2. Mark handled, once ===============================================
-  async function handle(o: Opinion) {
-    if (busy) return
-    setBusy(o.id)
-    const answer = await markHandled(db, o.id)
-    setBusy(null)
-    if (answer.problem !== null) return setProblem(answer.problem)
-    setList((now) =>
-      (now ?? []).map((x) => (x.id === o.id ? { ...x, attended_at: answer.data } : x)),
+  async function handle(x: Opinion): Promise<string | null> {
+    const answer = await markHandled(db, x.id)
+    if (answer.problem !== null) return answer.problem
+    setList((all) =>
+      (all ?? []).map((y) => (y.id === x.id ? { ...y, attended_at: answer.data } : y)),
     )
+    return null
   }
 
   if (!list && problem)
@@ -175,13 +175,8 @@ export function OpinionsPanel({ db, venueId, kind, timezone, canMark }: Props) {
                   <div className={own.side}>
                     <span className={own.flag}>Needs attention</span>
                     {canMark && (
-                      <button
-                        type="button"
-                        className={own.handle}
-                        disabled={busy !== null}
-                        onClick={() => void handle(o)}
-                      >
-                        {busy === o.id ? 'Marking…' : 'Mark handled'}
+                      <button type="button" className={own.handle} onClick={() => setAsking(o)}>
+                        Mark handled
                       </button>
                     )}
                   </div>
@@ -190,6 +185,17 @@ export function OpinionsPanel({ db, venueId, kind, timezone, canMark }: Props) {
             )
           })}
         </ul>
+      )}
+      {asking && (
+        <ConfirmWindow
+          title="Mark this opinion handled?"
+          why="It moves down the list with your name and the time. This cannot be undone."
+          action="Mark handled"
+          doing="Marking…"
+          run={() => handle(asking)}
+          onDone={() => setAsking(null)}
+          onCancel={() => setAsking(null)}
+        />
       )}
     </section>
   )

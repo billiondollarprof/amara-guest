@@ -8,7 +8,7 @@
  *
  * Never: a real person's name or email. Every one here is made up.
  */
-import { USER, json } from './lib.mjs'
+import { USER, json, pinWord } from './lib.mjs'
 
 export const VENUE = {
   id: '00000000-0000-0000-0000-0000000000c1',
@@ -134,6 +134,7 @@ export async function supabase(route) {
   }
   const m = db.team.find((t) => t.user_id === body.p_user_id)
   if (['team_update_position', 'team_remove', 'team_restore'].some((n) => path.endsWith(n))) {
+    if (path.endsWith('team_remove') && pinWord(body)) return json(route, pinWord(body))
     if (!m || m.user_id === USER.id || !mayFor(m.role))
       return refuse(route, 'Nobody changes their own job or access')
     if (path.endsWith('team_update_position'))
@@ -149,7 +150,7 @@ export async function supabase(route) {
       })
     if (path.endsWith('team_remove')) m.removed_at = new Date().toISOString()
     if (path.endsWith('team_restore')) m.removed_at = null
-    return json(route, null)
+    return json(route, path.endsWith('team_remove') ? 'done' : null)
   }
   return json(route, { message: `not stood in: ${req.method()} ${path}` }, 404)
 }

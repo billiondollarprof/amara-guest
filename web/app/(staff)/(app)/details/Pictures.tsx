@@ -21,6 +21,7 @@ import {
   TITLE_MAX,
   type Photo,
 } from '@/lib/venues/photos'
+import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
 import styles from '@/lib/ui/panels.module.css'
 import own from './pictures.module.css'
 
@@ -28,6 +29,8 @@ type Props = { db: SupabaseClient; venueId: string; canEdit: boolean }
 
 export function Pictures({ db, venueId, canEdit }: Props) {
   const [photos, setPhotos] = useState<Photo[] | null>(null)
+  // The picture waiting for "Remove it?" to be answered.
+  const [removing, setRemoving] = useState<Photo | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   const [saved, setSaved] = useState<string | null>(null)
@@ -140,11 +143,7 @@ export function Pictures({ db, venueId, canEdit }: Props) {
                       type="button"
                       className={`${own.tool} ${own.remove}`}
                       disabled={busy !== null}
-                      onClick={() =>
-                        void act(p.id, 'Removed. It is in Removed for 30 days.', () =>
-                          savePhoto(db, p.id, { archived_at: new Date().toISOString() }),
-                        )
-                      }
+                      onClick={() => setRemoving(p)}
                     >
                       Remove
                     </button>
@@ -188,6 +187,25 @@ export function Pictures({ db, venueId, canEdit }: Props) {
         <p className={styles.quiet}>
           That is the most a venue can have. Remove one to add another.
         </p>
+      )}
+      {removing && (
+        <ConfirmWindow
+          title="Remove this picture?"
+          why="Your TVs stop showing it. It stays in Removed for 30 days, where you can put it back."
+          action="Remove"
+          doing="Removing…"
+          danger
+          run={async () =>
+            (await savePhoto(db, removing.id, { archived_at: new Date().toISOString() })).problem
+          }
+          onDone={() => {
+            setRemoving(null)
+            setProblem(null)
+            setSaved('Removed. It is in Removed for 30 days.')
+            void load()
+          }}
+          onCancel={() => setRemoving(null)}
+        />
       )}
     </section>
   )

@@ -39,7 +39,7 @@ begin
   foreach who in array array['00000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-0000000000b1'] loop
     perform set_config('request.jwt.claims', json_build_object('sub', who)::text, true);
     begin
-      perform public.remove_payment(current_setting('test.p')::uuid);
+      perform private.remove_payment(current_setting('test.p')::uuid);
       raise exception 'FAIL 1: % removed a payment', who;
     exception when insufficient_privilege then null;
     end;
@@ -57,11 +57,11 @@ end $$;
 -- ===== 2. A supervisor removes it: kept, marked, logged ========================
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a3"}';
-select public.remove_payment(current_setting('test.p')::uuid);
+select private.remove_payment(current_setting('test.p')::uuid);
 do $$
 begin
   begin
-    perform public.remove_payment(current_setting('test.p')::uuid);
+    perform private.remove_payment(current_setting('test.p')::uuid);
     raise exception 'FAIL 2: a payment was removed twice';
   exception when insufficient_privilege then null;
   end;

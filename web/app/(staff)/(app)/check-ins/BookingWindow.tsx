@@ -32,6 +32,7 @@ import {
 } from '@/lib/venues/meals'
 import { MealTimes } from '../details/MealTimes'
 import { arrivingWords } from './BookingForm'
+import { PinWindow } from '@/lib/ui/PinWindow'
 import styles from '@/lib/ui/panels.module.css'
 
 type Props = {
@@ -80,16 +81,6 @@ export function BookingWindow(props: Props) {
     props.onCheckedIn(answer.data)
   }
 
-  // ===== 2. Cancel, after asking ============================================
-  async function cancel() {
-    setBusy(true)
-    setProblem(null)
-    const answer = await cancelBooking(db, booking.id)
-    setBusy(false)
-    if (answer.problem !== null) return setProblem(answer.problem)
-    props.onCancelled()
-  }
-
   const days = `${arrivingWords(booking.arrives_on, today)} to ${arrivingWords(booking.leaves_on, today)}`
 
   return (
@@ -101,103 +92,83 @@ export function BookingWindow(props: Props) {
         aria-labelledby="booking-window-title"
         onClick={(e) => e.stopPropagation()}
       >
-        {asking ? (
-          <>
-            <h2 id="booking-window-title" className={styles.panelTitle}>
-              Cancel {booking.guest_name}’s booking?
-            </h2>
-            <p className={styles.lead}>
-              {roomNumber} becomes free for {days.toLowerCase()}. The booking is kept on record as
-              cancelled.
+        <>
+          <h2 id="booking-window-title" className={styles.panelTitle}>
+            {booking.guest_name}
+          </h2>
+          <p className={styles.lead}>
+            Room {roomNumber}, {days}, {nightsWords(booking.arrives_on, booking.leaves_on)}.
+            {booking.guest_phone ? ` ${booking.guest_phone}.` : ''}
+          </p>
+          {booking.arrives_on < today && due && (
+            <p className={styles.quiet}>
+              They were due {arrivingWords(booking.arrives_on, today)}.
             </p>
-            {problem && (
-              <p className={styles.problem} role="alert">
-                {problem}
-              </p>
+          )}
+          {canDesk && due && open.length > 0 && (
+            <MealTimes
+              meals={open.map((m) => m.key)}
+              times={meals}
+              idPrefix="booking-"
+              onChange={setMeals}
+            />
+          )}
+          {problem && (
+            <p className={styles.problem} role="alert">
+              {problem}
+            </p>
+          )}
+          <div className={styles.windowActions}>
+            {canDesk && (
+              <>
+                <button
+                  type="button"
+                  className={styles.link}
+                  disabled={busy}
+                  onClick={() => setAsking(true)}
+                >
+                  Cancel booking
+                </button>
+                <button
+                  type="button"
+                  className={styles.link}
+                  disabled={busy}
+                  onClick={props.onChange}
+                >
+                  Change
+                </button>
+              </>
             )}
-            <div className={styles.windowActions}>
-              <button
-                type="button"
-                className={styles.link}
-                disabled={busy}
-                onClick={() => setAsking(false)}
-              >
-                Keep the booking
-              </button>
+            {canDesk && due ? (
               <button
                 type="button"
                 className={styles.primary}
                 disabled={busy}
-                onClick={() => void cancel()}
+                onClick={() => void checkIn()}
               >
-                {busy ? 'Cancelling…' : 'Cancel the booking'}
+                {busy ? 'Checking in…' : 'Check in'}
               </button>
-            </div>
-          </>
-        ) : (
-          <>
-            <h2 id="booking-window-title" className={styles.panelTitle}>
-              {booking.guest_name}
-            </h2>
-            <p className={styles.lead}>
-              Room {roomNumber}, {days}, {nightsWords(booking.arrives_on, booking.leaves_on)}.
-              {booking.guest_phone ? ` ${booking.guest_phone}.` : ''}
-            </p>
-            {booking.arrives_on < today && due && (
-              <p className={styles.quiet}>
-                They were due {arrivingWords(booking.arrives_on, today)}.
-              </p>
+            ) : (
+              <button type="button" className={styles.primary} onClick={onClose}>
+                Close
+              </button>
             )}
-            {canDesk && due && open.length > 0 && (
-              <MealTimes
-                meals={open.map((m) => m.key)}
-                times={meals}
-                idPrefix="booking-"
-                onChange={setMeals}
-              />
-            )}
-            {problem && (
-              <p className={styles.problem} role="alert">
-                {problem}
-              </p>
-            )}
-            <div className={styles.windowActions}>
-              {canDesk && (
-                <>
-                  <button
-                    type="button"
-                    className={styles.link}
-                    disabled={busy}
-                    onClick={() => setAsking(true)}
-                  >
-                    Cancel booking
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.link}
-                    disabled={busy}
-                    onClick={props.onChange}
-                  >
-                    Change
-                  </button>
-                </>
-              )}
-              {canDesk && due ? (
-                <button
-                  type="button"
-                  className={styles.primary}
-                  disabled={busy}
-                  onClick={() => void checkIn()}
-                >
-                  {busy ? 'Checking in…' : 'Check in'}
-                </button>
-              ) : (
-                <button type="button" className={styles.primary} onClick={onClose}>
-                  Close
-                </button>
-              )}
-            </div>
-          </>
+          </div>
+        </>
+        {asking && (
+          <PinWindow
+            title={`Cancel ${booking.guest_name}’s booking?`}
+            why={`${roomNumber} becomes free for ${days.toLowerCase()}. The booking is kept on record as cancelled.`}
+            action="Cancel the booking"
+            doing="Cancelling…"
+            danger
+            run={async (pin) => (await cancelBooking(db, booking.id, pin)).problem}
+            onDone={() => {
+              setAsking(false)
+              props.onCancelled()
+            }}
+            onCancel={() => setAsking(false)}
+          />
         )}
       </div>
     </div>

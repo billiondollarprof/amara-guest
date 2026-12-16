@@ -162,7 +162,7 @@ begin
   begin perform public.booking_check_in(current_setting('test.b3')::uuid);
     raise exception 'FAIL 5: a booking was checked in twice';
   exception when invalid_parameter_value then null; end;
-  begin perform public.booking_cancel(current_setting('test.b3')::uuid);
+  begin perform private.booking_cancel(current_setting('test.b3')::uuid);
     raise exception 'FAIL 5: a booking already checked in was cancelled';
   exception when invalid_parameter_value then null; end;
 end $$;
@@ -187,7 +187,7 @@ begin
       and arrives_on = pg_temp.d(4) and guest_name = 'Ada N. Obi') then
     raise exception 'FAIL 6: the change was not kept';
   end if;
-  perform public.booking_cancel(b);
+  perform private.booking_cancel(b);
   begin perform public.booking_change(b, pg_temp.room('104'), 'Ada Obi', null,
                                       pg_temp.d(4), pg_temp.d(6));
     raise exception 'FAIL 6: a cancelled booking was changed';
@@ -224,7 +224,7 @@ begin
   begin perform public.book(h, pg_temp.room('104'), 'Kitchen Guest', null, pg_temp.d(9), pg_temp.d(10));
     raise exception 'FAIL 8: kitchen made a booking';
   exception when insufficient_privilege then null; end;
-  begin perform public.booking_cancel(current_setting('test.b2')::uuid);
+  begin perform private.booking_cancel(current_setting('test.b2')::uuid);
     raise exception 'FAIL 8: kitchen cancelled a booking';
   exception when insufficient_privilege then null; end;
   if exists (select 1 from public.bookings) then
@@ -237,7 +237,7 @@ begin
   if exists (select 1 from public.bookings where venue_id = current_setting('test.h')::uuid) then
     raise exception 'FAIL 8: another venue sees these bookings';
   end if;
-  begin perform public.booking_cancel(current_setting('test.b2')::uuid);
+  begin perform private.booking_cancel(current_setting('test.b2')::uuid);
     raise exception 'FAIL 8: another venue cancelled a booking here';
   exception when invalid_parameter_value then null; end;
   begin perform public.rooms_free(current_setting('test.h')::uuid, pg_temp.d(0), pg_temp.d(1));

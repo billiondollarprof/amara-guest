@@ -11,7 +11,8 @@
  * repeat within 3 minutes is refused in plain words; no amount or no
  * method is refused; Cancel takes nothing; a refresh keeps it; a guest
  * with no price says where to set it; checking out from the guest's window
- * (a warning when the room is unpaid; Keep them in sends nothing); widths
+ * (in the middle, with the PIN; a warning when the room is unpaid; Cancel
+ * and a wrong PIN send nothing); widths
  * 320 to 1920.
  *
  * The names are made up. Never a real guest here.
@@ -19,7 +20,20 @@
  * Usage: build web/ with NEXT_PUBLIC_SUPABASE_URL set to the testing
  * address, then: node scripts/screens/in-house.mjs [folder for screenshots]
  */
-import { SUPA, USER, check, chromium, finish, json, serve, shotsFolder, signedIn } from './lib.mjs'
+import {
+  SUPA,
+  USER,
+  check,
+  chromium,
+  finish,
+  json,
+  serve,
+  shotsFolder,
+  signedIn,
+  asking,
+  pinWord,
+  typePin,
+} from './lib.mjs'
 
 const SHOTS = shotsFolder()
 const site = serve()
@@ -109,10 +123,12 @@ async function supabase(route) {
     )
   }
   if (path === '/rest/v1/rpc/check_out') {
+    const word = pinWord(body)
+    if (word) return json(route, word)
     db.checkouts = (db.checkouts ?? 0) + 1
     const s = db.stays.find((x) => x.id === body.p_stay_id)
     s.checked_out_at = new Date().toISOString()
-    return json(route, null)
+    return json(route, 'done')
   }
   if (path === '/rest/v1/rpc/set_checkout') {
     const s = db.stays.find((x) => x.id === body.p_stay_id)
@@ -252,7 +268,17 @@ await win()
   .fill('120,000')
 await win().getByRole('button', { name: 'Transfer' }).click()
 db.slow = 400
-const pay = win().getByRole('button', { name: 'Record payment' })
+await win().getByRole('button', { name: 'Record payment' }).click()
+// It asks first, in the middle; Cancel there takes nothing.
+check(
+  (await asking(page).innerText()).includes('Take ₦120,000 by transfer?'),
+  'a payment asks "Take ₦120,000 by transfer?" first',
+)
+await shot('h1b-take-payment-ask')
+await asking(page).getByRole('button', { name: 'Cancel' }).click()
+check(db.calls === 0, 'Cancel on "Take it?" takes nothing')
+await win().getByRole('button', { name: 'Record payment' }).click()
+const pay = asking(page).getByRole('button', { name: 'Take it', exact: true })
 await pay.click()
 await pay.click({ force: true, timeout: 300 }).catch(() => {})
 await win().getByText('₦120,000 by transfer recorded.').waitFor()
@@ -271,10 +297,12 @@ await win()
   .fill('120000')
 await win().getByRole('button', { name: 'Cash' }).click()
 await win().getByRole('button', { name: 'Record payment' }).click()
+await asking(page).getByRole('button', { name: 'Take it', exact: true }).click()
 check(
-  (await win().getByRole('alert').innerText()).includes('recorded a moment ago'),
+  (await asking(page).getByRole('alert').innerText()).includes('recorded a moment ago'),
   'a repeat within 3 minutes is refused in plain words',
 )
+await asking(page).getByRole('button', { name: 'Cancel' }).click()
 await win().getByRole('button', { name: 'Cancel' }).click()
 
 // An extra: what it was for is needed, and it does not reduce the room.
@@ -297,6 +325,11 @@ check(
 )
 await win().getByRole('button', { name: 'Laundry' }).click()
 await win().getByRole('button', { name: 'Record payment' }).click()
+check(
+  (await asking(page).innerText()).includes('paid for Laundry'),
+  'an extra asks first and names what it was for',
+)
+await asking(page).getByRole('button', { name: 'Take it', exact: true }).click()
 await win().getByText('₦5,000 by POS recorded for Laundry.').waitFor()
 await win().getByText('Extras paid').waitFor()
 const bill = await win().innerText()
@@ -338,15 +371,20 @@ await win().getByRole('button', { name: 'Close' }).click()
 // them in sends nothing, Check out takes them off the list.
 await row('Chi Test').click()
 await win().getByRole('button', { name: 'Check out', exact: true }).click()
-const leaving = win().getByRole('group', { name: 'Check out' })
+const leaving = asking(page)
 check(
   (await leaving.innerText()).includes('₦120,000 is still to pay'),
   'checking out a guest who owes says how much first',
 )
-await leaving.getByRole('button', { name: 'Keep them in' }).click()
-check(!db.checkouts && !db.stays[2].checked_out_at, 'Keep them in sends nothing')
+await shot('h3-check-out-pin')
+await leaving.getByRole('button', { name: 'Cancel' }).click()
+check(!db.checkouts && !db.stays[2].checked_out_at, 'Cancel sends nothing')
+check((await win().count()) === 1, 'Cancel leaves the guest window open')
 await win().getByRole('button', { name: 'Check out', exact: true }).click()
-await leaving.getByRole('button', { name: 'Check out', exact: true }).click()
+await typePin(page, '1111')
+await leaving.getByText('That PIN is not right').waitFor()
+check(!db.checkouts, 'a wrong PIN checks nobody out')
+await typePin(page)
 await page.getByText('Chi Test is checked out. The room is free.').waitFor()
 check(db.checkouts === 1 && !!db.stays[2].checked_out_at, 'Check out checks the guest out once')
 // The list reloads after the message shows; give it up to 5 seconds.

@@ -95,7 +95,7 @@ for (const screen of SCREENS) {
         .getByRole('button', { name: new RegExp(`^${screen.press}\\b`) })
         .first()
         .click()
-      await page.getByRole('dialog').waitFor()
+      await page.locator('[role=dialog], [role=alertdialog]').first().waitFor()
     }
     // Let fades and slides finish before measuring.
     await page.waitForTimeout(400)

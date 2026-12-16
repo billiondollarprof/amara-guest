@@ -105,7 +105,7 @@ set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a2"}'
 do $$
 declare v record;
 begin
-  perform public.check_out((select id from public.stays where venue_id in (select id from public.venues where created_at = now()) and checked_out_at is null));
+  perform private.check_out((select id from public.stays where venue_id in (select id from public.venues where created_at = now()) and checked_out_at is null));
   if exists (select 1 from public.stays where venue_id in (select id from public.venues where created_at = now()) and checked_out_at is null) then raise exception 'FAIL 4: still open'; end if;
   select * into v from public.check_in(current_setting('test.a')::uuid,
     (select id from r where number = '103' and venue_id = current_setting('test.a')::uuid), 'Ada Obi', '+2348031234567');
@@ -118,12 +118,12 @@ set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a2"}'
 do $$
 declare v record;
 begin
-  perform public.check_out((select id from public.stays where venue_id in (select id from public.venues where created_at = now()) and checked_out_at is null));
+  perform private.check_out((select id from public.stays where venue_id in (select id from public.venues where created_at = now()) and checked_out_at is null));
   select * into v from public.check_in(current_setting('test.a')::uuid,
     (select id from r where number = '101' and venue_id = current_setting('test.a')::uuid), 'Ada Obi', '0803-123-4567');
   if v.visit_number <> 3 or not v.gold then raise exception 'FAIL 4: visit 3 and Gold List expected'; end if;
   if (select count(*) from public.guests where venue_id in (select id from public.venues where created_at = now())) <> 1 then raise exception 'FAIL 4: the same phone made a new guest'; end if;
-  begin perform public.check_out((select id from public.stays where venue_id in (select id from public.venues where created_at = now()) and checked_out_at is not null limit 1));
+  begin perform private.check_out((select id from public.stays where venue_id in (select id from public.venues where created_at = now()) and checked_out_at is not null limit 1));
     raise exception 'FAIL 4: checked out twice';
   exception when invalid_parameter_value then null; end;
 end $$;
@@ -184,7 +184,7 @@ set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1"}';
 do $$
 begin
-  begin perform public.check_out(current_setting('test.stay_b')::uuid);
+  begin perform private.check_out(current_setting('test.stay_b')::uuid);
     raise exception 'FAIL 6: checked out hotel B''s guest';
   exception when invalid_parameter_value then null; end;
 end $$;

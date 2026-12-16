@@ -27,6 +27,7 @@ import {
   stopHookKey,
   type HookState,
 } from '@/lib/venues/hooks'
+import { PinWindow } from '@/lib/ui/PinWindow'
 import { HookWindow } from './HookWindow'
 import styles from '@/lib/ui/panels.module.css'
 import own from './hooks.module.css'
@@ -42,7 +43,6 @@ export function BookingSystem({ db, venueId }: Props) {
   const [state, setState] = useState<HookState | null>(null)
   const [asking, setAsking] = useState<'make' | 'stop' | null>(null)
   const [made, setMade] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const [saved, setSaved] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
@@ -57,24 +57,23 @@ export function BookingSystem({ db, venueId }: Props) {
     void Promise.resolve().then(load)
   }, [load])
 
-  // ===== 2. Make a key, or stop it, once the admin has said yes ============
-  async function go() {
-    setBusy(true)
+  // ===== 2. Make a key, or stop it, with the admin's PIN ====================
+  // (HOTEL-OPS.md item 1). null when done, or what went wrong.
+  async function go(pin: string): Promise<string | null> {
     setProblem(null)
     setSaved(null)
     if (asking === 'make') {
-      const answer = await makeHookKey(db, venueId)
-      setBusy(false)
-      if (answer.problem !== null) return setProblem(answer.problem)
+      const answer = await makeHookKey(db, venueId, pin)
+      if (answer.problem !== null) return answer.problem
       setMade(answer.data)
     } else {
-      const answer = await stopHookKey(db, venueId)
-      setBusy(false)
+      const answer = await stopHookKey(db, venueId, pin)
+      if (answer.problem !== null) return answer.problem
       setAsking(null)
-      if (answer.problem !== null) return setProblem(answer.problem)
       setSaved('Key stopped. Messages with it are now turned away.')
     }
     void load()
+    return null
   }
 
   function close() {
@@ -172,17 +171,24 @@ export function BookingSystem({ db, venueId }: Props) {
 { "event": "check_out", "id": "RES-88213" }`}</pre>
       </details>
 
-      {asking && (
-        <HookWindow
-          asking={asking}
-          hasKey={key !== null}
-          made={made}
-          busy={busy}
-          problem={problem}
-          onYes={() => void go()}
-          onClose={close}
+      {asking && !made && (
+        <PinWindow
+          title={asking === 'stop' ? 'Stop the key?' : key ? 'Make a new key?' : 'Make a key?'}
+          why={
+            asking === 'stop'
+              ? 'Your booking system can no longer send bookings here until you make a new key.'
+              : key
+                ? 'The key working now stops at once. Your booking system needs the new one.'
+                : 'A key lets your booking system send bookings here. You see it once, to copy.'
+          }
+          action={asking === 'stop' ? 'Stop the key' : 'Make the key'}
+          danger={asking === 'stop'}
+          run={go}
+          onDone={() => undefined}
+          onCancel={close}
         />
       )}
+      {made && <HookWindow made={made} onClose={close} />}
     </section>
   )
 }

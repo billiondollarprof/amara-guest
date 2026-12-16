@@ -129,7 +129,7 @@ begin
                                    'front_desk', false, false, false, false);
     raise exception 'FAIL 4: an invited admin changed the person who set the venue up';
   exception when insufficient_privilege then null; end;
-  begin perform public.team_remove(f, '00000000-0000-0000-0000-0000000000f3');
+  begin perform private.team_remove(f, '00000000-0000-0000-0000-0000000000f3');
     raise exception 'FAIL 4: an invited admin took a manager off';
   exception when insufficient_privilege then null; end;
   begin perform public.team_update(f, '00000000-0000-0000-0000-0000000000f4', null, 'admin',
@@ -147,7 +147,7 @@ end $$;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000f1"}';
 select public.team_update(current_setting('test.f')::uuid, '00000000-0000-0000-0000-0000000000f4',
                           null, 'admin', false, false, false, false);
-select public.team_remove(current_setting('test.f')::uuid, '00000000-0000-0000-0000-0000000000f2');
+select private.team_remove(current_setting('test.f')::uuid, '00000000-0000-0000-0000-0000000000f2');
 reset role;
 do $$
 begin

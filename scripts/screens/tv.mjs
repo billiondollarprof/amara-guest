@@ -14,7 +14,18 @@
  * Usage: build web/ with NEXT_PUBLIC_SUPABASE_URL set to the testing
  * address, then: node scripts/screens/tv.mjs [folder for screenshots]
  */
-import { SUPA, USER, check, chromium, finish, json, serve, shotsFolder, signedIn } from './lib.mjs'
+import {
+  asking,
+  SUPA,
+  USER,
+  check,
+  chromium,
+  finish,
+  json,
+  serve,
+  shotsFolder,
+  signedIn,
+} from './lib.mjs'
 
 const SHOTS = shotsFolder()
 const site = serve()
@@ -198,14 +209,14 @@ check(
 await page.getByRole('button', { name: /101/ }).click()
 await tvBox.getByRole('button', { name: 'Unpair TV' }).click()
 check(
-  await tvBox.getByText('stops showing this room').isVisible(),
-  'unpairing asks first and says what happens',
+  await asking(page).getByText('stops showing this room').isVisible(),
+  'unpairing asks first, in the middle, and says what happens',
 )
 await page.screenshot({ path: `${SHOTS}/t4-room-tv-unpair.png` })
-await tvBox.getByRole('button', { name: 'Keep it' }).click()
-check(!!staff.tv, 'Keep it changes nothing')
+await asking(page).getByRole('button', { name: 'Cancel' }).click()
+check(!!staff.tv, 'Cancel changes nothing')
 await tvBox.getByRole('button', { name: 'Unpair TV' }).click()
-await tvBox.getByRole('button', { name: 'Unpair TV' }).click()
+await asking(page).getByRole('button', { name: 'Unpair TV' }).click()
 await tvBox.getByText('TV unpaired').waitFor()
 check(!staff.tv, 'Unpair TV frees the room')
 

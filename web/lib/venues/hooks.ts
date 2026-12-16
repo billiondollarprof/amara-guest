@@ -11,6 +11,7 @@
  * anywhere but the screen that showed it.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { pinDoor } from '@/lib/auth/pin-door'
 
 export type HookKey = {
   id: string
@@ -74,15 +75,24 @@ export async function hookState(db: SupabaseClient, venueId: string): Promise<An
 }
 
 // 3. A new key, shown once. Any old key stops working at the same moment.
-export async function makeHookKey(db: SupabaseClient, venueId: string): Promise<Answer<string>> {
-  const { data, error } = await db.rpc('hook_key_new', { p_venue_id: venueId })
-  if (error) return { data: null, problem: problem(error) }
-  return { data: String(data), problem: null }
+// Both with the person's PIN (20261216050000_pin_actions).
+export async function makeHookKey(
+  db: SupabaseClient,
+  venueId: string,
+  pin: string,
+): Promise<Answer<string>> {
+  const door = await pinDoor(db, 'hook_key_new', { p_venue_id: venueId }, pin, problem)
+  if (door.problem !== null) return { data: null, problem: door.problem }
+  return { data: door.value, problem: null }
 }
 
-export async function stopHookKey(db: SupabaseClient, venueId: string): Promise<Answer<true>> {
-  const { error } = await db.rpc('hook_key_stop', { p_venue_id: venueId })
-  if (error) return { data: null, problem: problem(error) }
+export async function stopHookKey(
+  db: SupabaseClient,
+  venueId: string,
+  pin: string,
+): Promise<Answer<true>> {
+  const door = await pinDoor(db, 'hook_key_stop', { p_venue_id: venueId }, pin, problem)
+  if (door.problem !== null) return { data: null, problem: door.problem }
   return { data: true, problem: null }
 }
 

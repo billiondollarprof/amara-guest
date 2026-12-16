@@ -11,7 +11,7 @@ import { useEffect, useState } from 'react'
 import { cleanEmail } from '@amara/shared'
 import { CODE_LENGTH } from '@/lib/auth/config'
 import { useAuth } from '@/lib/auth/session'
-import { DigitBoxes } from './DigitBoxes'
+import { DigitBoxes } from '@/lib/ui/DigitBoxes'
 import styles from './sign-in.module.css'
 
 const RESEND_AFTER_S = 60

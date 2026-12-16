@@ -11,6 +11,7 @@
  * check_in and check_out do the locking, the visit count and the log.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { pinDoor } from '@/lib/auth/pin-door'
 import type { MealTimes } from '@/lib/venues/meals'
 import { keepAnswer } from '@/lib/early/kept'
 
@@ -94,9 +95,15 @@ export async function checkIn(
   return { data: row, problem: null }
 }
 
-export async function checkOut(db: SupabaseClient, stayId: string): Promise<Answer<true>> {
-  const { error } = await db.rpc('check_out', { p_stay_id: stayId })
-  if (error) return { data: null, problem: problem(error) }
+// With the person's PIN (20261216050000_pin_actions). problem may be
+// PIN_LOCKED: five wrong PINs, sign in again.
+export async function checkOut(
+  db: SupabaseClient,
+  stayId: string,
+  pin: string,
+): Promise<Answer<true>> {
+  const door = await pinDoor(db, 'check_out', { p_stay_id: stayId }, pin, problem)
+  if (door.problem !== null) return { data: null, problem: door.problem }
   return { data: true, problem: null }
 }
 

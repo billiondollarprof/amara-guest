@@ -84,7 +84,7 @@ begin
   exception when insufficient_privilege then null;
   end;
   begin
-    perform public.check_out(current_setting('test.s')::uuid);
+    perform private.check_out(current_setting('test.s')::uuid);
     raise exception 'FAIL 2: a plain supervisor checked a guest out';
   exception when insufficient_privilege then null;
   end;
@@ -130,7 +130,7 @@ begin
   perform public.check_in(current_setting('test.a')::uuid,
     (select id from public.rooms where venue_id = current_setting('test.a')::uuid and number = '103'), 'Cy Test');
   perform public.record_payment(current_setting('test.s')::uuid, 100000, 'pos');
-  perform public.check_out(current_setting('test.s')::uuid);
+  perform private.check_out(current_setting('test.s')::uuid);
   begin
     insert into public.rooms (venue_id, number) values (current_setting('test.a')::uuid, '998');
     raise exception 'FAIL 4: front desk added a room';

@@ -12,6 +12,7 @@
  * address, then: node scripts/screens/venue.mjs [folder for screenshots]
  */
 import {
+  asking,
   SUPA,
   USER,
   check,
@@ -258,13 +259,13 @@ check(
 await page.getByRole('button', { name: /105/ }).click()
 await page.getByRole('button', { name: 'Archive' }).click()
 check(
-  await page.getByText('Past stays keep it').isVisible(),
-  'archive asks first and says what happens',
+  await asking(page).getByText('Past stays keep it').isVisible(),
+  'archive asks first, in the middle, and says what happens',
 )
-await page.getByRole('button', { name: 'Keep it' }).click()
-check(!db.rooms.find((r) => r.number === '105').archived_at, 'Keep it changes nothing')
+await asking(page).getByRole('button', { name: 'Cancel' }).click()
+check(!db.rooms.find((r) => r.number === '105').archived_at, 'Cancel changes nothing')
 await page.getByRole('button', { name: 'Archive' }).click()
-await page.getByRole('button', { name: 'Archive 105' }).click()
+await asking(page).getByRole('button', { name: 'Archive 105' }).click()
 await page.getByRole('dialog').waitFor({ state: 'detached' })
 check(!!db.rooms.find((r) => r.number === '105').archived_at, 'Archive 105 archives it')
 check(

@@ -24,6 +24,7 @@ import { checkOut } from '@/lib/stays/data'
 import { nudgeTvs } from '@/lib/stays/nudge'
 import { METHODS, removePayment, setCheckout, type Payment } from '@/lib/stays/payments'
 import type { Venue } from '@/lib/venues/data'
+import { PinWindow } from '@/lib/ui/PinWindow'
 import { PaymentForm } from './PaymentForm'
 import { dayWords, type GuestInHouse } from './useInHouse'
 import styles from '@/lib/ui/panels.module.css'
@@ -70,30 +71,6 @@ export function GuestWindow({
   const [saved, setSaved] = useState<string | null>(null)
   const [removing, setRemoving] = useState<Payment | null>(null)
   const [leaving, setLeaving] = useState(false)
-
-  // Check out from here (request: one place for a guest's whole stay).
-  async function leave() {
-    setBusy(true)
-    setProblem(null)
-    const answer = await checkOut(db, stay.id)
-    setBusy(false)
-    if (answer.problem !== null) return setProblem(answer.problem)
-    nudgeTvs(db, venue.id)
-    onCheckedOut(stay.guest.name)
-  }
-
-  async function remove(p: Payment) {
-    setBusy(true)
-    setProblem(null)
-    const answer = await removePayment(db, p.id)
-    setBusy(false)
-    setRemoving(null)
-    if (answer.problem !== null) return setProblem(answer.problem)
-    setSaved(
-      `${money(p.amount_minor)} taken off the bill. It is under Removed if you need it back.`,
-    )
-    onChanged()
-  }
 
   // Escape closes the window, as people expect.
   useEffect(() => {
@@ -292,65 +269,7 @@ export function GuestWindow({
           </p>
         )}
 
-        {leaving ? (
-          <div className={own.confirm} role="group" aria-label="Check out">
-            <h3 className={styles.subTitle}>Check out {stay.guest.name}?</h3>
-            {bill.owedMinor ? (
-              <p className={`${styles.lead} ${own.warn}`}>
-                {money(bill.owedMinor)} is still to pay for the room. Take the payment first, or
-                check out anyway.
-              </p>
-            ) : null}
-            <p className={styles.lead}>
-              {guest.room?.number ?? 'The room'} becomes free and its TV goes back to the welcome
-              screen.
-            </p>
-            <div className={styles.windowActions}>
-              <button
-                type="button"
-                className={styles.link}
-                disabled={busy}
-                onClick={() => setLeaving(false)}
-              >
-                Keep them in
-              </button>
-              <button
-                type="button"
-                className={styles.primary}
-                disabled={busy}
-                onClick={() => void leave()}
-              >
-                {busy ? 'Checking out…' : 'Check out'}
-              </button>
-            </div>
-          </div>
-        ) : removing ? (
-          <div className={own.confirm} role="group" aria-label="Remove a payment">
-            <h3 className={styles.subTitle}>Take {money(removing.amount_minor)} off the bill?</h3>
-            <p className={styles.lead}>
-              It no longer counts as paid. It goes to Removed, where the owner, a manager or a
-              supervisor can put it back.
-            </p>
-            <div className={styles.windowActions}>
-              <button
-                type="button"
-                className={styles.link}
-                disabled={busy}
-                onClick={() => setRemoving(null)}
-              >
-                Keep it
-              </button>
-              <button
-                type="button"
-                className={styles.primary}
-                disabled={busy}
-                onClick={() => void remove(removing)}
-              >
-                {busy ? 'Removing…' : 'Remove payment'}
-              </button>
-            </div>
-          </div>
-        ) : paying ? (
+        {paying ? (
           <PaymentForm
             db={db}
             stayId={stay.id}
@@ -395,6 +314,44 @@ export function GuestWindow({
               </>
             )}
           </div>
+        )}
+        {leaving && (
+          <PinWindow
+            title={`Check out ${stay.guest.name}?`}
+            why={`${guest.room?.number ?? 'The room'} becomes free and its TV goes back to the welcome screen.`}
+            warn={
+              bill.owedMinor
+                ? `${money(bill.owedMinor)} is still to pay for the room. Take the payment first, or check out anyway.`
+                : null
+            }
+            action="Check out"
+            doing="Checking out…"
+            run={async (pin) => (await checkOut(db, stay.id, pin)).problem}
+            onDone={() => {
+              setLeaving(false)
+              nudgeTvs(db, venue.id)
+              onCheckedOut(stay.guest.name)
+            }}
+            onCancel={() => setLeaving(false)}
+          />
+        )}
+        {removing && (
+          <PinWindow
+            title={`Take ${money(removing.amount_minor)} off the bill?`}
+            why="It no longer counts as paid. It goes to Removed, where someone with admin access can put it back."
+            action="Remove payment"
+            doing="Removing…"
+            danger
+            run={async (pin) => (await removePayment(db, removing.id, pin)).problem}
+            onDone={() => {
+              setSaved(
+                `${money(removing.amount_minor)} taken off the bill. It is under Removed if you need it back.`,
+              )
+              setRemoving(null)
+              onChanged()
+            }}
+            onCancel={() => setRemoving(null)}
+          />
         )}
       </div>
     </div>

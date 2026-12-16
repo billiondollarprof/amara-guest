@@ -6,8 +6,9 @@
  * Why: pick, never type, except the amount. The amount starts at what is
  * still to pay for the room, so a full payment is one tap.
  *
- * Never: send a payment twice for one tap (the button waits; the database
- * refuses the same amount by the same person within 3 minutes).
+ * Never: send a payment twice for one tap (the window waits; the database
+ * refuses the same amount by the same person within 3 minutes). It asks
+ * "Take it?" first, in the window in the middle (HOTEL-OPS.md item 1).
  */
 'use client'
 
@@ -21,6 +22,7 @@ import {
   type Method,
   type Purpose,
 } from '@/lib/stays/payments'
+import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
 import styles from '@/lib/ui/panels.module.css'
 
 type Props = {
@@ -39,10 +41,13 @@ export function PaymentForm({ db, stayId, currency, suggestMinor, onDone, onCanc
   const [purpose, setPurpose] = useState<Purpose>('room')
   const [extra, setExtra] = useState('')
   const [otherExtra, setOtherExtra] = useState(false)
-  const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
 
-  async function save(event: React.FormEvent) {
+  // ===== 1. Check what was typed, then ask "Take it?" (HOTEL-OPS.md item 1) ====
+  type Ready = { minor: number; method: Method; note: string | null; line: string }
+  const [ready, setReady] = useState<Ready | null>(null)
+
+  function save(event: React.FormEvent) {
     event.preventDefault()
     const minor = parsePrice(amount)
     if (typeof minor === 'string') return setProblem(minor)
@@ -50,22 +55,21 @@ export function PaymentForm({ db, stayId, currency, suggestMinor, onDone, onCanc
     if (!method) return setProblem('Please pick how it was paid.')
     const note = extra.replace(/\s+/g, ' ').trim()
     if (purpose === 'extra' && !note) return setProblem('Please pick what the extra was for.')
-    setBusy(true)
     setProblem(null)
-    const answer = await recordPayment(
-      db,
-      stayId,
+    const how = METHODS.find((m) => m.key === method)?.label ?? ''
+    const by = how.toLowerCase() === 'pos' ? 'POS' : how.toLowerCase()
+    setReady({
       minor,
       method,
-      purpose,
-      purpose === 'extra' ? note : null,
-    )
-    setBusy(false)
-    if (answer.problem !== null) return setProblem(answer.problem)
-    const how = METHODS.find((m) => m.key === method)?.label ?? ''
-    onDone(
-      `${formatPrice(minor, currency)} by ${how.toLowerCase() === 'pos' ? 'POS' : how.toLowerCase()} recorded${purpose === 'extra' ? ` for ${note}` : ''}.`,
-    )
+      note: purpose === 'extra' ? note : null,
+      line: `${formatPrice(minor, currency)} by ${by}`,
+    })
+  }
+
+  // ===== 2. Take it, once ======================================================
+  async function take(r: Ready): Promise<string | null> {
+    const answer = await recordPayment(db, stayId, r.minor, r.method, purpose, r.note)
+    return answer.problem
   }
 
   const chip = (on: boolean) => `${styles.choice} ${on ? styles.choiceOn : ''}`
@@ -176,13 +180,32 @@ export function PaymentForm({ db, stayId, currency, suggestMinor, onDone, onCanc
         </p>
       )}
       <div className={styles.windowActions}>
-        <button type="button" className={styles.link} disabled={busy} onClick={onCancel}>
+        <button type="button" className={styles.link} onClick={onCancel}>
           Cancel
         </button>
-        <button type="submit" className={styles.primary} disabled={busy}>
-          {busy ? 'Recording…' : 'Record payment'}
+        <button type="submit" className={styles.primary}>
+          Record payment
         </button>
       </div>
+      {ready && (
+        <ConfirmWindow
+          title={`Take ${ready.line}?`}
+          why={
+            ready.note
+              ? `It goes on the guest’s bill as paid for ${ready.note}, in your name.`
+              : 'It goes on the guest’s bill as paid for the room, in your name.'
+          }
+          action="Take it"
+          doing="Taking…"
+          run={() => take(ready)}
+          onDone={() => {
+            const r = ready
+            setReady(null)
+            onDone(`${r.line} recorded${r.note ? ` for ${r.note}` : ''}.`)
+          }}
+          onCancel={() => setReady(null)}
+        />
+      )}
     </form>
   )
 }

@@ -148,34 +148,3 @@
   text-decoration: none;
   cursor: default;
 }
-
-/* 4. The digit boxes: one real input laid over the boxes. */
-.digits {
-  position: relative;
-  display: flex;
-  gap: 10px;
-}
-.digitsInput {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
-  font-size: 16px;
-  cursor: text;
-}
-.box {
-  flex: 1;
-  max-width: 56px;
-  height: 56px;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(30, 33, 36, 0.22);
-  border-radius: 10px;
-  font-size: 24px;
-  font-weight: 600;
-  color: var(--emerald);
-}
-.digits:focus-within .boxNext {
-  border-color: var(--emerald);
-  box-shadow: 0 0 0 3px var(--gold-soft);
-}

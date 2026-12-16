@@ -98,7 +98,7 @@ begin
                                             'front_desk', true, false, false, false, null, '{}');
     raise exception 'FAIL 3: the admin changed the owner';
   exception when insufficient_privilege then null; end;
-  begin perform public.team_remove(p, '00000000-0000-0000-0000-0000000000c2');
+  begin perform private.team_remove(p, '00000000-0000-0000-0000-0000000000c2');
     raise exception 'FAIL 3: the admin took the owner off';
   exception when insufficient_privilege then null; end;
   begin perform public.team_update_position(p, '00000000-0000-0000-0000-0000000000c3', null,

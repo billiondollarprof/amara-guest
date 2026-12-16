@@ -3,7 +3,7 @@
 Anthony's request of 2026-12-16 (OPEN.md 52): run the hotel the way Rhema
 runs the hospital, "upgraded and adapted to the hospitality sector", and
 what the agent said back. Status: his yes given 2026-12-16 (section
-"His answers"). Build in the order said back, item 1 first.
+"His answers"). Build in the order said back. Item 1 built 2026-12-16 (SESSIONS.md).
 
 Rhema parts to study before each piece (rule 3A): `web/app/bills`,
 `web/app/debts`, `web/app/history`, `web/app/notifications`,
@@ -114,12 +114,13 @@ reach the Concierge (question 1), and the order to build in.
   request lands on the Home screen of the job it belongs to, and whoever
   is on picks it up and ticks it done, so a request cannot be ignored.
   "The design has to be really cool."
-- **A guest's own phone**: scanning a QR to open the Concierge on the
-  phone is allowed, on its own address like Private Opinions, but the TV
-  comes first: a guest with no phone at hand can still order from the TV
-  and the room phone.
+- **A guest's own phone (corrected 2026-12-16, third message)**: in a
+  hotel the QR code is for Private Opinions only. Hotel guests do not order
+  by QR: they look at the menu on the TV and order from the TV, or call on
+  the room phone. Two ways, no more.
 - **Restaurants**: the restaurant uploads its menu, numbers its tables,
-  and prints a menu card per table with its QR code. A diner scans,
-  orders, and the kitchen is told which table.
+  and prints a card per table with its QR code. Scanning opens two
+  choices: Private Opinions, or the menu (to order; the kitchen is told
+  which table). Each is recorded as what it is.
 - **Notifications**: the reason for the native phone app
   (`NATIVE-APPS.md`, OPEN.md 53).

@@ -199,7 +199,7 @@ end $$;
 -- ===== 6. Taken off: no access, whatever the ticks ============================
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000d1"}';
-select public.team_remove(current_setting('test.d')::uuid, '00000000-0000-0000-0000-0000000000d3');
+select private.team_remove(current_setting('test.d')::uuid, '00000000-0000-0000-0000-0000000000d3');
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000d3"}';
 do $$
 declare d uuid := current_setting('test.d')::uuid;

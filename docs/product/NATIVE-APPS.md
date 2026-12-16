@@ -103,3 +103,15 @@ company's name, and it very likely skips the 12 testers. It needs a
 D-U-N-S number first (free, up to 30 days), the company's website and an
 email on it. A personal account is quicker but shows his own name, and
 needs the 12 testers for 14 days.
+
+## 7. Decided (2026-12-16)
+
+- **Company account**, as StellaXafe Technologies Limited. Anthony gets
+  the free D-U-N-S number first (up to 30 days, so likely January), then
+  opens the Play Console account. The US$25 is paid when he is ready;
+  until then we side load.
+- **Why some phone apps are missing from the TV's Play Store**: the TV
+  store only lists an app that declares itself a TV app (the TV launcher
+  entry and a banner) and passes Google's separate TV review (remote
+  control use, the 10 foot look). A phone only app never shows there. Ours
+  is built as a TV app from the start, so it will.

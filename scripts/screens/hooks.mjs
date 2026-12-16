@@ -5,7 +5,7 @@
  * hook_key_new and hook_key_stop do.
  *
  * Checks: an admin sees the address of this site and "No key yet"; Make a
- * key asks first, and Not now makes nothing; Make the key shows the key
+ * key asks first with the PIN, and Cancel or a wrong PIN makes nothing; Make the key shows the key
  * once, Copy copies it, and after Done it is never on the page again; a
  * refresh shows the key's last 4 and no key itself; Make a new key warns
  * that the old one stops; Stop the key asks, Keep it keeps it, Stop stops
@@ -19,7 +19,19 @@
  * Usage: build web/ with NEXT_PUBLIC_SUPABASE_URL set to the testing
  * address, then: node scripts/screens/hooks.mjs [folder for screenshots]
  */
-import { SUPA, USER, check, chromium, finish, json, serve, shotsFolder, signedIn } from './lib.mjs'
+import {
+  pinWord,
+  typePin,
+  SUPA,
+  USER,
+  check,
+  chromium,
+  finish,
+  json,
+  serve,
+  shotsFolder,
+  signedIn,
+} from './lib.mjs'
 import { RESTAURANT, VENUE } from './hotel.mjs'
 
 const SHOTS = shotsFolder()
@@ -44,6 +56,7 @@ const fake = () => 'agh_' + String(db.made).repeat(64).slice(0, 64)
 async function supabase(route) {
   const req = route.request()
   const path = new URL(req.url()).pathname
+  const body = req.postData() ? JSON.parse(req.postData()) : null
   if (path === '/auth/v1/user') return json(route, USER)
   if (path === '/rest/v1/rpc/my_pin_state') return json(route, 'set')
   if (path === '/rest/v1/venue_members') return json(route, [{ role: db.role, venue: db.venue }])
@@ -54,6 +67,7 @@ async function supabase(route) {
   }
   if (path === '/rest/v1/hook_events') return json(route, db.events)
   if (path === '/rest/v1/rpc/hook_key_new') {
+    if (pinWord(body)) return json(route, pinWord(body))
     if (db.refuse) return json(route, { code: 'P0001', message: db.refuse }, 400)
     db.made++
     const key = fake()
@@ -61,9 +75,10 @@ async function supabase(route) {
     return json(route, key)
   }
   if (path === '/rest/v1/rpc/hook_key_stop') {
+    if (pinWord(body)) return json(route, pinWord(body))
     db.stops++
     db.key = null
-    return json(route, null)
+    return json(route, 'done')
   }
   if (path.startsWith('/rest/v1/')) return json(route, [])
   return json(route, { message: `not stood in: ${path}` }, 404)
@@ -80,7 +95,7 @@ const errors = []
 page.on('pageerror', (e) => errors.push(e.message))
 const shot = (name) => page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true })
 const panel = () => page.locator('section[aria-label="Booking system"]')
-const dialog = () => page.getByRole('dialog')
+const dialog = () => page.locator('[role=dialog], [role=alertdialog]')
 const button = (name) => page.getByRole('button', { name, exact: true })
 
 await page.goto(`${site.base}/details/`)
@@ -105,22 +120,25 @@ check(
 check((await panel().locator('li').nth(0).getAttribute('class')) === '', 'a done message is not')
 await shot('h1-no-key')
 
-// Make a key: asks first; Not now makes nothing.
+// Make a key: asks first, with the PIN; Cancel makes nothing.
 await button('Make a key').click()
 check(
   (await dialog().innerText()).includes('shown once') ||
     (await dialog().innerText()).includes('You see it once'),
   'Make a key says it is shown once',
 )
-await button('Not now').click()
-check((await dialog().count()) === 0 && db.made === 0, 'Not now makes nothing')
+await button('Cancel').click()
+check((await dialog().count()) === 0 && db.made === 0, 'Cancel makes nothing')
 await button('Make a key').click()
 await page.keyboard.press('Escape')
 check((await dialog().count()) === 0 && db.made === 0, 'Escape closes and makes nothing')
 
 // Make the key: shown once, copied, then gone.
 await button('Make a key').click()
-await button('Make the key').click()
+await typePin(page, '1111')
+await dialog().getByText('That PIN is not right').waitFor()
+check(db.made === 0, 'a wrong PIN makes no key')
+await typePin(page)
 await dialog().getByLabel('New key').waitFor()
 const shown = await dialog().getByLabel('New key').inputValue()
 check(shown === fake() && db.made === 1, 'the new key is shown')
@@ -154,23 +172,23 @@ check(
 await button('Make a new key').click()
 check((await dialog().innerText()).includes('stops at once'), 'a new key warns the old one stops')
 db.refuse = 'too_many_keys'
-await button('Make the key').click()
+await typePin(page)
 await dialog().getByRole('alert').waitFor()
 check(
   (await dialog().getByRole('alert').innerText()).includes('wait an hour'),
   'a refusal in plain words',
 )
 db.refuse = null
-await button('Not now').click()
+await button('Cancel').click()
 
-// Stop the key: asks; Keep it keeps it; Stop stops it.
+// Stop the key: asks with the PIN; Cancel keeps it; the PIN stops it.
 await button('Stop the key').click()
 check((await dialog().innerText()).includes('can no longer send'), 'Stop says what happens')
 await shot('h3-stop')
-await button('Keep it').click()
-check(db.stops === 0 && (await panel().innerText()).includes('is working'), 'Keep it keeps the key')
+await button('Cancel').click()
+check(db.stops === 0 && (await panel().innerText()).includes('is working'), 'Cancel keeps the key')
 await button('Stop the key').click()
-await dialog().getByRole('button', { name: 'Stop the key' }).click()
+await typePin(page)
 await panel().getByText('Key stopped').waitFor()
 await panel().getByText('No key yet').waitFor()
 check(db.stops === 1 && (await panel().innerText()).includes('No key yet'), 'Stop stops the key')

@@ -58,19 +58,19 @@ set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000d2"}';
 do $$
 begin
-  begin perform public.hook_key_new(current_setting('test.j')::uuid);
+  begin perform private.hook_key_new(current_setting('test.j')::uuid);
     raise exception 'FAIL 1: kitchen staff made a key';
   exception when insufficient_privilege then null; end;
 end $$;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000d1"}';
 do $$
 begin
-  begin perform public.hook_key_new(current_setting('test.jr')::uuid);
+  begin perform private.hook_key_new(current_setting('test.jr')::uuid);
     raise exception 'FAIL 1: a restaurant was given a booking key';
   exception when invalid_parameter_value then null; end;
 end $$;
-select set_config('test.old', public.hook_key_new(current_setting('test.j')::uuid), true);
-select set_config('test.key', public.hook_key_new(current_setting('test.j')::uuid), true);
+select set_config('test.old', private.hook_key_new(current_setting('test.j')::uuid), true);
+select set_config('test.key', private.hook_key_new(current_setting('test.j')::uuid), true);
 do $$
 begin
   if current_setting('test.key') !~ '^agh_[0-9a-f]{64}$' then
@@ -204,7 +204,7 @@ reset role;
 -- ===== 5. A key acts for its own hotel only, and leaves nothing open ==========
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000d3"}';
-select set_config('test.kkey', public.hook_key_new(current_setting('test.k')::uuid), true);
+select set_config('test.kkey', private.hook_key_new(current_setting('test.k')::uuid), true);
 reset role;
 -- The Worker has nobody signed in.
 set local request.jwt.claims to '{}';
@@ -272,12 +272,12 @@ begin
      or exists (select 1 from public.venue_hook_keys where venue_id = current_setting('test.j')::uuid) then
     raise exception 'FAIL 6: hotel K sees hotel J''s messages or keys';
   end if;
-  begin perform public.hook_key_stop(current_setting('test.j')::uuid);
+  begin perform private.hook_key_stop(current_setting('test.j')::uuid);
     raise exception 'FAIL 6: hotel K stopped hotel J''s key';
   exception when insufficient_privilege then null; end;
 end $$;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000d1"}';
-select public.hook_key_stop(current_setting('test.j')::uuid);
+select private.hook_key_stop(current_setting('test.j')::uuid);
 reset role;
 set local role service_role;
 do $$

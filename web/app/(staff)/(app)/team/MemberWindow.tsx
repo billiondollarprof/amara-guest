@@ -37,6 +37,7 @@ import { useVenue } from '@/lib/venues/context'
 import { AccessTicks } from './AccessTicks'
 import { JobPick } from './JobPick'
 import { PositionPick } from './PositionPick'
+import { PinWindow } from '@/lib/ui/PinWindow'
 import styles from '@/lib/ui/panels.module.css'
 
 type Props = {
@@ -116,15 +117,6 @@ export function MemberWindow({ db, venueId, venueName, myJob, member, onDone, on
     onDone(`Saved. ${who} is ${said}.`)
   }
 
-  async function takeOff() {
-    setBusy(true)
-    setProblem(null)
-    const answer = await removeMember(db, venueId, member.user_id)
-    setBusy(false)
-    if (answer.problem !== null) return setProblem(answer.problem)
-    onDone(`${nameOf(member)} is off the team. Put back is under Taken off.`)
-  }
-
   return (
     <div className={styles.backdrop} onClick={onClose}>
       <div
@@ -134,82 +126,67 @@ export function MemberWindow({ db, venueId, venueName, myJob, member, onDone, on
         aria-labelledby="member-title"
         onClick={(e) => e.stopPropagation()}
       >
-        {confirming ? (
-          <>
-            <h2 id="member-title" className={styles.panelTitle}>
-              Take {nameOf(member)} off the team?
-            </h2>
-            <p className={styles.lead}>
-              They lose access to {venueName} straight away, on every phone they use. Everything
-              they did stays on record, and you can put them back at any time.
+        <form onSubmit={save} noValidate>
+          <h2 id="member-title" className={styles.panelTitle}>
+            {nameOf(member)}
+          </h2>
+          {member.full_name && <p className={styles.quiet}>{member.email}</p>}
+          <label className={styles.label} htmlFor="member-name">
+            Full name
+          </label>
+          <input
+            id="member-name"
+            className={styles.field}
+            autoComplete="off"
+            maxLength={80}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+          <JobPick jobs={jobsToGive(myJob, top)} job={job} onJob={pickJob} />
+          <PositionPick
+            key={job}
+            job={job}
+            kind={venue.kind}
+            title={title}
+            onTitle={(next) => {
+              setTitle(next)
+              setProblem(null)
+            }}
+            areas={areas}
+            onAreas={pickAreas}
+          />
+          <AccessTicks job={job} value={ticks} onChange={setTicks} />
+          {problem && (
+            <p className={styles.problem} role="alert">
+              {problem}
             </p>
-            {problem && (
-              <p className={styles.problem} role="alert">
-                {problem}
-              </p>
-            )}
-            <div className={styles.windowActions}>
-              <button type="button" className={styles.link} onClick={() => setConfirming(false)}>
-                Keep them
-              </button>
-              <button
-                type="button"
-                className={styles.primary}
-                disabled={busy}
-                onClick={() => void takeOff()}
-              >
-                Take them off
-              </button>
-            </div>
-          </>
-        ) : (
-          <form onSubmit={save} noValidate>
-            <h2 id="member-title" className={styles.panelTitle}>
-              {nameOf(member)}
-            </h2>
-            {member.full_name && <p className={styles.quiet}>{member.email}</p>}
-            <label className={styles.label} htmlFor="member-name">
-              Full name
-            </label>
-            <input
-              id="member-name"
-              className={styles.field}
-              autoComplete="off"
-              maxLength={80}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-            <JobPick jobs={jobsToGive(myJob, top)} job={job} onJob={pickJob} />
-            <PositionPick
-              key={job}
-              job={job}
-              kind={venue.kind}
-              title={title}
-              onTitle={(next) => {
-                setTitle(next)
-                setProblem(null)
-              }}
-              areas={areas}
-              onAreas={pickAreas}
-            />
-            <AccessTicks job={job} value={ticks} onChange={setTicks} />
-            {problem && (
-              <p className={styles.problem} role="alert">
-                {problem}
-              </p>
-            )}
-            <div className={styles.windowActions}>
-              <button type="button" className={styles.link} onClick={() => setConfirming(true)}>
-                Take off the team
-              </button>
-              <button type="button" className={styles.link} onClick={onClose}>
-                Close
-              </button>
-              <button type="submit" className={styles.primary} disabled={busy || unchanged}>
-                Save
-              </button>
-            </div>
-          </form>
+          )}
+          <div className={styles.windowActions}>
+            <button type="button" className={styles.link} onClick={() => setConfirming(true)}>
+              Take off the team
+            </button>
+            <button type="button" className={styles.link} onClick={onClose}>
+              Close
+            </button>
+            <button type="submit" className={styles.primary} disabled={busy || unchanged}>
+              Save
+            </button>
+          </div>
+        </form>
+        {confirming && (
+          <PinWindow
+            title={`Take ${nameOf(member)} off the team?`}
+            why={`They lose access to ${venueName} at once, on every phone. You can put them back under Taken off.`}
+            action="Take them off"
+            doing="Taking off…"
+            danger
+            run={async (pin) => (await removeMember(db, venueId, member.user_id, pin)).problem}
+            onDone={() => {
+              setConfirming(false)
+              onDone(`${nameOf(member)} is off the team. Put back is under Taken off.`)
+            }}
+            onCancel={() => setConfirming(false)}
+          />
         )}
       </div>
     </div>

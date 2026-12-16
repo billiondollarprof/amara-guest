@@ -17,6 +17,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { requestOrder, requestWords } from '@amara/shared'
 import { listRequests, markDone, roomWords, type GuestRequest } from '@/lib/requests/data'
+import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
 import styles from '@/lib/ui/panels.module.css'
 import own from './requests.module.css'
 
@@ -50,7 +51,8 @@ export function RequestsPanel({ db, venueId, timezone }: Props) {
   const [list, setList] = useState<GuestRequest[] | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   const [filter, setFilter] = useState<Filter>('waiting')
-  const [busy, setBusy] = useState<string | null>(null)
+  // The one waiting for "Are you sure?" (HOTEL-OPS.md item 1).
+  const [asking, setAsking] = useState<GuestRequest | null>(null)
   const [now, setNow] = useState(() => Date.now())
 
   // ===== 1. Load, and again every 15 seconds while the screen is open ========
@@ -72,13 +74,11 @@ export function RequestsPanel({ db, venueId, timezone }: Props) {
   }, [load])
 
   // ===== 2. Done, once =======================================================
-  async function done(r: GuestRequest) {
-    if (busy) return
-    setBusy(r.id)
-    const answer = await markDone(db, r.id)
-    setBusy(null)
-    if (answer.problem !== null) return setProblem(answer.problem)
-    setList((all) => (all ?? []).map((x) => (x.id === r.id ? { ...x, done_at: answer.data } : x)))
+  async function done(x: GuestRequest): Promise<string | null> {
+    const answer = await markDone(db, x.id)
+    if (answer.problem !== null) return answer.problem
+    setList((all) => (all ?? []).map((y) => (y.id === x.id ? { ...y, done_at: answer.data } : y)))
+    return null
   }
 
   if (!list && problem)
@@ -154,16 +154,26 @@ export function RequestsPanel({ db, venueId, timezone }: Props) {
                 <button
                   type="button"
                   className={own.done}
-                  disabled={busy !== null}
                   aria-label={`Done: ${roomWords(r.room)}, ${requestWords(r.kind, r.choice)}`}
-                  onClick={() => void done(r)}
+                  onClick={() => setAsking(r)}
                 >
-                  {busy === r.id ? 'Marking…' : 'Done'}
+                  Done
                 </button>
               )}
             </li>
           ))}
         </ul>
+      )}
+      {asking && (
+        <ConfirmWindow
+          title={`${requestWords(asking.kind, asking.choice)}: done?`}
+          why={`${roomWords(asking.room)}. It moves to Done with your name. This cannot be undone.`}
+          action="Mark done"
+          doing="Marking…"
+          run={() => done(asking)}
+          onDone={() => setAsking(null)}
+          onCancel={() => setAsking(null)}
+        />
       )}
     </section>
   )

@@ -101,3 +101,27 @@ export async function fromMenu(page, name) {
     .getByRole('menuitem', { name, exact: true })
     .click()
 }
+
+// ===== The PIN before a hard to undo action (20261216050000_pin_actions) =====
+// The made up PIN every stand-in accepts.
+export const PIN = '2580'
+
+// The stand-in database's answer to the PIN: null when it is right (go on
+// and act), else the one word the real database answers.
+export function pinWord(body) {
+  if (body?.p_pin === PIN) return null
+  if (body?.p_pin === '0000') return 'locked'
+  return 'wrong_pin'
+}
+
+// Types the PIN into the window in the middle; four digits send it at once.
+export async function typePin(page, pin = PIN) {
+  const box = page.getByLabel('Your PIN')
+  await box.waitFor()
+  await box.fill(pin)
+}
+
+// The "are you sure?" window that floats in the middle (lib/ui/FloatingWindow).
+export function asking(page) {
+  return page.getByRole('alertdialog')
+}

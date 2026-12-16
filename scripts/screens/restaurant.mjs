@@ -15,7 +15,18 @@
  * Usage: build web/ with NEXT_PUBLIC_SUPABASE_URL set to the testing
  * address, then: node scripts/screens/restaurant.mjs [folder for shots]
  */
-import { check, chromium, finish, json, serve, shotsFolder, signedIn, SUPA, USER } from './lib.mjs'
+import {
+  asking,
+  check,
+  chromium,
+  finish,
+  json,
+  serve,
+  shotsFolder,
+  signedIn,
+  SUPA,
+  USER,
+} from './lib.mjs'
 
 const SHOTS = shotsFolder()
 const site = serve()
@@ -261,13 +272,13 @@ check((await menu.innerText()).includes('₦4,800'), 'and shows at once')
 // Take one off, cancel first, then do it, then put it back.
 await menu.getByRole('button', { name: /Egusi/ }).click()
 await win.getByRole('button', { name: 'Take off the menu' }).click()
-await win.getByRole('button', { name: 'Keep it' }).click()
+await asking(page).getByRole('button', { name: 'Cancel' }).click()
 check(
   await win.getByRole('button', { name: 'Take off the menu' }).isVisible(),
-  'Keep it goes back without saving',
+  'Cancel goes back without saving',
 )
 await win.getByRole('button', { name: 'Take off the menu' }).click()
-await win.getByRole('button', { name: 'Take it off' }).click()
+await asking(page).getByRole('button', { name: 'Take it off' }).click()
 await win.waitFor({ state: 'detached' })
 check(!!last('/rest/v1/dishes', 'PATCH')?.body.archived_at, 'Take it off archives the dish')
 check(!(await menu.innerText()).includes('Egusi'), 'it leaves the menu')

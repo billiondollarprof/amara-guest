@@ -16,6 +16,7 @@ import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { currencySymbol, parsePrice, priceForEditing } from '@amara/shared'
 import { saveRoomType, type RoomType, type RoomTypeChanges } from '@/lib/venues/roomTypes'
+import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
 import styles from '@/lib/ui/panels.module.css'
 
 type Props = {
@@ -74,88 +75,77 @@ export function RoomTypeWindow({ db, type, currency, rooms, taken, onSaved, onCl
         aria-labelledby="type-window-title"
         onClick={(e) => e.stopPropagation()}
       >
-        {confirming ? (
-          <>
-            <h2 id="type-window-title" className={styles.panelTitle}>
-              Remove {type.name}?
-            </h2>
-            <p className={styles.lead}>
-              It leaves the list of room types. Past stays keep their price, and you can bring it
-              back at any time.
+        <form onSubmit={saveDetails} noValidate>
+          <h2 id="type-window-title" className={styles.panelTitle}>
+            {type.name}
+          </h2>
+          <label className={styles.label} htmlFor="type-edit-name">
+            Name of the room type
+          </label>
+          <input
+            id="type-edit-name"
+            className={styles.field}
+            value={name}
+            maxLength={40}
+            onChange={(e) => setName(e.target.value)}
+          />
+          <label className={styles.label} htmlFor="type-edit-price">
+            Price a night ({currencySymbol(currency).trim()})
+          </label>
+          <input
+            id="type-edit-price"
+            className={styles.field}
+            inputMode="decimal"
+            value={price}
+            maxLength={14}
+            placeholder="45000"
+            onChange={(e) => setPrice(e.target.value)}
+          />
+          {problem && (
+            <p className={styles.problem} role="alert">
+              {problem}
             </p>
-            {problem && (
-              <p className={styles.problem} role="alert">
-                {problem}
-              </p>
-            )}
-            <div className={styles.windowActions}>
-              <button type="button" className={styles.link} onClick={() => setConfirming(false)}>
-                Keep it
-              </button>
-              <button
-                type="button"
-                className={styles.primary}
-                disabled={busy}
-                onClick={() => void save({ archived_at: new Date().toISOString() })}
-              >
-                Remove {type.name}
-              </button>
-            </div>
-          </>
-        ) : (
-          <form onSubmit={saveDetails} noValidate>
-            <h2 id="type-window-title" className={styles.panelTitle}>
-              {type.name}
-            </h2>
-            <label className={styles.label} htmlFor="type-edit-name">
-              Name of the room type
-            </label>
-            <input
-              id="type-edit-name"
-              className={styles.field}
-              value={name}
-              maxLength={40}
-              onChange={(e) => setName(e.target.value)}
-            />
-            <label className={styles.label} htmlFor="type-edit-price">
-              Price a night ({currencySymbol(currency).trim()})
-            </label>
-            <input
-              id="type-edit-price"
-              className={styles.field}
-              inputMode="decimal"
-              value={price}
-              maxLength={14}
-              placeholder="45000"
-              onChange={(e) => setPrice(e.target.value)}
-            />
-            {problem && (
-              <p className={styles.problem} role="alert">
-                {problem}
-              </p>
-            )}
-            <div className={styles.windowActions}>
-              <button
-                type="button"
-                className={styles.link}
-                onClick={() =>
-                  rooms > 0
-                    ? setProblem(
-                        `${rooms === 1 ? '1 room is' : `${rooms} rooms are`} ${type.name}. Give ${rooms === 1 ? 'it' : 'them'} another type first.`,
-                      )
-                    : setConfirming(true)
-                }
-              >
-                Remove
-              </button>
-              <button type="button" className={styles.link} onClick={onClose}>
-                Close
-              </button>
-              <button type="submit" className={styles.primary} disabled={busy}>
-                {busy ? 'Saving…' : 'Save'}
-              </button>
-            </div>
-          </form>
+          )}
+          <div className={styles.windowActions}>
+            <button
+              type="button"
+              className={styles.link}
+              onClick={() =>
+                rooms > 0
+                  ? setProblem(
+                      `${rooms === 1 ? '1 room is' : `${rooms} rooms are`} ${type.name}. Give ${rooms === 1 ? 'it' : 'them'} another type first.`,
+                    )
+                  : setConfirming(true)
+              }
+            >
+              Remove
+            </button>
+            <button type="button" className={styles.link} onClick={onClose}>
+              Close
+            </button>
+            <button type="submit" className={styles.primary} disabled={busy}>
+              {busy ? 'Saving…' : 'Save'}
+            </button>
+          </div>
+        </form>
+        {confirming && (
+          <ConfirmWindow
+            title={`Remove ${type.name}?`}
+            why="It leaves the list of room types. Past stays keep their price, and you can bring it back at any time."
+            action={`Remove ${type.name}`}
+            doing="Removing…"
+            danger
+            run={async () => {
+              const answer = await saveRoomType(db, type.id, {
+                archived_at: new Date().toISOString(),
+              })
+              if (answer.problem !== null) return answer.problem
+              onSaved(answer.data)
+              return null
+            }}
+            onDone={onClose}
+            onCancel={() => setConfirming(false)}
+          />
         )}
       </div>
     </div>

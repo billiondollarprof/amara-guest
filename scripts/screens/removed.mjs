@@ -18,7 +18,20 @@
  * Usage: build web/ with NEXT_PUBLIC_SUPABASE_URL set to the testing
  * address, then: node scripts/screens/removed.mjs [folder for screenshots]
  */
-import { SUPA, USER, check, chromium, finish, json, serve, shotsFolder, signedIn } from './lib.mjs'
+import {
+  asking,
+  pinWord,
+  typePin,
+  SUPA,
+  USER,
+  check,
+  chromium,
+  finish,
+  json,
+  serve,
+  shotsFolder,
+  signedIn,
+} from './lib.mjs'
 
 const SHOTS = shotsFolder()
 const site = serve()
@@ -162,9 +175,11 @@ async function supabase(route) {
   if (path === '/rest/v1/rpc/remove_payment' || path === '/rest/v1/rpc/restore_payment') {
     db.calls.push(path.split('/').pop())
     if (!admin) return json(route, { code: '42501', message: 'not allowed' }, 403)
+    const removing = path.endsWith('remove_payment')
+    if (removing && pinWord(body)) return json(route, pinWord(body))
     const p = db.payments.find((x) => x.id === body.p_payment_id)
-    p.archived_at = path.endsWith('remove_payment') ? new Date().toISOString() : null
-    return json(route, null)
+    p.archived_at = removing ? new Date().toISOString() : null
+    return json(route, removing ? 'done' : null)
   }
   if (path === '/rest/v1/venue_photos') return json(route, [])
   return json(route, { message: `not stood in: ${req.method()} ${path}` }, 404)
@@ -200,17 +215,22 @@ check(
 )
 check(!/payments/i.test(text), 'no payments heading while none is removed')
 
-// Remove a payment: it asks first, Keep it sends nothing.
+// Remove a payment: it asks first, in the middle, with the PIN; Cancel and
+// a wrong PIN send nothing.
 await page.goto(`${site.base}/in-house/`)
 await adaRow().click()
 check((await win().innerText()).includes('₦120,000'), 'Ada has paid ₦120,000')
 await win().getByRole('button', { name: 'Remove the payment of ₦120,000' }).click()
-const ask = win().getByRole('group', { name: 'Remove a payment' })
+const ask = asking(page)
 check(await ask.isVisible(), 'Remove asks before it takes anything off')
-await ask.getByRole('button', { name: 'Keep it' }).click()
-check(db.calls.length === 0 && !db.payments[0].archived_at, 'Keep it sends nothing')
+check((await ask.innerText()).includes('Take ₦120,000 off the bill?'), 'it says how much comes off')
+await ask.getByRole('button', { name: 'Cancel' }).click()
+check(db.calls.length === 0 && !db.payments[0].archived_at, 'Cancel sends nothing')
 await win().getByRole('button', { name: 'Remove the payment of ₦120,000' }).click()
-await ask.getByRole('button', { name: 'Remove payment' }).click()
+await typePin(page, '1111')
+await ask.getByText('That PIN is not right').waitFor()
+check(!db.payments[0].archived_at, 'a wrong PIN takes nothing off')
+await typePin(page)
 await win().getByText('₦120,000 taken off the bill. It is under Removed').waitFor()
 check(!!db.payments[0].archived_at, 'Remove payment takes it off')
 await win().locator('dd[class*=owes]', { hasText: '₦240,000' }).waitFor()

@@ -11,7 +11,7 @@
 import { useState } from 'react'
 import { PIN_LENGTH } from '@/lib/auth/config'
 import { useAuth } from '@/lib/auth/session'
-import { DigitBoxes } from './DigitBoxes'
+import { DigitBoxes } from '@/lib/ui/DigitBoxes'
 import styles from './sign-in.module.css'
 
 // ===== 1. Choose a PIN ========================================================

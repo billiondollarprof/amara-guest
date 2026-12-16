@@ -133,7 +133,7 @@ reset role;
 -- ===== 5. Checkout clears it; a second visit is due again =====================
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1"}';
-select public.check_out(current_setting('test.stay')::uuid);
+select private.check_out(current_setting('test.stay')::uuid);
 reset role;
 -- The double tap guard counts from the last stay; move it back as if a day passed.
 update public.guests set last_stay_at = now() - interval '1 day' where name = 'Obi Test';
@@ -184,7 +184,7 @@ end $$;
 -- must not greet them, and cannot mark it.
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1"}';
-select public.check_out(current_setting('test.stay2')::uuid);
+select private.check_out(current_setting('test.stay2')::uuid);
 reset role;
 set local role service_role;
 do $$

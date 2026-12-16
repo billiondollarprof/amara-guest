@@ -14,7 +14,17 @@
  * Usage: build web/ (as for the other screen checks), then:
  *   node scripts/screens/staff-opinions.mjs [folder for screenshots]
  */
-import { SUPA, check, chromium, finish, json, serve, shotsFolder, signedIn } from './lib.mjs'
+import {
+  asking,
+  SUPA,
+  check,
+  chromium,
+  finish,
+  json,
+  serve,
+  shotsFolder,
+  signedIn,
+} from './lib.mjs'
 import { newHotel, rooms } from './hotel.mjs'
 
 const SHOTS = shotsFolder()
@@ -142,9 +152,17 @@ await page.getByRole('button', { name: 'With a note' }).click()
 check((await cards(page).count()) === 3, 'With a note shows the three with a note')
 await page.getByRole('button', { name: /^All/ }).click()
 
-// ===== 2. Mark handled: once, even on a double tap ===========================
+// ===== 2. Mark handled: asks first, then once, even on a double tap =========
+await cards(page).first().getByRole('button', { name: 'Mark handled' }).click()
+check(
+  (await asking(page).innerText()).includes('Mark this opinion handled?'),
+  'Mark handled asks first, in the middle',
+)
+await asking(page).getByRole('button', { name: 'Cancel' }).click()
+check(db.marks === 0, 'Cancel marks nothing')
 db.slow = 400
-const button = cards(page).first().getByRole('button', { name: 'Mark handled' })
+await cards(page).first().getByRole('button', { name: 'Mark handled' }).click()
+const button = asking(page).getByRole('button', { name: 'Mark handled' })
 await button.click()
 await button.click({ force: true, timeout: 300 }).catch(() => {})
 await page.waitForTimeout(700)
@@ -170,13 +188,15 @@ check(
 )
 db.refuse = true
 await cards(page).first().getByRole('button', { name: 'Mark handled' }).click()
-await page.locator('main [role=alert]').waitFor()
-const refusal = await page.locator('main [role=alert]').innerText()
+await asking(page).getByRole('button', { name: 'Mark handled' }).click()
+await asking(page).getByRole('alert').waitFor()
+const refusal = await asking(page).getByRole('alert').innerText()
 check(
   refusal.includes('front desk and admin access'),
   `a refusal reads in plain words (${refusal})`,
 )
 db.refuse = false
+await asking(page).getByRole('button', { name: 'Cancel' }).click()
 await page.setViewportSize({ width: 320, height: 700 })
 check(
   await page.evaluate(() => document.documentElement.scrollWidth <= 320),

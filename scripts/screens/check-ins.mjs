@@ -16,7 +16,21 @@
  * Usage: build web/ with NEXT_PUBLIC_SUPABASE_URL set to the testing
  * address, then: node scripts/screens/check-ins.mjs [folder for screenshots]
  */
-import { SUPA, USER, check, chromium, finish, json, serve, shotsFolder, signedIn } from './lib.mjs'
+import {
+  asking,
+  PIN,
+  pinWord,
+  typePin,
+  SUPA,
+  USER,
+  check,
+  chromium,
+  finish,
+  json,
+  serve,
+  shotsFolder,
+  signedIn,
+} from './lib.mjs'
 
 const SHOTS = shotsFolder()
 const site = serve()
@@ -121,10 +135,12 @@ async function supabase(route) {
   }
   if (path === '/rest/v1/rpc/check_out') {
     db.calls.check_out++
+    const word = pinWord(body)
+    if (word) return json(route, word)
     const stay = db.stays.find((s) => s.id === body.p_stay_id && !s.checked_out_at)
     if (!stay) return json(route, { code: '22023', message: 'That stay is not open' }, 400)
     stay.checked_out_at = new Date().toISOString()
-    return json(route, null)
+    return json(route, 'done')
   }
   if (path === '/rest/v1/venue_photos') return json(route, [])
   if (path === '/rest/v1/bookings') return json(route, [])
@@ -221,16 +237,40 @@ check(
 await shot('c2b-check-in-meals')
 await page.getByRole('button', { name: 'Cancel' }).click()
 
-// Check out asks first, and Keep them in changes nothing.
+// Check out asks first, in the middle, with the PIN; Cancel changes nothing;
+// a wrong PIN changes nothing and says so.
 await roomButton('101').click()
-check(await page.getByText('Check out Ada Test?').isVisible(), 'check out asks first')
+check(
+  await asking(page).getByText('Check out Ada Test?').isVisible(),
+  'check out asks first, in the middle',
+)
+check(await page.getByLabel('Your PIN').isVisible(), 'check out asks for the PIN')
 await shot('c3-check-out-window')
-await page.getByRole('button', { name: 'Keep them in' }).click()
-check(!db.stays[0].checked_out_at, 'Keep them in changes nothing')
+// The window fits whole on a small phone, upright and on its side.
+for (const [w, h] of [
+  [320, 568],
+  [568, 320],
+  [844, 390],
+]) {
+  await page.setViewportSize({ width: w, height: h })
+  const box = await asking(page).boundingBox()
+  check(
+    box.x >= 0 && box.y >= 0 && box.x + box.width <= w && box.y + box.height <= h,
+    `the PIN window fits whole at ${w} by ${h}`,
+  )
+  if (w === 568) await shot('c3b-check-out-window-sideways')
+}
+await page.setViewportSize({ width: 390, height: 844 })
+await asking(page).getByRole('button', { name: 'Cancel' }).click()
+check(!db.stays[0].checked_out_at && db.calls.check_out === 0, 'Cancel changes nothing')
 await roomButton('101').click()
-await page.getByRole('button', { name: 'Check out', exact: true }).click()
-await page.getByRole('dialog').waitFor({ state: 'detached' })
-check(!!db.stays[0].checked_out_at, 'Check out checks the guest out')
+await typePin(page, '1111')
+await asking(page).getByText('That PIN is not right').waitFor()
+check(!db.stays[0].checked_out_at, 'a wrong PIN changes nothing, and says so')
+// The box keeps its place: the PIN can be typed again at once, no tap first.
+await page.keyboard.type(PIN)
+await asking(page).waitFor({ state: 'detached' })
+check(!!db.stays[0].checked_out_at, 'the right PIN checks the guest out')
 await page.waitForTimeout(300)
 check(
   nudges.length === 2 && nudges.every((n) => n.venueId === VENUE.id),

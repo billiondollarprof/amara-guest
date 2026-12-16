@@ -17,7 +17,17 @@
  * Usage: build web/ (as for the other screen checks), then:
  *   node scripts/screens/staff-requests.mjs [folder for screenshots]
  */
-import { SUPA, check, chromium, finish, json, serve, shotsFolder, signedIn } from './lib.mjs'
+import {
+  asking,
+  SUPA,
+  check,
+  chromium,
+  finish,
+  json,
+  serve,
+  shotsFolder,
+  signedIn,
+} from './lib.mjs'
 import { VENUE, newHotel, newRestaurant, rooms } from './hotel.mjs'
 
 const SHOTS = shotsFolder()
@@ -136,8 +146,17 @@ check((await cards(page).count()) === 2, 'Waiting shows the two waiting only')
 check(!(await page.locator('main').innerText()).match(/\+234|Test/), 'no guest name or phone')
 await page.screenshot({ path: `${SHOTS}/rq-1-waiting-390.png`, fullPage: true })
 
+await cards(page).first().getByRole('button', { name: /^Done/ }).click()
+check(
+  (await asking(page).innerText()).includes('done?'),
+  'Done asks first, in the middle, naming the request',
+)
+await page.screenshot({ path: `${SHOTS}/rq-1b-done-asks-390.png` })
+await asking(page).getByRole('button', { name: 'Cancel' }).click()
+check(db.marks === 0, 'Cancel marks nothing')
 db.slow = 400
-const done = cards(page).first().getByRole('button', { name: /^Done/ })
+await cards(page).first().getByRole('button', { name: /^Done/ }).click()
+const done = asking(page).getByRole('button', { name: 'Mark done' })
 await done.click()
 await done.click({ force: true, timeout: 300 }).catch(() => {})
 await page.waitForTimeout(700)
@@ -162,12 +181,14 @@ check(
 )
 db.refuse = true
 await cards(page).first().getByRole('button', { name: /^Done/ }).click()
-await page.locator('main [role=alert]').waitFor()
+await asking(page).getByRole('button', { name: 'Mark done' }).click()
+await asking(page).getByRole('alert').waitFor()
 check(
-  (await page.locator('main [role=alert]').innerText()).includes('Only staff of this hotel'),
+  (await asking(page).getByRole('alert').innerText()).includes('Only staff of this hotel'),
   'a refusal reads in plain words',
 )
 db.refuse = false
+await asking(page).getByRole('button', { name: 'Cancel' }).click()
 await page.setViewportSize({ width: 320, height: 700 })
 check(
   await page.evaluate(() => document.documentElement.scrollWidth <= 320),

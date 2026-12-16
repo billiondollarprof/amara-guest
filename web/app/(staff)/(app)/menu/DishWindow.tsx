@@ -16,6 +16,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { priceForEditing } from '@amara/shared'
 import { saveDish, type Dish, type DishChanges } from '@/lib/menu/data'
 import { DishFields, readyDish, type DishTyped } from './DishFields'
+import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
 import styles from '@/lib/ui/panels.module.css'
 
 type Props = {
@@ -73,88 +74,75 @@ export function DishWindow({ db, dish, currency, known, canEdit, onSaved, onClos
         aria-labelledby="dish-window-title"
         onClick={(e) => e.stopPropagation()}
       >
-        {confirming ? (
-          <>
-            <h2 id="dish-window-title" className={styles.panelTitle}>
-              Take {dish.name} off the menu?
-            </h2>
-            <p className={styles.lead}>
-              Your screens stop showing it. It stays in Taken off, and you can put it back at any
-              time.
+        <form onSubmit={saveDetails} noValidate>
+          <h2 id="dish-window-title" className={styles.panelTitle}>
+            {dish.name}
+          </h2>
+          {canEdit && !archived && (
+            <button
+              type="button"
+              className={`${styles.choice} ${dish.sold_out ? styles.choiceOn : ''}`}
+              aria-pressed={dish.sold_out}
+              disabled={busy}
+              onClick={() => void save({ sold_out: !dish.sold_out })}
+            >
+              {dish.sold_out ? 'Sold out: tap when it is back' : 'Mark sold out for now'}
+            </button>
+          )}
+          <DishFields
+            typed={typed}
+            known={known}
+            currency={currency}
+            disabled={!canEdit || archived}
+            onChange={setTyped}
+          />
+          {problem && (
+            <p className={styles.problem} role="alert">
+              {problem}
             </p>
-            {problem && (
-              <p className={styles.problem} role="alert">
-                {problem}
-              </p>
-            )}
-            <div className={styles.windowActions}>
-              <button type="button" className={styles.link} onClick={() => setConfirming(false)}>
-                Keep it
-              </button>
-              <button
-                type="button"
-                className={styles.primary}
-                disabled={busy}
-                onClick={() => void save({ archived_at: new Date().toISOString() })}
-              >
-                Take it off
-              </button>
-            </div>
-          </>
-        ) : (
-          <form onSubmit={saveDetails} noValidate>
-            <h2 id="dish-window-title" className={styles.panelTitle}>
-              {dish.name}
-            </h2>
+          )}
+          <div className={styles.windowActions}>
             {canEdit && !archived && (
+              <button type="button" className={styles.link} onClick={() => setConfirming(true)}>
+                Take off the menu
+              </button>
+            )}
+            {canEdit && archived && (
               <button
                 type="button"
-                className={`${styles.choice} ${dish.sold_out ? styles.choiceOn : ''}`}
-                aria-pressed={dish.sold_out}
+                className={styles.link}
                 disabled={busy}
-                onClick={() => void save({ sold_out: !dish.sold_out })}
+                onClick={() => void save({ archived_at: null })}
               >
-                {dish.sold_out ? 'Sold out: tap when it is back' : 'Mark sold out for now'}
+                Put it back on the menu
               </button>
             )}
-            <DishFields
-              typed={typed}
-              known={known}
-              currency={currency}
-              disabled={!canEdit || archived}
-              onChange={setTyped}
-            />
-            {problem && (
-              <p className={styles.problem} role="alert">
-                {problem}
-              </p>
-            )}
-            <div className={styles.windowActions}>
-              {canEdit && !archived && (
-                <button type="button" className={styles.link} onClick={() => setConfirming(true)}>
-                  Take off the menu
-                </button>
-              )}
-              {canEdit && archived && (
-                <button
-                  type="button"
-                  className={styles.link}
-                  disabled={busy}
-                  onClick={() => void save({ archived_at: null })}
-                >
-                  Put it back on the menu
-                </button>
-              )}
-              <button type="button" className={styles.link} onClick={onClose}>
-                Close
+            <button type="button" className={styles.link} onClick={onClose}>
+              Close
+            </button>
+            {canEdit && !archived && (
+              <button type="submit" className={styles.primary} disabled={busy}>
+                {busy ? 'Saving…' : 'Save'}
               </button>
-              {canEdit && !archived && (
-                <button type="submit" className={styles.primary} disabled={busy}>
-                  {busy ? 'Saving…' : 'Save'}
-                </button>
-              )}
-            </div>
-          </form>
+            )}
+          </div>
+        </form>
+        {confirming && (
+          <ConfirmWindow
+            title={`Take ${dish.name} off the menu?`}
+            why="Your screens stop showing it. It stays in Taken off, and you can put it back at any time."
+            action="Take it off"
+            doing="Taking off…"
+            danger
+            run={async () => {
+              const answer = await saveDish(db, dish.id, { archived_at: new Date().toISOString() })
+              if (answer.problem !== null) return answer.problem
+              onSaved(answer.data)
+              return null
+            }}
+            onDone={onClose}
+            onCancel={() => setConfirming(false)}
+          />
         )}
       </div>
     </div>

@@ -9,6 +9,7 @@
  * locks the stay, refuses a double tap within 3 minutes, and logs it.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { pinDoor } from '@/lib/auth/pin-door'
 import { TOO_LATE } from '@/lib/venues/removed'
 
 // ===== 1. Shapes =============================================================
@@ -104,16 +105,18 @@ export async function setCheckout(
 // ===== 4. Removing a payment, and the Removed list ===========================
 // Admin access only (the database checks it). The payment is kept, marked
 // removed, and can be put back from the Removed list.
-export async function removePayment(db: SupabaseClient, paymentId: string): Promise<Answer<true>> {
-  const { error } = await db.rpc('remove_payment', { p_payment_id: paymentId })
-  if (error)
-    return {
-      data: null,
-      problem:
-        error.code === '42501'
-          ? 'Only someone with admin access can remove a payment.'
-          : problem(error),
-    }
+// With the person's PIN (20261216050000_pin_actions).
+export async function removePayment(
+  db: SupabaseClient,
+  paymentId: string,
+  pin: string,
+): Promise<Answer<true>> {
+  const door = await pinDoor(db, 'remove_payment', { p_payment_id: paymentId }, pin, (error) =>
+    error.code === '42501'
+      ? 'Only someone with admin access can remove a payment.'
+      : problem(error),
+  )
+  if (door.problem !== null) return { data: null, problem: door.problem }
   return { data: true, problem: null }
 }
 
