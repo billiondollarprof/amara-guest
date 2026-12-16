@@ -408,20 +408,20 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     web/lib/options/options.ts. Status: said back, waiting for his yes.
 
 50. **2026-12-15. The AmaraGuest brand: name, logo, opening screen, glass.**
-    His words, in order: "get the Amara complete logo and use it cleanly
-    even in the loading"; the opening screen breathes as Amara's does; take
-    Amara's glassy panels; the tab shows the logo. Then: the name is
-    AmaraGuest, one word, capital G, no hyphen (Rhema may become Amara Med,
-    one family); upgrade the mark, "more crisp and more premium"; a deeper
-    emerald top bar. Then: the name under the logo, as wide as it, on its
-    centre, and only where called for. Then: the gold ring becomes part of
-    the logo, a double ring, "one ring is thicker, one ring is lighter", so
-    it is "signatory: once you see the logo, you just remember Amara"; the
-    name rarely (the landing page), inside the app only the logo. Status:
-    all of it built, checked and on testing (SESSIONS.md). The double ring
-    is version C of three drawn (A thick ring outside, B fine ring outside,
-    C as A with larger arcs). Waits for his look on testing. Amara Med (the
-    gold dot as a gold plus) was shown; waiting for his word.
+    AmaraGuest one word; the double gold ring part of the mark (version C
+    of three); the name only on the landing page; deep emerald bar; the
+    breathing opening screen. Built and on testing (SESSIONS.md). Waits for
+    his look; Amara Med (gold dot as a gold plus) waits for his word.
+52. **2026-12-16. Run the hotel the way Rhema runs the hospital.** Confirm
+    windows and the PIN for hard to undo actions; the guest's bill with
+    everything they take, check out stops until paid, only admin lets
+    them leave owing; shift takings; requests to the right jobs as
+    notifications; the kitchen's menu on the TV; leaving the Concierge to
+    watch TV; Other on pick lists (confirms 49); opinions for owner,
+    manager, admin only, plus a printable QR card; the opinions address;
+    at most 5 bottom buttons per job and an Admin section; monthly
+    downloads and a 1 year keep. His words and what was said back:
+    `docs/product/HOTEL-OPS.md`. Status: said back, waiting for his yes.
 
 ## Waiting on Anthony
 
