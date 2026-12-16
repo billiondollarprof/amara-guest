@@ -125,3 +125,54 @@ export async function typePin(page, pin = PIN) {
 export function asking(page) {
   return page.getByRole('alertdialog')
 }
+
+// ===== Nothing wraps (OPEN 60) ===============================================
+// Every amount of money inside the element: the ones whose text breaks onto
+// a second line. Measured on the text itself (a Range), not on its box, so a
+// wide box with the amount on one line passes and a split amount does not.
+// Anthony, 2026-12-16: "an amount of money that is taking 2 lines on the
+// mobile screen ... It doesn't usually look good."
+export async function wrappedMoney(locator) {
+  return locator.evaluate((root) => {
+    const found = []
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = node.textContent
+      for (const match of text.matchAll(/[₦$£€]\s?[\d,]+(\.\d+)?/g)) {
+        const range = document.createRange()
+        range.setStart(node, match.index)
+        range.setEnd(node, match.index + match[0].length)
+        const tops = new Set(
+          [...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top)),
+        )
+        if (tops.size > 1) found.push(match[0])
+      }
+    }
+    return found
+  })
+}
+
+// Every element inside that matches the selector: the ones whose own text
+// takes more than one line. For labels, names and short lines (OPEN 60).
+export async function wrappedText(locator, selector) {
+  return locator.evaluate((root, sel) => {
+    const found = []
+    for (const el of root.querySelectorAll(sel)) {
+      // Only the words themselves, not the boxes around them.
+      const rects = []
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.textContent.trim()) continue
+        const range = document.createRange()
+        range.selectNodeContents(node)
+        rects.push(...[...range.getClientRects()].filter((r) => r.width > 0))
+      }
+      // A new line starts more than half a line below the first.
+      const first = Math.min(...rects.map((r) => r.top))
+      const tall = Math.max(...rects.map((r) => r.height), 0)
+      if (rects.some((r) => r.top - first > tall / 2))
+        found.push(el.textContent.trim().slice(0, 40))
+    }
+    return found
+  }, selector)
+}

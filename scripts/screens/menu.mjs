@@ -81,7 +81,7 @@ await menuButton().click()
 const items = (await menu().getByRole('menuitem').allInnerTexts()).map((t) => t.trim()).join(',')
 check(
   items ===
-    'Requests,Private Opinions,Details,Team,Removed,Services,Automations,Lock screen,Sign out',
+    'Requests,History,Private Opinions,Details,Team,Removed,Services,Automations,Lock screen,Sign out',
   `the menu holds the rest, lock and sign out (${items})`,
 )
 check((await menu().innerText()).includes('Owner'), 'the menu says who is signed in')

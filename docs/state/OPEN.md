@@ -342,38 +342,10 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     Safe too. Status: typing sign and sounds built 2026-12-15 (SESSIONS.md); the AI reply and
     the "would you like the manager to contact you" step wait for his yes
     on the plan; voice recorded for later.
-45. **2026-12-15. The invite must mirror Rhema, and a standing rule.**
-    "That invitation ... does not mirror Rema ... the way it is built, the
-    way it is arranged, how you tick the boxes and select what room access."
-    And from now on: "if you want to build something that has been built
-    in Rema ... check if it's been built in Rema. If it has, study it and
-    improve on the style ... Never do anything that is less." Rhema's
-    invite (web/app/admin/_parts/InviteTab.tsx, AccessTicks.tsx,
-    StaffTab.tsx): Admin with tabs Staff and Invite; a card "Invite a new
-    staff member" with full name, email, role and room; the Access ticks,
-    set by the role and changeable one by one; Send invitation; beside it
-    Invitations with Waiting, Expired or Cancelled, Copy link, Cancel and
-    Send again; a reminder when the email was revoked before. Status
-    2026-12-15: his yes; built and on testing (SESSIONS.md). Waits for
-    him to use it. The email itself still waits for RESEND.
-46. **2026-12-15. Who registers, and what the venue is asked.** The person
-    who creates the account picks their own role: owner, manager, or admin.
-    Sign up asks the venue's name and hotel or restaurant; then country,
-    city and location (as Amara asks state and city). Phone number not
-    at sign up: later, in the admin's settings, when SMS and WhatsApp
-    messaging start; until then email is enough, digests go to email.
-    "Most of the settings are done there." In the beginning StellaXafe sets
-    hotels up and connects their numbers. Status 2026-12-15: his yes. "The
-    person who registers can be asked during registration who ... is the
-    owner, the manager or the admin ... one of those will register, and
-    because they have the admin access they will be able to invite the
-    others." Status 2026-12-15: built and on testing (SESSIONS.md): "You
-    are" the owner, a manager or the admin; country, city, location;
-    location changeable in Details. **His answer, 2026-12-15:** "Someone
-    who has admin can invite the owner." Built as: anyone with admin
-    access may invite an owner while the venue has no owner (one owner per
-    venue). Status 2026-12-15: built and on testing (migration
-    20261215150000_positions, test 024, positions.mjs). Waits for his use.
+45. **2026-12-15. The invite mirrors Rhema; build what Rhema has, better.**
+    Built, on testing; waits for his use (the email waits for RESEND).
+46. **2026-12-15. Who registers picks owner, manager or admin**; venue,
+    country, city, location. Admin may invite the owner. Built, on testing.
 48. **2026-12-15. Positions: admin, several managers, area supervisors.**
     "The admin can be a job on its own now." "They used to have Manager
     one, Manager two, Manager three in a hotel ... a supervisor is
@@ -416,7 +388,7 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     windows, the PIN, the guest's bill, requests to jobs, the TV menu,
     Other on pick lists, opinions access, the bottom bar, files and space.
     `docs/product/HOTEL-OPS.md`. Status: item 1 (confirm windows, PIN)
-    live 2026-12-16; item 2 (the guest's bill) being built. Hotel QR is
+    live 2026-12-16; item 2 (bill, takings) built 2026-12-16; next item 3. Hotel QR is
     for opinions only.
 53. **2026-12-16. Native apps for the TV and the staff phone.**
     `docs/product/NATIVE-APPS.md`. Company account; waits for his D-U-N-S
@@ -430,9 +402,29 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 57. **2026-12-16. Demo data on testing, as Rhema's.** `testing-seed.mjs`
     runs it in every testing deploy, once per venue. Live stays empty.
 
+58. **2026-12-16. Access by section, as Rhema.** "Study RHEMA ... like 3
+    times ... copy the shape." Each job sees its own places: front desk
+    Check-Ins; In house for everyone (that is how guests are found);
+    owner and admin access see Private Opinions (on the owner's bottom
+    bar), the Gold List and bills, unless that tick is taken off for
+    them. Requests show on each job's own page. Details is settings; the
+    food menu is the kitchen's job, and the system joins it all up.
+59. **2026-12-16. A back button on every page, as Rhema**: to the page you
+    came from (most phones and computers have none of their own).
+60. **2026-12-16. Nothing wraps to 2 lines**: no amount, name or number
+    (a bill in In house did, on a phone). Fixed and checked on every
+    screen in the align walk, 2026-12-16.
+61. **2026-12-16. Skills and notes in Drive, a runbook, checks 3 times.**
+    Every skill (layout, design, screen checks, security) also written up
+    in his Drive, so a session without this repo can rebuild it; each
+    says skills are never finished, always improving. The repo: clean
+    code, licence and header on every file, a runbook (where things are,
+    each section's job, shared globals and what connects to what). A
+    skill that checks finished work against the request and the plan,
+    at least 3 passes.
+
 ## Waiting on Anthony
 
-- **Open the PIN with no network?** (OPEN 54; `SECURITY.md` section 2.)
 - **RESEND_API_KEY as a GitHub secret** (2026-12-13). Supabase's free plan
   only lets the sign in email show the code when it is sent through our own
   sender. With the key, the deploy points Supabase at StellaXafe's Resend
@@ -472,6 +464,9 @@ Accounts, keys, the testing address and the accepted warnings:
   once the nightly job exists (Phase 5).
 
 ## Decided
+
+- **2026-12-16. The PIN is checked in the database only, as Rhema**, never
+  kept on the phone ("for security reasons"). No offline unlock.
 
 - 2026-12-13. New repository `billiondollarprof/amara-guest`, private.
 - 2026-12-13. New Supabase project, not the old Amara one.

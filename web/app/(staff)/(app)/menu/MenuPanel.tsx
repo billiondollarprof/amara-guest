@@ -120,8 +120,8 @@ export function MenuPanel({ db, venueId, currency, canEdit }: Props) {
                     <span className={styles.dishMain}>
                       <span className={styles.dishName}>{dish.name}</span>
                       {dish.note && <span className={styles.dishNote}>{dish.note}</span>}
+                      {dish.sold_out && <span className={styles.badge}>Sold out</span>}
                     </span>
-                    {dish.sold_out && <span className={styles.badge}>Sold out</span>}
                     <span className={styles.price}>
                       {formatPrice(dish.price_minor, currency) || 'No price'}
                     </span>

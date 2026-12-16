@@ -33,6 +33,8 @@ import {
   signedIn,
   asking,
   typePin,
+  wrappedMoney,
+  wrappedText,
 } from './lib.mjs'
 import { db, supabase } from './in-house-db.mjs'
 
@@ -381,6 +383,16 @@ db.stays[2].checked_out_at = null
 check(errors.length === 0, `no page errors (${errors.join(' | ')})`)
 
 // ===== 3. Widths =============================================================
+// A long charge on Ada's bill, so a name that could wrap is there to catch.
+db.charges.push({
+  id: 'c-long',
+  stay_id: db.stays[0].id,
+  what: 'Wash and iron, 5 pieces, same day',
+  area: 'laundry',
+  amount_minor: 1250000,
+  added_at: new Date().toISOString(),
+  archived_at: null,
+})
 for (const width of [320, 360, 390, 768, 1280, 1920]) {
   await page.setViewportSize({ width, height: 900 })
   await page.goto(`${site.base}/in-house/`)
@@ -394,6 +406,13 @@ for (const width of [320, 360, 390, 768, 1280, 1920]) {
     .locator('a[href^="tel:"]')
     .evaluate((a) => a.getClientRects().length)
   check(lines === 1, `the phone number is on one line at ${width} (${lines})`)
+  const split = [...(await wrappedMoney(list())), ...(await wrappedMoney(win()))]
+  check(split.length === 0, `no amount breaks onto 2 lines at ${width} (${split.join(', ')})`)
+  const long = await wrappedText(
+    win(),
+    'dt:not(:has(span)), dt > span, dd, ul[aria-label="Payments"] li > span',
+  )
+  check(long.length === 0, `no label, name or line takes 2 lines at ${width} (${long.join(' | ')})`)
   if (width === 1280) await shot('h3-desktop')
   if (width === 320) await shot('h3-phone-320')
   await page.keyboard.press('Escape')

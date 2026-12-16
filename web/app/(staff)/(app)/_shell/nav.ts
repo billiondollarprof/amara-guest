@@ -45,14 +45,17 @@ export function navItems(kind: VenueKind, seesGuests = true): NavItem[] {
 // seesAll: owner, manager and supervisor see the Team (BUILD A.3).
 // seesGuests: Private Opinions, for every job that deals with guests (4.1b).
 // hotel: Requests from the Concierge on the TVs, for every job (4.2).
+// desk: those who take payments see History, their takings (OPEN 52, 2b).
 export function moreItems(
   admin: boolean,
   seesAll = admin,
   seesGuests = seesAll,
   hotel = false,
+  desk = admin,
 ): NavItem[] {
   return [
     ...(hotel ? [{ href: '/requests/', label: 'Requests', icon: 'bell' }] : []),
+    ...(hotel && desk ? [{ href: '/history/', label: 'History', icon: 'clock' }] : []),
     ...(seesGuests ? [{ href: '/opinions/', label: 'Private Opinions', icon: 'heart' }] : []),
     { href: '/details/', label: 'Details', icon: 'sliders' },
     ...(seesAll ? [{ href: '/team/', label: 'Team', icon: 'users' }] : []),

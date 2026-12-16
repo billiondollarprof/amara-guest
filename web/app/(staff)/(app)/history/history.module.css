@@ -1,0 +1,126 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * history.module.css: History's money cards and rows, on top of
+ * lib/ui/panels.module.css. Amounts and names never wrap (OPEN 60): a
+ * long name is cut with an ellipsis, an amount never is.
+ */
+
+/* 1. The chosen dates. */
+.custom {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+/* 2. The total. */
+.total {
+  margin-top: 10px;
+  display: grid;
+  gap: 2px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #0f3a2b, #082a1f);
+  color: #f7f3ea;
+}
+.total span,
+.method span {
+  font-size: 13px;
+  opacity: 0.8;
+}
+.total b {
+  font-size: 28px;
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.total small,
+.method small {
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+/* 3. How it was paid: two across on a phone, four on a wider screen. */
+.methods {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+@media (min-width: 720px) {
+  .methods {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.method {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.method b {
+  font-size: 17px;
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.cash {
+  border-color: #c9a84c;
+  background: rgba(201, 168, 76, 0.08);
+}
+.hint {
+  margin: 10px 0 0;
+  font-size: 14px;
+}
+
+/* 4. Room and extras. */
+.lines {
+  margin: 14px 0 0;
+}
+.lines div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.lines dt {
+  min-width: 0;
+}
+.lines dd {
+  margin: 0;
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* 5. Each payment: the words on the left, cut if long; the amount whole. */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.itemMain {
+  display: grid;
+  min-width: 0;
+}
+.one {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.itemMain small {
+  font-size: 13px;
+  color: #5a5f63;
+}
+.amount {
+  flex: none;
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+}

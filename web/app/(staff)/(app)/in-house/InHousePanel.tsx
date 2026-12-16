@@ -129,8 +129,9 @@ export function InHousePanel({ db, venue, canEdit, canDesk = true }: Props) {
                         ? `Due out ${dayWords(g.stay.expected_checkout)}`
                         : 'Checkout day not set'}
                     </span>
+                    <span className={`${money.look} ${own.inMain}`}>{money.text}</span>
                   </span>
-                  <span className={money.look}>{money.text}</span>
+                  <span className={`${money.look} ${own.onSide}`}>{money.text}</span>
                 </button>
               </li>
             )

@@ -52,7 +52,11 @@ and goes when the network is back (request 224).
 Unlocking with no network would need the PIN, or a scramble of it, on the
 device. A 4 digit PIN has 10,000 choices, so anyone who copies the phone's
 storage could try them all in under a second, and Rhema never did it for
-this reason. Asked Anthony on 2026-12-16 whether he wants it anyway.
+this reason. Anthony decided on 2026-12-16: "let it just be the way it is
+on RHEMA ... let it not be on the phone. Let it just be on the database
+for security reasons." So the PIN is never on the device, and an unlock
+always asks the database. What should still work on a weak network is the
+rest, as Rhema: saved copies to read, and saves that wait and then go.
 
 ## 3. Order of work
 

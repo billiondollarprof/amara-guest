@@ -169,6 +169,41 @@ export function newHotel() {
     if (path === '/rest/v1/hook_events') return json(route, [])
     if (path === '/rest/v1/opinions') return json(route, db.opinions ?? opinions)
     if (path === '/rest/v1/concierge_requests') return json(route, db.requests ?? [])
+    // History (OPEN 52, 2b): one cash and one POS payment this shift.
+    if (path === '/rest/v1/rpc/my_shift_start') return json(route, ago(0.3))
+    if (path === '/rest/v1/rpc/takings_people') return json(route, [])
+    if (path === '/rest/v1/rpc/takings')
+      return json(route, {
+        total: 16845600,
+        count: 2,
+        by_method: [
+          { key: 'cash', count: 1, amount: 4500000 },
+          { key: 'pos', count: 1, amount: 12345600 },
+        ],
+        by_purpose: [{ key: 'room', count: 2, amount: 16845600 }],
+        payments: [
+          {
+            id: 'p1',
+            at: ago(0.1),
+            room: '101',
+            guest: 'Ada Test',
+            method: 'cash',
+            purpose: 'room',
+            amount: 4500000,
+            taken_by: 'Me',
+          },
+          {
+            id: 'p2',
+            at: ago(0.2),
+            room: '103',
+            guest: 'Obi Test',
+            method: 'pos',
+            purpose: 'room',
+            amount: 12345600,
+            taken_by: 'Me',
+          },
+        ],
+      })
     return json(route, { message: `not stood in: ${req.method()} ${path}` }, 404)
   }
   return db

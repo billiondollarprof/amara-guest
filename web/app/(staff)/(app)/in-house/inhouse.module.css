@@ -15,7 +15,16 @@
   font-weight: 700;
   color: var(--emerald);
   font-variant-numeric: lining-nums tabular-nums;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+}
+/* A phone: the figures shrink a little, never break (OPEN 60). */
+@media (max-width: 379px) {
+  .figure {
+    font-size: 17px;
+  }
+  .summary {
+    gap: 8px;
+  }
 }
 .figureLabel {
   font-size: 13px;
@@ -71,13 +80,32 @@
   display: flex;
   flex-direction: column;
 }
+.name,
+.meta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 .name {
   font-weight: 600;
-  overflow-wrap: anywhere;
 }
 .meta {
   font-size: 13px;
   color: #5a5f63;
+}
+/* The amount owed sits under the name on a phone, so the name keeps the
+   width and nothing breaks onto a second line (OPEN 60). */
+.inMain {
+  display: none;
+}
+@media (max-width: 479px) {
+  .inMain {
+    display: block;
+    margin-top: 2px;
+  }
+  .onSide {
+    display: none;
+  }
 }
 .owes,
 .paid,
@@ -152,9 +180,27 @@
   padding: 6px 0;
 }
 .bill dt {
+  display: block;
+  flex: 1;
+  min-width: 0;
   font-size: 14px;
   letter-spacing: 0;
   color: var(--ink);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bill dd {
+  flex: none;
+}
+/* One line, cut with an ellipsis if it must be (OPEN 60): a label, a
+   charge's name, a payment's time and method. An amount is never cut. */
+.one {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .bill dd {
   margin: 0;
@@ -211,6 +257,9 @@
 .from {
   font-size: 12px;
   color: #5a5f63;
+}
+.payments .amount {
+  flex: none;
 }
 .bill .amount {
   display: inline-flex;

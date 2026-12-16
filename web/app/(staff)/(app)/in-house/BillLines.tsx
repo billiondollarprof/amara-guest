@@ -66,9 +66,8 @@ export function BillLines({ venue, guest, canEdit, busy, onRemoveCharge, onRemov
         {guest.charges.map((c) => (
           <div key={c.id}>
             <dt>
-              {c.what}
-              <span className={own.from}>
-                {' · '}
+              <span className={own.one}>{c.what}</span>
+              <span className={`${own.one} ${own.from}`}>
                 {areaWord.get(c.area)}, {at(c.added_at)}
               </span>
             </dt>
@@ -111,7 +110,7 @@ export function BillLines({ venue, guest, canEdit, busy, onRemoveCharge, onRemov
           </div>
         )}
         <div>
-          <dt>Collected from this guest</dt>
+          <dt>Collected so far</dt>
           <dd>{money(bill.collectedMinor)}</dd>
         </div>
       </dl>
@@ -120,7 +119,7 @@ export function BillLines({ venue, guest, canEdit, busy, onRemoveCharge, onRemov
         <ul className={own.payments} aria-label="Payments">
           {guest.payments.map((p) => (
             <li key={p.id}>
-              <span>
+              <span className={own.one}>
                 {at(p.taken_at)}
                 {' · '}
                 {methodWord.get(p.method)}

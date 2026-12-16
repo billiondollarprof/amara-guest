@@ -20,7 +20,16 @@
  * Never: mark a real fault data-align-skip to get green.
  */
 import { createRequire } from 'node:module'
-import { check, chromium, finish, serve, signedIn, SUPA } from './lib.mjs'
+import {
+  check,
+  chromium,
+  finish,
+  serve,
+  signedIn,
+  SUPA,
+  wrappedMoney,
+  wrappedText,
+} from './lib.mjs'
 import { newHotel, newRestaurant } from './hotel.mjs'
 
 const { alignmentFaults } = createRequire(import.meta.url)('../align/alignRules.cjs')
@@ -37,6 +46,7 @@ const SCREENS = [
   { path: '/in-house/', ready: 'Find a guest' },
   { path: '/in-house/', ready: 'Find a guest', press: '103', as: 'guest window' },
   { path: '/gold-list/', ready: '2 guests' },
+  { path: '/history/', ready: 'Count the cash in hand' },
   { path: '/opinions/', ready: 'Needs attention (1)' },
   { path: '/requests/', ready: 'No requests yet' },
   { path: '/details/', ready: 'What guests are told' },
@@ -77,6 +87,10 @@ function drift() {
   return out
 }
 
+// The things that must stay on one line: figures, names and numbers.
+const VALUES =
+  'dd, b, strong, [class*="amount"], [class*="Name"], [class*="name"], [class*="number"], [class*="Number"], [class*="figure"]'
+
 // ===== 3. Walk them all ======================================================
 const browser = await chromium.launch()
 for (const screen of SCREENS) {
@@ -99,7 +113,17 @@ for (const screen of SCREENS) {
     }
     // Let fades and slides finish before measuring.
     await page.waitForTimeout(400)
-    for (const fault of [...(await alignmentFaults(page)), ...(await page.evaluate(drift))]) {
+    // Nothing wraps (OPEN 60): no amount, and no name, number or figure.
+    const body = page.locator('body')
+    const split = [
+      ...(await wrappedMoney(body)).map((m) => `WRAP: the amount ${m} takes 2 lines`),
+      ...(await wrappedText(body, VALUES)).map((t) => `WRAP: "${t}" takes 2 lines`),
+    ]
+    for (const fault of [
+      ...(await alignmentFaults(page)),
+      ...(await page.evaluate(drift)),
+      ...split,
+    ]) {
       seen.set(fault, [...(seen.get(fault) ?? []), width])
     }
     await context.close()

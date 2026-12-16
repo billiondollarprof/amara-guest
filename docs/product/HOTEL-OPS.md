@@ -76,7 +76,13 @@ Rhema parts to study before each piece (rule 3A): `web/app/bills`,
    `remove_charge` (admin, PIN), `stay_owed`, check out answers "owes",
    `check_out_owing` (admin, PIN, logged as left_owing). In house shows
    every line and has "Add to the bill" (Kitchen, Bar, Laundry, Services).
-   Next (2b): the shift takings, after studying Rhema's shifts.
+   Built 2026-12-16 (2b, the takings): History in the menu for those who
+   take payments (`public.takings`, `takings_people`, `my_shift_start`).
+   Front desk opens on This shift (since the email sign in), sees only
+   their own: total, cash, transfer, POS, card, the cash to count, the
+   bill and extras, each payment. Admin access: everybody or one person,
+   week, month, chosen dates. Studied: Rhema's history_summaries and
+   app/history.
 3. **Requests to the right jobs.** Food to the kitchen, towels and
    cleaning to housekeeping, taxi and late checkout to the front desk. A
    notification on those people's screens; no Requests button. The
