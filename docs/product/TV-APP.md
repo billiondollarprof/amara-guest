@@ -83,7 +83,7 @@ Source: developer.android.com/work/dpc/dedicated-devices/lock-task-mode.
 2. Whether those models keep our launcher after a restart and after an
    update.
 3. Whether a TV can return to the last channel when the welcome closes.
-4. The Play Store fee and the review time on the day we submit.
+4. The Play Store fee and the rules: researched 2026-12-16 in `NATIVE-APPS.md`.
 
 ## 6. The look: Anthony's own design, improved (studied 2026-12-14)
 

@@ -2,8 +2,8 @@
 
 Anthony's request of 2026-12-16 (OPEN.md 52): run the hotel the way Rhema
 runs the hospital, "upgraded and adapted to the hospitality sector", and
-what the agent said back. Status: said back, waiting for his yes and the
-order. Nothing here is built yet.
+what the agent said back. Status: his yes given 2026-12-16 (section
+"His answers"). Build in the order said back, item 1 first.
 
 Rhema parts to study before each piece (rule 3A): `web/app/bills`,
 `web/app/debts`, `web/app/history`, `web/app/notifications`,
@@ -100,3 +100,26 @@ Rhema parts to study before each piece (rule 3A): `web/app/bills`,
 
 Questions put to him: whether a guest on their own phone should also
 reach the Concierge (question 1), and the order to build in.
+
+## His answers (2026-12-16, second message)
+
+- "Your understanding is correct." The order stands: 1 and 2, then 3 and
+  4, then 6 (Other), then 9, 7 and 10.
+- **Confirm windows**: "Are you sure?" plus a short line of what it
+  changes, 2 lines at most. The PIN list in item 1 is right.
+- **Address**: amaraguest.com/the-palm-court is agreed. The TV display
+  stays on its own address, tv.amaraguest.com.
+- **The TV menu**: the number to call the kitchen always at the top. The
+  guest ticks what they want and presses Request, or just calls. The
+  request lands on the Home screen of the job it belongs to, and whoever
+  is on picks it up and ticks it done, so a request cannot be ignored.
+  "The design has to be really cool."
+- **A guest's own phone**: scanning a QR to open the Concierge on the
+  phone is allowed, on its own address like Private Opinions, but the TV
+  comes first: a guest with no phone at hand can still order from the TV
+  and the room phone.
+- **Restaurants**: the restaurant uploads its menu, numbers its tables,
+  and prints a menu card per table with its QR code. A diner scans,
+  orders, and the kitchen is told which table.
+- **Notifications**: the reason for the native phone app
+  (`NATIVE-APPS.md`, OPEN.md 53).

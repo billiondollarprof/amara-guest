@@ -413,15 +413,13 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     breathing opening screen. Built and on testing (SESSIONS.md). Waits for
     his look; Amara Med (gold dot as a gold plus) waits for his word.
 52. **2026-12-16. Run the hotel the way Rhema runs the hospital.** Confirm
-    windows and the PIN for hard to undo actions; the guest's bill with
-    everything they take, check out stops until paid, only admin lets
-    them leave owing; shift takings; requests to the right jobs as
-    notifications; the kitchen's menu on the TV; leaving the Concierge to
-    watch TV; Other on pick lists (confirms 49); opinions for owner,
-    manager, admin only, plus a printable QR card; the opinions address;
-    at most 5 bottom buttons per job and an Admin section; monthly
-    downloads and a 1 year keep. His words and what was said back:
-    `docs/product/HOTEL-OPS.md`. Status: said back, waiting for his yes.
+    windows, the PIN, the guest's bill, requests to jobs, the TV menu,
+    Other on pick lists, opinions access, the bottom bar, files and space.
+    `docs/product/HOTEL-OPS.md`. Status: his yes given 2026-12-16; build
+    in the order there, item 1 first.
+53. **2026-12-16. Native apps for the TV and the staff phone.** Side
+    loaded first, then the Play Store; iPhone later. Researched:
+    `docs/product/NATIVE-APPS.md`. Waits for his Play account.
 
 ## Waiting on Anthony
 
