@@ -119,7 +119,7 @@ await win()
   .getByText(/^Due out /)
   .waitFor()
 check(db.stays[0].expected_checkout !== null, 'the checkout is changed with one tap')
-await win().getByText('3 nights', { exact: true }).waitFor()
+await win().locator('dt').getByText('3 nights', { exact: true }).waitFor()
 check((await win().innerText()).includes('₦360,000'), 'the bill follows the new checkout')
 
 // Take a payment: nothing picked is refused; Cancel takes nothing.

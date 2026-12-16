@@ -6,6 +6,8 @@ import {
   CONCIERGE_ITEMS,
   clockWords,
   conciergeOffer,
+  mayServe,
+  requestJob,
   requestOrder,
   requestWords,
 } from './concierge'
@@ -60,5 +62,31 @@ describe('the Concierge list', () => {
       r('done-late', '2026-12-16T07:00:00Z', '2026-12-16T09:30:00Z'),
     ])
     expect(order.map((x) => x.id)).toEqual(['early', 'late', 'done-late', 'done-early'])
+  })
+})
+
+describe('who does each request', () => {
+  it('is the same split the database makes', () => {
+    const sql = readFileSync(
+      new URL('../../supabase/migrations/20261216130000_request_jobs.sql', import.meta.url),
+      'utf8',
+    )
+    const house = /then 'kitchen'\s+when p_kind in \(([^)]+)\) then 'housekeeping'/.exec(sql)![1]!
+    for (const item of CONCIERGE_ITEMS) {
+      const want =
+        item.kind === 'room_service'
+          ? 'kitchen'
+          : house.includes(`'${item.kind}'`)
+            ? 'housekeeping'
+            : 'front_desk'
+      expect(requestJob(item.kind)).toBe(want)
+    }
+  })
+  it('lets each job pick up its own, and the desk anything', () => {
+    expect(mayServe('kitchen', false, 'room_service')).toBe(true)
+    expect(mayServe('kitchen', false, 'towels')).toBe(false)
+    expect(mayServe('housekeeping', false, 'taxi')).toBe(false)
+    expect(mayServe('bar', false, 'room_service')).toBe(false)
+    expect(mayServe('front_desk', true, 'towels')).toBe(true)
   })
 })

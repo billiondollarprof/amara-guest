@@ -6,7 +6,10 @@
  * Why: PLAN.md section 7: "A request from the TV lands on the dashboard for
  * staff, with a sound." The sound and the banner are in the frame
  * (_shell/RequestAlert.tsx); this is the list. Whoever brings the towels
- * marks it done, so every job at the hotel may.
+ * marks it done. Each job ticks its own (food the kitchen, towels and
+ * cleaning housekeeping, the rest the front desk); the desk ticks anything
+ * (20261216130000_request_jobs.sql). Room service opens ServeWindow, so
+ * what went up lands on the guest's bill.
  *
  * Never: show the guest's name or phone (a request names the room only);
  * stop reading new ones while the screen is open.
@@ -15,13 +18,22 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { requestOrder, requestWords } from '@amara/shared'
+import { mayServe, requestOrder, requestWords } from '@amara/shared'
 import { listRequests, markDone, roomWords, type GuestRequest } from '@/lib/requests/data'
+import { ServeWindow } from '@/lib/requests/ServeWindow'
 import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
 import styles from '@/lib/ui/panels.module.css'
 import own from './requests.module.css'
 
-type Props = { db: SupabaseClient; venueId: string; timezone: string }
+type Props = {
+  db: SupabaseClient
+  venueId: string
+  timezone: string
+  currency: string
+  role: string
+  // Works the desk: front desk or admin access, who tick anything.
+  desk: boolean
+}
 type Filter = 'waiting' | 'done' | 'all'
 
 function clock(iso: string, timezone: string): string {
@@ -47,7 +59,7 @@ export function ago(iso: string, now: number): string {
   return `${hours} hour${hours === 1 ? '' : 's'} ago`
 }
 
-export function RequestsPanel({ db, venueId, timezone }: Props) {
+export function RequestsPanel({ db, venueId, timezone, currency, role, desk }: Props) {
   const [list, setList] = useState<GuestRequest[] | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   const [filter, setFilter] = useState<Filter>('waiting')
@@ -150,21 +162,36 @@ export function RequestsPanel({ db, venueId, timezone }: Props) {
                     : `Asked ${clock(r.asked_at, timezone)} · ${ago(r.asked_at, now)}`}
                 </p>
               </div>
-              {!r.done_at && (
+              {!r.done_at && mayServe(role, desk, r.kind) && (
                 <button
                   type="button"
                   className={own.done}
                   aria-label={`Done: ${roomWords(r.room)}, ${requestWords(r.kind, r.choice)}`}
                   onClick={() => setAsking(r)}
                 >
-                  Done
+                  {r.kind === 'room_service' ? 'Sent' : 'Done'}
                 </button>
               )}
             </li>
           ))}
         </ul>
       )}
-      {asking && (
+      {asking && asking.kind === 'room_service' && (
+        <ServeWindow
+          db={db}
+          venueId={venueId}
+          currency={currency}
+          request={asking}
+          onDone={(at) => {
+            setList((all) =>
+              (all ?? []).map((y) => (y.id === asking.id ? { ...y, done_at: at } : y)),
+            )
+            setAsking(null)
+          }}
+          onCancel={() => setAsking(null)}
+        />
+      )}
+      {asking && asking.kind !== 'room_service' && (
         <ConfirmWindow
           title={`${requestWords(asking.kind, asking.choice)}: done?`}
           why={`${roomWords(asking.room)}. It moves to Done with your name. This cannot be undone.`}

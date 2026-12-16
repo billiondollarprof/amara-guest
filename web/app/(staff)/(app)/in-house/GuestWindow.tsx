@@ -31,6 +31,7 @@ import { PinWindow } from '@/lib/ui/PinWindow'
 import { BillLines } from './BillLines'
 import { ChargeForm } from './ChargeForm'
 import { PaymentForm } from './PaymentForm'
+import { StayRequests } from './StayRequests'
 import { dayWords, type GuestInHouse } from './useInHouse'
 import styles from '@/lib/ui/panels.module.css'
 import own from './inhouse.module.css'
@@ -205,6 +206,7 @@ export function GuestWindow({
             setRemoving(p)
           }}
         />
+        <StayRequests db={db} stayId={stay.id} timezone={venue.timezone} />
         {canDesk && !paying && !adding && (
           <button
             type="button"

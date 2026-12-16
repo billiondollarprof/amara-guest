@@ -126,7 +126,7 @@ for (const role of ['front_desk', 'housekeeping', 'kitchen', 'owner']) {
 }
 
 // ===== 2. The list, and Done =================================================
-let { context, page } = await open('housekeeping')
+let { context, page } = await open('front_desk')
 await page.goto(`${site.base}/home/`)
 await page.getByRole('button', { name: 'Menu', exact: true }).click()
 await page.getByRole('menuitem', { name: 'Requests' }).click()
@@ -184,7 +184,7 @@ await cards(page).first().getByRole('button', { name: /^Done/ }).click()
 await asking(page).getByRole('button', { name: 'Mark done' }).click()
 await asking(page).getByRole('alert').waitFor()
 check(
-  (await asking(page).getByRole('alert').innerText()).includes('Only staff of this hotel'),
+  (await asking(page).getByRole('alert').innerText()).includes('This request is for another job'),
   'a refusal reads in plain words',
 )
 db.refuse = false

@@ -159,3 +159,27 @@ export function requestOrder<T extends StaffRequest>(list: readonly T[]): T[] {
     .sort((a, b) => (b.doneAt ?? '').localeCompare(a.doneAt ?? ''))
   return [...waiting, ...done]
 }
+
+// ===== Who does each request (HOTEL-OPS.md item 3) ===========================
+// The same split as private.request_job in 20261216130000_request_jobs.sql.
+// Food to the kitchen, the room's needs to housekeeping, the rest to the
+// front desk. The front desk and admin access may pick up anything.
+export type RequestJob = 'kitchen' | 'housekeeping' | 'front_desk'
+
+const HOUSEKEEPING: readonly string[] = ['towels', 'pillows', 'toiletries', 'cleaning', 'laundry']
+
+export function requestJob(kind: string): RequestJob {
+  if (kind === 'room_service') return 'kitchen'
+  if (HOUSEKEEPING.includes(kind)) return 'housekeeping'
+  return 'front_desk'
+}
+
+// desk: this person works the desk (front desk, or admin access).
+export function mayServe(role: string, desk: boolean, kind: string): boolean {
+  return desk || role === requestJob(kind)
+}
+
+// Whether this person has any requests to pick up at all.
+export function servesRequests(role: string, desk: boolean): boolean {
+  return desk || role === 'kitchen' || role === 'housekeeping'
+}

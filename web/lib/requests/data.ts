@@ -14,6 +14,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 export type GuestRequest = {
   id: string
+  stay_id: string
   kind: string
   choice: string | null
   asked_at: string
@@ -23,13 +24,16 @@ export type GuestRequest = {
 
 type Answer<T> = { data: T; problem: null } | { data: null; problem: string }
 
-const FIELDS = 'id, kind, choice, asked_at, done_at, room:rooms(number, name)'
+const FIELDS = 'id, stay_id, kind, choice, asked_at, done_at, room:rooms(number, name)'
 
 function problem(error: { message?: string; code?: string }): string {
   const m = (error.message ?? '').toLowerCase()
   if (m.includes('fetch') || m.includes('network'))
     return 'No connection. Check the internet, then try again.'
-  if (error.code === '42501') return 'Only staff of this hotel can mark a request done.'
+  if (error.code === '42501') return 'This request is for another job.'
+  if (m.includes('stay_closed')) return 'The guest has checked out, so nothing can go on the bill.'
+  if (m.includes('no_price')) return 'A dish picked has no price. Set it on the Menu first.'
+  if (m.includes('bad_items')) return 'Please check the dishes and how many.'
   return 'That did not work. Please try again.'
 }
 
@@ -65,6 +69,36 @@ export async function newestWaiting(
 
 export async function markDone(db: SupabaseClient, requestId: string): Promise<Answer<string>> {
   const { data, error } = await db.rpc('concierge_done', { p_request_id: requestId })
+  if (error) return { data: null, problem: problem(error) }
+  return { data: String(data), problem: null }
+}
+
+// One stay's requests, newest first: for the guest's window in In house.
+export async function listStayRequests(
+  db: SupabaseClient,
+  stayId: string,
+): Promise<Answer<GuestRequest[]>> {
+  const { data, error } = await db
+    .from('concierge_requests')
+    .select(FIELDS)
+    .eq('stay_id', stayId)
+    .order('asked_at', { ascending: false })
+    .limit(50)
+  if (error) return { data: null, problem: problem(error) }
+  return { data: (data ?? []) as unknown as GuestRequest[], problem: null }
+}
+
+// Room service sent: the dishes and how many, each on the bill at the
+// menu's price (20261216130000_request_jobs.sql). None: nothing to charge.
+export async function serveRequest(
+  db: SupabaseClient,
+  requestId: string,
+  items: { dish: string; qty: number }[],
+): Promise<Answer<string>> {
+  const { data, error } = await db.rpc('request_served', {
+    p_request_id: requestId,
+    p_items: items,
+  })
   if (error) return { data: null, problem: problem(error) }
   return { data: String(data), problem: null }
 }

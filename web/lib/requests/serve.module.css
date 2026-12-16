@@ -1,0 +1,87 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * serve.module.css: the room service window (ServeWindow.tsx). Each dish is
+ * one row: its name and price on the left, one line each, and the count
+ * with − and + on the right. The price is never cut (OPEN 60, 64).
+ */
+.dishes {
+  display: grid;
+  gap: 6px;
+  max-height: min(46vh, 360px);
+  margin: 4px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.dishes li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'name count' 'price count';
+  align-items: center;
+  column-gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid rgba(30, 33, 36, 0.12);
+  border-radius: 12px;
+  background: #fff;
+}
+.dishes li.picked {
+  border-color: var(--emerald);
+  background: rgba(15, 61, 46, 0.05);
+}
+.name {
+  grid-area: name;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+.price {
+  grid-area: price;
+  font-size: 13px;
+  color: #5a5f63;
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.count {
+  grid-area: count;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.count b {
+  min-width: 22px;
+  text-align: center;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.step {
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(30, 33, 36, 0.2);
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--emerald);
+  cursor: pointer;
+}
+.step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(30, 33, 36, 0.12);
+}
+.total b {
+  font-size: 18px;
+  color: var(--emerald);
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+}

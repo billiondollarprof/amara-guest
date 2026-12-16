@@ -88,6 +88,10 @@ Rhema parts to study before each piece (rule 3A): `web/app/bills`,
    notification on those people's screens; no Requests button. The
    guest's window in In house shows their requests, orders and payments.
    The kitchen marks food given, and the price lands on the bill.
+   Built 2026-12-16: "Requests for you" on Home (RequestsCard.tsx),
+   ServeWindow.tsx (dishes and counts, the menu price on the bill),
+   StayRequests.tsx in the guest window; the database decides who may
+   tick what (migration 20261216130000_request_jobs.sql, test 033).
 4. **The kitchen's menu on the TV.** The hotel's dishes, with prices, in
    the Concierge; ordering sends to the kitchen. Each tile also shows the
    number to dial ("or dial 2 for Housekeeping").

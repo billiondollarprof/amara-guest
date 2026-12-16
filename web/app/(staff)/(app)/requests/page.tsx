@@ -18,7 +18,7 @@ import { useVenue } from '@/lib/venues/context'
 import { RequestsPanel } from './RequestsPanel'
 
 export default function RequestsPage() {
-  const { db, venue } = useVenue()
+  const { db, venue, role, canDesk } = useVenue()
   const router = useRouter()
   const hotel = venue.kind === 'hotel'
   useEffect(() => {
@@ -33,7 +33,15 @@ export default function RequestsPage() {
         title="Requests"
         line="What guests asked for from the Concierge on their TV. Mark each one done when it is."
       />
-      <RequestsPanel key={venue.id} db={db} venueId={venue.id} timezone={venue.timezone} />
+      <RequestsPanel
+        key={venue.id}
+        db={db}
+        venueId={venue.id}
+        timezone={venue.timezone}
+        currency={venue.currency}
+        role={role}
+        desk={canDesk}
+      />
     </>
   )
 }

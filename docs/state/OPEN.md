@@ -388,8 +388,7 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     windows, the PIN, the guest's bill, requests to jobs, the TV menu,
     Other on pick lists, opinions access, the bottom bar, files and space.
     `docs/product/HOTEL-OPS.md`. Status: item 1 (confirm windows, PIN)
-    live 2026-12-16; item 2 (bill, takings) built 2026-12-16; next item 3. Hotel QR is
-    for opinions only.
+    live; items 2 (bill) and 3 (requests to jobs) built; next 4. Hotel QR: opinions only.
 53. **2026-12-16. Native apps for the TV and the staff phone.**
     `docs/product/NATIVE-APPS.md`. Company account; waits for his D-U-N-S
     number, then the Play account.
@@ -409,8 +408,7 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     bar), the Gold List and bills, unless that tick is taken off for
     them. Requests show on each job's own page. Details is settings; the
     food menu is the kitchen's job, and the system joins it all up.
-59. **2026-12-16. A back button on every page, as Rhema** (built): to the page you
-    came from (most phones and computers have none of their own).
+59. **2026-12-16. A back button on every page, as Rhema** (built).
 60. **2026-12-16. Nothing wraps to 2 lines**: no amount, name or number
     (a bill in In house did, on a phone). Reopened the same day: fixed on
     every screen, checked with long values (skill align, WRAP and SPILL).
@@ -421,9 +419,11 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 62. **2026-12-16. Rooms are set up once, by admin, like stock** (built):
     type picked or made (with its price) as rooms are added; booking
     system may send room_type alone (first free room of it is chosen).
-63. **2026-12-16. Booking handshake** (say-back sent): a booking brings
-    room type, room number, name, phone and the amount paid; the two must
-    agree; only a paid booking enters ("otherwise it's a wish list").
+63. **2026-12-16. Booking handshake** (decided, to build): a booking brings
+    room type, room number, name, phone, amount paid; type and room agree.
+    Each hotel sets its rule: full payment, part, or none. Paid and owed
+    show on the bill. Check in always takes money. Unpaid booked room:
+    not bookable again, but a walk-in may check in there; paid: nobody.
 64. **2026-12-16. "…" opens on a tap, as Rhema's LogLine**; never on money
     or a single name (adjust the layout); fine on the top bar name and on
     names of several words.

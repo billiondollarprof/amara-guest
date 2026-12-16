@@ -379,6 +379,29 @@
   color: var(--gold-ink);
 }
 
+/* 6b. Requests for you (RequestsCard.tsx): a gold edge, so a waiting
+   request is the first thing seen; Done sits at the end of each row. */
+.requests {
+  border-color: rgba(201, 168, 76, 0.55);
+  box-shadow:
+    0 0 0 1px rgba(201, 168, 76, 0.18),
+    0 4px 14px rgba(8, 42, 32, 0.04);
+}
+.doneButton {
+  flex: none;
+  min-width: 72px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--emerald);
+  color: var(--ivory);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 /* 7. Wider screens: four across, two cards side by side. */
 @media (min-width: 720px) {
   .home {

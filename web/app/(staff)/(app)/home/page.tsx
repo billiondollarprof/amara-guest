@@ -4,8 +4,10 @@
  *   1. the greeting, on a photograph, with how full the venue is;
  *   2. four big buttons for what staff do most;
  *   3. four numbers for today;
- *   4. Getting ready, until the venue is set up;
- *   5. who is in house now, and the Gold List.
+ *   4. Requests for you: what guests asked for, for this person's job
+ *      (RequestsCard.tsx), hidden when nothing is waiting;
+ *   5. Getting ready, until the venue is set up;
+ *   6. who is in house now, and the Gold List.
  * A restaurant gets its own buttons and numbers (Restaurant.tsx): the
  * menu and the screens, no check ins and no Gold List.
  * The parts live beside this file, one each.
@@ -13,23 +15,25 @@
  * Why: Rhema's home is easy for anybody to find their way from; this is
  * that idea in Amara's hospitality look (Anthony, 2026-12-14).
  *
- * Never: write anything. Home reads; the buttons lead to where work is done.
+ * Never: write anything but a request ticked done (Rhema's Home does the
+ * same with its work cards). Home reads; the buttons lead to the rest.
  */
 'use client'
 
-import { placeWord } from '@amara/shared'
+import { placeWord, servesRequests } from '@amara/shared'
 import { useVenue } from '@/lib/venues/context'
 import { Actions } from './Actions'
 import { Counts } from './Counts'
 import { Hero } from './Hero'
 import { Lists } from './Lists'
+import { RequestsCard } from './RequestsCard'
 import { RestaurantActions, RestaurantCounts } from './Restaurant'
 import { Steps } from './Steps'
 import { useToday } from './useToday'
 import styles from './home.module.css'
 
 export default function HomePage() {
-  const { db, venue, canEdit, canDesk, seesGuests } = useVenue()
+  const { db, venue, canEdit, canDesk, seesGuests, role } = useVenue()
   const restaurant = venue.kind === 'restaurant'
   const { today, problem, reload } = useToday(db, venue.id, restaurant)
   const word = placeWord(venue.kind)
@@ -58,6 +62,15 @@ export default function HomePage() {
       ) : (
         <>
           <Actions canEdit={canEdit} canDesk={canDesk} seesGuests={seesGuests} placeWord={word} />
+          {servesRequests(role, canDesk) && (
+            <RequestsCard
+              db={db}
+              venueId={venue.id}
+              currency={venue.currency}
+              role={role}
+              desk={canDesk}
+            />
+          )}
           {seesGuests && <Counts today={today} word={word} />}
         </>
       )}
