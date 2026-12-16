@@ -37,7 +37,15 @@ const ask = (body: unknown, token = TOKEN) =>
 
 describe('GET /api/tv/concierge', () => {
   it('gives the offer for the TV by its hash, and nothing else the database sends', async () => {
-    const calls = database({ kind: 'hotel', off: ['taxi'], guest: true, asks: [], room: 'x' })
+    const departments = [{ job: 'bar', name: 'Pool Bar', dial: '3' }]
+    const calls = database({
+      kind: 'hotel',
+      off: ['taxi'],
+      guest: true,
+      asks: [],
+      room: 'x',
+      departments,
+    })
     const res = await worker.fetch(offer(), env)
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({
@@ -46,6 +54,7 @@ describe('GET /api/tv/concierge', () => {
       guest: true,
       asks: [],
       menu: [],
+      departments,
     })
     expect(calls[0]).toEqual({
       name: 'tv_concierge',

@@ -5,7 +5,7 @@
  *
  * Checks: the bottom holds Home, Check-Ins, In house, Rooms, Gold List (a
  * restaurant: Home, Menu, Screens); the menu icon opens a list with who is
- * signed in, Details, Removed (admin access only), Services, Automations,
+ * signed in, the dish Menu (hotels too), Details, Removed (admin access only), Services, Automations,
  * Lock screen and Sign out; Escape and a tap outside shut it; each item
  * lands on its screen; Lock screen asks for the PIN. Services: the owner
  * asks, Cancel sends nothing, a double tap sends once, the answer says
@@ -83,7 +83,7 @@ await menuButton().click()
 const items = (await menu().getByRole('menuitem').allInnerTexts()).map((t) => t.trim()).join(',')
 check(
   items ===
-    'Requests,History,Private Opinions,Details,Team,Removed,Services,Automations,Lock screen,Sign out',
+    'Requests,Menu,History,Private Opinions,Details,Team,Removed,Services,Automations,Lock screen,Sign out',
   `the menu holds the rest, lock and sign out (${items})`,
 )
 check((await menu().innerText()).includes('Owner'), 'the menu says who is signed in')

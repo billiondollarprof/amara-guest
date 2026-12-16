@@ -17,7 +17,8 @@ import {
 describe('the Concierge list', () => {
   it('is the same list the database keeps', () => {
     const sql = readFileSync(
-      new URL('../../supabase/migrations/20261216030000_concierge.sql', import.meta.url),
+      // The newest list: the departments added Drinks (bar_service).
+      new URL('../../supabase/migrations/20261216190000_departments.sql', import.meta.url),
       'utf8',
     )
     const kinds = /select array\[([^\]]+)\]::text\[\]/.exec(sql)![1]!.match(/'([a-z_]+)'/g)!
@@ -70,17 +71,19 @@ describe('the Concierge list', () => {
 describe('who does each request', () => {
   it('is the same split the database makes', () => {
     const sql = readFileSync(
-      new URL('../../supabase/migrations/20261216130000_request_jobs.sql', import.meta.url),
+      new URL('../../supabase/migrations/20261216190000_departments.sql', import.meta.url),
       'utf8',
     )
-    const house = /then 'kitchen'\s+when p_kind in \(([^)]+)\) then 'housekeeping'/.exec(sql)![1]!
+    const house = /then 'bar'\s+when p_kind in \(([^)]+)\) then 'housekeeping'/.exec(sql)![1]!
     for (const item of CONCIERGE_ITEMS) {
       const want =
         item.kind === 'room_service'
           ? 'kitchen'
-          : house.includes(`'${item.kind}'`)
-            ? 'housekeeping'
-            : 'front_desk'
+          : item.kind === 'bar_service'
+            ? 'bar'
+            : house.includes(`'${item.kind}'`)
+              ? 'housekeeping'
+              : 'front_desk'
       expect(requestJob(item.kind)).toBe(want)
     }
   })

@@ -53,14 +53,20 @@ export function ServeWindow({ db, venueId, currency, request, onDone, onCancel }
       if (answer.problem !== null) setProblem(answer.problem)
       else {
         const on = answer.data.filter(
-          (d) => !d.archived_at && !d.sold_out && (d.price_minor ?? 0) > 0,
+          (d) =>
+            !d.archived_at &&
+            !d.sold_out &&
+            (d.price_minor ?? 0) > 0 &&
+            // Only this request's department: the bar ticks drinks, the
+            // kitchen food (20261216190000_departments).
+            (d.department ?? 'kitchen') === (request.kind === 'bar_service' ? 'bar' : 'kitchen'),
         )
         setDishes(on)
         // A dish ordered but since taken off the menu cannot be ticked.
         setCount((now) => new Map([...now].filter(([id]) => on.some((d) => d.id === id))))
       }
     })
-  }, [db, venueId])
+  }, [db, venueId, request.kind])
 
   const total = useMemo(
     () => (dishes ?? []).reduce((sum, d) => sum + (d.price_minor ?? 0) * (count.get(d.id) ?? 0), 0),

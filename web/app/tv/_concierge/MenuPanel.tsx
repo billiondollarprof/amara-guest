@@ -1,9 +1,11 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * tv/_concierge/MenuPanel.tsx: the kitchen's menu on a room's TV (HOTEL-OPS.md
- * item 4). The hotel's dishes with their prices, by section. With the remote:
+ * tv/_concierge/MenuPanel.tsx: one department's menu on a room's TV (the
+ * kitchen's or the bar's, HOTEL-OPS.md item 4, BOOKINGS-AND-BILLS.md section
+ * 5). Its name and the number to dial for it at the top, then its dishes
+ * with their prices, by section. With the remote:
  * up and down move, right (or OK) adds one, left takes one away, and OK on
- * "Send order" sends it to the kitchen. The total is added up as you go.
+ * "Send order" sends it to that department. The total is added up as you go.
  *
  * Why: Anthony, 2026-12-16: "the kitchen menu on the TV", ordering sends to
  * the kitchen. The kitchen sees the order ticked already when it sends the
@@ -26,13 +28,15 @@ const MOST = 20
 
 type Props = {
   dishes: MenuDish[]
+  // The department's own name, as the hotel set it: "Pool Bar".
+  place: string
   currency: string
   sending: boolean
   dial: string | null
   onSend: (items: { dish: string; qty: number }[]) => void
 }
 
-export function MenuPanel({ dishes, currency, sending, dial, onSend }: Props) {
+export function MenuPanel({ dishes, place, currency, sending, dial, onSend }: Props) {
   // Where the remote is: a dish, or the last place, Send order.
   const [at, setAt] = useState(0)
   const [count, setCount] = useState<Map<string, number>>(new Map())
@@ -85,12 +89,13 @@ export function MenuPanel({ dishes, currency, sending, dial, onSend }: Props) {
 
   // ===== 2. The screen ======================================================
   return (
-    <div className={`${styles.panel} ${own.menu}`} aria-label="Room service">
-      <h2 className={styles.ask}>What would you like?</h2>
-      <p className={own.how}>
-        Right adds one, left takes one away. Then Send order.
-        {dial && ` Or dial ${dial} for the kitchen.`}
+    <div className={`${styles.panel} ${own.menu}`} aria-label={`${place} menu`}>
+      <p className={own.place}>
+        <span className={own.placeName}>{place}</span>
+        {dial && <span className={own.placeDial}>Dial {dial}</span>}
       </p>
+      <h2 className={styles.ask}>What would you like?</h2>
+      <p className={own.how}>Right adds one, left takes one away. Then Send order.</p>
       <div ref={list} className={own.list} role="list" aria-label="The menu">
         {dishes.map((d, i) => {
           const n = count.get(d.id) ?? 0

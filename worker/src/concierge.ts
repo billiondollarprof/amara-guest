@@ -89,6 +89,7 @@ export async function conciergeRoute(
         guest: offer.guest,
         asks: offer.asks,
         menu: Array.isArray(offer.menu) ? offer.menu : [],
+        departments: Array.isArray(offer.departments) ? offer.departments : [],
       },
       { headers: noStore },
     )

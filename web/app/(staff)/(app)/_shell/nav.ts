@@ -55,6 +55,8 @@ export function moreItems(
 ): NavItem[] {
   return [
     ...(hotel ? [{ href: '/requests/', label: 'Requests', icon: 'bell' }] : []),
+    // The hotel's menus, by department (BOOKINGS-AND-BILLS.md 9).
+    ...(hotel ? [{ href: '/menu/', label: 'Menu', icon: 'dish' }] : []),
     ...(hotel && desk ? [{ href: '/history/', label: 'History', icon: 'clock' }] : []),
     ...(seesGuests ? [{ href: '/opinions/', label: 'Private Opinions', icon: 'heart' }] : []),
     { href: '/details/', label: 'Details', icon: 'sliders' },

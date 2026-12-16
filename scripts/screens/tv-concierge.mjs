@@ -107,7 +107,7 @@ const names = await tiles(page).evaluateAll((els) =>
 )
 check(names[0] === 'Good to know', 'Good to know comes first')
 check(
-  names.length === 11 && !names.includes('A taxi') && names.includes('Wake up call'),
+  names.length === 12 && !names.includes('A taxi') && names.includes('Wake up call'),
   `the hotel's offer, without what it switched off (${names.join(', ')})`,
 )
 check((await focused(page)).includes('Good to know'), 'the remote starts on the first tile')
@@ -138,9 +138,10 @@ check(true, 'the towels tile shows when it was asked')
 
 // ===== 4. Something with a time ==============================================
 // Tiles 4 across: Good to know, towels, pillows, toiletries / cleaning,
-// laundry, room service, wake up call / late checkout, call me, airport.
-await press(page, 'ArrowDown', 'ArrowRight', 'ArrowRight')
-check((await focused(page)).includes('Wake up call'), 'down and right reach the wake up call')
+// laundry, room service, drinks / wake up call, late checkout, call me,
+// airport. From the towels: down twice is late checkout, left is wake up.
+await press(page, 'ArrowDown', 'ArrowDown', 'ArrowLeft')
+check((await focused(page)).includes('Wake up call'), 'down and left reach the wake up call')
 await press(page, 'Enter')
 const choices = panel(page).getByRole('listitem')
 await panel(page).getByRole('heading', { name: 'What time should we wake you?' }).waitFor()
@@ -149,7 +150,7 @@ await page.waitForTimeout(800)
 await page.screenshot({ path: `${SHOTS}/c2-wake-up-1080.png` })
 await press(page, 'Escape')
 check(
-  (await tiles(page).count()) === 11 && tv.sent.length === 1,
+  (await tiles(page).count()) === 12 && tv.sent.length === 1,
   'Back from the choices returns to the tiles, sending nothing',
 )
 await press(page, 'Enter', 'ArrowDown', 'Enter')
@@ -164,7 +165,7 @@ check(
 )
 
 // ===== 5. Good to know, then Back closes =====================================
-await press(page, 'ArrowUp', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowUp', 'Enter')
+await press(page, 'ArrowUp', 'ArrowUp', 'Enter')
 const qr = await panel(page).locator('[data-qr]').getAttribute('data-qr')
 check(qr === 'WIFI:T:WPA;S:Palm-Guest;P:sun\\;shine;;', `the QR code joins the Wi-Fi (${qr})`)
 const info = await panel(page).innerText()

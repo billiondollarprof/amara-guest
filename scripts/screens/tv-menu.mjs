@@ -1,6 +1,6 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * screens/tv-menu.mjs: the kitchen's menu in a room's TV Concierge
+ * screens/tv-menu.mjs: the kitchen's and the bar's menus in a room's TV Concierge
  * (HOTEL-OPS.md item 4), worked with the remote's keys in a real browser,
  * with a stand-in Worker.
  *
@@ -25,19 +25,30 @@ const TOKEN = 'tv1'.padEnd(43, 'x')
 const D1 = '11111111-1111-4111-8111-111111111111'
 const D2 = '22222222-2222-4222-8222-222222222222'
 const D3 = '33333333-3333-4333-8333-333333333333'
+const D4 = '44444444-4444-4444-8444-444444444444'
+const D5 = '55555555-5555-4555-8555-555555555555'
 
 // ===== 1. A stand-in Worker ==================================================
 const MENU = [
-  { id: D1, section: 'Mains', name: 'Jollof rice', priceMinor: 450000 },
+  { id: D1, section: 'Mains', name: 'Jollof rice', priceMinor: 450000, department: 'kitchen' },
   {
     id: D3,
     section: 'Mains',
     name: 'Peppered goat meat with fried plantain, moi moi and a side of coleslaw',
     priceMinor: 1250000,
+    department: 'kitchen',
   },
-  { id: D2, section: 'Drinks', name: 'Chapman', priceMinor: 250000 },
+  { id: D2, section: 'Drinks', name: 'Chapman', priceMinor: 250000, department: 'kitchen' },
+  { id: D4, section: 'Cocktails', name: 'Palm Sunset', priceMinor: 600000, department: 'bar' },
+  { id: D5, section: 'Wine', name: 'House red, a glass', priceMinor: 450000, department: 'bar' },
 ]
-const tv = { guest: true, answer: 'ok', slow: 0, sent: [] }
+// The kitchen has no number of its own (the hotel's dial list gives 5); the
+// bar was renamed Pool Bar and given 3.
+const DEPARTMENTS = [
+  { job: 'kitchen', name: 'Kitchen', dial: null },
+  { job: 'bar', name: 'Pool Bar', dial: '3' },
+]
+const tv = { guest: true, answer: 'ok', slow: 0, sent: [], menu: MENU }
 async function worker(route) {
   const request = route.request()
   const path = new URL(request.url()).pathname
@@ -69,7 +80,14 @@ async function worker(route) {
       dishes: [],
     })
   if (path === '/api/tv/concierge')
-    return json(route, { kind: 'hotel', off: [], guest: tv.guest, asks: [], menu: MENU })
+    return json(route, {
+      kind: 'hotel',
+      off: [],
+      guest: tv.guest,
+      asks: [],
+      menu: tv.menu,
+      departments: DEPARTMENTS,
+    })
   if (path === '/api/tv/order') {
     tv.sent.push(JSON.parse(request.postData() ?? '{}'))
     if (tv.slow) await new Promise((r) => setTimeout(r, tv.slow))
@@ -96,7 +114,8 @@ async function openTv({ width = 1920, height = 1080 } = {}) {
 }
 const panel = (page) => page.getByRole('region', { name: 'Concierge' })
 const tiles = (page) => panel(page).getByRole('listitem')
-const menu = (page) => page.getByLabel('Room service', { exact: true })
+const menu = (page) => page.getByLabel('Kitchen menu', { exact: true })
+const barMenu = (page) => page.getByLabel('Pool Bar menu', { exact: true })
 const status = (page) => panel(page).getByRole('status').innerText()
 const counts = (page) =>
   menu(page)
@@ -107,11 +126,12 @@ const press = async (page, ...keys) => {
 }
 // To Room service: Good to know, towels, pillows, toiletries / cleaning,
 // laundry, room service.
-async function toMenu(page) {
+// One more right is Drinks.
+async function toMenu(page, ...more) {
   await press(page, 'Enter')
   await tiles(page).nth(10).waitFor()
   await page.waitForTimeout(300)
-  await press(page, 'ArrowDown', 'ArrowRight', 'ArrowRight', 'Enter')
+  await press(page, 'ArrowDown', 'ArrowRight', 'ArrowRight', ...more, 'Enter')
 }
 
 // ===== 2. The numbers to dial, and the menu opening ==========================
@@ -123,7 +143,11 @@ const tile = (title) => tileText.find((t) => t.includes(title)) ?? ''
 check(/or dial 2/.test(tile('Fresh towels')), 'towels show "or dial 2", the housekeeping number')
 check(/or dial 5/.test(tile('Room service')), 'room service shows the kitchen number')
 check(/or dial 0/.test(tile('A taxi')), 'a taxi shows the reception number')
-check(/Order from our menu/.test(tile('Room service')), 'room service says "Order from our menu"')
+check(/The Kitchen menu/.test(tile('Room service')), 'room service says "The Kitchen menu"')
+check(
+  /The Pool Bar menu/.test(tile('Drinks')) && /or dial 3/.test(tile('Drinks')),
+  'Drinks says "The Pool Bar menu", with the bar\'s own number',
+)
 await press(page, 'ArrowDown', 'ArrowRight', 'ArrowRight', 'Enter')
 await menu(page).waitFor()
 const words = await menu(page).innerText()
@@ -131,7 +155,11 @@ check(
   /MAINS[\s\S]*Jollof rice[\s\S]*₦4,500[\s\S]*DRINKS[\s\S]*Chapman[\s\S]*₦2,500/i.test(words),
   'the menu shows the dishes by section, with prices',
 )
-check(/dial 5 for the kitchen/.test(words), 'it says the kitchen number too')
+check(
+  /^KITCHEN\s*Dial 5/i.test(words),
+  `its name and number are at the top (${words.slice(0, 20)})`,
+)
+check(!/Palm Sunset|House red/.test(words), "the kitchen's menu has none of the bar's drinks")
 await page.waitForTimeout(800)
 await page.screenshot({ path: `${SHOTS}/m1-menu-1080.png` })
 
@@ -176,7 +204,7 @@ check(
   `only dish ids and counts are sent, never a price (${JSON.stringify(tv.sent[0])})`,
 )
 check(!(await menu(page).isVisible()), 'sent, it returns to the tiles')
-check((await status(page)) === 'Thank you. The kitchen has your order.', 'and says so')
+check((await status(page)) === 'Thank you. Kitchen has your order.', 'and says so')
 await context.close()
 
 // ===== 5. Ran out, already preparing, an empty room ==========================
@@ -184,7 +212,7 @@ for (const [answer, said, stays] of [
   ['sold_out', 'Something you chose has just run out. Please choose again.', true],
   [
     'asked',
-    'The kitchen is already preparing your order. For more, please call the kitchen.',
+    'Kitchen is already preparing your order. For anything more, please call from your room phone.',
     true,
   ],
 ]) {
@@ -216,7 +244,43 @@ check(
 await context.close()
 tv.guest = true
 
-// ===== 6. It fits a 720p, 1080p and 4K screen ================================
+// ===== 6. The bar's own menu =================================================
+// Drinks, one place on from Room service, opens the Pool Bar's menu: its
+// name and number at the top, only its drinks, and the order goes as its own.
+tv.sent = []
+;({ context, page } = await openTv())
+await toMenu(page, 'ArrowRight')
+await barMenu(page).waitFor()
+{
+  const said = await barMenu(page).innerText()
+  check(/^POOL BAR\s*Dial 3/i.test(said), `the bar menu starts with "Pool Bar, Dial 3"`)
+  check(
+    /Palm Sunset[\s\S]*House red/.test(said) && !/Jollof|Chapman/.test(said),
+    "it shows only the bar's drinks",
+  )
+}
+await press(page, 'ArrowRight', 'ArrowRight', 'ArrowDown', 'ArrowDown', 'Enter')
+await page.waitForTimeout(500)
+check(
+  JSON.stringify(tv.sent[0]) === JSON.stringify({ items: [{ dish: D4, qty: 2 }] }),
+  `the bar order sends only its own drink (${JSON.stringify(tv.sent[0])})`,
+)
+check((await status(page)) === 'Thank you. Pool Bar has your order.', 'and Pool Bar has it')
+await context.close()
+// With no drinks on the bar's menu, Drinks is a plain request.
+tv.menu = MENU.filter((d) => d.department === 'kitchen')
+tv.sent = []
+;({ context, page } = await openTv())
+await toMenu(page, 'ArrowRight')
+await page.waitForTimeout(500)
+check(
+  !(await barMenu(page).isVisible()) && tv.sent[0]?.ask?.kind === 'bar_service',
+  `no drinks on the menu: Drinks asks the bar instead (${JSON.stringify(tv.sent[0])})`,
+)
+await context.close()
+tv.menu = MENU
+
+// ===== 7. It fits a 720p, 1080p and 4K screen ================================
 for (const [name, width, height] of [
   ['720p', 1280, 720],
   ['1080p', 1920, 1080],
@@ -247,6 +311,14 @@ for (const [name, width, height] of [
   const faults = await layoutWordFaults(page)
   check(faults.length === 0, `nothing wraps or spills at ${name} (${faults.join(' | ')})`)
   if (name === '720p') await page.screenshot({ path: `${SHOTS}/m3-menu-720.png` })
+  await context.close()
+  ;({ context, page } = await openTv({ width, height }))
+  await toMenu(page, 'ArrowRight')
+  await barMenu(page).waitFor()
+  await page.waitForTimeout(900)
+  const barFaults = await layoutWordFaults(page)
+  check(barFaults.length === 0, `the bar menu fits at ${name} (${barFaults.join(' | ')})`)
+  if (name === '1080p') await page.screenshot({ path: `${SHOTS}/m4-bar-1080.png` })
   await context.close()
 }
 

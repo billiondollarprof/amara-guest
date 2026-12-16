@@ -5,7 +5,9 @@
  * managers also see Add a dish.
  *
  * Why: the restaurant's screens show these dishes in turn (BUILD R.4), so
- * this list is what guests see, in the same order.
+ * this list is what guests see, in the same order. At a hotel the menu is
+ * split by department, Kitchen and Bar, each its own menu on the TVs
+ * (BOOKINGS-AND-BILLS.md section 9): a switch at the top picks which.
  *
  * Never: show another venue's dishes (RLS), or hide that a dish is sold
  * out or taken off.
@@ -16,6 +18,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { formatPrice, sortSections } from '@amara/shared'
 import { listDishes, type Dish } from '@/lib/menu/data'
+import type { Department, Job } from '@/lib/menu/departments'
 import { AddDish } from './AddDish'
 import { DishWindow } from './DishWindow'
 import panels from '@/lib/ui/panels.module.css'
@@ -23,9 +26,19 @@ import styles from './menu.module.css'
 import { keptNow } from '@/lib/early/kept'
 import { Cut } from '@/lib/ui/Cut'
 
-type Props = { db: SupabaseClient; venueId: string; currency: string; canEdit: boolean }
+type Props = {
+  db: SupabaseClient
+  venueId: string
+  currency: string
+  canEdit: boolean
+  // A hotel's Kitchen and Bar; none at a restaurant.
+  departments?: Department[]
+}
 
-export function MenuPanel({ db, venueId, currency, canEdit }: Props) {
+export function MenuPanel({ db, venueId, currency, canEdit, departments }: Props) {
+  const [job, setJob] = useState<Job>('kitchen')
+  const split = !!departments && departments.length > 1
+  const ofJob = (d: Dish) => !split || (d.department ?? 'kitchen') === job
   const [dishes, setDishes] = useState<Dish[] | null>(() => keptNow<Dish[]>('dishes', venueId))
   const [problem, setProblem] = useState<string | null>(null)
   const [open, setOpen] = useState<Dish | null>(null)
@@ -43,8 +56,16 @@ export function MenuPanel({ db, venueId, currency, canEdit }: Props) {
   }, [load])
 
   // ===== 2. Group by section, in meal order ==================================
-  const live = useMemo(() => (dishes ?? []).filter((d) => !d.archived_at), [dishes])
-  const off = useMemo(() => (dishes ?? []).filter((d) => d.archived_at), [dishes])
+  const live = useMemo(
+    () => (dishes ?? []).filter((d) => !d.archived_at && ofJob(d)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dishes, job, split],
+  )
+  const off = useMemo(
+    () => (dishes ?? []).filter((d) => d.archived_at && ofJob(d)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dishes, job, split],
+  )
   const known = useMemo(() => sortSections(live.map((d) => d.section)), [live])
   const groups = useMemo(() => {
     const list = showOff ? off : live
@@ -77,10 +98,33 @@ export function MenuPanel({ db, venueId, currency, canEdit }: Props) {
   if (!dishes) return <p className={panels.quiet}>Loading the menu…</p>
 
   const soldOut = live.filter((d) => d.sold_out).length
+  const depName = departments?.find((d) => d.job === job)?.name
   return (
     <>
+      {split && (
+        <div className={styles.depTabs} role="tablist" aria-label="Menus">
+          {departments!.map((d) => (
+            <button
+              key={d.job}
+              type="button"
+              role="tab"
+              aria-selected={job === d.job}
+              className={`${styles.depTab} ${job === d.job ? styles.depTabOn : ''}`}
+              onClick={() => {
+                setJob(d.job)
+                setShowOff(false)
+              }}
+            >
+              {d.name}
+            </button>
+          ))}
+        </div>
+      )}
       {canEdit && (
         <AddDish
+          key={split ? job : 'menu'}
+          departments={split ? departments : undefined}
+          job={split ? job : undefined}
           db={db}
           venueId={venueId}
           currency={currency}
@@ -91,7 +135,9 @@ export function MenuPanel({ db, venueId, currency, canEdit }: Props) {
       )}
       <section className={panels.panel} aria-label="Your menu">
         <h2 className={panels.panelTitle}>
-          {showOff ? `Taken off (${off.length})` : `Your menu (${live.length})`}
+          {showOff
+            ? `Taken off (${off.length})`
+            : `${split && depName ? `${depName} menu` : 'Your menu'} (${live.length})`}
         </h2>
         {!showOff && soldOut > 0 && (
           <p className={panels.quiet}>
@@ -145,6 +191,7 @@ export function MenuPanel({ db, venueId, currency, canEdit }: Props) {
           currency={currency}
           known={known}
           canEdit={canEdit}
+          departments={split ? departments : undefined}
           onSaved={saved}
           onClose={() => setOpen(null)}
         />

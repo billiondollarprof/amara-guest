@@ -10,8 +10,10 @@
  * Why: Anthony, 2026-12-13: "a concierge, every possible concierge you can
  * think of". Each tile shows its own request's state ("Asked at 9:12 pm",
  * "Done"), so the guest knows it arrived, and the number to dial for it
- * ("or dial 2"). Room service opens the kitchen's menu (MenuPanel.tsx,
- * HOTEL-OPS.md item 4) when the hotel has priced dishes on it.
+ * ("or dial 2"). Room service opens the kitchen's menu and Drinks opens the
+ * bar's (MenuPanel.tsx, HOTEL-OPS.md item 4, BOOKINGS-AND-BILLS.md section
+ * 5) when that department has priced dishes on it. The tile and the menu
+ * carry the name and number the hotel gave the department.
  *
  * Never: let a guest type; show another stay's requests (the database gives
  * this stay's only); promise a time the hotel has not agreed to.
@@ -33,13 +35,16 @@ import type { Details } from '../link'
 import { hasDetails } from '../InfoStrip'
 import { GoodToKnow } from './GoodToKnow'
 import { MenuPanel } from './MenuPanel'
-import { readOffer, sendAsk, sendOrder, type Ask, type Offer } from './talk'
+import { readOffer, sendAsk, sendOrder, type Ask, type Job, type Offer } from './talk'
 import styles from './concierge.module.css'
 
 const COLS = 4
 const IDLE_MS = 60_000
 const INFO = 'info'
-const MENU = 'menu'
+// A menu panel is 'menu:kitchen' or 'menu:bar'.
+const MENU = 'menu:'
+const MENU_OF: Record<string, Job> = { room_service: 'kitchen', bar_service: 'bar' }
+const FALLBACK: Record<Job, string> = { kitchen: 'Kitchen', bar: 'Bar' }
 
 type Props = { details: Details | undefined; currency: string; onClose: () => void }
 type Tile = {
@@ -90,7 +95,15 @@ export function Concierge({ details, currency, onClose }: Props) {
     }
   }, [])
 
-  const menu = offer?.menu ?? []
+  // Each department's dishes, its name and its number.
+  const dishesOf = (job: Job) => (offer?.menu ?? []).filter((d) => d.department === job)
+  const departmentOf = (job: Job) => offer?.departments.find((d) => d.job === job)
+  const dialOf = (kind: string, job: Job | undefined) =>
+    (job && departmentOf(job)?.dial) || dialFor(kind, details?.dial ?? [])
+  const hasMenu = (kind: string) => {
+    const job = MENU_OF[kind]
+    return job !== undefined && dishesOf(job).length > 0
+  }
   const tiles: Tile[] = [
     ...(hasDetails(details)
       ? [
@@ -102,17 +115,24 @@ export function Concierge({ details, currency, onClose }: Props) {
           },
         ]
       : []),
-    ...conciergeOffer(offer?.off ?? []).map((item) => ({
-      key: item.kind,
-      group: item.group,
-      title: item.title,
-      line: item.kind === 'room_service' && menu.length > 0 ? 'Order from our menu' : item.line,
-      dial: dialFor(item.kind, details?.dial ?? []),
-      item,
-    })),
+    ...conciergeOffer(offer?.off ?? []).map((item) => {
+      const job = MENU_OF[item.kind]
+      const menuHere = hasMenu(item.kind)
+      return {
+        key: item.kind,
+        group: item.group,
+        title: item.title,
+        // "The Pool Bar menu": the department's own name, when it has a menu.
+        line: menuHere && job ? `The ${departmentOf(job)?.name ?? FALLBACK[job]} menu` : item.line,
+        dial: dialOf(item.kind, job),
+        item,
+      }
+    }),
   ]
   const open =
-    panel && panel !== INFO && panel !== MENU ? tiles.find((t) => t.key === panel)?.item : undefined
+    panel && panel !== INFO && !panel.startsWith(MENU)
+      ? tiles.find((t) => t.key === panel)?.item
+      : undefined
   const choices = open?.choices ?? []
 
   // ===== 2. Asking ===========================================================
@@ -128,13 +148,13 @@ export function Concierge({ details, currency, onClose }: Props) {
     },
     [sending, refresh],
   )
-  // An order from the menu. Sent: back to the tiles. Not sent: the menu
+  // An order from a menu. Sent: back to the tiles. Not sent: the menu
   // stays, with what was chosen, so the guest can try again.
   const order = useCallback(
-    async (items: { dish: string; qty: number }[]) => {
+    async (items: { dish: string; qty: number }[], place: string) => {
       if (sending) return
       setSending(true)
-      const sent = await sendOrder(items)
+      const sent = await sendOrder(items, place)
       setSending(false)
       setNote(sent)
       if (sent.ok) setPanel(null)
@@ -142,23 +162,21 @@ export function Concierge({ details, currency, onClose }: Props) {
     },
     [sending, refresh],
   )
-  const press = useCallback(
-    (tile: Tile | undefined) => {
-      if (!tile) return
-      setNote(null)
-      if (tile.key === 'room_service' && menu.length > 0 && offer?.guest) {
-        setPanel(MENU)
-        return
-      }
-      if (tile.key === INFO || tile.item?.choices) {
-        setPanel(tile.key)
-        setPick(0)
-        return
-      }
-      void ask(tile.key, null)
-    },
-    [ask, menu.length, offer?.guest],
-  )
+  const press = (tile: Tile | undefined) => {
+    if (!tile) return
+    setNote(null)
+    const job = MENU_OF[tile.key]
+    if (job && hasMenu(tile.key) && offer?.guest) {
+      setPanel(MENU + job)
+      return
+    }
+    if (tile.key === INFO || tile.item?.choices) {
+      setPanel(tile.key)
+      setPick(0)
+      return
+    }
+    void ask(tile.key, null)
+  }
 
   // ===== 3. The remote, and going back to the pictures after a minute =======
   // Only a press restarts the minute: the page above draws again every
@@ -183,7 +201,7 @@ export function Concierge({ details, currency, onClose }: Props) {
         return
       }
       // The menu works its own rows (MenuPanel.tsx).
-      if (panel === INFO || panel === MENU) return
+      if (panel === INFO || panel?.startsWith(MENU)) return
       if (panel) {
         if (isOk(e.key)) void ask(panel, choices[pick]?.[0] ?? null)
         else setPick((p) => gridMove(p, e.key, choices.length, COLS))
@@ -205,6 +223,7 @@ export function Concierge({ details, currency, onClose }: Props) {
 
   // ===== 4. The screen =======================================================
   const here = Math.min(at, Math.max(tiles.length - 1, 0))
+  const menuJob = panel?.startsWith(MENU) ? (panel.slice(MENU.length) as Job) : null
   return (
     <section className={styles.concierge} aria-label="Concierge">
       <header className={styles.head}>
@@ -248,13 +267,15 @@ export function Concierge({ details, currency, onClose }: Props) {
 
       {panel === INFO && <GoodToKnow details={details} />}
 
-      {panel === MENU && (
+      {menuJob && (
         <MenuPanel
-          dishes={menu}
+          key={menuJob}
+          dishes={dishesOf(menuJob)}
+          place={departmentOf(menuJob)?.name ?? FALLBACK[menuJob]}
           currency={currency}
           sending={sending}
-          dial={dialFor('room_service', details?.dial ?? [])}
-          onSend={(items) => void order(items)}
+          dial={dialOf(menuJob === 'bar' ? 'bar_service' : 'room_service', menuJob)}
+          onSend={(items) => void order(items, departmentOf(menuJob)?.name ?? FALLBACK[menuJob])}
         />
       )}
 

@@ -82,3 +82,36 @@
   border-radius: 999px;
   color: #9a4532;
 }
+
+/* A hotel's menus, one per department (Kitchen, Bar), as Check-Ins' tabs. */
+.depTabs {
+  display: inline-flex;
+  gap: 4px;
+  max-width: 100%;
+  margin-bottom: 16px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(8, 42, 32, 0.04);
+}
+.depTab {
+  min-height: 44px;
+  min-width: 110px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--emerald);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.depTabOn {
+  background: var(--emerald);
+  color: var(--ivory);
+}

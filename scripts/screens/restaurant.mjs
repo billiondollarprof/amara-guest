@@ -9,8 +9,8 @@
  * sections in meal order with prices, adds a dish (and says what is wrong
  * with a bad price or no section), marks one sold out, takes one off and
  * puts it back; Screens adds one named screen with an area; Details sets
- * the thank-you timing and refuses a number out of range; a hotel is sent
- * away from Menu; nothing is wider than the screen from 320 to 1920.
+ * the thank-you timing and refuses a number out of range; a restaurant has
+ * one menu, with no department tabs; nothing is wider than the screen from 320 to 1920.
  *
  * Usage: build web/ with NEXT_PUBLIC_SUPABASE_URL set to the testing
  * address, then: node scripts/screens/restaurant.mjs [folder for shots]
@@ -377,14 +377,13 @@ for (const width of [320, 360, 390, 768, 1280, 1920]) {
   await page.keyboard.press('Escape')
 }
 
-// ===== 8. A hotel has no Menu ================================================
-VENUE.kind = 'hotel'
+// ===== 8. A restaurant has one menu ==========================================
+// A hotel has a menu for each department (scripts/screens/hotel-menu.mjs).
 await page.goto(`${site.base}/menu/`)
-await page.waitForURL('**/home/')
-check(true, '/menu/ sends a hotel Home')
+await page.getByRole('heading', { name: /^Your menu/ }).waitFor()
 check(
-  !(await page.getByRole('navigation', { name: 'Screens' }).first().innerText()).includes('Menu'),
-  'a hotel has no Menu in its places',
+  (await page.getByRole('tablist', { name: 'Menus' }).count()) === 0,
+  'a restaurant has one menu, with no department tabs',
 )
 
 check(errors.length === 0, `no page errors (${errors.join(' | ')})`)

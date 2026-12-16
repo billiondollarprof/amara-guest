@@ -2,7 +2,7 @@
 /*
  * tv/_concierge/talk.ts: how the Concierge on the TV talks to the Worker
  * (worker/src/concierge.ts): what it offers in this room (the menu too),
- * asking, and ordering from the menu.
+ * asking, and ordering from a department's menu (the kitchen's or the bar's).
  *
  * Why: the panel only draws. The words a guest reads after pressing OK
  * live here, one per answer from the database, so none of them promises a
@@ -16,13 +16,25 @@ import { TOKEN_KEY } from '../link'
 
 export type Ask = { kind: string; choice: string | null; askedAt: string; doneAt: string | null }
 // A dish the TV may offer: priced, on, this hotel's (tv_concierge).
-export type MenuDish = { id: string; section: string; name: string; priceMinor: number }
+// Each dish is sold by one department: the kitchen or the bar.
+export type Job = 'kitchen' | 'bar'
+export type MenuDish = {
+  id: string
+  section: string
+  name: string
+  priceMinor: number
+  department: Job
+}
+// A department's own name and the number to dial for it, as the hotel set
+// them (staff Menu, Departments).
+export type Department = { job: Job; name: string; dial: string | null }
 export type Offer = {
   kind: 'hotel' | 'restaurant'
   off: string[]
   guest: boolean
   asks: Ask[]
   menu: MenuDish[]
+  departments: Department[]
 }
 
 // ===== 1. What the Concierge offers in this room ==============================
@@ -42,7 +54,12 @@ export async function readOffer(): Promise<Offer | null> {
       off: Array.isArray(body.off) ? body.off : [],
       guest: body.guest === true,
       asks: Array.isArray(body.asks) ? body.asks : [],
-      menu: Array.isArray(body.menu) ? body.menu : [],
+      menu: Array.isArray(body.menu)
+        ? body.menu.map((d) => ({ ...d, department: d.department === 'bar' ? 'bar' : 'kitchen' }))
+        : [],
+      departments: Array.isArray(body.departments)
+        ? body.departments.filter((d) => d.job === 'kitchen' || d.job === 'bar')
+        : [],
     }
   } catch {
     return null
@@ -70,8 +87,12 @@ export async function sendAsk(kind: string, choice: string | null): Promise<Sent
   return { ok: result === 'ok' || result === 'asked', words: afterWords(result, what) }
 }
 
-// An order from the menu: dish ids and counts only; the price is the menu's.
-export async function sendOrder(items: { dish: string; qty: number }[]): Promise<Sent> {
+// An order from one department's menu: dish ids and counts only; the price
+// is the menu's. `place` is the department's name, for the words after.
+export async function sendOrder(
+  items: { dish: string; qty: number }[],
+  place: string,
+): Promise<Sent> {
   const token = localStorage.getItem(TOKEN_KEY)
   let result = 'failed'
   try {
@@ -85,11 +106,11 @@ export async function sendOrder(items: { dish: string; qty: number }[]): Promise
   } catch {
     // No connection: said below.
   }
-  if (result === 'ok') return { ok: true, words: 'Thank you. The kitchen has your order.' }
+  if (result === 'ok') return { ok: true, words: `Thank you. ${place} has your order.` }
   if (result === 'asked')
     return {
       ok: false,
-      words: 'The kitchen is already preparing your order. For more, please call the kitchen.',
+      words: `${place} is already preparing your order. For anything more, please call from your room phone.`,
     }
   return { ok: false, words: afterWords(result, 'your order') }
 }

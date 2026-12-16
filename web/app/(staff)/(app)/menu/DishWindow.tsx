@@ -15,6 +15,7 @@ import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { priceForEditing } from '@amara/shared'
 import { saveDish, type Dish, type DishChanges } from '@/lib/menu/data'
+import type { Department } from '@/lib/menu/departments'
 import { DishFields, readyDish, type DishTyped } from './DishFields'
 import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
 import styles from '@/lib/ui/panels.module.css'
@@ -25,16 +26,19 @@ type Props = {
   currency: string
   known: string[]
   canEdit: boolean
+  departments?: Department[]
   onSaved: (dish: Dish) => void
   onClose: () => void
 }
 
-export function DishWindow({ db, dish, currency, known, canEdit, onSaved, onClose }: Props) {
+export function DishWindow(props: Props) {
+  const { db, dish, currency, known, canEdit, departments, onSaved, onClose } = props
   const [typed, setTyped] = useState<DishTyped>({
     section: dish.section,
     name: dish.name,
     price: priceForEditing(dish.price_minor),
     note: dish.note ?? '',
+    ...(departments ? { department: dish.department ?? 'kitchen' } : {}),
   })
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -93,6 +97,7 @@ export function DishWindow({ db, dish, currency, known, canEdit, onSaved, onClos
             typed={typed}
             known={known}
             currency={currency}
+            departments={departments}
             disabled={!canEdit || archived}
             onChange={setTyped}
           />

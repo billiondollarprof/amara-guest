@@ -21,6 +21,7 @@ export type ConciergeKind =
   | 'cleaning'
   | 'laundry'
   | 'room_service'
+  | 'bar_service'
   | 'wake_up'
   | 'late_checkout'
   | 'taxi'
@@ -83,6 +84,12 @@ export const CONCIERGE_ITEMS: ConciergeItem[] = [
     group: 'Dining',
     title: 'Room service',
     line: 'We call your room to take your order',
+  },
+  {
+    kind: 'bar_service',
+    group: 'Dining',
+    title: 'Drinks',
+    line: 'From the bar, brought to your room',
   },
   {
     kind: 'wake_up',
@@ -162,6 +169,7 @@ export function requestLine(
 ): string {
   if (kind === 'room_service' && items && items.length > 0)
     return `Room service: ${orderWords(items)}`
+  if (kind === 'bar_service' && items && items.length > 0) return `Drinks: ${orderWords(items)}`
   return requestWords(kind, choice)
 }
 
@@ -170,6 +178,7 @@ export function requestLine(
 // tile finds its job's number by the usual words for that job.
 const DIAL_WORDS: Record<RequestJob, string[]> = {
   kitchen: ['kitchen', 'room service', 'restaurant', 'dining', 'food'],
+  bar: ['bar', 'lounge', 'drinks'],
   housekeeping: ['housekeeping', 'house keeping', 'laundry'],
   front_desk: ['front desk', 'reception', 'frontdesk', 'concierge'],
 }
@@ -200,12 +209,13 @@ export function requestOrder<T extends StaffRequest>(list: readonly T[]): T[] {
 // The same split as private.request_job in 20261216130000_request_jobs.sql.
 // Food to the kitchen, the room's needs to housekeeping, the rest to the
 // front desk. The front desk and admin access may pick up anything.
-export type RequestJob = 'kitchen' | 'housekeeping' | 'front_desk'
+export type RequestJob = 'kitchen' | 'bar' | 'housekeeping' | 'front_desk'
 
 const HOUSEKEEPING: readonly string[] = ['towels', 'pillows', 'toiletries', 'cleaning', 'laundry']
 
 export function requestJob(kind: string): RequestJob {
   if (kind === 'room_service') return 'kitchen'
+  if (kind === 'bar_service') return 'bar'
   if (HOUSEKEEPING.includes(kind)) return 'housekeeping'
   return 'front_desk'
 }
@@ -215,7 +225,13 @@ export function mayServe(role: string, desk: boolean, kind: string): boolean {
   return desk || role === requestJob(kind)
 }
 
+// An order of dishes or drinks, served by ticking what went up (the
+// kitchen's room service, or the bar's drinks, 20261216190000_departments).
+export function isOrder(kind: string): boolean {
+  return kind === 'room_service' || kind === 'bar_service'
+}
+
 // Whether this person has any requests to pick up at all.
 export function servesRequests(role: string, desk: boolean): boolean {
-  return desk || role === 'kitchen' || role === 'housekeeping'
+  return desk || role === 'kitchen' || role === 'bar' || role === 'housekeeping'
 }

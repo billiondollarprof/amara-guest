@@ -18,7 +18,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { mayServe, requestLine, requestOrder } from '@amara/shared'
+import { isOrder, mayServe, requestLine, requestOrder } from '@amara/shared'
 import { listRequests, markDone, roomWords, type GuestRequest } from '@/lib/requests/data'
 import { ServeWindow } from '@/lib/requests/ServeWindow'
 import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
@@ -169,14 +169,14 @@ export function RequestsPanel({ db, venueId, timezone, currency, role, desk }: P
                   aria-label={`Done: ${roomWords(r.room)}, ${requestLine(r.kind, r.choice, r.items)}`}
                   onClick={() => setAsking(r)}
                 >
-                  {r.kind === 'room_service' ? 'Sent' : 'Done'}
+                  {isOrder(r.kind) ? 'Sent' : 'Done'}
                 </button>
               )}
             </li>
           ))}
         </ul>
       )}
-      {asking && asking.kind === 'room_service' && (
+      {asking && isOrder(asking.kind) && (
         <ServeWindow
           db={db}
           venueId={venueId}
@@ -191,7 +191,7 @@ export function RequestsPanel({ db, venueId, timezone, currency, role, desk }: P
           onCancel={() => setAsking(null)}
         />
       )}
-      {asking && asking.kind !== 'room_service' && (
+      {asking && !isOrder(asking.kind) && (
         <ConfirmWindow
           title={`${requestLine(asking.kind, asking.choice, asking.items)}: done?`}
           why={`${roomWords(asking.room)}. It moves to Done with your name. This cannot be undone.`}

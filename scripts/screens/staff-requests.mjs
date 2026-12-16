@@ -247,8 +247,8 @@ await page.goto(`${site.base}/details/`)
 const form = page.getByRole('form', { name: 'Concierge' })
 await form.waitFor()
 check(
-  (await form.getByRole('checkbox').count()) === 11 &&
-    (await form.getByRole('checkbox', { checked: true }).count()) === 11,
+  (await form.getByRole('checkbox').count()) === 12 &&
+    (await form.getByRole('checkbox', { checked: true }).count()) === 12,
   'every item starts ticked',
 )
 await form.getByRole('checkbox', { name: /Laundry/ }).uncheck()
@@ -259,7 +259,7 @@ check(
   JSON.stringify(db.saved) === '{"concierge_off":["laundry","taxi"]}',
   `Save sends exactly what was taken off (${JSON.stringify(db.saved)})`,
 )
-check((await form.innerText()).includes('9 of 11 on'), 'it says how many are on')
+check((await form.innerText()).includes('10 of 12 on'), 'it says how many are on')
 await form.screenshot({ path: `${SHOTS}/rq-5-details-ticks.png` })
 await context.close()
 ;({ context, page } = await open('front_desk'))
@@ -269,7 +269,7 @@ check(
   (await page
     .getByRole('form', { name: 'Concierge' })
     .getByRole('checkbox', { disabled: true })
-    .count()) === 11 &&
+    .count()) === 12 &&
     (await page
       .getByRole('form', { name: 'Concierge' })
       .getByRole('button', { name: 'Save the Concierge' })

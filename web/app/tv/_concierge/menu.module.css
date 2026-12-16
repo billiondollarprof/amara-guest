@@ -1,6 +1,6 @@
 /* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
 /*
- * menu.module.css: the kitchen's menu in the Concierge (MenuPanel.tsx), in
+ * menu.module.css: a department's menu in the Concierge (MenuPanel.tsx), in
  * the TV's glass and gold. One dish per row: name, price, and how many. The
  * row the remote is on lights its gold edge. Sized from the screen.
  * Never wraps a name or a price: a long name is cut with "…" (it is still
@@ -8,9 +8,34 @@
  */
 .menu {
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
   min-height: 0;
   max-width: 64vw;
+}
+/* The department's name and number, at the top: "POOL BAR   Dial 3". */
+.place {
+  display: flex;
+  align-items: baseline;
+  gap: 1.4vw;
+  margin: 0 0 1.4vh;
+  white-space: nowrap;
+}
+.placeName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: max(12px, 0.95vw);
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: #c9a84c;
+}
+.placeDial {
+  flex: none;
+  padding: 0.3vh 0.8vw;
+  border: 1px solid rgba(201, 168, 76, 0.45);
+  border-radius: 999px;
+  font-size: max(12px, 0.9vw);
+  letter-spacing: 0.06em;
+  color: rgba(243, 217, 140, 0.95);
 }
 .how {
   margin: -1.6vh 0 2.4vh;

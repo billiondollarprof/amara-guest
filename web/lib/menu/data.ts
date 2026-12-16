@@ -23,13 +23,15 @@ export type Dish = {
   sold_out: boolean
   sort_order: number
   archived_at: string | null
+  // Who sells it: the kitchen or the bar (20261216190000_departments).
+  department?: 'kitchen' | 'bar'
 }
 
 export type DishChanges = Partial<Omit<Dish, 'id'>>
 
 type Answer<T> = { data: T; problem: null } | { data: null; problem: string }
 
-const FIELDS = 'id, section, name, price_minor, note, sold_out, sort_order, archived_at'
+const FIELDS = 'id, section, name, price_minor, note, sold_out, sort_order, archived_at, department'
 
 function problem(error: { message?: string; code?: string }): string {
   const m = (error.message ?? '').toLowerCase()
@@ -57,7 +59,7 @@ export async function listDishes(db: SupabaseClient, venueId: string): Promise<A
 export async function addDish(
   db: SupabaseClient,
   venueId: string,
-  dish: Pick<Dish, 'section' | 'name' | 'price_minor' | 'note' | 'sort_order'>,
+  dish: Pick<Dish, 'section' | 'name' | 'price_minor' | 'note' | 'sort_order' | 'department'>,
 ): Promise<Answer<Dish>> {
   const { data, error } = await db
     .from('dishes')

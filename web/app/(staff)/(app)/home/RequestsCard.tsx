@@ -22,7 +22,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { mayServe, requestLine, requestOrder } from '@amara/shared'
+import { isOrder, mayServe, requestLine, requestOrder } from '@amara/shared'
 import { listRequests, markDone, roomWords, type GuestRequest } from '@/lib/requests/data'
 import { ServeWindow } from '@/lib/requests/ServeWindow'
 import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
@@ -104,7 +104,7 @@ export function RequestsCard({ db, venueId, currency, role, desk }: Props) {
               aria-label={`Done: ${roomWords(r.room)}, ${requestLine(r.kind, r.choice, r.items)}`}
               onClick={() => setOpen(r)}
             >
-              {r.kind === 'room_service' ? 'Sent' : 'Done'}
+              {isOrder(r.kind) ? 'Sent' : 'Done'}
             </button>
           </li>
         ))}
@@ -113,7 +113,7 @@ export function RequestsCard({ db, venueId, currency, role, desk }: Props) {
         <p className={styles.rowMeta}>and {mine.length - SHOW} more under See all</p>
       )}
 
-      {open && open.kind === 'room_service' && (
+      {open && isOrder(open.kind) && (
         <ServeWindow
           db={db}
           venueId={venueId}
@@ -123,7 +123,7 @@ export function RequestsCard({ db, venueId, currency, role, desk }: Props) {
           onCancel={() => setOpen(null)}
         />
       )}
-      {open && open.kind !== 'room_service' && (
+      {open && !isOrder(open.kind) && (
         <ConfirmWindow
           title={`${requestLine(open.kind, open.choice, open.items)}: done?`}
           why={`${roomWords(open.room)}. It moves to Done with your name.`}
