@@ -419,7 +419,8 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     `docs/product/BOOKINGS-AND-BILLS.md` sections 1 to 4.
 65. **2026-12-16. Orders by phone, payments by department, check out and
     receipts** (decided, to build): `docs/product/BOOKINGS-AND-BILLS.md`
-    sections 5 to 8. Waiting for his yes on the build order.
+    sections 5 to 9 (9: menus by department with pictures and search;
+    order by TV, hotel QR or phone call). Go ahead given 2026-12-16.
 
 ## Waiting on Anthony
 

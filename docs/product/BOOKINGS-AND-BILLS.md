@@ -140,3 +140,34 @@ His words: "If they want to take receipt for everything that the person
 stayed in the hotel, right from when they were staying in the hotel until
 they are checking out, they should be able to get the entire receipt out
 because the full record is there."
+
+## 9. Menus by department, and three ways to order (2026-12-16, later)
+
+- **Each department has its own menu**: Kitchen for food, Bar for drinks,
+  and any other the hotel runs. The hotel sets its departments and may
+  rename one (Bar can be called Lounge; Bar is the default word). Each
+  dish or drink belongs to one department.
+- **An order goes to the department that sells it**: food to the kitchen,
+  drinks to the bar. The hotel sets who works each department.
+- **On the TV's front page** there is a tile per department (Kitchen,
+  Bar, ...). OK opens that department's menu.
+- **The department's number shows at the top of its menu** ("Kitchen:
+  dial 2"), so the guest can look at the menu and call.
+- **The menu looks like a menu**: every dish laid out, its name, price and
+  a small picture. The hotel uploads a picture per dish (optional).
+- **The remote**: the arrows move between dishes, OK goes in. Where the
+  TV's remote has a pointer (a cursor), pointing and pressing works too.
+  Choosing and sending from the remote is the aim; if a TV cannot, the
+  menu still shows everything and the guest calls the number.
+- **Search**: a search box at the top of the menu. Typing a few letters
+  shows the dishes that match, as you type.
+- **The hotel QR code is for Private Opinions and ordering**: scanning it
+  offers both. Ordering on the phone is the same menus, sent to the same
+  departments.
+- **Three ways to order, all landing in the same place**: the TV, the QR
+  code on the phone, or a phone call to the department (staff tick it in
+  the app, section 5). The department gets the order, brings it, and it
+  goes on the guest's bill.
+- **Rules for all of it**: click through every button, break it on
+  purpose and see it refused, check the layout and the look on every
+  screen size, and refuse the same action twice in a short time.
