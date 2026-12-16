@@ -3,9 +3,11 @@
 Everything Anthony decided on 2026-12-16 about bookings and the bill,
 recorded in full so nobody asks again. OPEN.md 63 and 65 point here.
 Status: decided, not built. Build order (proposed, waiting for his yes):
-1. Bookings (sections 1 to 4), 2. orders by phone (section 5),
-3. department payments (section 6), 4. check out and receipts (sections 7
-and 8).
+
+1. Bookings (sections 1 to 4).
+2. Orders by phone (section 5).
+3. Department payments (section 6).
+4. Check out and receipts (sections 7 and 8).
 
 ## 1. What a booking carries (the handshake)
 
