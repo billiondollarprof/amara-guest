@@ -421,12 +421,14 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     "Expired" once its nights pass; release (changed mind or expired) by
     front desk or admin, with the PIN, asking refund (how much) or none.
 65. **2026-12-16. Orders by phone, payments by department, receipts.**
-    Kitchen, bar and others pick an in house guest and tick a phoned
-    order; it goes on that guest's bill. Admin may let a department take
-    payment for its own sales only (advice: all through front desk);
-    front desk takes payment for everything; every payment on the guest's
-    record. Prices set only by admin. Receipts: one department's items,
-    one item (room alone), or the whole stay. Say-back sent; waits his yes.
+    Departments tick a phoned order against an in house guest; it goes on
+    the bill. Admin may let a department take payment for its own sales
+    only; front desk and admin access take it for everything. Every
+    payment on the guest's record. Prices: admin only. Check out as
+    Rhema's DischargeFlow: the bill, pay what is owed, then the full
+    receipt to print or email (if the guest gave one; sent later from
+    <hotel>@amaraguest.com). Receipts also for one payment, one item or
+    one department; the whole stay always kept. Say-back sent.
 
 ## Waiting on Anthony
 
