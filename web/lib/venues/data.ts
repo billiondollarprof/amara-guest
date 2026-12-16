@@ -39,6 +39,8 @@ export type Venue = {
   currency: string
   // Hotels: numbers to dial from the room phone, shown on the TV.
   dial_numbers: DialNumber[]
+  // Hotels: what the Concierge on the TVs does not offer (BUILD 4.2).
+  concierge_off?: string[]
   // Where the venue is, asked when it is set up (OPEN.md 46).
   country?: string | null
   city?: string | null
@@ -92,7 +94,7 @@ function problem(error: { message?: string; code?: string }): string {
 
 // ===== 2. Venues =============================================================
 const VENUE_FIELDS =
-  'id, name, kind, timezone, wifi_name, wifi_password, breakfast_from, breakfast_to, lunch_from, lunch_to, dinner_from, dinner_to, checkout_time, thank_you_minutes, currency, dial_numbers, country, city, address, created_by'
+  'id, name, kind, timezone, wifi_name, wifi_password, breakfast_from, breakfast_to, lunch_from, lunch_to, dinner_from, dinner_to, checkout_time, thank_you_minutes, currency, dial_numbers, concierge_off, country, city, address, created_by'
 
 export async function myVenues(db: SupabaseClient, userId: string): Promise<Answer<MyVenue[]>> {
   const { data, error } = await db

@@ -332,7 +332,25 @@ hour by default (a setting), the thank-you with the QR code.
       20261216010000_opinion_attend, test 027; shared/opinions.ts
       opinionOrder; scripts/screens/staff-opinions.mjs, 22 checks).
       Ticked once a real guest has dropped one on testing.
-- [ ] 4.2 Concierge on the TV, and Requests for staff.
+- [ ] 4.2 Concierge on the TV, and Requests for staff. Built 2026-12-16:
+      any arrow or OK on a hotel TV's remote opens the Concierge (the loop
+      says "Press OK for the Concierge"): Good to know (the Wi-Fi with a QR
+      code that joins it, meals, checkout, numbers), then 11 things a guest
+      can ask for (towels, pillows, toiletries, cleaning, laundry, room
+      service, wake up call with a time, late checkout until a time, call
+      me, a taxi with how soon, airport transfer). Nothing is typed. Each
+      tile shows its own request's state; Back goes back; a minute with no
+      press returns to the pictures. Only the Worker asks, for an open stay
+      in a paired hotel room, one of each thing waiting, 20 an hour at
+      most; the next guest never sees the last one's (migration
+      20261216030000_concierge, test 028; worker/src/concierge.ts;
+      shared/concierge.ts and remote.ts). Staff: Requests behind the menu
+      for every job at a hotel, waiting ones first, Done once and logged; a
+      new request chimes and shows a banner naming the room on any screen
+      (every 20 seconds while the app is open); Details, Concierge ticks for
+      admin access (`scripts/screens/tv-concierge.mjs`,
+      `scripts/screens/staff-requests.mjs`). Ticked once a real guest's
+      request reaches a real front desk on testing.
 - [ ] 4.3 The check-in webhook and its keys.
 - [ ] 4.4 Services tab. Legal pages and FAQ.
 

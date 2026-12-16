@@ -17,12 +17,24 @@
  * ivory card with a gold frame, over a blurred photo. Once per wake, then
  * the loop carries on.
  *
+ * Any press of the remote's arrows or OK opens the Concierge (BUILD 4.2,
+ * _concierge/Concierge.tsx); the loop waits underneath and carries on when
+ * the guest presses Back, or after a minute with no press.
+ *
  * Never: show a guest's name here; stop on a page forever.
  */
 'use client'
 
 import { useEffect, useState } from 'react'
-import { BRAND_SECONDS, PAGE_SECONDS, STAY_CARD_SECONDS, STAY_CARD_WORDS } from '@amara/shared'
+import {
+  BRAND_SECONDS,
+  isArrow,
+  isOk,
+  PAGE_SECONDS,
+  STAY_CARD_SECONDS,
+  STAY_CARD_WORDS,
+} from '@amara/shared'
+import { Concierge } from './_concierge/Concierge'
 import type { Details } from './link'
 import { hasDetails, InfoStrip } from './InfoStrip'
 import { Qr } from './Qr'
@@ -69,13 +81,29 @@ export function HotelShow({
   const [asking, setAsking] = useState(opinionsDue)
   const [asked, setAsked] = useState(false)
   const [url, setUrl] = useState('')
+  // The Concierge is open (BUILD 4.2).
+  const [helping, setHelping] = useState(false)
 
   useEffect(() => {
     void Promise.resolve().then(() => setUrl(opinionsAddress(location.origin, opinionsCode)))
   }, [opinionsCode])
 
+  // ===== 0. The remote opens the Concierge ====================================
+  useEffect(() => {
+    if (helping) return
+    const onKey = (e: KeyboardEvent) => {
+      if (!isOk(e.key) && !isArrow(e.key)) return
+      e.preventDefault()
+      setHelping(true)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [helping])
+
   // ===== 1. Move on when the page's time is up ===============================
   useEffect(() => {
+    // The loop waits while the guest uses the Concierge.
+    if (helping) return
     if (asking) {
       const timer = setTimeout(() => {
         setAsking(false)
@@ -92,28 +120,30 @@ export function HotelShow({
       (at === 0 ? BRAND_SECONDS : PAGE_SECONDS) * 1000,
     )
     return () => clearTimeout(timer)
-  }, [at, count, asking, asked, opinionsDue])
+  }, [at, count, asking, asked, opinionsDue, helping])
 
   // A picture removed while the loop plays: never point past the end.
   const here = at < count ? at : 0
-  const slide = !asking && here > 0 && here <= slides.length ? slides[here - 1] : null
-  const info = !asking && here === slides.length + 1
+  const slide = !helping && !asking && here > 0 && here <= slides.length ? slides[here - 1] : null
+  const info = !helping && !asking && here === slides.length + 1
   const picture = slide?.picture ?? '/img/lamp.webp'
 
   return (
     <main className={`${styles.show} ${tvFonts}`}>
       <div
         key={picture}
-        className={`${styles.photo} ${info || asking ? styles.blurred : ''}`}
+        className={`${styles.photo} ${info || asking || helping ? styles.blurred : ''}`}
         style={{
           backgroundImage: `linear-gradient(90deg, rgba(20, 16, 12, 0.88), rgba(20, 16, 12, 0.35) 70%), linear-gradient(0deg, rgba(20, 16, 12, 0.85), transparent 45%), url('${picture}')`,
         }}
         aria-hidden="true"
       />
-      {(here !== 0 || asking) && <p className={styles.corner}>{venue}</p>}
+      {(here !== 0 || asking || helping) && <p className={styles.corner}>{venue}</p>}
       <p className={styles.room}>{room}</p>
 
-      {here === 0 && !asking && (
+      {helping && <Concierge details={details} onClose={() => setHelping(false)} />}
+
+      {here === 0 && !asking && !helping && (
         <section key="brand" className={styles.brand} aria-label="Welcome">
           <span className={styles.ring} aria-hidden="true">
             {venue.trim().charAt(0).toUpperCase()}
@@ -146,7 +176,7 @@ export function HotelShow({
         </section>
       )}
 
-      {asking && (
+      {asking && !helping && (
         <section key="opinions" className={styles.thanks} aria-label="Private Opinions">
           <div className={styles.thanksWords}>
             <p className={styles.eyebrow}>{STAY_CARD_WORDS.eyebrow}</p>
@@ -161,7 +191,13 @@ export function HotelShow({
         </section>
       )}
 
-      {!info && !asking && (
+      {!helping && (
+        <button type="button" className={styles.press} onClick={() => setHelping(true)}>
+          Press OK for the Concierge
+        </button>
+      )}
+
+      {!info && !asking && !helping && (
         <p className={styles.dashes} aria-hidden="true">
           {Array.from({ length: count }, (_, i) => (
             <span key={i} className={i === here ? styles.dashOn : styles.dash} />

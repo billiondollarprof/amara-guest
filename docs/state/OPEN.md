@@ -339,7 +339,7 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     person can use their voice ... and the app transcribes it", but "we may
     not include it in the beginning until we have the budget for it";
     another session is researching voice for the pharmacy app and Slack
-    Safe too. Status: typing sign and sounds to build now; the AI reply and
+    Safe too. Status: typing sign and sounds built 2026-12-15 (SESSIONS.md); the AI reply and
     the "would you like the manager to contact you" step wait for his yes
     on the plan; voice recorded for later.
 45. **2026-12-15. The invite must mirror Rhema, and a standing rule.**
@@ -442,6 +442,10 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
    that venue's own pictures, or a unique, clean, premium default, never
    another venue's name or picture.
 2. Buying amaraguest.com when ready. Real sign in emails need the domain.
+3. Requests (BUILD 4.2, 2026-12-16) and Private Opinions sit behind the
+   menu icon; a new request also chimes and shows a banner on any screen.
+   Asked: menu, or the bottom bar? And should a guest's name show on
+   Private Opinions, or only the room?
 
 ## Set up
 

@@ -1,0 +1,70 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * requests.module.css: Requests, on top of lib/ui/panels.module.css.
+ * Hairlines, not filled badges; a gold edge for what is waiting (Amara's
+ * standard, as Private Opinions).
+ */
+.list {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.card:last-child {
+  border-bottom: 0;
+}
+.waiting {
+  margin: 0 -12px 8px;
+  padding: 14px 12px;
+  border: 1px solid var(--gold-soft);
+  border-radius: 12px;
+  background: rgba(201, 168, 76, 0.07);
+}
+.body {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+/* The room, then what was asked, always on two lines so cards line up. */
+.top {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+}
+.room {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.what {
+  overflow-wrap: anywhere;
+}
+.meta {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #5a5f63;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.done {
+  min-height: 44px;
+  min-width: 88px;
+  margin-left: auto;
+  padding: 0 18px;
+  border: 1px solid var(--emerald);
+  border-radius: 10px;
+  background: var(--emerald);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.done:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

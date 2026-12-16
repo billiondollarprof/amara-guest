@@ -228,11 +228,11 @@ check(
   'Details shows the location, city and country given at set up',
 )
 await page.getByLabel('City').fill('  ')
-await page.getByRole('button', { name: 'Save' }).click()
+await page.getByRole('button', { name: 'Save', exact: true }).click()
 check((await said()).includes('keep the city'), 'the city cannot be emptied')
 await page.getByLabel('City').fill('Kigali')
 await page.getByLabel(/^Location/).fill('  KG 7 Avenue, Kacyiru ')
-await page.getByRole('button', { name: 'Save' }).click()
+await page.getByRole('button', { name: 'Save', exact: true }).click()
 await page.getByText('Saved', { exact: false }).first().waitFor()
 await page.reload()
 await page.getByLabel(/^Location/).waitFor()

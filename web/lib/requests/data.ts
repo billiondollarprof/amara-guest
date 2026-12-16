@@ -1,0 +1,76 @@
+// Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
+/*
+ * lib/requests/data.ts: what guests asked for from the Concierge on their
+ * TV (BUILD 4.2), read by staff, and marked done.
+ *
+ * Why: the Requests screen and the alert in the frame only draw. The last
+ * 200 are enough for a busy day at a big hotel; older ones stay in the
+ * database.
+ *
+ * Never: write to concierge_requests directly (the database refuses;
+ * concierge_done marks once, and logs it); read another venue's (RLS).
+ */
+import type { SupabaseClient } from '@supabase/supabase-js'
+
+export type GuestRequest = {
+  id: string
+  kind: string
+  choice: string | null
+  asked_at: string
+  done_at: string | null
+  room: { number: string; name: string | null } | null
+}
+
+type Answer<T> = { data: T; problem: null } | { data: null; problem: string }
+
+const FIELDS = 'id, kind, choice, asked_at, done_at, room:rooms(number, name)'
+
+function problem(error: { message?: string; code?: string }): string {
+  const m = (error.message ?? '').toLowerCase()
+  if (m.includes('fetch') || m.includes('network'))
+    return 'No connection. Check the internet, then try again.'
+  if (error.code === '42501') return 'Only staff of this hotel can mark a request done.'
+  return 'That did not work. Please try again.'
+}
+
+export async function listRequests(
+  db: SupabaseClient,
+  venueId: string,
+): Promise<Answer<GuestRequest[]>> {
+  const { data, error } = await db
+    .from('concierge_requests')
+    .select(FIELDS)
+    .eq('venue_id', venueId)
+    .order('asked_at', { ascending: false })
+    .limit(200)
+  if (error) return { data: null, problem: problem(error) }
+  return { data: (data ?? []) as unknown as GuestRequest[], problem: null }
+}
+
+// The newest waiting request, and how many are waiting: for the alert.
+export async function newestWaiting(
+  db: SupabaseClient,
+  venueId: string,
+): Promise<{ newest: GuestRequest | null; waiting: number } | null> {
+  const { data, error, count } = await db
+    .from('concierge_requests')
+    .select(FIELDS, { count: 'exact' })
+    .eq('venue_id', venueId)
+    .is('done_at', null)
+    .order('asked_at', { ascending: false })
+    .limit(1)
+  if (error) return null
+  return { newest: ((data ?? [])[0] as unknown as GuestRequest) ?? null, waiting: count ?? 0 }
+}
+
+export async function markDone(db: SupabaseClient, requestId: string): Promise<Answer<string>> {
+  const { data, error } = await db.rpc('concierge_done', { p_request_id: requestId })
+  if (error) return { data: null, problem: problem(error) }
+  return { data: String(data), problem: null }
+}
+
+// "Room 501", or the room's own name when it has one.
+export function roomWords(room: GuestRequest['room']): string {
+  if (!room) return 'A room'
+  return room.name ? `${room.name} (${room.number})` : `Room ${room.number}`
+}

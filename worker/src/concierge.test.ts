@@ -1,0 +1,97 @@
+// Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import worker, { type Env } from './index'
+import { hashToken } from './tv'
+
+const open = { limit: async () => ({ success: true }) } as unknown as RateLimit
+const env: Env = {
+  ASSETS: { fetch: async () => new Response('page') } as unknown as Fetcher,
+  LIMIT_GENERAL: open,
+  LIMIT_PAIRING: open,
+  LIMIT_OPINIONS: open,
+  LIVE: undefined as unknown as DurableObjectNamespace,
+  SUPABASE_URL: 'https://db.test',
+  SUPABASE_SECRET_KEY: 'sb_secret_test',
+}
+
+type Call = { name: string; args: Record<string, unknown> }
+function database(answer: unknown) {
+  const calls: Call[] = []
+  vi.stubGlobal('fetch', async (input: string, init: RequestInit) => {
+    calls.push({ name: input.split('/rpc/')[1] ?? '', args: JSON.parse(String(init.body)) })
+    return Response.json(answer)
+  })
+  return calls
+}
+afterEach(() => vi.unstubAllGlobals())
+
+const TOKEN = 'A'.repeat(43)
+const offer = (token = TOKEN) =>
+  new Request('https://x/api/tv/concierge', { headers: { authorization: `Bearer ${token}` } })
+const ask = (body: unknown, token = TOKEN) =>
+  new Request('https://x/api/tv/ask', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}` },
+    body: typeof body === 'string' ? body : JSON.stringify(body),
+  })
+
+describe('GET /api/tv/concierge', () => {
+  it('gives the offer for the TV by its hash, and nothing else the database sends', async () => {
+    const calls = database({ kind: 'hotel', off: ['taxi'], guest: true, asks: [], room: 'x' })
+    const res = await worker.fetch(offer(), env)
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ kind: 'hotel', off: ['taxi'], guest: true, asks: [] })
+    expect(calls[0]).toEqual({
+      name: 'tv_concierge',
+      args: { p_token_hash: await hashToken(TOKEN) },
+    })
+  })
+  it('is 401 for an unknown or malformed TV, without asking for junk', async () => {
+    const calls = database(null)
+    expect((await worker.fetch(offer(), env)).status).toBe(401)
+    expect((await worker.fetch(offer('short'), env)).status).toBe(401)
+    expect(calls).toHaveLength(1)
+  })
+})
+
+describe('POST /api/tv/ask', () => {
+  it('asks with the kind and the choice, never a room', async () => {
+    const calls = database('ok')
+    const res = await worker.fetch(ask({ kind: 'wake_up', choice: '06:30', room: '101' }), env)
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ result: 'ok' })
+    expect(calls[0]!.args).toEqual({
+      p_token_hash: await hashToken(TOKEN),
+      p_kind: 'wake_up',
+      p_choice: '06:30',
+    })
+  })
+  it('passes the database word on with a fitting status', async () => {
+    for (const [word, status] of [
+      ['asked', 200],
+      ['no_guest', 409],
+      ['off', 409],
+      ['busy', 429],
+      ['unknown', 401],
+      ['bad', 400],
+      ['something new', 400],
+    ] as const) {
+      database(word)
+      const res = await worker.fetch(ask({ kind: 'towels' }), env)
+      expect(res.status).toBe(status)
+    }
+  })
+  it('refuses free text, a bad body or a GET before the database', async () => {
+    const calls = database('ok')
+    for (const body of [
+      { kind: 'towels', choice: 'please bring 9 towels' },
+      { kind: "x' or 1=1" },
+      { kind: 'towels', choice: 5 },
+      'not json',
+      {},
+    ])
+      expect((await worker.fetch(ask(body), env)).status).toBe(400)
+    expect((await worker.fetch(new Request('https://x/api/tv/ask'), env)).status).toBe(405)
+    expect(calls).toHaveLength(0)
+  })
+})

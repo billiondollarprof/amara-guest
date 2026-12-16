@@ -307,3 +307,21 @@
 .wide {
   width: 88vw;
 }
+
+/* The quiet pointer to the Concierge, bottom right (BUILD 4.2). A button,
+   so a touch screen or a mouse opens it too. */
+.press {
+  position: absolute;
+  right: 5vw;
+  bottom: 5.4vh;
+  padding: 1vh 1.4vw;
+  font: inherit;
+  font-size: max(11px, 0.85vw);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(246, 241, 231, 0.7);
+  background: rgba(20, 16, 12, 0.35);
+  border: 1px solid rgba(201, 168, 76, 0.45);
+  border-radius: 999px;
+  cursor: pointer;
+}

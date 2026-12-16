@@ -1,0 +1,231 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * concierge.module.css: the Concierge on the TV, in Anthony's TV design
+ * (TV-APP.md section 6): glass tiles with a hairline, gold for the small
+ * words, Cormorant for titles, over the blurred photograph. The tile the
+ * remote is on lifts and lights its gold edge, readable from the bed.
+ * Sized from the screen (vw, vh), so 720p, 1080p and 4K look the same.
+ */
+
+/* 1. The whole panel, over the blurred photograph. */
+.concierge {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  padding: 13vh 6vw 4vh;
+  animation: rise 0.7s ease-out both;
+}
+.head {
+  margin-bottom: 4vh;
+}
+.eyebrow {
+  margin: 0 0 1.2vh;
+  font-size: max(12px, 0.95vw);
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: #c9a84c;
+}
+.title {
+  margin: 0;
+  font-family: var(--tv-serif), serif;
+  font-weight: 500;
+  font-size: max(36px, 4.4vw);
+  line-height: 1;
+}
+.quiet {
+  margin: 1.6vh 0 0;
+  font-weight: 300;
+  font-size: max(14px, 1.2vw);
+  color: rgba(246, 241, 231, 0.75);
+}
+
+/* 2. The tiles, four across. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: start;
+  gap: 2.2vh 1.6vw;
+}
+.tile {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.8vh;
+  min-height: 15vh;
+  padding: 2.4vh 1.6vw;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: linear-gradient(180deg, rgba(246, 241, 231, 0.09), rgba(246, 241, 231, 0.04));
+  border: 1px solid rgba(201, 168, 76, 0.28);
+  border-radius: 1vw;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  outline: none;
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    background 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.tile.on,
+.choice.on {
+  transform: scale(1.04);
+  border-color: #d9bd6a;
+  background: linear-gradient(180deg, rgba(217, 189, 106, 0.22), rgba(217, 189, 106, 0.08));
+  box-shadow:
+    0 0 0 1px #d9bd6a,
+    0 0 3vh rgba(217, 189, 106, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.group {
+  font-size: max(10px, 0.72vw);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #c9a84c;
+}
+.tileTitle {
+  font-family: var(--tv-serif), serif;
+  font-weight: 500;
+  font-size: max(22px, 2vw);
+  line-height: 1.1;
+}
+.line {
+  font-weight: 300;
+  font-size: max(12px, 0.95vw);
+  color: rgba(246, 241, 231, 0.72);
+}
+.state {
+  justify-self: start;
+  margin-top: 0.6vh;
+  padding: 0.4vh 0.8vw;
+  font-size: max(11px, 0.8vw);
+  letter-spacing: 0.08em;
+  color: #f3d98c;
+  border: 1px solid rgba(201, 168, 76, 0.55);
+  border-radius: 999px;
+}
+.done {
+  color: rgba(246, 241, 231, 0.8);
+  border-color: rgba(246, 241, 231, 0.35);
+}
+
+/* 3. A panel: the choices for a time, or Good to know. */
+.panel {
+  align-self: start;
+  animation: rise 0.5s ease-out both;
+}
+.ask {
+  margin: 0 0 3vh;
+  font-family: var(--tv-serif), serif;
+  font-weight: 500;
+  font-size: max(26px, 2.6vw);
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2vh 1.6vw;
+  max-width: 70vw;
+}
+.choice {
+  padding: 2.2vh 1.6vw;
+  font: inherit;
+  font-size: max(16px, 1.5vw);
+  color: inherit;
+  background: rgba(246, 241, 231, 0.06);
+  border: 1px solid rgba(201, 168, 76, 0.28);
+  border-radius: 999px;
+  cursor: pointer;
+  outline: none;
+  transition:
+    transform 0.25s ease,
+    background 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.wifi {
+  display: flex;
+  align-items: center;
+  gap: 4vw;
+  margin-bottom: 5vh;
+}
+.card {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 1.6vh;
+  padding: 2vw;
+  background: #f7f3ea;
+  border-radius: 1vw;
+  box-shadow:
+    0 0 0 1px #c9a84c,
+    0 0 0 0.6vw rgba(247, 243, 234, 0.12),
+    0 3vh 8vh rgba(0, 0, 0, 0.45);
+  color: #1b1611;
+}
+.card svg {
+  display: block;
+  width: 14vw;
+  height: 14vw;
+  min-width: 120px;
+  min-height: 120px;
+}
+.card figcaption {
+  font-size: max(11px, 0.85vw);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #6b5a2e;
+}
+.wifiWords {
+  margin: 0;
+  display: grid;
+  gap: 0.6vh;
+}
+.wifiWords dt {
+  margin-top: 1.6vh;
+  font-size: max(11px, 0.85vw);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #c9a84c;
+}
+.wifiWords dd {
+  margin: 0;
+  font-family: var(--tv-serif), serif;
+  font-size: max(26px, 2.6vw);
+  overflow-wrap: anywhere;
+}
+
+/* 4. What happened, and how to work it. */
+.note {
+  min-height: 3.4vh;
+  margin: 3vh 0 1vh;
+  font-size: max(15px, 1.35vw);
+  color: #f3d98c;
+}
+.hint {
+  margin: 0;
+  font-size: max(11px, 0.85vw);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(246, 241, 231, 0.55);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(2vh);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .concierge,
+  .panel,
+  .tile {
+    animation: none;
+    transition: none;
+  }
+}

@@ -38,6 +38,7 @@ const SCREENS = [
   { path: '/in-house/', ready: 'Find a guest', press: '103', as: 'guest window' },
   { path: '/gold-list/', ready: '2 guests' },
   { path: '/opinions/', ready: 'Needs attention (1)' },
+  { path: '/requests/', ready: 'No requests yet' },
   { path: '/details/', ready: 'What guests are told' },
   { path: '/removed/', ready: 'then it goes for good' },
   { path: '/services/', ready: 'What we can build for you' },

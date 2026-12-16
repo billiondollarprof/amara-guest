@@ -249,7 +249,7 @@ await page.getByRole('button', { name: '105' }).click()
 await page.getByRole('dialog').waitFor()
 await shot('v3-room-window')
 await page.getByLabel('A name guests see').fill('Ocean View')
-await page.getByRole('button', { name: 'Save' }).click()
+await page.getByRole('button', { name: 'Save', exact: true }).click()
 await page.getByRole('dialog').waitFor({ state: 'detached' })
 check(
   (await page.getByRole('button', { name: /105/ }).innerText()).includes('Ocean View'),
@@ -288,7 +288,7 @@ await page.getByRole('button', { name: '11:00', exact: true }).click()
 // Lunch typed with Other; dinner may end after midnight; a half filled meal is refused.
 await page.getByRole('button', { name: 'Other lunch hours' }).click()
 await page.getByLabel('Lunch starts').fill('12:30')
-await page.getByRole('button', { name: 'Save' }).click()
+await page.getByRole('button', { name: 'Save', exact: true }).click()
 check(
   (await page.locator('main').getByRole('alert').innerText()).includes(
     'Lunch: please give when it starts and when it ends',
@@ -313,13 +313,13 @@ check(
 await page.getByRole('button', { name: '+ Other' }).click()
 await page.getByLabel('Name of line 3').fill('Pool bar')
 await page.getByLabel('Number for Pool bar').fill('')
-await page.getByRole('button', { name: 'Save' }).click()
+await page.getByRole('button', { name: 'Save', exact: true }).click()
 check(
   (await page.locator('main').getByRole('alert').innerText()).includes('Pool bar'),
   'a line with no number is refused, naming it',
 )
 await page.getByLabel('Number for Pool bar').fill('5')
-await page.getByRole('button', { name: 'Save' }).click()
+await page.getByRole('button', { name: 'Save', exact: true }).click()
 await page.getByText('Saved.').waitFor()
 const v = db.venues[0]
 check(
@@ -411,7 +411,7 @@ check(
 const patches = []
 page.on('request', (r) => r.method() === 'PATCH' && patches.push(r.url()))
 await page.getByRole('button', { name: '06:30 to 10:30' }).click()
-await page.getByRole('button', { name: 'Save' }).click()
+await page.getByRole('button', { name: 'Save', exact: true }).click()
 await page.getByText('Saved on this device.').waitFor()
 check(
   patches.length === 0 && db.venues[0].breakfast_from === null,

@@ -167,6 +167,7 @@ export function newHotel() {
     if (path === '/rest/v1/venue_hook_keys') return json(route, [])
     if (path === '/rest/v1/hook_events') return json(route, [])
     if (path === '/rest/v1/opinions') return json(route, db.opinions ?? opinions)
+    if (path === '/rest/v1/concierge_requests') return json(route, db.requests ?? [])
     return json(route, { message: `not stood in: ${req.method()} ${path}` }, 404)
   }
   return db

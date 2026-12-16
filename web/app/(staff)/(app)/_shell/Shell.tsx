@@ -24,6 +24,7 @@ import { warm } from '@/lib/early/warm'
 import { LogoMark } from '@/lib/brand/Logo'
 import { Icon } from '@/lib/ui/Icon'
 import { MoreMenu } from './MoreMenu'
+import { RequestAlert } from './RequestAlert'
 import { moreItems, navItems } from './nav'
 import styles from './shell.module.css'
 
@@ -91,7 +92,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </label>
           )}
           <MoreMenu
-            items={moreItems(canEdit, seesAll, seesGuests)}
+            items={moreItems(canEdit, seesAll, seesGuests, venue.kind === 'hotel')}
             initial={initial}
             email={email ?? ''}
             roleWords={jobWords}
@@ -100,6 +101,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
           />
         </div>
       </header>
+
+      {/* A new request from a guest's TV, on any screen (BUILD 4.2). */}
+      {venue.kind === 'hotel' && <RequestAlert key={venue.id} db={db} venueId={venue.id} />}
 
       {/* ===== 2. The places, and the screen ===== */}
       <div className={styles.body}>

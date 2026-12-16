@@ -326,13 +326,13 @@ check(
   'Every hour is picked by default',
 )
 await page.getByLabel('Other, in minutes').fill('10')
-await page.getByRole('button', { name: 'Save' }).click()
+await page.getByRole('button', { name: 'Save', exact: true }).click()
 check(
   (await page.locator('main').getByRole('alert').innerText()).includes('15 minutes'),
   '10 minutes is refused, in plain words',
 )
 await page.getByRole('button', { name: 'Every 2 hours' }).click()
-await page.getByRole('button', { name: 'Save' }).click()
+await page.getByRole('button', { name: 'Save', exact: true }).click()
 await page.getByText('Saved.').waitFor()
 const sentVenue = last('/rest/v1/venues', 'PATCH')?.body
 check(

@@ -1,0 +1,170 @@
+// Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
+/*
+ * RequestsPanel.tsx: what guests asked for from the Concierge on their TV,
+ * waiting ones first, the oldest at the top, each with Done.
+ *
+ * Why: PLAN.md section 7: "A request from the TV lands on the dashboard for
+ * staff, with a sound." The sound and the banner are in the frame
+ * (_shell/RequestAlert.tsx); this is the list. Whoever brings the towels
+ * marks it done, so every job at the hotel may.
+ *
+ * Never: show the guest's name or phone (a request names the room only);
+ * stop reading new ones while the screen is open.
+ */
+'use client'
+
+import { useCallback, useEffect, useState } from 'react'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { requestOrder, requestWords } from '@amara/shared'
+import { listRequests, markDone, roomWords, type GuestRequest } from '@/lib/requests/data'
+import styles from '@/lib/ui/panels.module.css'
+import own from './requests.module.css'
+
+type Props = { db: SupabaseClient; venueId: string; timezone: string }
+type Filter = 'waiting' | 'done' | 'all'
+
+function clock(iso: string, timezone: string): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: timezone,
+  }).format(new Date(iso))
+}
+function day(iso: string, timezone: string): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    timeZone: timezone,
+  }).format(new Date(iso))
+}
+// "just now", "12 minutes ago", "2 hours ago".
+export function ago(iso: string, now: number): string {
+  const minutes = Math.max(0, Math.floor((now - new Date(iso).getTime()) / 60_000))
+  if (minutes < 1) return 'just now'
+  if (minutes < 60) return `${minutes} minute${minutes === 1 ? '' : 's'} ago`
+  const hours = Math.floor(minutes / 60)
+  return `${hours} hour${hours === 1 ? '' : 's'} ago`
+}
+
+export function RequestsPanel({ db, venueId, timezone }: Props) {
+  const [list, setList] = useState<GuestRequest[] | null>(null)
+  const [problem, setProblem] = useState<string | null>(null)
+  const [filter, setFilter] = useState<Filter>('waiting')
+  const [busy, setBusy] = useState<string | null>(null)
+  const [now, setNow] = useState(() => Date.now())
+
+  // ===== 1. Load, and again every 15 seconds while the screen is open ========
+  const load = useCallback(async () => {
+    const answer = await listRequests(db, venueId)
+    setNow(Date.now())
+    if (answer.problem !== null) setProblem(answer.problem)
+    else {
+      setProblem(null)
+      setList(answer.data)
+    }
+  }, [db, venueId])
+  useEffect(() => {
+    void Promise.resolve().then(load)
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') void load()
+    }, 15_000)
+    return () => clearInterval(timer)
+  }, [load])
+
+  // ===== 2. Done, once =======================================================
+  async function done(r: GuestRequest) {
+    if (busy) return
+    setBusy(r.id)
+    const answer = await markDone(db, r.id)
+    setBusy(null)
+    if (answer.problem !== null) return setProblem(answer.problem)
+    setList((all) => (all ?? []).map((x) => (x.id === r.id ? { ...x, done_at: answer.data } : x)))
+  }
+
+  if (!list && problem)
+    return (
+      <p className={styles.problem} role="alert">
+        {problem}{' '}
+        <button type="button" className={styles.link} onClick={() => void load()}>
+          Try again
+        </button>
+      </p>
+    )
+  if (!list) return <p className={styles.quiet}>Loading requests…</p>
+
+  // ===== 3. What shows =======================================================
+  const ordered = requestOrder(list.map((r) => ({ ...r, askedAt: r.asked_at, doneAt: r.done_at })))
+  const waiting = ordered.filter((r) => !r.done_at).length
+  const shown = ordered.filter((r) =>
+    filter === 'waiting' ? !r.done_at : filter === 'done' ? !!r.done_at : true,
+  )
+  const filters: [Filter, string][] = [
+    ['waiting', `Waiting (${waiting})`],
+    ['done', 'Done'],
+    ['all', `All (${list.length})`],
+  ]
+
+  return (
+    <section className={styles.panel} aria-label="Requests">
+      <div className={styles.choices} role="group" aria-label="Show">
+        {filters.map(([f, words]) => (
+          <button
+            key={f}
+            type="button"
+            className={`${styles.choice} ${filter === f ? styles.choiceOn : ''}`}
+            aria-pressed={filter === f}
+            onClick={() => setFilter(f)}
+          >
+            {words}
+          </button>
+        ))}
+      </div>
+
+      {problem && (
+        <p className={styles.problem} role="alert">
+          {problem}
+        </p>
+      )}
+
+      {list.length === 0 ? (
+        <p className={styles.quiet}>
+          No requests yet. Guests ask from the Concierge on their room&rsquo;s TV, and each one
+          lands here with a sound.
+        </p>
+      ) : shown.length === 0 ? (
+        <p className={styles.quiet}>
+          {filter === 'waiting' ? 'Nothing is waiting. Well done.' : 'None here.'}
+        </p>
+      ) : (
+        <ul className={own.list}>
+          {shown.map((r) => (
+            <li key={r.id} className={`${own.card} ${r.done_at ? '' : own.waiting}`}>
+              <div className={own.body}>
+                <p className={own.top}>
+                  <strong className={own.room}>{roomWords(r.room)}</strong>
+                  <span className={own.what}>{requestWords(r.kind, r.choice)}</span>
+                </p>
+                <p className={own.meta}>
+                  {r.done_at
+                    ? `Asked ${day(r.asked_at, timezone)} ${clock(r.asked_at, timezone)} · Done ${clock(r.done_at, timezone)}`
+                    : `Asked ${clock(r.asked_at, timezone)} · ${ago(r.asked_at, now)}`}
+                </p>
+              </div>
+              {!r.done_at && (
+                <button
+                  type="button"
+                  className={own.done}
+                  disabled={busy !== null}
+                  aria-label={`Done: ${roomWords(r.room)}, ${requestWords(r.kind, r.choice)}`}
+                  onClick={() => void done(r)}
+                >
+                  {busy === r.id ? 'Marking…' : 'Done'}
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}

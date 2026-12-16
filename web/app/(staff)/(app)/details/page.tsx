@@ -9,6 +9,8 @@
  * Admins also get the way to Removed here (request 29): everything taken
  * off at the venue, ready to put back.
  *
+ * Hotels also choose what the Concierge on their TVs offers (BUILD 4.2).
+ *
  * Never: load data here; DetailsPanel saves through the venue on screen.
  */
 'use client'
@@ -17,6 +19,7 @@ import Link from 'next/link'
 import { PageHead } from '@/lib/ui/PageHead'
 import { useVenue } from '@/lib/venues/context'
 import { BookingSystem } from './BookingSystem'
+import { ConciergeItems } from './ConciergeItems'
 import { DetailsPanel } from './DetailsPanel'
 import { Pictures } from './Pictures'
 import styles from '@/lib/ui/panels.module.css'
@@ -32,6 +35,15 @@ export default function DetailsPage() {
         line="What every TV and the Concierge tell your guests."
       />
       <DetailsPanel key={venue.id} db={db} venue={venue} canEdit={canEdit} onSaved={replace} />
+      {venue.kind === 'hotel' && (
+        <ConciergeItems
+          key={`concierge-${venue.id}`}
+          db={db}
+          venue={venue}
+          canEdit={canEdit}
+          onSaved={replace}
+        />
+      )}
       <Pictures key={`pictures-${venue.id}`} db={db} venueId={venue.id} canEdit={canEdit} />
       {canEdit && venue.kind === 'hotel' && (
         <BookingSystem key={`hooks-${venue.id}`} db={db} venueId={venue.id} />
