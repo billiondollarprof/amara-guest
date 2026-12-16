@@ -1,7 +1,8 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
  * lib/brand/Logo.tsx: the AmaraGuest logo. The mark (Amara's two arcs and
- * two gold dots, inside a double gold ring, thick outside and fine inside)
+ * two gold dots on a deep green disc, inside a double gold ring, thick
+ * outside and fine inside)
  * goes alone almost everywhere. Where the name is called
  * for, it sits under the mark, as wide as the mark: "Amara" in ivory or
  * emerald and "Guest" in gold, in Playfair, as one word.
@@ -13,7 +14,12 @@
  * "signatory: once you see the logo, you just remember Amara". The arcs
  * are Amara's (public/logo-mark.svg), so the family reads as one brand.
  *
- * Never: change the arcs' shape; stretch the mark; write the name in
+ * The green disc is part of the mark (Anthony, 2026-12-16: "this logo, I
+ * think it should always be on its green background. It makes it more
+ * beautiful that way").
+ *
+ * Never: change the arcs' shape; stretch the mark; show it without its
+ * green disc; write the name in
  * another typeface, with a space or with a hyphen.
  */
 'use client'
@@ -57,12 +63,20 @@ export function LogoMark({ size = 34, label }: { size?: number; label?: string }
           <stop offset="0.55" stopColor="#D9B456" />
           <stop offset="1" stopColor="#A9822C" />
         </radialGradient>
+        <radialGradient id={`d${id}`} cx="16" cy="13" r="26" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#17583f" />
+          <stop offset="0.6" stopColor="#0f3a2b" />
+          <stop offset="1" stopColor="#082a1f" />
+        </radialGradient>
         <linearGradient id={`r${id}`} x1="4" y1="2" x2="36" y2="38" gradientUnits="userSpaceOnUse">
           <stop offset="0" stopColor="#F3D98C" />
           <stop offset="0.45" stopColor="#C9A84C" />
           <stop offset="1" stopColor="#8E6B1F" />
         </linearGradient>
       </defs>
+      {/* Its own deep green ground, so the mark looks the same on white, on
+          a photograph or on the TV (Anthony, 2026-12-16). */}
+      <circle cx="20" cy="20" r="18.6" fill={`url(#d${id})`} />
       {/* The double gold ring: thick outside, fine inside. */}
       <circle cx="20" cy="20" r="18.6" stroke={`url(#r${id})`} strokeWidth="2" />
       <circle cx="20" cy="20" r="15.9" stroke="#C9A84C" strokeOpacity="0.55" strokeWidth="0.55" />

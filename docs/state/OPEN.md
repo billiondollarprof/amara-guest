@@ -418,20 +418,22 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     `docs/product/HOTEL-OPS.md`. Status: item 1 (confirm windows, PIN)
     live 2026-12-16; item 2 (the guest's bill) being built. Hotel QR is
     for opinions only.
-53. **2026-12-16. Native apps for the TV and the staff phone.** Side
-    loaded first, then the Play Store; iPhone later. Researched:
-    `docs/product/NATIVE-APPS.md`. Company account decided: he gets the
-    D-U-N-S number first, then the Play account. Waits for that.
-54. **2026-12-16. Forgot PIN, a weak network, Rhema's security.** "Just
-    like we did in RHEMA ... forgot pin ... even if the network is not
-    strong ... note them down and document them." `docs/product/SECURITY.md`
-    (22 features). Asked him about a PIN that opens with no network.
-55. **2026-12-16. Print a receipt after every payment**, with the hotel's
-    name and logo; no logo: a well designed first letter of its name, used
-    everywhere a logo goes, the TV included. Next after the bill (52.2).
+53. **2026-12-16. Native apps for the TV and the staff phone.**
+    `docs/product/NATIVE-APPS.md`. Company account; waits for his D-U-N-S
+    number, then the Play account.
+54. **2026-12-16. Forgot PIN, weak network, security.** `SECURITY.md`.
+55. **2026-12-16. Receipts after every payment**, hotel name and logo; no
+    logo: a designed first letter, everywhere a logo goes, TV included.
+    Inside the app (Home, PIN lock, TV, opinions): the venue's mark and
+    "Powered by Amara Guest"; Amara's logo only on landing and sign in.
+56. **2026-12-16. PIN screen as Rhema's; logo on its green disc.** Built.
+57. **2026-12-16. Fill the testing site with demo data, as Rhema's.**
+    `supabase/seed/testing-demo.sql`, run by `scripts/testing-seed.mjs`
+    in every testing deploy, once per venue. Live stays empty.
 
 ## Waiting on Anthony
 
+- **Open the PIN with no network?** (OPEN 54; `SECURITY.md` section 2.)
 - **RESEND_API_KEY as a GitHub secret** (2026-12-13). Supabase's free plan
   only lets the sign in email show the code when it is sent through our own
   sender. With the key, the deploy points Supabase at StellaXafe's Resend

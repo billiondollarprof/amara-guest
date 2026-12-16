@@ -4,7 +4,8 @@
  * the tab icon, in a real browser (OPEN.md 50 and 51).
  *
  * Checks: the tab is called AmaraGuest and carries its icons; the mark
- * carries its double gold ring, thick outside and fine inside; the
+ * carries its green disc and its double gold ring, thick outside and
+ * fine inside; the
  * opening screen shows the mark alone, breathing, then gives way to the
  * app; it keeps still for a device asking for less motion; the top bar
  * and sign in show the mark alone; the landing page shows the mark with
@@ -77,11 +78,17 @@ const rings = await page.getByRole('img', { name: 'AmaraGuest' }).evaluate((el) 
   [...el.querySelectorAll('svg > circle')].map((c) => ({
     r: Number(c.getAttribute('r')),
     w: Number(c.getAttribute('stroke-width')),
+    disc: (c.getAttribute('fill') ?? '').startsWith('url('),
   })),
 )
+const ringsOnly = rings.filter((c) => !c.disc)
 check(
-  rings.length === 2 && rings[0].r > rings[1].r && rings[0].w > rings[1].w * 2,
+  ringsOnly.length === 2 && ringsOnly[0].r > ringsOnly[1].r && ringsOnly[0].w > ringsOnly[1].w * 2,
   'the mark has its double ring, thick outside and fine inside',
+)
+check(
+  rings.length === 3 && rings[0].disc && rings[0].r >= ringsOnly[0].r,
+  'the mark sits on its own green disc, as wide as the ring',
 )
 await page.screenshot({ path: `${SHOTS}/brand-1-landing.png` })
 
@@ -120,8 +127,8 @@ const moving = await p2.evaluate(() =>
 check(moving, 'the mark breathes while the venue opens')
 check((await boot.locator('svg').count()) === 1, 'the opening screen shows Amara’s mark')
 check(
-  (await boot.locator('svg > circle').count()) === 2,
-  'the opening mark carries its double gold ring',
+  (await boot.locator('svg > circle').count()) === 3,
+  'the opening mark carries its green disc and double gold ring',
 )
 check(
   !(await boot.innerText()).includes('AmaraGuest'),

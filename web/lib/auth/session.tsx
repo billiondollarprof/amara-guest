@@ -50,6 +50,10 @@ type AuthState = {
   setPin: (pin: string) => Promise<string | null>
   unlock: (pin: string) => Promise<UnlockResult>
   forgotPin: () => void
+  // Back from Forgot PIN to the PIN boxes. Only offered when Forgot PIN was
+  // tapped: a PIN locked by 5 wrong tries has no way back (as Rhema's).
+  cancelForgotPin: () => void
+  canGoBackToPin: boolean
   lock: () => void
   signOut: () => Promise<void>
 }
@@ -106,6 +110,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [])
   // Forgot PIN: an email code first, even though the PIN is not locked.
   const forgetting = useRef(false)
+  const [forgot, setForgot] = useState(false)
 
   // Work out the screen from the session, the PIN and the clock.
   const refresh = useCallback(async () => {
@@ -226,6 +231,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const { error } = await client.rpc('set_my_pin', { p_pin: pin })
       if (error) return say(error)
       forgetting.current = false
+      setForgot(false)
       markUse()
       setUnlocked(true)
       await refresh()
@@ -254,8 +260,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const forgotPin = useCallback(() => {
     forgetting.current = true
+    setForgot(true)
     setStatus('confirm-email')
   }, [])
+
+  const cancelForgotPin = useCallback(() => {
+    forgetting.current = false
+    setForgot(false)
+    void refresh()
+  }, [refresh])
 
   const lock = useCallback(() => {
     setUnlocked(false)
@@ -267,6 +280,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     forgetDevice()
     forgetKept()
     forgetting.current = false
+    setForgot(false)
     setNotice(null)
     setStatus('signed-out')
   }, [client, setNotice])
@@ -284,6 +298,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setPin,
         unlock,
         forgotPin,
+        cancelForgotPin,
+        canGoBackToPin: forgot,
         lock,
         signOut,
       }}

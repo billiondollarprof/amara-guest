@@ -79,7 +79,7 @@ export function EmailStep({ intro }: { intro: string }) {
   if (!sentTo) {
     return (
       <form onSubmit={submitEmail} className={styles.form} noValidate>
-        <p className={styles.lead}>{intro}</p>
+        <p className={`${styles.lead} ${styles.centred}`}>{intro}</p>
         <label className={styles.label} htmlFor="email">
           Your work email
         </label>
@@ -109,24 +109,26 @@ export function EmailStep({ intro }: { intro: string }) {
 
   return (
     <div className={styles.form}>
-      <p className={styles.lead}>
+      <p className={`${styles.lead} ${styles.centred}`}>
         We sent a code to <strong>{sentTo}</strong>. Type it here, or open the link in that email on
         this device.
       </p>
-      <DigitBoxes
-        length={CODE_LENGTH}
-        value={code}
-        onChange={typedCode}
-        label="The code from the email"
-        autoFocus
-        disabled={busy}
-      />
+      <div className={styles.boxes}>
+        <DigitBoxes
+          length={CODE_LENGTH}
+          value={code}
+          onChange={typedCode}
+          label="The code from the email"
+          autoFocus
+          disabled={busy}
+        />
+      </div>
       {problem && (
-        <p className={styles.problem} role="alert">
+        <p className={`${styles.problem} ${styles.centred}`} role="alert">
           {problem}
         </p>
       )}
-      <div className={styles.links}>
+      <div className={`${styles.links} ${styles.linksCentred}`}>
         <button
           type="button"
           className={styles.link}

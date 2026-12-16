@@ -179,10 +179,10 @@ await page.getByRole('button', { name: 'Lock' }).click()
 await page.waitForURL('**/sign-in/')
 // The address changes before the page draws: wait for the heading.
 await page
-  .getByRole('heading', { name: 'Unlock' })
+  .getByRole('heading', { name: 'Welcome back' })
   .waitFor({ timeout: 5000 })
   .catch(() => {})
-check((await title()) === 'Unlock', 'Lock asks for the PIN')
+check((await title()) === 'Welcome back', 'Lock asks for the PIN')
 await page.getByLabel('Your PIN').fill('0000')
 check(
   await page
@@ -193,6 +193,30 @@ check(
 )
 check(!(await page.getByLabel('Your PIN').inputValue()), 'the PIN box clears after a wrong try')
 await shot('5-unlock')
+// Laid out as Rhema's lock card: the logo centred over the card; Unlock
+// waits for 4 digits; Forgot PIN? and Not you? Sign out are there.
+const centreOf = async (loc) => {
+  const b = await loc.boundingBox()
+  return b.x + b.width / 2
+}
+const mid = await centreOf(page.locator('main section'))
+check(
+  Math.abs((await centreOf(page.getByRole('img', { name: 'AmaraGuest' }))) - mid) < 2,
+  'the logo is centred at the top of the card',
+)
+await page.getByLabel('Your PIN').fill('258')
+check(await page.getByRole('button', { name: 'Unlock' }).isDisabled(), 'Unlock waits for 4 digits')
+check(
+  (await page.getByRole('button', { name: 'Forgot PIN?' }).count()) === 1 &&
+    (await page.getByRole('button', { name: 'Not you? Sign out' }).count()) === 1,
+  'Forgot PIN? and Not you? Sign out are under Unlock',
+)
+await page.getByRole('button', { name: 'Forgot PIN?' }).click()
+await page.getByRole('heading', { name: 'Confirm it is you' }).waitFor()
+check(true, 'Forgot PIN? asks to confirm by email')
+await page.getByRole('button', { name: 'Back to my PIN' }).click()
+await page.getByLabel('Your PIN').waitFor()
+check(true, 'Back to my PIN returns to the PIN boxes')
 await page.getByLabel('Your PIN').fill('2580')
 await page.waitForURL('**/home/')
 check(true, 'the right PIN unlocks')
@@ -221,7 +245,7 @@ async function ageSession(minutes) {
 await ageSession(16)
 await page.reload()
 await page.waitForURL('**/sign-in/')
-check((await title()) === 'Unlock', 'locks after 15 minutes without use')
+check((await title()) === 'Welcome back', 'locks after 15 minutes without use')
 
 // A new tab asks for the PIN.
 const other = await context.newPage()
@@ -232,7 +256,7 @@ await other.waitForURL('**/sign-in/')
 // changes, so wait for it to settle; the check is still that it says Unlock.
 const firstHeading = await other.locator('h1').innerText()
 const unlocks = await other
-  .getByRole('heading', { level: 1, name: 'Unlock', exact: true })
+  .getByRole('heading', { level: 1, name: 'Welcome back', exact: true })
   .waitFor({ timeout: 5000 })
   .then(() => true)
   .catch(() => false)
@@ -243,6 +267,10 @@ await other.close()
 for (let i = 0; i < 5; i++) await page.getByLabel('Your PIN').fill('9999')
 await page.getByRole('heading', { name: 'Confirm it is you' }).waitFor()
 check(true, '5 wrong PINs ask to confirm by email')
+check(
+  (await page.getByRole('button', { name: 'Back to my PIN' }).count()) === 0,
+  'a PIN locked by 5 wrong tries has no way back but the email code',
+)
 await shot('6-confirm')
 await page.getByRole('button', { name: 'Send me a code' }).click()
 await page.getByLabel('The code from the email').fill('123456')

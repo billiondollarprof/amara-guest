@@ -64,6 +64,11 @@ jobs:
           else
             node scripts/supabase-migrate.mjs testing
           fi
+      - name: Made up demo data on testing only (OPEN 57; adds once per venue)
+        if: inputs.target == 'testing'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: node scripts/testing-seed.mjs
       - name: Sign in settings (email code, sender)
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}

@@ -22,7 +22,7 @@ import { LogoMark } from '@/lib/brand/Logo'
 import styles from './sign-in.module.css'
 
 export default function SignInPage() {
-  const { status } = useAuth()
+  const { status, canGoBackToPin, cancelForgotPin } = useAuth()
   const router = useRouter()
 
   useEffect(() => {
@@ -46,6 +46,11 @@ export default function SignInPage() {
         {status === 'confirm-email' && (
           <EmailStep intro="To choose a new PIN, first confirm it is you with a code sent to your email." />
         )}
+        {status === 'confirm-email' && canGoBackToPin && (
+          <button type="button" className={styles.quietCentre} onClick={cancelForgotPin}>
+            Back to my PIN
+          </button>
+        )}
         {status === 'needs-pin' && <ChoosePin />}
         {status === 'locked' && <EnterPin />}
       </section>
@@ -60,6 +65,6 @@ const TITLES: Record<ReturnType<typeof useAuth>['status'], string> = {
   'signed-out': 'Sign in',
   'confirm-email': 'Confirm it is you',
   'needs-pin': 'Choose your PIN',
-  locked: 'Unlock',
+  locked: 'Welcome back',
   ready: 'Welcome',
 }
