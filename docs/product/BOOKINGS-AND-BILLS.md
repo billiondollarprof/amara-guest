@@ -224,6 +224,19 @@ one, it's code."
   keyboard cannot be made to appear, Amara Guest's own keyboard shows on
   the screen: the arrows move between the letters, OK types one, and the
   list narrows as letters are added.
+- **Which keyboard shows** (Anthony, 2026-12-16, later): our keyboard
+  must never pop up over the TV's own. Two ways, in this order:
+  1. **The app knows.** The Android TV app can tell when the TV's
+     keyboard is on screen (Android reports the keyboard's space, its
+     "insets"). Opened from the app: OK on search tries the TV's keyboard;
+     if it does not appear, ours opens by itself.
+  2. **Where it cannot know** (a plain browser, a sideloaded copy): a
+     small keyboard icon sits beside the search box. OK on search shows a
+     small note pointing at it: "No keyboard? Use this one", with an X to
+     close it. It takes almost no room and goes once used or closed.
+  - **The search box is small, in a corner** of the menu's top bar, beside
+    the department's name and number, never across the whole top. Clean
+    and premium, never crowded.
 
 ## 12. A photo on Add a dish, and the restaurant's screens (2026-12-16, evening)
 
