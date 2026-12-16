@@ -81,6 +81,8 @@ async function supabase(route) {
   if (path === '/rest/v1/venue_photos') return json(route, [])
   // Joining any waiting invite is read, not a change (BUILD A.2).
   if (path === '/rest/v1/rpc/team_accept') return json(route, 0)
+  // Any member reads what a booking has paid (booking_states, is_member).
+  if (path === '/rest/v1/rpc/booking_states') return json(route, [])
   // RLS: only the jobs that deal with guests read them.
   if (
     [

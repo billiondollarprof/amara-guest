@@ -5,6 +5,8 @@
  * check a guest in; a booked one to check its guest in from the booking;
  * one with a guest to check out. Bookings: arriving today, then the rest,
  * and New booking (BUILD B.2). The tab is kept in the address (#bookings).
+ * At a hotel each booking shows its money (Booked, unpaid; Part paid;
+ * Paid; Expired), on its room too (BOOKINGS-AND-BILLS.md section 3).
  *
  * Why: the front desk works from the rooms, the way they think of the
  * building. The TV in each room greets whoever is checked in here.
@@ -24,7 +26,8 @@ import {
   placeWord,
   visitWords,
 } from '@amara/shared'
-import { listBookings, type Booking } from '@/lib/bookings/data'
+import { bookingsByIds, listBookings, type Booking } from '@/lib/bookings/data'
+import { bookingStates, moneyWord, paidNow, type BookingState } from '@/lib/bookings/money'
 import { openStays, type CheckedIn, type OpenStay } from '@/lib/stays/data'
 import { listRooms, type Room, type Venue } from '@/lib/venues/data'
 import { StayWindow } from './StayWindow'
@@ -35,6 +38,12 @@ import styles from '@/lib/ui/panels.module.css'
 import own from './stays.module.css'
 import { keptNow } from '@/lib/early/kept'
 import { Cut } from '@/lib/ui/Cut'
+
+// On a booked room's tile: Booked, unpaid, or Booked, paid (part or all).
+function roomWord(state: BookingState | undefined): string {
+  const word = moneyWord(state)
+  return word === 'Paid' || word === 'Part paid' ? 'Booked, paid' : word
+}
 
 // canDesk: false for a supervisor without admin access, who looks only.
 type Props = { db: SupabaseClient; venue: Venue; canDesk?: boolean }
@@ -53,6 +62,8 @@ export function CheckInsPanel({ db, venue, canDesk = true }: Props) {
   const [open, setOpen] = useState<Room | null>(null)
   const [saved, setSaved] = useState<string | null>(null)
   const [bookings, setBookings] = useState<Booking[]>([])
+  const [states, setStates] = useState<Map<string, BookingState>>(new Map())
+  const hotel = kind === 'hotel'
   const [tab, setTab] = useState<'rooms' | 'bookings'>('rooms')
   // The booking open in its window, and the form (a booking to change, or
   // null for a new one; undefined when the form is shut).
@@ -63,18 +74,27 @@ export function CheckInsPanel({ db, venue, canDesk = true }: Props) {
 
   // ===== 1. Load the rooms, who is in them and the bookings =================
   const load = useCallback(async () => {
-    const [r, s, b] = await Promise.all([
+    const [r, s, b, m] = await Promise.all([
       listRooms(db, venueId),
       openStays(db, venueId),
       listBookings(db, venueId, dayIn(new Date(), venue.timezone)),
+      hotel ? bookingStates(db, venueId) : Promise.resolve({ data: new Map(), problem: null }),
     ])
-    const wrong = r.problem ?? s.problem ?? b.problem
+    const wrong = r.problem ?? s.problem ?? b.problem ?? m.problem
     if (wrong) return setProblem(wrong)
+    // Expired bookings with money on them stay listed until released.
+    const money = (m.data ?? new Map()) as Map<string, BookingState>
+    const expiredIds = [...money.values()]
+      .filter((x) => x.expired && paidNow(x) > 0)
+      .map((x) => x.booking_id)
+    const old = await bookingsByIds(db, venueId, expiredIds)
+    if (old.problem !== null) return setProblem(old.problem)
     setProblem(null)
     setRooms((r.data ?? []).filter((room) => !room.archived_at))
     setStays(s.data ?? [])
-    setBookings(b.data ?? [])
-  }, [db, venueId, venue.timezone])
+    setBookings([...(b.data ?? []), ...old.data])
+    setStates(money)
+  }, [db, venueId, venue.timezone, hotel])
 
   useEffect(() => {
     void Promise.resolve().then(load)
@@ -179,6 +199,8 @@ export function CheckInsPanel({ db, venue, canDesk = true }: Props) {
             )}
             <BookingsTab
               bookings={bookings}
+              states={states}
+              showMoney={hotel}
               roomNumber={numberOf}
               today={today}
               canDesk={canDesk}
@@ -248,7 +270,9 @@ export function CheckInsPanel({ db, venue, canDesk = true }: Props) {
                         ) : booked ? (
                           <>
                             <Cut className={own.guest}>{booked.guest_name}</Cut>
-                            <span className={own.bookedWord}>Booked</span>
+                            <span className={own.bookedWord}>
+                              {hotel ? roomWord(states.get(booked.id)) : 'Booked'}
+                            </span>
                           </>
                         ) : (
                           <span className={own.free}>Free</span>
@@ -286,12 +310,24 @@ export function CheckInsPanel({ db, venue, canDesk = true }: Props) {
           db={db}
           venue={venue}
           booking={openBooking}
+          state={states.get(openBooking.id)}
           roomNumber={numberOf(openBooking.room_id)}
           today={today}
           canDesk={canDesk}
           onCheckedIn={(d) => {
             const room = rooms.find((r) => r.id === openBooking.room_id)
             if (room) arrived(room, openBooking.guest_name, d, openBooking.guest_phone)
+          }}
+          onTransferred={(name, phone, d) => {
+            const room = rooms.find((r) => r.id === openBooking.room_id)
+            setBookings((now) => now.filter((b) => b.id !== openBooking.id))
+            if (room) arrived(room, name, d, phone)
+          }}
+          onMoney={(line, released) => {
+            setOpenBooking(null)
+            setSaved(line)
+            if (released) setBookings((now) => now.filter((b) => b.id !== openBooking.id))
+            void load()
           }}
           onChange={() => {
             setForm(openBooking)

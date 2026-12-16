@@ -413,7 +413,7 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     Every skill also written up in his Drive (never finished, always
     improving); clean code, headers, a runbook of sections and what
     connects to what; a skill that checks work 3 times against the ask.
-63. **2026-12-16. Booking handshake** (decided, to build): what a booking
+63. **2026-12-16. Booking handshake** (built 2026-12-16, on testing): what a booking
     carries, each hotel's payment rule, Booked unpaid (transfer to a
     walk-in), paid, Expired, release with refund and the PIN. In full:
     `docs/product/BOOKINGS-AND-BILLS.md` sections 1 to 4.

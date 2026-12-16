@@ -47,6 +47,8 @@ export type Venue = {
   address?: string | null
   // Who set it up: they deal with managers and admins (private.is_top).
   created_by?: string | null
+  // Hotels: what a booking must pay to keep the room (BOOKINGS-AND-BILLS.md 2).
+  booking_payment?: 'full' | 'part' | 'none'
 }
 
 export type DialNumber = { number: string; label: string }
@@ -94,7 +96,7 @@ function problem(error: { message?: string; code?: string }): string {
 
 // ===== 2. Venues =============================================================
 const VENUE_FIELDS =
-  'id, name, kind, timezone, wifi_name, wifi_password, breakfast_from, breakfast_to, lunch_from, lunch_to, dinner_from, dinner_to, checkout_time, thank_you_minutes, currency, dial_numbers, concierge_off, country, city, address, created_by'
+  'id, name, kind, timezone, wifi_name, wifi_password, breakfast_from, breakfast_to, lunch_from, lunch_to, dinner_from, dinner_to, checkout_time, thank_you_minutes, currency, dial_numbers, concierge_off, country, city, address, created_by, booking_payment'
 
 export async function myVenues(db: SupabaseClient, userId: string): Promise<Answer<MyVenue[]>> {
   const { data, error } = await db

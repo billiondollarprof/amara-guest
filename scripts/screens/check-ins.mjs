@@ -4,8 +4,9 @@
  * as front desk, with a stand-in Supabase that counts visits the way the
  * database's check_in does.
  *
- * Checks: rooms open on Check-Ins, a free room checks a guest in, no name
- * is refused, a bad phone is refused, Cancel saves nothing, a double tap
+ * Checks: rooms open on Check-Ins, a free room checks a guest in with the
+ * money paid now (none, no way of paying, or not a number is refused), no
+ * name is refused, a bad phone is refused, Cancel saves nothing, a double tap
  * checks in once, the room shows the guest, Check out asks first and
  * Keep them in changes nothing, the third visit joins the Gold List, a
  * room taken meanwhile is refused in plain words, refresh keeps it all, an
@@ -101,8 +102,12 @@ async function supabase(route) {
       route,
       db.guests.filter((g) => g.gold_since).sort((a, b) => b.visit_count - a.visit_count),
     )
-  if (path === '/rest/v1/rpc/check_in') {
+  // A hotel's check in takes money (check_in_paid); the same check in.
+  if (path === '/rest/v1/rpc/check_in' || path === '/rest/v1/rpc/check_in_paid') {
     db.calls.check_in++
+    db.lastPay = path.endsWith('_paid') ? [body.p_amount_minor, body.p_method] : null
+    if (path.endsWith('_paid') && !(body.p_amount_minor >= 1))
+      return json(route, { code: '22023', message: 'needs_payment' }, 400)
     db.lastMeals = body.p_meals
     if (db.slow) await wait(db.slow)
     const phone = clean(body.p_phone)
@@ -145,6 +150,7 @@ async function supabase(route) {
   }
   if (path === '/rest/v1/venue_photos') return json(route, [])
   if (path === '/rest/v1/bookings') return json(route, [])
+  if (path === '/rest/v1/rpc/booking_states') return json(route, [])
   return json(route, { message: `not stood in: ${req.method()} ${path}` }, 404)
 }
 
@@ -169,6 +175,14 @@ const shot = (name) => page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage:
 const alert = () => page.locator('[role=dialog] [role=alert]').innerText()
 const status = () => page.locator('main [role=status]').innerText()
 const roomButton = (n) => page.locator('section[aria-label="Check-Ins"] button', { hasText: n })
+// What the walk-in pays now, as the desk types it.
+const pay = async (amount = '45000') => {
+  await page
+    .getByRole('dialog')
+    .getByLabel(/Paid now/)
+    .fill(amount)
+  await page.getByRole('dialog').getByRole('button', { name: 'Cash' }).click()
+}
 
 await page.goto(`${site.base}/check-ins/`)
 await page.getByRole('heading', { name: '0 of 4 rooms in use' }).waitFor()
@@ -183,6 +197,22 @@ check((await alert()).includes('name'), 'no name is refused')
 check(db.calls.check_in === 0, 'no name never reaches the database')
 await page.getByLabel('Guest’s name').fill('Ada Test')
 await page.getByLabel(/WhatsApp number/).fill('12')
+await page.getByRole('button', { name: 'Check in' }).click()
+check(
+  (await alert()) === 'Please type how much was paid.' && db.calls.check_in === 0,
+  'check in without money is refused, before the database',
+)
+await page
+  .getByRole('dialog')
+  .getByLabel(/Paid now/)
+  .fill('45000')
+await page.getByRole('button', { name: 'Check in' }).click()
+check((await alert()) === 'Please pick how it was paid.', 'no way of paying is refused')
+await page.getByLabel(/Paid now/).fill('lots')
+await page.getByRole('dialog').getByRole('button', { name: 'Cash' }).click()
+await page.getByRole('button', { name: 'Check in' }).click()
+check((await alert()).includes('as a number'), 'an amount that is not a number is refused')
+await pay()
 await page.getByRole('button', { name: 'Check in' }).click()
 check((await alert()).includes('phone number'), 'a bad phone is refused in plain words')
 await shot('c2-check-in-window')
@@ -202,6 +232,7 @@ check(
   'the check in window asks for meals the admin has not set',
 )
 await page.getByRole('dialog').getByRole('button', { name: '07:00 to 10:00' }).click()
+await pay('45,000')
 const button = page.getByRole('button', { name: 'Check in' })
 await button.click()
 await button.click({ force: true, timeout: 500 }).catch(() => {})
@@ -212,6 +243,10 @@ check(
   `a double tap checks in once (${db.calls.check_in - callsBefore} calls)`,
 )
 check(db.guests[0]?.phone === '+2348030000001', 'the phone is saved the standard way')
+check(
+  JSON.stringify(db.lastPay) === JSON.stringify([4500000, 'cash']),
+  `the money paid is sent with the check in (${JSON.stringify(db.lastPay)})`,
+)
 await page.waitForTimeout(300)
 check(
   nudges.length === 1 && nudges[0].venueId === VENUE.id && nudges[0].auth.startsWith('Bearer '),
@@ -290,6 +325,7 @@ for (const [n, line] of [
   await roomButton(n).click()
   await page.getByLabel('Guest’s name').fill('Ada Test')
   await page.getByLabel(/WhatsApp number/).fill('+234 803 000 0001')
+  await pay()
   await page.getByRole('button', { name: 'Check in' }).click()
   await page.getByRole('dialog').waitFor({ state: 'detached' })
   check((await status()) === line, `visit line: ${line}`)
@@ -311,6 +347,7 @@ db.stays.push({
 })
 await roomButton('201').click()
 await page.getByLabel('Guest’s name').fill('Bola 🌴 Test')
+await pay()
 await page.getByRole('button', { name: 'Check in' }).click()
 check((await alert()).includes('already has a guest'), 'a room taken meanwhile is refused')
 await page.keyboard.press('Escape')
@@ -323,6 +360,7 @@ db.stays.pop()
 await page.reload()
 await roomButton('201').click()
 await page.getByLabel('Guest’s name').fill('Bola 🌴 Test')
+await pay()
 await page.getByRole('button', { name: 'Check in' }).click()
 await page.getByRole('dialog').waitFor({ state: 'detached' })
 check((await roomButton('201').innerText()).includes('Bola 🌴 Test'), 'an emoji name is fine')

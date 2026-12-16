@@ -164,6 +164,7 @@ export function newHotel() {
     if (path === '/rest/v1/payments') return json(route, db.payments ?? [])
     if (path === '/rest/v1/stay_charges') return json(route, db.charges ?? [])
     if (path === '/rest/v1/bookings') return json(route, db.bookings ?? bookings)
+    if (path === '/rest/v1/rpc/booking_states') return json(route, db.bookingStates ?? [])
     if (path === '/rest/v1/venue_photos') return json(route, [])
     if (path === '/rest/v1/venue_hook_keys') return json(route, [])
     if (path === '/rest/v1/hook_events') return json(route, [])

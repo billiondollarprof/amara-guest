@@ -12,8 +12,8 @@
  * double tap books once; more than 8 free rooms are typed, not buttons;
  * Change opens filled in and saves; Cancel booking asks first and Keep the
  * booking sends nothing; a clash refused by the database shows in plain
- * words; Check in from the booking is one tap and the room shows the
- * guest; a supervisor who only looks sees no New booking; no sideways
+ * words; Check in from the booking takes the money paid now (refused
+ * without it) and the room shows the guest; a supervisor who only looks sees no New booking; no sideways
  * scroll at any width, and the form fits a 320 screen.
  *
  * The names are made up. Never a real guest here.
@@ -167,8 +167,26 @@ async function supabase(route) {
     db.bookings.find((x) => x.id === body.p_booking_id).status = 'cancelled'
     return json(route, 'done')
   }
-  if (path === '/rest/v1/rpc/booking_check_in') {
+  // Nothing paid on these bookings, no price (booking-money.mjs does money).
+  if (path === '/rest/v1/rpc/booking_states')
+    return json(
+      route,
+      db.bookings
+        .filter((b) => b.status === 'booked')
+        .map((b) => ({
+          booking_id: b.id,
+          price_minor: null,
+          paid_minor: 0,
+          refunded_minor: 0,
+          needs_minor: 1,
+          held: false,
+          expired: b.leaves_on <= day(0),
+        })),
+    )
+  if (path === '/rest/v1/rpc/booking_arrive') {
     count('booking_check_in', body)
+    if (!(body.p_amount_minor >= 1))
+      return json(route, { code: '22023', message: 'needs_payment' }, 400)
     if (db.slow) await wait(db.slow)
     const b = db.bookings.find((x) => x.id === body.p_booking_id)
     if (!b || b.status !== 'booked')
@@ -363,16 +381,30 @@ check(db.calls.booking_cancel === 1, 'Cancel the booking cancels it once')
 check(!(await list('later')).includes('Funmi Test'), 'the cancelled booking leaves the list')
 check((await status()).includes('Funmi Test’s booking is cancelled'), 'the desk is told')
 
-// Check in from the booking: one tap, nothing typed again.
-db.slow = 400
+// Check in from the booking: nothing typed again but the money paid now.
 await page.locator('section[aria-label="Bookings"] button', { hasText: 'Dayo Test' }).click()
 await dialog().getByRole('heading', { name: 'Dayo Test' }).waitFor()
 const checkIn = dialog().getByRole('button', { name: 'Check in' })
+await checkIn.click()
+check(
+  (await alert()) === 'Please type how much was paid.' && !db.calls.booking_check_in,
+  'an unpaid booking does not check in without money',
+)
+await dialog()
+  .getByLabel(/Paid now/)
+  .fill('45000')
+await dialog().getByRole('button', { name: 'Cash' }).click()
+db.slow = 400
 await checkIn.click()
 await checkIn.click({ force: true, timeout: 500 }).catch(() => {})
 await dialog().waitFor({ state: 'detached' })
 db.slow = 0
 check(db.calls.booking_check_in === 1, `a double tap checks in once (${db.calls.booking_check_in})`)
+check(
+  db.sent.booking_check_in.p_amount_minor === 4500000 &&
+    db.sent.booking_check_in.p_method === 'cash',
+  'the money paid at the door is sent with the check in',
+)
 check((await status()).includes('Dayo Test is in 105'), `the desk is told (${await status()})`)
 check((await bookingsTab().innerText()) === 'Bookings', 'nobody is left due')
 await page.getByRole('tab', { name: 'Rooms' }).click()

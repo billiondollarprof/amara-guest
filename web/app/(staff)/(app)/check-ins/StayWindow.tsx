@@ -2,8 +2,10 @@
 /*
  * StayWindow.tsx: the floating window for one room on Check-Ins. A free
  * room asks for the guest's name and phone, and the times of any meal the
- * admin has not set (this device remembers the last ones typed); a room
- * with a guest asks to confirm Check out.
+ * admin has not set (this device remembers the last ones typed); at a
+ * hotel, also what was paid and how (check in takes money,
+ * BOOKINGS-AND-BILLS.md section 2). A room with a guest asks to confirm
+ * Check out.
  *
  * Why: Rhema's rule (2026-12-02): anything that asks "are you sure" is a
  * window in the middle that blocks the page, says what will happen, then
@@ -18,6 +20,8 @@ import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { visitWords } from '@amara/shared'
 import { checkIn, checkOut, type CheckedIn, type OpenStay } from '@/lib/stays/data'
+import { checkInPaid } from '@/lib/bookings/money'
+import { PayFields, readPay, type Pay } from './PayFields'
 import { nudgeTvs } from '@/lib/stays/nudge'
 import type { Room, Venue } from '@/lib/venues/data'
 import {
@@ -51,6 +55,9 @@ export function StayWindow({ db, venue, room, stay, onCheckedIn, onCheckedOut, o
   const [meals, setMeals] = useState(() => rememberedMeals(venue.id))
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
+  // A hotel takes money at check in; a restaurant seats the guest.
+  const takesMoney = venue.kind === 'hotel'
+  const [pay, setPay] = useState<Pay>({ amount: '', method: null })
 
   // Escape closes the window, as people expect.
   useEffect(() => {
@@ -68,10 +75,14 @@ export function StayWindow({ db, venue, room, stay, onCheckedIn, onCheckedOut, o
       const wrong = mealProblem(m.label, meals[m.key] ?? { from: '', to: '' }, m.pastMidnight)
       if (wrong) return setProblem(wrong)
     }
+    const money = takesMoney ? readPay(pay) : null
+    if (typeof money === 'string') return setProblem(money)
     const typed = mealsToSend(venue, meals)
     setBusy(true)
     setProblem(null)
-    const answer = await checkIn(db, venue.id, room.id, tidy, phone, typed)
+    const answer = money
+      ? await checkInPaid(db, venue.id, room.id, tidy, phone, typed, money.minor, money.method!)
+      : await checkIn(db, venue.id, room.id, tidy, phone, typed)
     setBusy(false)
     if (answer.problem !== null) return setProblem(answer.problem)
     nudgeTvs(db, venue.id)
@@ -142,6 +153,18 @@ export function StayWindow({ db, venue, room, stay, onCheckedIn, onCheckedOut, o
               times={meals}
               idPrefix="stay-"
               onChange={setMeals}
+            />
+          )}
+          {takesMoney && (
+            <PayFields
+              idPrefix="stay-pay-"
+              currency={venue.currency}
+              pay={pay}
+              amountLabel="Paid now"
+              onChange={(p) => {
+                setProblem(null)
+                setPay(p)
+              }}
             />
           )}
           {problem && (

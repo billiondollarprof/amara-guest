@@ -346,7 +346,7 @@ check(
 await fromMenu(page, 'Details')
 await page.getByRole('heading', { level: 1, name: 'Details' }).waitFor()
 check(
-  await page.getByText('Only someone with admin access').isVisible(),
+  await page.getByText('Only someone with admin access can change these.').isVisible(),
   'front desk is told who can change details',
 )
 check(await page.getByLabel('Wi-Fi name').isDisabled(), 'front desk sees the Wi-Fi read only')
@@ -392,7 +392,7 @@ await page.reload()
 await page.getByRole('heading', { level: 1, name: 'Details' }).waitFor()
 check(
   (await page.getByLabel('Wi-Fi name').isDisabled()) &&
-    (await page.getByText('Only someone with admin access').isVisible()),
+    (await page.getByText('Only someone with admin access can change these.').isVisible()),
   'a supervisor without admin access sees the details and changes nothing',
 )
 

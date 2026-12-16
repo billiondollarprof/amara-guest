@@ -72,8 +72,8 @@
 }
 .bookingRow {
   display: grid;
-  grid-template-columns: 64px 1fr;
-  grid-template-areas: 'room guest' 'room when';
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  grid-template-areas: 'room guest money' 'room when when';
   align-items: center;
   gap: 2px 12px;
   width: 100%;
@@ -140,4 +140,42 @@
 .tabOn {
   background: var(--emerald);
   color: var(--ivory);
+}
+
+/* 6. A booking's money (BOOKINGS-AND-BILLS.md 2 to 4): the word, then what
+   is paid of the price, on a hairline note; the money word on a row; the
+   smaller actions above the window's buttons. */
+.moneyLine {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(176, 141, 62, 0.35);
+  border-radius: 12px;
+  background: rgba(176, 141, 62, 0.06);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.moneyWord {
+  font-weight: 600;
+  color: var(--emerald);
+}
+.moreActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 10px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(11, 61, 46, 0.08);
+}
+.rowMoney {
+  grid-area: money;
+  justify-self: end;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--gold-ink);
+}
+.rowMoneyDue {
+  color: #9a3b2b;
 }

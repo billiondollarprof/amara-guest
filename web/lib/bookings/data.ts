@@ -47,6 +47,8 @@ function problem(error: { message?: string; code?: string }): string {
   if (m === 'booking_not_today') return 'This booking starts on another day. Change it first.'
   if (m === 'booking_not_open' || m === 'booking_not_here')
     return 'That booking has changed. Look at the list again.'
+  if (m === 'has_money')
+    return 'Money was paid on this booking. Use Release the room, to decide the refund.'
   if (m === 'just_checked_in') return 'That guest was checked in a moment ago.'
   if (m.includes('not available')) return 'That room cannot be booked right now.'
   if (m.includes('meal times')) return 'Please check the meal times, then try again.'
@@ -69,6 +71,25 @@ export async function listBookings(
     .eq('venue_id', venueId)
     .eq('status', 'booked')
     .gt('leaves_on', today)
+    .order('arrives_on')
+  if (error) return { data: null, problem: problem(error) }
+  return { data: (data ?? []) as Booking[], problem: null }
+}
+
+// Bookings by id, still booked: the expired ones with money on them, which
+// stay listed until the room is released (BOOKINGS-AND-BILLS.md section 4).
+export async function bookingsByIds(
+  db: SupabaseClient,
+  venueId: string,
+  ids: string[],
+): Promise<Answer<Booking[]>> {
+  if (ids.length === 0) return { data: [], problem: null }
+  const { data, error } = await db
+    .from('bookings')
+    .select('id, room_id, guest_name, guest_phone, arrives_on, leaves_on, source')
+    .eq('venue_id', venueId)
+    .eq('status', 'booked')
+    .in('id', ids)
     .order('arrives_on')
   if (error) return { data: null, problem: problem(error) }
   return { data: (data ?? []) as Booking[], problem: null }
