@@ -427,9 +427,8 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     Inside the app (Home, PIN lock, TV, opinions): the venue's mark and
     "Powered by Amara Guest"; Amara's logo only on landing and sign in.
 56. **2026-12-16. PIN screen as Rhema's; logo on its green disc.** Built.
-57. **2026-12-16. Fill the testing site with demo data, as Rhema's.**
-    `supabase/seed/testing-demo.sql`, run by `scripts/testing-seed.mjs`
-    in every testing deploy, once per venue. Live stays empty.
+57. **2026-12-16. Demo data on testing, as Rhema's.** `testing-seed.mjs`
+    runs it in every testing deploy, once per venue. Live stays empty.
 
 ## Waiting on Anthony
 
