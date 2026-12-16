@@ -425,10 +425,9 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     the bill. Admin may let a department take payment for its own sales
     only; front desk and admin access take it for everything. Every
     payment on the guest's record. Prices: admin only. Check out as
-    Rhema's DischargeFlow: the bill, pay what is owed, then the full
-    receipt to print or email (if the guest gave one; sent later from
-    <hotel>@amaraguest.com). Receipts also for one payment, one item or
-    one department; the whole stay always kept. Say-back sent.
+    Rhema's DischargeFlow: bill, pay what is owed, full receipt to print
+    or email (<hotel>@amaraguest.com, later). Receipts also for one
+    payment, item or department; the whole stay always kept.
 
 ## Waiting on Anthony
 
