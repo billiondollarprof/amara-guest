@@ -24,6 +24,10 @@ Written 2026-12-13 from BUILD step 1.5. Improve it whenever it misses something.
    table, or the isolation check fails on purpose ("no hotel B rows seeded").
 4. **Behaviour tests** in a new `supabase/tests/NNN_<name>.sql`: one check
    per rule, acting as made up people, inside `begin` ... `rollback`.
+   Read tables to check a result only after `reset role`. As `service_role`
+   (the Worker), call the functions and nothing else: on Supabase testing it
+   cannot read a table whose rights were revoked, though the local copy
+   still can (2026-12-16, test 034 passed here and failed on testing).
 5. **Run** `npm run check:db`: rules, isolation, behaviour, undo all, redo all.
 6. **Attack it**: break the migration in several ways (RLS off, policy
    `using (true)`, a grant to anon, a missing check) and see a test fail

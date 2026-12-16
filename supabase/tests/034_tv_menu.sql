@@ -96,8 +96,15 @@ begin
     jsonb_build_array(pg_temp.line('Jollof rice', 1), pg_temp.line('Jollof rice', 2)), 'bad');
   perform pg_temp.said(repeat('e2', 32), jsonb_build_array(pg_temp.line('Jollof rice', 1)), 'no_guest');
   perform pg_temp.said(repeat('zz', 32), jsonb_build_array(pg_temp.line('Jollof rice', 1)), 'unknown');
+end $$;
+-- Counted as the test itself: on Supabase the Worker's role cannot read the
+-- table, only call the functions.
+reset role;
+do $$
+begin
   if pg_temp.waiting() <> 0 then raise exception 'FAIL 2: a refused order was kept'; end if;
 end $$;
+set local role service_role;
 \echo 'PASS 2: another hotel''s dish, sold out, unpriced, bad counts, a price or no guest: refused'
 
 -- ===== 3. An order is kept once; the kitchen reads it =========================
@@ -106,8 +113,13 @@ begin
   perform pg_temp.said(repeat('e1', 32),
     jsonb_build_array(pg_temp.line('Jollof rice', 2), pg_temp.line('Chapman', 1)), 'ok');
   perform pg_temp.said(repeat('e1', 32), jsonb_build_array(pg_temp.line('Chapman', 1)), 'asked');
+end $$;
+reset role;
+do $$
+begin
   if pg_temp.waiting() <> 1 then raise exception 'FAIL 3: % orders waiting', pg_temp.waiting(); end if;
 end $$;
+set local role service_role;
 -- Switched off by the hotel: refused.
 reset role;
 update public.venues set concierge_off = '{room_service}' where id = current_setting('test.m')::uuid;
