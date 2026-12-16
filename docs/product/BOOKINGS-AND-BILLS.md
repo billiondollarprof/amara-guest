@@ -1,0 +1,140 @@
+# Bookings, orders, payments, check out and receipts
+
+Everything Anthony decided on 2026-12-16 about bookings and the bill,
+recorded in full so nobody asks again. OPEN.md 63 and 65 point here.
+Status: decided, not built. Build order (proposed, waiting for his yes):
+1. Bookings (sections 1 to 4), 2. orders by phone (section 5),
+3. department payments (section 6), 4. check out and receipts (sections 7
+and 8).
+
+## 1. What a booking carries (the handshake)
+
+A booking that comes from a booking site or the hotel's booking system
+brings:
+
+- the room type, and the room number when there is one
+- who booked: their name, and usually their phone number
+- the amount they paid
+
+The room type and the room must agree. If they do not, the booking is
+refused. The price follows through from the room type's price the admin
+set. Rooms and their types and prices are set up once by admin, like
+stock (OPEN 62, built).
+
+His words: "a room that is actually booked... should be the one that was
+paid for. Otherwise... wish lists... There has to be an agreement on this
+data."
+
+## 2. Payment at booking: each hotel sets its own rule
+
+- Payment is not required for every booking. **Each hotel sets its rule**
+  in admin setup:
+  - the booking must be paid in full, or it does not count;
+  - part payment is enough;
+  - or no payment at all, and the room is still booked.
+- Whatever the guest paid shows on their bill as paid, and **what is left
+  to pay shows as the balance**.
+- A payment made without a room chosen must be for something: the guest
+  (or staff) chooses an item, and the bill shows what was paid and what is
+  left.
+- **Check in always takes money.** At check in, staff must enter the
+  amount the guest paid now.
+
+## 3. Booked rooms: unpaid, paid, expired
+
+**Booked, not paid, not checked in**
+- The room shows the status **"Booked, unpaid"**, with the name of the
+  person who booked it.
+- It is **not available to book again** (not on the booking sites).
+- It **is free for someone who walks in**: tapping it offers
+  **"Transfer this room to another guest"**, which shows the booker's name
+  and says the room can go because they have not paid. Staff check the
+  walk-in in and take payment there.
+
+**Booked and paid, not checked in**
+- The room is not available. Nobody checks in there until it is free.
+
+**Expired**
+- A paid booking whose nights have passed without the guest checking in
+  shows **"Expired"** (with the guest's name).
+
+## 4. Releasing a room, and refunds
+
+- A paid booking can be **released** for someone else: when the guest
+  changed their mind, or when it has expired.
+- **Who:** the front desk, or anyone with admin access.
+- **How (proposed design):** tap the room, "Release this room". The window
+  asks why (changed their mind, or expired), then about the money:
+  - No refund
+  - Refund all
+  - Refund part (type the amount)
+  Then the **PIN**. The room becomes free.
+- The refund shows on that guest's bill as money paid back, so the record
+  still shows what they paid, what was refunded and what the hotel kept.
+  The release goes in the activity log.
+
+## 5. Orders by phone, from any department
+
+- A guest can order on the TV (built, OPEN 52 item 4), or look at the TV
+  and **call** the kitchen, the bar or anyone.
+- On a call, the department opens the list of guests in house, finds the
+  guest by name, asks what they want, and **ticks it in the app**, then
+  Done.
+- It is recorded against that guest, on their bill. The front desk sees
+  the whole bill and can collect it.
+- Whatever the guest orders from any department, the bill shows it.
+
+## 6. Who takes payment, and who sets prices
+
+- **Prices are set only by admin** (anybody with the admin role).
+- **The front desk takes payment for everything.**
+- **Anyone with admin access also takes payment for everything.**
+- **Departments** (kitchen, bar, others): admin may allow each one to take
+  payment, **only for what that department sold**. It is the hotel's
+  choice.
+  - Our advice, shown beside the setting: let all payments pass through
+    the front desk. It is cleaner. But hotels argue for it, so the choice
+    stays.
+- Every payment, whoever takes it, is **recorded on the guest's record**.
+  The guest's full spending, what they paid and what is left always show
+  together when their bill is opened at the front desk.
+- If a department did not collect, the front desk collects it.
+
+## 7. Check out, the Rhema way
+
+- A guest can **check out at any time of day**, even an hour after check
+  in. Payment is per night of 24 hours, so there is no waiting. (Built:
+  check out needs the PIN, by the front desk or admin access.)
+- **Who:** the front desk, or anyone with admin access, with the **PIN**.
+- **Like Rhema's Discharge** (Rhema `web/app/patients/_parts/
+  DischargeFlow.tsx`):
+  1. Check out this guest? Yes or Cancel.
+  2. **The bill**: what they took, what they paid, what is left.
+  3. If they owe, they pay now.
+  4. When everything is paid, **the full receipt**, with **Print** or
+     **Email**.
+  5. The PIN, then the guest is checked out.
+- Today (built): check out waits until the bill is paid; only admin access
+  lets a guest leave owing, with the PIN, and it is logged. New: the bill
+  and the receipt inside the check out window.
+
+## 8. Receipts
+
+- **A department** prints a receipt for **only what it sold**, never the
+  general receipt.
+- **The front desk** can print a receipt for **one thing** (just the room,
+  just one payment, just what was paid at check in or check out), or for
+  **the whole stay**, from check in to check out.
+- A receipt for one thing does not hide anything: the full record stays,
+  and the whole stay receipt can be printed whenever the guest wants it.
+- Receipts carry the hotel's name and logo, or a designed first letter
+  when there is no logo, and "Powered by Amara Guest" (OPEN 55).
+- **Email:** only if the guest gave an email. Guests have no email box
+  today, so an optional email is added at check in. Emails will come from
+  an address carrying the hotel's name at amaraguest.com, once the domain
+  is bought and sending is set up. Most hotels will print.
+
+His words: "If they want to take receipt for everything that the person
+stayed in the hotel, right from when they were staying in the hotel until
+they are checking out, they should be able to get the entire receipt out
+because the full record is there."

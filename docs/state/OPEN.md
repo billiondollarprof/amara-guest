@@ -413,20 +413,13 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     Every skill also written up in his Drive (never finished, always
     improving); clean code, headers, a runbook of sections and what
     connects to what; a skill that checks work 3 times against the ask.
-63. **2026-12-16. Booking handshake** (decided, to build): booking brings
-    type, room, name, phone, amount paid; type and room agree. Each hotel
-    sets its rule: full, part or no payment. Paid and owed on the bill.
-    Check in takes money. "Booked, unpaid" (booker's name) may be
-    transferred to a walk-in, not booked again. Paid: nobody else, but
-    "Expired" once its nights pass; release (changed mind or expired) by
-    front desk or admin, with the PIN, asking refund (how much) or none.
-65. **2026-12-16. Orders by phone, payments by department, receipts.**
-    Departments tick a phoned order for an in house guest, onto the bill.
-    Admin may let a department take payment for its own sales only;
-    front desk and admin access take it for everything. Every
-    payment on the guest's record. Prices: admin only. Check out as
-    Rhema's DischargeFlow: bill, pay what is owed, full receipt (print, or
-    email later). Receipts also for one payment, item or department.
+63. **2026-12-16. Booking handshake** (decided, to build): what a booking
+    carries, each hotel's payment rule, Booked unpaid (transfer to a
+    walk-in), paid, Expired, release with refund and the PIN. In full:
+    `docs/product/BOOKINGS-AND-BILLS.md` sections 1 to 4.
+65. **2026-12-16. Orders by phone, payments by department, check out and
+    receipts** (decided, to build): `docs/product/BOOKINGS-AND-BILLS.md`
+    sections 5 to 8. Waiting for his yes on the build order.
 
 ## Waiting on Anthony
 

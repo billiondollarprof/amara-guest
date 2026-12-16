@@ -76,3 +76,4 @@ One dated line per finished piece of work.
 - 2026-12-16 OPEN 60, 62 and 64 finished and on testing; moved out of OPEN.md. OPEN 63 gains "Booked, unpaid" with a transfer; OPEN 65 recorded (phoned orders, department payments, receipts), say-back sent.
 - 2026-12-16 OPEN 52 item 4: the kitchen's menu on the TV (MenuPanel.tsx; /api/tv/order; tv_order in migration 20261216150000_tv_menu.sql, test 034 with three planted faults caught); the kitchen's window comes ticked with the order; each Concierge tile shows its number to dial. Screens: tv-menu.mjs, request-jobs.mjs section 4.
 - 2026-12-16 Testing deploy 49801541959 red: test 034 read concierge_requests as service_role, which Supabase testing refuses (the local copy allows it). Test fixed, new-migration skill noted. Deploy 49802099993 green on f888c9f: the TV menu live on testing.
+- 2026-12-16 Recorded Anthony's booking to receipt decisions in full: docs/product/BOOKINGS-AND-BILLS.md (OPEN 63 and 65 point to it).
