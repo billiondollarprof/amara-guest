@@ -422,6 +422,10 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     each section's job, shared globals and what connects to what). A
     skill that checks finished work against the request and the plan,
     at least 3 passes.
+62. **2026-12-16. Room type when adding a room** (say-back sent, waiting):
+    pick the type (or add one, saved for the hotel) as the room is added;
+    the room keeps it, its price fills in, admin can edit both later.
+    Admin sets rooms, types and prices; front desk only takes money.
 
 ## Waiting on Anthony
 
