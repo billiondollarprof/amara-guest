@@ -43,8 +43,10 @@ export function navItems(kind: VenueKind, seesGuests = true): NavItem[] {
 
 // ===== 2. Behind the menu icon ===============================================
 // seesAll: owner, manager and supervisor see the Team (BUILD A.3).
-export function moreItems(admin: boolean, seesAll = admin): NavItem[] {
+// seesGuests: Private Opinions, for every job that deals with guests (4.1b).
+export function moreItems(admin: boolean, seesAll = admin, seesGuests = seesAll): NavItem[] {
   return [
+    ...(seesGuests ? [{ href: '/opinions/', label: 'Private Opinions', icon: 'heart' }] : []),
     { href: '/details/', label: 'Details', icon: 'sliders' },
     ...(seesAll ? [{ href: '/team/', label: 'Team', icon: 'users' }] : []),
     ...(admin ? [{ href: '/removed/', label: 'Removed', icon: 'bin' }] : []),

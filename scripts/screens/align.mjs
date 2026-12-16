@@ -37,6 +37,7 @@ const SCREENS = [
   { path: '/in-house/', ready: 'Find a guest' },
   { path: '/in-house/', ready: 'Find a guest', press: '103', as: 'guest window' },
   { path: '/gold-list/', ready: '2 guests' },
+  { path: '/opinions/', ready: 'Needs attention (1)' },
   { path: '/details/', ready: 'What guests are told' },
   { path: '/removed/', ready: 'then it goes for good' },
   { path: '/services/', ready: 'What we can build for you' },
@@ -48,6 +49,7 @@ const SCREENS = [
   { path: '/rooms/', ready: 'Add screens', restaurant: true, as: 'restaurant' },
   { path: '/details/', ready: 'Thank-you', restaurant: true, as: 'restaurant' },
   { path: '/removed/', ready: 'then it goes for good', restaurant: true, as: 'restaurant' },
+  { path: '/opinions/', ready: 'No opinions yet', restaurant: true, as: 'restaurant' },
 ]
 const WIDTHS = [320, 390, 768, 1280, 1920]
 

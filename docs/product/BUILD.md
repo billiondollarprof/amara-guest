@@ -323,8 +323,15 @@ hour by default (a setting), the thank-you with the QR code.
       (GET and POST /api/opinions, 6 a minute per address); staff read
       their own venue's and can never change or delete them
       (`supabase/tests/017_opinions.sql`, `worker/src/opinions.test.ts`,
-      `scripts/screens/opinions.mjs`). Still to do: the staff screen that
-      lists them (4.1b). Ticked once a real guest has dropped one on testing.
+      `scripts/screens/opinions.mjs`). 4.1b built 2026-12-16: Private
+      Opinions behind the menu icon, for every job that deals with guests
+      (kitchen, bar, storekeeper and housekeeping never see it). The five
+      faces counted; unhappy ones nobody has handled first, as in Amara's
+      inbox; filters All, Needs attention, Unhappy, With a note; front desk
+      and admin access tap Mark handled (once, logged; migration
+      20261216010000_opinion_attend, test 027; shared/opinions.ts
+      opinionOrder; scripts/screens/staff-opinions.mjs, 22 checks).
+      Ticked once a real guest has dropped one on testing.
 - [ ] 4.2 Concierge on the TV, and Requests for staff.
 - [ ] 4.3 The check-in webhook and its keys.
 - [ ] 4.4 Services tab. Legal pages and FAQ.

@@ -117,6 +117,28 @@ export const gold = [
   },
 ]
 
+// Two Private Opinions: one unhappy and not yet handled, one happy.
+export const opinions = [
+  {
+    id: 'op-1',
+    mood: 2,
+    note: 'The air conditioning was loud at night.',
+    created_at: ago(3),
+    attended_at: null,
+    room: { number: '102', name: null },
+    stay: { guest: { name: 'Bo Test' } },
+  },
+  {
+    id: 'op-2',
+    mood: 5,
+    note: 'Lovely staff, thank you.',
+    created_at: ago(20),
+    attended_at: null,
+    room: { number: '101', name: null },
+    stay: { guest: { name: 'Ada Test' } },
+  },
+]
+
 // ===== 2. A stand-in Supabase for it =========================================
 // newHotel() gives a fresh copy whose rows a test can change, and answer(),
 // the function to hand to context.route.
@@ -144,6 +166,7 @@ export function newHotel() {
     if (path === '/rest/v1/venue_photos') return json(route, [])
     if (path === '/rest/v1/venue_hook_keys') return json(route, [])
     if (path === '/rest/v1/hook_events') return json(route, [])
+    if (path === '/rest/v1/opinions') return json(route, db.opinions ?? opinions)
     return json(route, { message: `not stood in: ${req.method()} ${path}` }, 404)
   }
   return db
@@ -190,6 +213,7 @@ export function newRestaurant() {
       if (path === '/rest/v1/dishes') return json(route, dishes)
       if (path === '/rest/v1/rpc/room_tvs') return json(route, tvs)
       if (path === '/rest/v1/venue_photos') return json(route, [])
+      if (path === '/rest/v1/opinions') return json(route, [])
       return json(route, { message: `not stood in: ${path}` }, 404)
     },
   }

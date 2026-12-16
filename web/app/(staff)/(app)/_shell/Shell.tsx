@@ -91,7 +91,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </label>
           )}
           <MoreMenu
-            items={moreItems(canEdit, seesAll)}
+            items={moreItems(canEdit, seesAll, seesGuests)}
             initial={initial}
             email={email ?? ''}
             roleWords={jobWords}

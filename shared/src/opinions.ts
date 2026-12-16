@@ -47,3 +47,25 @@ export function opinionUrgent(kind: VenueKind): string {
 export function opinionThanks(venue: string): string {
   return `Thank you. Your opinion goes privately to ${venue}.`
 }
+
+// ===== 6. The staff list (BUILD 4.1b) ========================================
+// An unhappy opinion (1 or 2) nobody has handled needs attention. As in
+// Amara's inbox, those come first, newest first, then everything else,
+// newest first: a split, so "newest first" holds inside each part.
+export type StaffOpinion = { mood: Mood; created_at: string; attended_at: string | null }
+
+export function needsAttention(o: StaffOpinion): boolean {
+  return o.mood <= 2 && o.attended_at === null
+}
+
+export function opinionOrder<T extends StaffOpinion>(list: T[]): T[] {
+  const newest = [...list].sort((a, b) => b.created_at.localeCompare(a.created_at))
+  return [...newest.filter(needsAttention), ...newest.filter((o) => !needsAttention(o))]
+}
+
+// How many of each face, and how many need attention.
+export function opinionCounts(list: StaffOpinion[]): { byMood: number[]; attention: number } {
+  const byMood = [0, 0, 0, 0, 0]
+  for (const o of list) byMood[o.mood - 1] = (byMood[o.mood - 1] ?? 0) + 1
+  return { byMood, attention: list.filter(needsAttention).length }
+}
