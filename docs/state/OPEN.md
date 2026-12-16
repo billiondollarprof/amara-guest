@@ -423,7 +423,8 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     order by TV, hotel QR or phone call; 10: a ready catalogue of dishes
     with default pictures, WebP). Go ahead given 2026-12-16. Done so far:
     Kitchen and Bar menus, renamed and numbered, each its own TV tile;
-    Find a dish on the staff Menu. Next: section 11 (smart search), then
+    Find a dish on the staff Menu. Next: section 11 (smart search), 12
+    (dish photo, restaurant screens), then
     pictures, hotel QR, phone orders, then sections 6 to 8. Paused by
     Anthony until next week (2026-12-16): his weekly limit.
 

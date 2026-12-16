@@ -224,3 +224,16 @@ one, it's code."
   keyboard cannot be made to appear, Amara Guest's own keyboard shows on
   the screen: the arrows move between the letters, OK types one, and the
   list narrows as letters are added.
+
+## 12. A photo on Add a dish, and the restaurant's screens (2026-12-16, evening)
+
+- **Add a dish gets "Attach a photo of the dish"**, a small picture.
+  Optional: with no photo, our own default picture for that dish shows
+  (section 10). A dish we have no default for needs the hotel's own photo.
+  Our defaults are clean and sharp, but most businesses will want their
+  own, so the choice is always there: attach your photo, or leave ours.
+- **A restaurant's screens show its dishes**, where a hotel's TV shows the
+  parts of the hotel. One dish after another, its most popular dishes
+  first; sometimes several at once in a grid; then the QR code to scan,
+  to order or to give a Private Opinion. The QR codes on the tables stay
+  as they are.
