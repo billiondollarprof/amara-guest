@@ -34,6 +34,7 @@ import { BookingsTab } from './BookingsTab'
 import styles from '@/lib/ui/panels.module.css'
 import own from './stays.module.css'
 import { keptNow } from '@/lib/early/kept'
+import { Cut } from '@/lib/ui/Cut'
 
 // canDesk: false for a supervisor without admin access, who looks only.
 type Props = { db: SupabaseClient; venue: Venue; canDesk?: boolean }
@@ -236,17 +237,17 @@ export function CheckInsPanel({ db, venue, canDesk = true }: Props) {
                           else setOpen(room)
                         }}
                       >
-                        <span className={styles.roomNumber}>{room.number}</span>
+                        <Cut className={styles.roomNumber}>{room.number}</Cut>
                         {stay ? (
                           <>
-                            <span className={own.guest}>{stay.guest.name}</span>
+                            <Cut className={own.guest}>{stay.guest.name}</Cut>
                             <span className={own.visit}>
                               {stay.guest.gold_since ? 'Gold List' : visitWords(stay.visit_number)}
                             </span>
                           </>
                         ) : booked ? (
                           <>
-                            <span className={own.guest}>{booked.guest_name}</span>
+                            <Cut className={own.guest}>{booked.guest_name}</Cut>
                             <span className={own.bookedWord}>Booked</span>
                           </>
                         ) : (

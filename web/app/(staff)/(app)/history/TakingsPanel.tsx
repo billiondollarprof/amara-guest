@@ -29,6 +29,7 @@ import {
 import type { Venue } from '@/lib/venues/data'
 import styles from '@/lib/ui/panels.module.css'
 import own from './history.module.css'
+import { Cut } from '@/lib/ui/Cut'
 
 type Props = { db: SupabaseClient; venue: Venue; admin: boolean }
 
@@ -220,13 +221,13 @@ export function TakingsPanel({ db, venue, admin }: Props) {
           {(takings?.payments ?? []).map((p) => (
             <li key={p.id} className={own.item}>
               <span className={own.itemMain}>
-                <b className={own.one}>
+                <Cut as="b" className={own.one}>
                   Room {p.room} · {p.guest}
-                </b>
-                <small className={own.one}>
+                </Cut>
+                <Cut as="small" className={own.one}>
                   {methodWord.get(p.method) ?? p.method}, {when(new Date(p.at))}
                   {admin && !takenBy ? ` · ${p.taken_by}` : ''}
-                </small>
+                </Cut>
               </span>
               <b className={own.amount}>{money(p.amount)}</b>
             </li>

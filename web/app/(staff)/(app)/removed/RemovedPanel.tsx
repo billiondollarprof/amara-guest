@@ -28,6 +28,7 @@ import { listPhotos, savePhoto, type Photo } from '@/lib/venues/photos'
 import { daysLeft, daysLeftWords, KEEP_DAYS } from '@/lib/venues/removed'
 import styles from '@/lib/ui/panels.module.css'
 import own from './removed.module.css'
+import { Cut } from '@/lib/ui/Cut'
 
 type Props = { db: SupabaseClient; venue: Venue; canEdit: boolean }
 
@@ -222,7 +223,7 @@ export function RemovedPanel({ db, venue, canEdit }: Props) {
               {g.lines.map((line) => (
                 <li key={line.key} className={own.line}>
                   <span className={own.main}>
-                    <span className={own.what}>{line.what}</span>
+                    <Cut className={own.what}>{line.what}</Cut>
                     <span className={own.meta}>
                       {[line.detail, line.when].filter(Boolean).join(' · ')}
                     </span>

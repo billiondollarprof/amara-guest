@@ -86,6 +86,9 @@ export const PAGE = `<!doctype html>
       </div>
       <div class="row">
         <div><label for="room">Room</label><input id="room" autocomplete="off" value="101"></div>
+        <div><label for="room_type">Or the room type</label><input id="room_type" autocomplete="off" placeholder="Deluxe"></div>
+      </div>
+      <div class="row">
         <div id="arrives-box"><label for="arrives">Arrives</label><input id="arrives" type="date"></div>
       </div>
       <label for="leaves">Leaves</label>
@@ -122,6 +125,8 @@ var MEANING = {
   bad_days: 'The dates do not make sense.',
   bad_room: 'The room is missing.',
   unknown_room: 'This hotel has no room by that number.',
+  unknown_room_type: 'This hotel has no room type by that name.',
+  no_room_free: 'Every room of that type is taken for those days.',
   unknown_booking: 'There is no booking with that reference.',
   room_booked: 'That room is booked for those nights.',
   room_occupied: 'Someone is in that room now.',
@@ -152,7 +157,7 @@ function message() {
   var e = $('event').value
   var m = { event: e, id: $('id').value }
   if (e === 'booking' || (e === 'check_in' && $('walkin').checked)) {
-    m.name = $('name').value; m.phone = $('phone').value; m.room = $('room').value; m.leaves = $('leaves').value
+    m.name = $('name').value; m.phone = $('phone').value; m.room = $('room').value; m.room_type = $('room_type').value; m.leaves = $('leaves').value
     if (e === 'booking') m.arrives = $('arrives').value
   }
   return m

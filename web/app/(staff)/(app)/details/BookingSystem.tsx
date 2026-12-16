@@ -161,7 +161,8 @@ export function BookingSystem({ db, venueId }: Props) {
         <summary>For your booking system&apos;s developer</summary>
         <p className={styles.quiet}>
           Send a POST to the address, with the header Authorization: Bearer and the key, and a JSON
-          body. The answer is one word in result. Sending the same message twice is safe.
+          body. The answer is one word in result. Sending the same message twice is safe. Send
+          room_type in place of room and the hotel&apos;s first free room of that type is chosen.
         </p>
         <pre>{`{ "event": "booking", "id": "RES-88213", "name": "Ada Okafor",
   "phone": "08030000001", "room": "204",

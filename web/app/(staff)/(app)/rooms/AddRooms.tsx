@@ -1,20 +1,27 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
  * AddRooms.tsx: add one room, or a run of them ("from 101 to 120"), with
- * the floor picked from the floors already there or typed once.
+ * the floor picked from the floors already there or typed once, and (at a
+ * hotel) the room type, which brings its price (TypeChoice.tsx).
  *
  * Why: a hotel should be set up in a minute. A run of 20 rooms is one tap.
+ * Anthony, 2026-12-16: rooms are set up once, by admin, "with the room type
+ * and their price, just like you add as inventory". The front desk only
+ * picks a room.
  * A restaurant adds its screens one at a time, each named for where it
  * hangs, with an area in place of a floor.
  *
- * Never: add rooms twice for one tap (the button waits for the save).
+ * Never: add rooms twice for one tap (the button waits for the save); add a
+ * hotel room with no type; make a new type twice when a save is tried again.
  */
 'use client'
 
 import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { cleanRoomNumber, placeWord, roomRange } from '@amara/shared'
+import { cleanRoomNumber, parsePrice, placeWord, roomRange } from '@amara/shared'
 import { addRooms, type Room, type VenueKind } from '@/lib/venues/data'
+import { addRoomType, type RoomType } from '@/lib/venues/roomTypes'
+import { TypeChoice, type TypePicked } from './TypeChoice'
 import styles from '@/lib/ui/panels.module.css'
 
 type Props = {
@@ -22,10 +29,24 @@ type Props = {
   venueId: string
   kind: VenueKind
   floors: string[]
+  // The hotel's room types; empty at a restaurant.
+  types: RoomType[]
+  currency: string
   onAdded: (rooms: Room[]) => void
+  // A new type made here, so the list of types shows it at once.
+  onTypeAdded: (type: RoomType) => void
 }
 
-export function AddRooms({ db, venueId, kind, floors, onAdded }: Props) {
+export function AddRooms({
+  db,
+  venueId,
+  kind,
+  floors,
+  types,
+  currency,
+  onAdded,
+  onTypeAdded,
+}: Props) {
   const word = placeWord(kind)
   const one = placeWord(kind, false)
   // A restaurant names each screen ("Main hall", "Bar"), one at a time.
@@ -34,6 +55,7 @@ export function AddRooms({ db, venueId, kind, floors, onAdded }: Props) {
   const [first, setFirst] = useState('')
   const [last, setLast] = useState('')
   const [floor, setFloor] = useState('')
+  const [type, setType] = useState<TypePicked>({ kind: 'none' })
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const [saved, setSaved] = useState<string | null>(null)
@@ -56,9 +78,41 @@ export function AddRooms({ db, venueId, kind, floors, onAdded }: Props) {
         )
       numbers = [single]
     }
+
+    // The type: one of the hotel's own, or a new one with its price.
+    let typeId: string | null = null
+    let newType: { name: string; price_minor: number } | null = null
+    if (!restaurant) {
+      if (type.kind === 'none') return setProblem('Please pick the room type.')
+      if (type.kind === 'mine') typeId = type.id
+      else {
+        const name = type.name.replace(/\s+/g, ' ').trim()
+        if (!name) return setProblem('Please type the name of the room type.')
+        const same = types.find(
+          (t) => !t.archived_at && t.name.toLowerCase() === name.toLowerCase(),
+        )
+        const minor = parsePrice(type.price)
+        if (same) typeId = same.id
+        else if (minor === null) return setProblem(`Please give ${name} its price a night.`)
+        else if (typeof minor === 'string') return setProblem(minor)
+        else newType = { name, price_minor: minor }
+      }
+    }
+
     setBusy(true)
     setProblem(null)
-    const answer = await addRooms(db, venueId, numbers, floor.trim() || null)
+    if (newType) {
+      const made = await addRoomType(db, venueId, { ...newType, sort_order: types.length })
+      if (made.problem !== null) {
+        setBusy(false)
+        return setProblem(made.problem)
+      }
+      onTypeAdded(made.data)
+      typeId = made.data.id
+      // Saved for the hotel: a second try picks it, never makes it twice.
+      setType({ kind: 'mine', id: made.data.id })
+    }
+    const answer = await addRooms(db, venueId, numbers, floor.trim() || null, typeId)
     setBusy(false)
     if (answer.problem !== null) return setProblem(answer.problem)
     onAdded(answer.data)
@@ -125,6 +179,10 @@ export function AddRooms({ db, venueId, kind, floors, onAdded }: Props) {
           </div>
         )}
       </div>
+
+      {!restaurant && (
+        <TypeChoice types={types} currency={currency} value={type} onChange={setType} />
+      )}
 
       <span className={styles.label}>{restaurant ? 'Area' : 'Floor'} (if it helps)</span>
       <div className={styles.choices}>

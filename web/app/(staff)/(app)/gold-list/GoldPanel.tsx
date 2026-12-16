@@ -17,6 +17,7 @@ import { goldList, type GoldGuest } from '@/lib/stays/data'
 import styles from '@/lib/ui/panels.module.css'
 import own from './gold.module.css'
 import { keptNow } from '@/lib/early/kept'
+import { Cut } from '@/lib/ui/Cut'
 
 type Props = { db: SupabaseClient; venueId: string; timezone: string }
 
@@ -65,7 +66,7 @@ export function GoldPanel({ db, venueId, timezone }: Props) {
         <ul className={own.list}>
           {guests.map((g) => (
             <li key={g.id} className={own.item}>
-              <span className={own.itemName}>{g.name}</span>
+              <Cut className={own.itemName}>{g.name}</Cut>
               <span className={own.itemMeta}>
                 {g.visit_count} visits · last stay {day(g.last_stay_at, timezone)}
               </span>

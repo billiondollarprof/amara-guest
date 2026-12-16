@@ -18,6 +18,7 @@ import type { Booking } from '@/lib/bookings/data'
 import styles from '@/lib/ui/panels.module.css'
 import own from './stays.module.css'
 import { arrivingWords } from './BookingForm'
+import { Cut } from '@/lib/ui/Cut'
 
 type Props = {
   bookings: Booking[]
@@ -34,8 +35,8 @@ export function BookingsTab({ bookings, roomNumber, today, canDesk, onNew, onOpe
   const row = (b: Booking, when: string) => (
     <li key={b.id}>
       <button type="button" className={own.bookingRow} onClick={() => onOpen(b)}>
-        <span className={own.bookingRoom}>{roomNumber(b.room_id)}</span>
-        <span className={own.bookingGuest}>{b.guest_name}</span>
+        <Cut className={own.bookingRoom}>{roomNumber(b.room_id)}</Cut>
+        <Cut className={own.bookingGuest}>{b.guest_name}</Cut>
         <span className={own.bookingWhen}>
           {when}, {nightsWords(b.arrives_on, b.leaves_on)}
         </span>

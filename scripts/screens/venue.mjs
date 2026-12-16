@@ -24,7 +24,7 @@ import {
   signedIn,
   fromMenu,
 } from './lib.mjs'
-import { roomTypeChecks } from './venue-types.mjs'
+import { addRoomChecks, roomTypeChecks } from './venue-types.mjs'
 
 const SHOTS = shotsFolder()
 const site = serve()
@@ -190,50 +190,8 @@ check(
   'the venue name is in the top bar',
 )
 
-// A run of rooms.
-await page.getByLabel('From').fill('120')
-await page.getByLabel('To').fill('101')
-await page.getByRole('button', { name: 'Add rooms' }).click()
-check(
-  await page
-    .locator('main [role=alert]')
-    .innerText()
-    .then((t) => t.includes('after the first')),
-  'a backwards run is refused',
-)
-await page.getByLabel('From').fill('101')
-await page.getByLabel('To').fill('112')
-await page.getByLabel('Floor', { exact: true }).fill('1')
-await page.getByRole('button', { name: 'Add rooms' }).click()
-await page.getByText('12 rooms added.').waitFor()
-check(db.rooms.length === 12, '12 rooms saved in one go')
-check(
-  (await page.getByRole('heading', { name: /Your rooms/ }).innerText()).includes('12'),
-  'the list shows 12',
-)
-
-// One room, on a floor picked with one tap.
-await page.getByRole('radio', { name: 'One room' }).click()
-await page.getByLabel('Room number or name').fill('Garden Suite')
-check(
-  (await page.getByRole('button', { name: '1', exact: true }).getAttribute('aria-pressed')) ===
-    'true',
-  'the floor just used stays picked for the next room',
-)
-await page.getByRole('button', { name: 'Add room', exact: true }).click()
-await page.getByText('Garden Suite added.').waitFor()
-check(db.rooms.at(-1)?.floor === '1', 'the picked floor is saved with the room')
-
-// A duplicate is refused in plain words.
-await page.getByLabel('Room number or name').fill('garden suite')
-await page.getByRole('button', { name: 'Add room', exact: true }).click()
-check(
-  await page
-    .locator('main [role=alert]')
-    .innerText()
-    .then((t) => t.includes('already in use')),
-  'a duplicate room is refused',
-)
+// Adding rooms, with their room type (venue-types.mjs).
+await addRoomChecks({ page, db, check, shot })
 await shot('v2-rooms')
 
 // Corridor order: 101 ... 112, then Garden Suite.

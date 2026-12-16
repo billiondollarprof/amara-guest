@@ -21,6 +21,7 @@ import type { VenueKind } from '@/lib/venues/data'
 import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
 import styles from '@/lib/ui/panels.module.css'
 import own from './opinions.module.css'
+import { Cut } from '@/lib/ui/Cut'
 
 type Props = {
   db: SupabaseClient
@@ -161,9 +162,7 @@ export function OpinionsPanel({ db, venueId, kind, timezone, canMark }: Props) {
                 <div className={own.body}>
                   <p className={own.top}>
                     <strong>{mood?.word}</strong>
-                    <span className={own.where}>
-                      {[where(o), guest].filter(Boolean).join(' · ')}
-                    </span>
+                    <Cut className={own.where}>{[where(o), guest].filter(Boolean).join(' · ')}</Cut>
                   </p>
                   {o.note && <p className={own.note}>{o.note}</p>}
                   <p className={own.meta}>

@@ -22,6 +22,7 @@ import { RoomTypes } from './RoomTypes'
 import { RoomWindow } from './RoomWindow'
 import styles from '@/lib/ui/panels.module.css'
 import { keptNow } from '@/lib/early/kept'
+import { Cut } from '@/lib/ui/Cut'
 
 type Props = {
   db: SupabaseClient
@@ -117,7 +118,16 @@ export function RoomsPanel({ db, venueId, kind, currency, canEdit }: Props) {
   return (
     <>
       {canEdit && (
-        <AddRooms db={db} venueId={venueId} kind={kind} floors={floors} onAdded={added} />
+        <AddRooms
+          db={db}
+          venueId={venueId}
+          kind={kind}
+          floors={floors}
+          types={types}
+          currency={currency}
+          onAdded={added}
+          onTypeAdded={typeChanged}
+        />
       )}
       {hotel && (
         <RoomTypes
@@ -161,12 +171,12 @@ export function RoomsPanel({ db, venueId, kind, currency, canEdit }: Props) {
                   className={styles.room}
                   onClick={() => setOpen(room)}
                 >
-                  <span className={styles.roomNumber}>{room.number}</span>
-                  {room.name && <span className={styles.roomName}>{room.name}</span>}
+                  <Cut className={styles.roomNumber}>{room.number}</Cut>
+                  {room.name && <Cut className={styles.roomName}>{room.name}</Cut>}
                   {room.room_type_id && typeName.has(room.room_type_id) && (
-                    <span className={styles.roomName}>{typeName.get(room.room_type_id)}</span>
+                    <Cut className={styles.roomName}>{typeName.get(room.room_type_id)}</Cut>
                   )}
-                  {tvs.has(room.id) && <span className={styles.roomName}>TV paired</span>}
+                  {tvs.has(room.id) && <Cut className={styles.roomName}>TV paired</Cut>}
                 </button>
               ))}
             </div>

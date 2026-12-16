@@ -18,6 +18,7 @@ import type { Venue } from '@/lib/venues/data'
 import type { GuestInHouse } from './useInHouse'
 import styles from '@/lib/ui/panels.module.css'
 import own from './inhouse.module.css'
+import { Cut } from '@/lib/ui/Cut'
 
 type Props = {
   venue: Venue
@@ -56,9 +57,15 @@ export function BillLines({ venue, guest, canEdit, busy, onRemoveCharge, onRemov
         {guest.nightPriceMinor !== null && (
           <div>
             <dt>
-              {nightWords(nights.nights)}
-              {nights.soFar ? ' so far' : ''} at {money(guest.nightPriceMinor)}
-              {guest.priceFromToday ? ' (today’s price)' : ''}
+              <Cut className={own.one}>
+                {nightWords(nights.nights)}
+                {nights.soFar ? ' so far' : ''}
+              </Cut>
+              {/* The price a night on its own line: an amount is never cut. */}
+              <span className={own.from}>
+                {money(guest.nightPriceMinor)} a night
+                {guest.priceFromToday ? ', today’s price' : ''}
+              </span>
             </dt>
             <dd>{money(bill.roomMinor)}</dd>
           </div>
@@ -66,10 +73,10 @@ export function BillLines({ venue, guest, canEdit, busy, onRemoveCharge, onRemov
         {guest.charges.map((c) => (
           <div key={c.id}>
             <dt>
-              <span className={own.one}>{c.what}</span>
-              <span className={`${own.one} ${own.from}`}>
+              <Cut className={own.one}>{c.what}</Cut>
+              <Cut className={`${own.one} ${own.from}`}>
                 {areaWord.get(c.area)}, {at(c.added_at)}
-              </span>
+              </Cut>
             </dt>
             <dd className={own.amount}>
               {money(c.amount_minor)}
@@ -119,12 +126,12 @@ export function BillLines({ venue, guest, canEdit, busy, onRemoveCharge, onRemov
         <ul className={own.payments} aria-label="Payments">
           {guest.payments.map((p) => (
             <li key={p.id}>
-              <span className={own.one}>
+              <Cut className={own.one}>
                 {at(p.taken_at)}
                 {' · '}
                 {methodWord.get(p.method)}
                 {p.purpose === 'extra' ? ` · ${p.note ?? 'Extra'}` : ''}
-              </span>
+              </Cut>
               <span className={own.amount}>
                 {money(p.amount_minor)}
                 {canEdit && (

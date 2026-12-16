@@ -109,6 +109,8 @@ const RESULT_WORDS: Record<string, string> = {
   same: 'no change',
   already: 'already done',
   unknown_room: 'no such room here',
+  unknown_room_type: 'no such room type here',
+  no_room_free: 'no room of that type free',
   unknown_booking: 'no such booking here',
   room_booked: 'the room is booked then',
   room_occupied: 'someone is in the room',

@@ -21,6 +21,7 @@ import { DishWindow } from './DishWindow'
 import panels from '@/lib/ui/panels.module.css'
 import styles from './menu.module.css'
 import { keptNow } from '@/lib/early/kept'
+import { Cut } from '@/lib/ui/Cut'
 
 type Props = { db: SupabaseClient; venueId: string; currency: string; canEdit: boolean }
 
@@ -118,8 +119,8 @@ export function MenuPanel({ db, venueId, currency, canEdit }: Props) {
                     onClick={() => setOpen(dish)}
                   >
                     <span className={styles.dishMain}>
-                      <span className={styles.dishName}>{dish.name}</span>
-                      {dish.note && <span className={styles.dishNote}>{dish.note}</span>}
+                      <Cut className={styles.dishName}>{dish.name}</Cut>
+                      {dish.note && <Cut className={styles.dishNote}>{dish.note}</Cut>}
                       {dish.sold_out && <span className={styles.badge}>Sold out</span>}
                     </span>
                     <span className={styles.price}>

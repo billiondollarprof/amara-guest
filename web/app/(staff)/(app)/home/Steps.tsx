@@ -13,6 +13,7 @@ import Link from 'next/link'
 import { Icon } from '@/lib/ui/Icon'
 import type { Today } from './useToday'
 import styles from './home.module.css'
+import { Cut } from '@/lib/ui/Cut'
 
 type Props = { today: Today; canEdit: boolean; word: string; restaurant?: boolean }
 
@@ -99,7 +100,7 @@ function draw(steps: Step[], done: number) {
                 {s.done ? <Icon name="check" size={16} /> : i + 1}
               </span>
               <span className={styles.rowMain}>
-                <span className={styles.rowName}>{s.title}</span>
+                <Cut className={styles.rowName}>{s.title}</Cut>
                 <span className={styles.rowMeta}>{s.done ? 'Done' : s.line}</span>
               </span>
               {!s.done && <Icon name="arrow" size={18} />}

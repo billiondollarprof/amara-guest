@@ -20,6 +20,7 @@ import { GuestWindow } from './GuestWindow'
 import { dayWords, useInHouse, type GuestInHouse } from './useInHouse'
 import styles from '@/lib/ui/panels.module.css'
 import own from './inhouse.module.css'
+import { Cut } from '@/lib/ui/Cut'
 
 type Props = { db: SupabaseClient; venue: Venue; canEdit: boolean; canDesk?: boolean }
 
@@ -123,12 +124,12 @@ export function InHousePanel({ db, venue, canEdit, canDesk = true }: Props) {
                 >
                   <span className={own.room}>{g.room?.number ?? '?'}</span>
                   <span className={own.main}>
-                    <span className={own.name}>{g.stay.guest.name}</span>
-                    <span className={own.meta}>
+                    <Cut className={own.name}>{g.stay.guest.name}</Cut>
+                    <Cut className={own.meta}>
                       {g.stay.expected_checkout
                         ? `Due out ${dayWords(g.stay.expected_checkout)}`
                         : 'Checkout day not set'}
-                    </span>
+                    </Cut>
                     <span className={`${money.look} ${own.inMain}`}>{money.text}</span>
                   </span>
                   <span className={`${money.look} ${own.onSide}`}>{money.text}</span>

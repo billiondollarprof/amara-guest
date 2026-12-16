@@ -109,14 +109,17 @@ check(
   facts.includes('+2348030000001') && facts.includes('101, Suite') && facts.includes('Not set yet'),
   'the window shows phone, room and type, and no due out yet',
 )
-check(facts.includes('2 nights so far at ₦120,000'), 'with no checkout day, the nights so far')
+check(
+  facts.includes('2 nights so far') && facts.includes('₦120,000 a night'),
+  'with no checkout day, the nights so far, and the price a night whole',
+)
 // Change the checkout to 3 nights.
 await win().getByRole('button', { name: '3 nights' }).click()
 await win()
   .getByText(/^Due out /)
   .waitFor()
 check(db.stays[0].expected_checkout !== null, 'the checkout is changed with one tap')
-await win().getByText('3 nights at ₦120,000').waitFor()
+await win().getByText('3 nights', { exact: true }).waitFor()
 check((await win().innerText()).includes('₦360,000'), 'the bill follows the new checkout')
 
 // Take a payment: nothing picked is refused; Cancel takes nothing.

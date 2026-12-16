@@ -165,8 +165,15 @@ export async function addRooms(
   venueId: string,
   numbers: string[],
   floor: string | null,
+  // The room type, at a hotel (OPEN 62); null at a restaurant.
+  roomTypeId: string | null = null,
 ): Promise<Answer<Room[]>> {
-  const rows = numbers.map((number) => ({ venue_id: venueId, number, floor }))
+  const rows = numbers.map((number) => ({
+    venue_id: venueId,
+    number,
+    floor,
+    room_type_id: roomTypeId,
+  }))
   const { data, error } = await db.from('rooms').insert(rows).select(ROOM_FIELDS)
   if (error) return { data: null, problem: problem(error) }
   return { data: (data ?? []) as Room[], problem: null }

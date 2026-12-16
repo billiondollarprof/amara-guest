@@ -17,6 +17,7 @@ import { compareRooms, visitWords } from '@amara/shared'
 import { Icon } from '@/lib/ui/Icon'
 import type { Today } from './useToday'
 import styles from './home.module.css'
+import { Cut } from '@/lib/ui/Cut'
 
 const SHOW = 6
 
@@ -56,7 +57,7 @@ export function Lists({ today }: { today: Today }) {
                 >
                   <span className={styles.roomPill}>{number.get(s.room_id) ?? '?'}</span>
                   <span className={styles.rowMain}>
-                    <span className={styles.rowName}>{s.guest.name}</span>
+                    <Cut className={styles.rowName}>{s.guest.name}</Cut>
                     <span className={styles.rowMeta}>{since(s.checked_in_at)}</span>
                   </span>
                   <span className={s.guest.gold_since ? styles.badgeGold : styles.badge}>
@@ -91,7 +92,7 @@ export function Lists({ today }: { today: Today }) {
                   <Icon name="crown" size={16} />
                 </span>
                 <span className={styles.rowMain}>
-                  <span className={styles.rowName}>{g.name}</span>
+                  <Cut className={styles.rowName}>{g.name}</Cut>
                   <span className={styles.rowMeta}>{g.visit_count} visits</span>
                 </span>
               </li>

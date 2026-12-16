@@ -46,6 +46,15 @@ measure the same way.
    - for a big heading such as the TV welcome, a size worked out from the
      length of the words.
 
+   **"…" rules** (Anthony, 2026-12-16, OPEN 64), flagged as CUT:
+   - never on money, never on a phone number: give it room instead;
+   - a single word is made a little smaller first, never cut if it can be
+     helped (`web/lib/ui/Cut.tsx` does this);
+   - words that are still cut go through `<Cut>`, so a tap on the "…"
+     shows the whole line and a second tap folds it (Rhema's LogLine).
+     Inside a row that opens a window, only the "…" end is the tap;
+   - the top bar may cut the venue's and the person's name.
+
    Never `overflow-wrap: anywhere` on a name or a number: it cuts
    "₦1,383,500" into "₦1,383,50" and "0". Screens the walk does not cover
    (team, bookings, check-ins, the opinion page, the TV) call
@@ -68,3 +77,6 @@ measure the same way.
   script. Found and fixed 20 places that used `overflow-wrap: anywhere`.
 - This skill is never finished. Each time a fault gets past it, add the
   check that would have caught it, here and in the script.
+- 2026-12-16: "1 night so far at ₦120,000" was cut with "…" in the guest
+  window. Added the CUT check (money cut, or a cut that cannot be opened)
+  and `<Cut>`; the price a night now has its own line.

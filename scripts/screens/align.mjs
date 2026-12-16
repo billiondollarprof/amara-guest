@@ -30,6 +30,7 @@ import {
   SUPA,
   wrappedMoney,
   wrappedText,
+  cutFaults,
 } from './lib.mjs'
 import { newHotel, newRestaurant } from './hotel.mjs'
 import { longValues } from './long.mjs'
@@ -112,7 +113,8 @@ for (const screen of [...SCREENS, ...SCREENS.map((s) => ({ ...s, long: true }))]
       await page
         .getByRole('button', { name: new RegExp(`^${screen.press}\\b`) })
         .first()
-        .click()
+        // Near the start of the row: its "…" end opens the cut words instead.
+        .click({ position: { x: 12, y: 12 } })
       await page.locator('[role=dialog], [role=alertdialog]').first().waitFor()
     }
     // Let fades and slides finish before measuring.
@@ -123,6 +125,7 @@ for (const screen of [...SCREENS, ...SCREENS.map((s) => ({ ...s, long: true }))]
       ...(await wrappedMoney(body)).map((m) => `WRAP: the amount ${m} takes 2 lines`),
       ...(await wrappedText(body, VALUES)).map((t) => `WRAP: "${t}" takes 2 lines`),
       ...(await page.evaluate(spilledText)).map((t) => `SPILL: "${t}" runs past its box`),
+      ...(await page.evaluate(cutFaults)).map((t) => `CUT: ${t}`),
     ]
     for (const fault of [
       ...(await alignmentFaults(page)),
@@ -135,6 +138,34 @@ for (const screen of [...SCREENS, ...SCREENS.map((s) => ({ ...s, long: true }))]
   }
   if (seen.size === 0) check(true, `${label} lines up at ${WIDTHS.join(', ')}`)
   for (const [fault, where] of seen) check(false, `${label} at ${where.join(', ')}: ${fault}`)
+}
+// A cut name opens on a tap and folds on the next, and the tap does not
+// open the guest it sits on (OPEN 64, Rhema's LogLine).
+{
+  const context = await browser.newContext({ viewport: { width: 320, height: 900 } })
+  await signedIn(context, site.base)
+  await context.route(`${SUPA}/**`, longValues(newHotel().answer))
+  const page = await context.newPage()
+  await page.goto(`${site.base}/in-house/`)
+  const name = page.locator('main [data-cut]').first()
+  await name.waitFor()
+  const whole = () => name.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)
+  check(!(await whole()), 'a long name is cut with "…" at 320')
+  const box = await name.boundingBox()
+  // A tap on the name itself still opens the guest, as before.
+  await page.mouse.click(box.x + 8, box.y + box.height / 2)
+  await page.locator('[role=dialog]').waitFor()
+  check(true, 'a tap on the name, away from the "…", still opens the guest')
+  await page.keyboard.press('Escape')
+  await page.locator('[role=dialog]').waitFor({ state: 'detached' })
+  // A tap on the "…" opens the whole name.
+  await page.mouse.click(box.x + box.width - 6, box.y + box.height / 2)
+  check(await whole(), 'a tap on the "…" shows the whole name')
+  check((await page.locator('[role=dialog]').count()) === 0, 'that tap does not open the guest')
+  await page.waitForTimeout(100)
+  await name.click()
+  check(!(await whole()), 'a second tap folds it back')
+  await context.close()
 }
 await browser.close()
 site.close()

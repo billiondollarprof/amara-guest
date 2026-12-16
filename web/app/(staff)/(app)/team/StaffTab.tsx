@@ -22,6 +22,7 @@ import { useVenue } from '@/lib/venues/context'
 import { MemberWindow } from './MemberWindow'
 import styles from '@/lib/ui/panels.module.css'
 import own from './team.module.css'
+import { Cut } from '@/lib/ui/Cut'
 
 type Props = {
   db: SupabaseClient
@@ -76,10 +77,10 @@ export function StaffTab({ db, venue, myJob, canEdit, members, day, reload }: Pr
           {onTeam.map((m) => {
             const words = (
               <span className={own.main}>
-                <span className={own.what}>
+                <Cut className={own.what}>
                   {nameOf(m)}
                   {m.is_me && <span className={own.you}> (you)</span>}
-                </span>
+                </Cut>
                 <span className={own.meta}>
                   {m.full_name ? `${m.email} · ` : ''}
                   {positionLine(m, venue.kind)} · Joined {day(m.joined_at)}
@@ -124,7 +125,7 @@ export function StaffTab({ db, venue, myJob, canEdit, members, day, reload }: Pr
             {takenOff.map((m) => (
               <li key={m.user_id} className={own.line}>
                 <span className={own.main}>
-                  <span className={own.what}>{nameOf(m)}</span>
+                  <Cut className={own.what}>{nameOf(m)}</Cut>
                   <span className={own.meta}>
                     {m.full_name ? `${m.email} · ` : ''}Was {JOB_WORDS[m.role].toLowerCase()} ·
                     Taken off {day(m.removed_at!)}

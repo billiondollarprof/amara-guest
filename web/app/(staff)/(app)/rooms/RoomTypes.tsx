@@ -19,6 +19,7 @@ import { addRoomType, USUAL_TYPES, type RoomType } from '@/lib/venues/roomTypes'
 import { RoomTypeWindow } from './RoomTypeWindow'
 import styles from '@/lib/ui/panels.module.css'
 import own from './rooms.module.css'
+import { Cut } from '@/lib/ui/Cut'
 
 type Props = {
   db: SupabaseClient
@@ -88,7 +89,7 @@ export function RoomTypes({ db, venueId, currency, canEdit, types, inUse, onChan
             const count = inUse.get(t.id) ?? 0
             const body = (
               <>
-                <span className={own.typeName}>{t.name}</span>
+                <Cut className={own.typeName}>{t.name}</Cut>
                 <span className={own.typeRooms}>{count === 1 ? '1 room' : `${count} rooms`}</span>
                 <span className={own.typePrice}>{priceWords(t.price_minor, currency)}</span>
               </>

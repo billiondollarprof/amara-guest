@@ -33,6 +33,7 @@ import {
 import { useVenue } from '@/lib/venues/context'
 import styles from '@/lib/ui/panels.module.css'
 import own from './team.module.css'
+import { Cut } from '@/lib/ui/Cut'
 
 type Props = {
   db: SupabaseClient
@@ -121,7 +122,7 @@ export function Invitations({ db, venueId, venueName, myJob, canEdit, invites, r
           return (
             <li key={i.id} className={own.line}>
               <span className={own.main}>
-                <span className={own.what}>{nameOf(i)}</span>
+                <Cut className={own.what}>{nameOf(i)}</Cut>
                 <span className={own.meta}>
                   {i.email} · {positionLine(i, kind)}
                 </span>

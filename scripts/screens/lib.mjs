@@ -218,3 +218,19 @@ export async function layoutWordFaults(page) {
     ...(await page.evaluate(spilledText)).map((t) => `"${t}" runs past its box`),
   ]
 }
+
+// Runs in the page (OPEN 64): text cut with "…" must be money-free and must
+// open on a tap (lib/ui/Cut.tsx marks it data-cut). The top bar may cut the
+// venue's and the signed in person's name, as Rhema's does.
+export function cutFaults() {
+  const faults = []
+  for (const el of document.querySelectorAll('main *, [role="dialog"] *')) {
+    const look = getComputedStyle(el)
+    if (look.textOverflow !== 'ellipsis' || el.scrollWidth <= el.clientWidth + 1) continue
+    const words = (el.textContent ?? '').trim().slice(0, 40)
+    if (/[₦$£€]\s?\d/.test(el.textContent ?? ''))
+      faults.push(`an amount is cut with "…": "${words}"`)
+    else if (!el.hasAttribute('data-cut')) faults.push(`"${words}" is cut and cannot be opened`)
+  }
+  return faults
+}

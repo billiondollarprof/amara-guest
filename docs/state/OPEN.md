@@ -415,17 +415,18 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     (a bill in In house did, on a phone). Reopened the same day: fixed on
     every screen, checked with long values (skill align, WRAP and SPILL).
 61. **2026-12-16. Skills and notes in Drive, a runbook, checks 3 times.**
-    Every skill (layout, design, screen checks, security) also written up
-    in his Drive, so a session without this repo can rebuild it; each
-    says skills are never finished, always improving. The repo: clean
-    code, licence and header on every file, a runbook (where things are,
-    each section's job, shared globals and what connects to what). A
-    skill that checks finished work against the request and the plan,
-    at least 3 passes.
-62. **2026-12-16. Room type when adding a room** (say-back sent, waiting):
-    pick the type (or add one, saved for the hotel) as the room is added;
-    the room keeps it, its price fills in, admin can edit both later.
-    Admin sets rooms, types and prices; front desk only takes money.
+    Every skill also written up in his Drive (never finished, always
+    improving); clean code, headers, a runbook of sections and what
+    connects to what; a skill that checks work 3 times against the ask.
+62. **2026-12-16. Rooms are set up once, by admin, like stock** (built):
+    type picked or made (with its price) as rooms are added; booking
+    system may send room_type alone (first free room of it is chosen).
+63. **2026-12-16. Booking handshake** (say-back sent): a booking brings
+    room type, room number, name, phone and the amount paid; the two must
+    agree; only a paid booking enters ("otherwise it's a wish list").
+64. **2026-12-16. "…" opens on a tap, as Rhema's LogLine**; never on money
+    or a single name (adjust the layout); fine on the top bar name and on
+    names of several words.
 
 ## Waiting on Anthony
 

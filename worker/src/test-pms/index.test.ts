@@ -37,13 +37,26 @@ describe('the test booking system', () => {
 
   it('sends a booking to the hook with the key as a booking system would', async () => {
     const { env, sent } = makeEnv({ result: 'ok' })
-    const message = { event: 'booking', id: ' R1 ', name: 'Test Guest', room: '101', extra: 'x' }
+    const message = {
+      event: 'booking',
+      id: ' R1 ',
+      name: 'Test Guest',
+      room: '101',
+      room_type: ' Deluxe ',
+      extra: 'x',
+    }
     const res = await pms.fetch(post({ key: KEY, message }), env)
     expect(await res.json()).toEqual({ status: 200, result: 'ok' })
     expect(sent).toHaveLength(1)
     expect(sent[0]?.url).toContain('/api/hooks/bookings')
     expect(sent[0]?.auth).toBe(`Bearer ${KEY}`)
-    expect(sent[0]?.body).toEqual({ event: 'booking', id: 'R1', name: 'Test Guest', room: '101' })
+    expect(sent[0]?.body).toEqual({
+      event: 'booking',
+      id: 'R1',
+      name: 'Test Guest',
+      room: '101',
+      room_type: 'Deluxe',
+    })
   })
 
   it('passes back the hook’s status and word, and nothing else', async () => {
