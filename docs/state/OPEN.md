@@ -418,15 +418,14 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     walk-in), paid, Expired, release with refund and the PIN. In full:
     `docs/product/BOOKINGS-AND-BILLS.md` sections 1 to 4.
 65. **2026-12-16. Orders by phone, payments by department, check out and
-    receipts** (decided, to build): `docs/product/BOOKINGS-AND-BILLS.md`
-    sections 5 to 9 (9: menus by department with pictures and search;
-    order by TV, hotel QR or phone call; 10: a ready catalogue of dishes
-    with default pictures, WebP). Go ahead given 2026-12-16. Done so far:
-    Kitchen and Bar menus, renamed and numbered, each its own TV tile;
-    Find a dish on the staff Menu. Next: section 11 (smart search), 12
-    (dish photo, restaurant screens), then
-    pictures, hotel QR, phone orders, then sections 6 to 8. Paused by
-    Anthony until next week (2026-12-16): both scheduled tasks are off.
+    receipts** (to build): `docs/product/BOOKINGS-AND-BILLS.md` sections 5
+    to 12. Done: Kitchen and Bar menus, Find a dish. Next: sections 11 and
+    12 (smart search, dish photo, restaurant screens), pictures, hotel QR,
+    phone orders, then 6 to 8. Both scheduled tasks are off until Anthony
+    resumes (2026-12-16).
+66. **2026-12-18. Home screen reshaped** (to build next week): quick buttons,
+    numbers, a chart with a note, requests for you with a banner and bell,
+    a personal greeting, no Gold List. `docs/product/HOME-SCREEN.md`.
 
 ## Waiting on Anthony
 
