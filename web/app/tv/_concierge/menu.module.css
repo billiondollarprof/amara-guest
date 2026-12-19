@@ -9,13 +9,14 @@
 .menu {
   display: grid;
   grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  position: relative;
   min-height: 0;
   max-width: 64vw;
 }
 /* The department's name and number, at the top: "POOL BAR   Dial 3". */
 .place {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 1.4vw;
   margin: 0 0 1.4vh;
   white-space: nowrap;
@@ -155,8 +156,158 @@
   font-variant-numeric: tabular-nums;
   color: #f3d98c;
 }
+
+/* The search, small, in the corner of the top bar (section 11). */
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6vw;
+  margin-left: auto;
+}
+.box,
+.icon {
+  height: max(34px, 2.8vw);
+  border: 1px solid rgba(201, 168, 76, 0.35);
+  border-radius: 999px;
+  background: rgba(246, 241, 231, 0.06);
+  color: #f6f1e7;
+  outline: none;
+}
+.box {
+  width: max(150px, 12vw);
+  padding: 0 1vw;
+  font: inherit;
+  font-size: max(14px, 1vw);
+}
+.box::placeholder {
+  color: rgba(246, 241, 231, 0.55);
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: max(34px, 2.8vw);
+  padding: 0;
+  cursor: pointer;
+}
+.icon svg {
+  width: 60%;
+  height: 60%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.boxOn {
+  border-color: #d9bd6a;
+  background: rgba(217, 189, 106, 0.18);
+  box-shadow:
+    0 0 0 1px #d9bd6a,
+    0 0 2vh rgba(217, 189, 106, 0.3);
+}
+.hint {
+  position: absolute;
+  top: calc(100% + 1vh);
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.6vw;
+  padding: 0.6vh 0.4vw 0.6vh 1vw;
+  border: 1px solid rgba(201, 168, 76, 0.45);
+  border-radius: 0.6vw;
+  background: rgba(10, 30, 24, 0.92);
+  font-size: max(12px, 0.85vw);
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  color: #f3d98c;
+}
+.hintClose {
+  padding: 0 0.4vw;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: max(16px, 1.1vw);
+  color: rgba(246, 241, 231, 0.75);
+  cursor: pointer;
+}
+
+/* Our own keyboard, on the right, beside the menu that narrows. */
+/* Beside the menu, level with the search box, so the dishes it finds stay
+   in sight. (Fixed would follow the panel's rise animation anyway.) */
+.keyboard {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 1.5vw);
+  z-index: 5;
+  width: 24vw;
+  padding: 2vh 1.4vw;
+  border: 1px solid rgba(201, 168, 76, 0.4);
+  border-radius: 1vw;
+  background: linear-gradient(180deg, rgba(16, 42, 34, 0.96), rgba(8, 26, 20, 0.96));
+  box-shadow: 0 3vh 6vh rgba(0, 0, 0, 0.45);
+}
+.typed {
+  min-height: 1.4em;
+  margin: 0 0 1.6vh;
+  padding-bottom: 1vh;
+  border-bottom: 1px solid rgba(201, 168, 76, 0.35);
+  font-family: var(--tv-serif), serif;
+  font-size: max(18px, 1.5vw);
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.typedEmpty {
+  color: rgba(246, 241, 231, 0.5);
+}
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.1em;
+  background: #d9bd6a;
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.keys {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 0.5vw;
+}
+.key {
+  height: max(30px, 2.6vw);
+  padding: 0;
+  border: 1px solid rgba(201, 168, 76, 0.25);
+  border-radius: 0.5vw;
+  background: rgba(246, 241, 231, 0.07);
+  font: inherit;
+  font-size: max(14px, 1.1vw);
+  text-transform: uppercase;
+  color: #f6f1e7;
+  cursor: pointer;
+}
+.keyWide {
+  grid-column: span 3;
+  font-size: max(12px, 0.9vw);
+  text-transform: none;
+}
+.keyOn {
+  border-color: #d9bd6a;
+  background: rgba(217, 189, 106, 0.3);
+  box-shadow: 0 0 0 1px #d9bd6a;
+}
 @media (prefers-reduced-motion: reduce) {
   .dish {
     transition: none;
+  }
+  .caret {
+    animation: none;
   }
 }

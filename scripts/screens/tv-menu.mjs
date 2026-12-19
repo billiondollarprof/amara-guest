@@ -168,7 +168,7 @@ await page.screenshot({ path: `${SHOTS}/m1-menu-1080.png` })
 await press(page, 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter')
 await page.waitForTimeout(300)
 check(tv.sent.length === 0, 'Send order with nothing chosen sends nothing')
-await press(page, 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp')
+await press(page, 'ArrowUp', 'ArrowUp', 'ArrowUp')
 await press(page, 'ArrowRight', 'Enter', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft')
 check(
   JSON.stringify(await counts(page)) === '[0,0,0]',
@@ -279,6 +279,140 @@ check(
 )
 await context.close()
 tv.menu = MENU
+
+// ===== 6b. Searching the menu =================================================
+// Up from the first dish is the search box. OK gives the box to the TV's own
+// keyboard and points at ours; Right then OK opens ours instead.
+const searchBox = (page) => menu(page).getByRole('searchbox', { name: 'Search the menu' })
+const names = (page) =>
+  menu(page)
+    .locator('[role="listitem"] [data-at] > span:first-child')
+    .evaluateAll((els) => els.map((e) => e.textContent))
+;({ context, page } = await openTv())
+await toMenu(page)
+await menu(page).waitFor()
+await page.waitForTimeout(300)
+await press(page, 'ArrowUp')
+check(
+  await searchBox(page).evaluate((el) => el.className.includes('boxOn')),
+  'up from the first dish lights the search box',
+)
+await press(page, 'Enter')
+await page.waitForTimeout(200)
+check(
+  await searchBox(page).evaluate((el) => el === document.activeElement),
+  'OK on it gives the box to the TV keyboard',
+)
+check(
+  await menu(page).getByText('No keyboard? Use this one').isVisible(),
+  'and points at our own keyboard',
+)
+await page.keyboard.type('jolx')
+await press(page, 'Backspace')
+await page.waitForTimeout(200)
+check(
+  JSON.stringify(await names(page)) === '["Jollof rice"]',
+  `typing "jol" leaves only Jollof rice (${JSON.stringify(await names(page))})`,
+)
+check(await menu(page).isVisible(), 'Backspace in the box does not close the menu')
+await press(page, 'ArrowDown', 'ArrowRight', 'ArrowRight')
+check(
+  JSON.stringify(await counts(page)) === '[2]',
+  `down goes back to the dishes, and right adds to the one found (${JSON.stringify(await counts(page))})`,
+)
+// Clear the box: every dish is back, and the count survived.
+await searchBox(page).fill('')
+await page.waitForTimeout(200)
+check(
+  JSON.stringify(await counts(page)) === '[2,0,0]',
+  `with the box empty every dish is back, and what was chosen stays (${JSON.stringify(await counts(page))})`,
+)
+await page.screenshot({ path: `${SHOTS}/m5-search-1080.png` })
+await context.close()
+
+// Our own keyboard, by the remote alone.
+;({ context, page } = await openTv())
+await toMenu(page)
+await menu(page).waitFor()
+await page.waitForTimeout(300)
+await press(page, 'ArrowUp', 'ArrowRight', 'Enter')
+const keyboard = page.getByRole('group', { name: 'Keyboard' })
+await keyboard.waitFor()
+check(
+  await searchBox(page).evaluate((el) => el !== document.activeElement),
+  'OK on the icon opens our keyboard, not the TV one',
+)
+// c (index 2), h (index 7): right twice, OK, right five times, OK.
+await press(page, 'ArrowRight', 'ArrowRight', 'Enter')
+await press(page, 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'Enter')
+await page.waitForTimeout(200)
+check(/^ch/.test(await keyboard.locator('p').innerText()), 'the keys type "ch"')
+check(
+  JSON.stringify(await names(page)) === '["Chapman"]',
+  `and the list narrows to Chapman (${JSON.stringify(await names(page))})`,
+)
+await page.screenshot({ path: `${SHOTS}/m6-keyboard-1080.png` })
+{
+  const faults = await layoutWordFaults(page)
+  check(faults.length === 0, `the keyboard fits (${faults.join(' | ')})`)
+}
+await press(page, 'Escape')
+await page.waitForTimeout(200)
+check(
+  !(await keyboard.isVisible()) && (await menu(page).isVisible()),
+  'Back closes our keyboard and keeps the menu',
+)
+await press(page, 'Escape')
+await page.waitForTimeout(300)
+check(!(await menu(page).isVisible()), 'Back again closes the menu, as before')
+await context.close()
+
+// Our keyboard fits a 720p and a 4K screen too.
+for (const [name, width, height] of [
+  ['720p', 1280, 720],
+  ['4K', 3840, 2160],
+]) {
+  ;({ context, page } = await openTv({ width, height }))
+  await toMenu(page)
+  await menu(page).waitFor()
+  await page.waitForTimeout(300)
+  await press(page, 'ArrowUp', 'ArrowRight', 'Enter', 'Enter')
+  await page.getByRole('group', { name: 'Keyboard' }).waitFor()
+  await page.waitForTimeout(400)
+  const box = await page.getByRole('group', { name: 'Keyboard' }).boundingBox()
+  const faults = await layoutWordFaults(page)
+  check(
+    box && box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height,
+    `our keyboard is on a ${name} screen`,
+  )
+  check(faults.length === 0, `and nothing in it spills at ${name} (${faults.join(' | ')})`)
+  if (name === '720p') await page.screenshot({ path: `${SHOTS}/m7-keyboard-720.png` })
+  await context.close()
+}
+
+// A word that is not on the menu offers what is close.
+;({ context, page } = await openTv())
+await toMenu(page)
+await menu(page).waitFor()
+await page.waitForTimeout(300)
+await press(page, 'ArrowUp', 'Enter')
+await page.keyboard.type('fried rice')
+await page.waitForTimeout(200)
+{
+  const said = await menu(page).innerText()
+  const shown = await names(page)
+  check(
+    /“fried rice” is not on the menu, but you might like one of these/.test(said) &&
+      shown.includes('Jollof rice'),
+    `"fried rice" offers Jollof rice (${JSON.stringify(shown)})`,
+  )
+}
+await press(page, 'Enter', 'ArrowRight')
+check(
+  JSON.stringify(await counts(page)).startsWith('[1'),
+  'OK leaves the box and a close dish can be chosen',
+)
+await context.close()
 
 // ===== 7. It fits a 720p, 1080p and 4K screen ================================
 for (const [name, width, height] of [

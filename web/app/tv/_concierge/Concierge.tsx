@@ -192,6 +192,11 @@ export function Concierge({ details, currency, onClose }: Props) {
   }, [lastPress])
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // The guest is typing a search, or the menu took this key (it hears
+      // keys first): the menu has every key, even Backspace and Back
+      // (MenuPanel.tsx). Still a press, so no time out.
+      if (document.body.dataset.tvTyping === '1' || e.defaultPrevented)
+        return setLastPress(Date.now())
       if (!isOk(e.key) && !isBack(e.key) && !isArrow(e.key)) return
       e.preventDefault()
       setLastPress(Date.now())

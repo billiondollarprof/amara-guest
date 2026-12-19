@@ -244,6 +244,15 @@ one, it's code."
   - **The search box is small, in a corner** of the menu's top bar, beside
     the department's name and number, never across the whole top. Clean
     and premium, never crowded.
+- **Built on the TV (2026-12-19)**, the "where it cannot know" way: the
+  search box and the keyboard icon sit at the right of the menu's top bar.
+  Up from the first dish reaches the box. OK gives it to the TV's own
+  keyboard and shows the note; Right then OK opens ours, beside the menu
+  so the dishes it finds stay in sight. Back closes our keyboard, then the
+  menu. The list narrows as letters come, and nothing matching offers
+  close dishes, as on the staff menu. What was chosen stays while the
+  list changes. Still to build: the Android app telling the page when the
+  TV's keyboard is on screen (way 1), and the phone menu (QR).
 
 ## 12. A photo on Add a dish, and the restaurant's screens (2026-12-16, evening)
 
