@@ -26,6 +26,7 @@ import {
   serve,
   shotsFolder,
   signedIn,
+  HOME_HEADING,
 } from './lib.mjs'
 import { newHotel, newRestaurant } from './hotel.mjs'
 
@@ -70,7 +71,7 @@ const bottom = async () =>
 
 // ===== 2. As the owner ========================================================
 await page.goto(`${site.base}/home/`)
-await page.getByRole('heading', { level: 1, name: /^Good/ }).waitFor()
+await page.getByRole('heading', { level: 1, name: HOME_HEADING }).waitFor()
 check(
   (await bottom()) === 'Home,Check-Ins,In house,Rooms,Gold List',
   `the bottom holds the places used all day (${await bottom()})`,
@@ -166,7 +167,7 @@ await signedIn(desk, site.base)
 await desk.route(`${SUPA}/**`, answer)
 const deskPage = await desk.newPage()
 await deskPage.goto(`${site.base}/home/`)
-await deskPage.getByRole('heading', { level: 1, name: /^Good/ }).waitFor()
+await deskPage.getByRole('heading', { level: 1, name: HOME_HEADING }).waitFor()
 await deskPage.getByRole('button', { name: 'Menu', exact: true }).click()
 const deskItems = await deskPage.getByRole('menu', { name: 'Menu' }).innerText()
 check(
@@ -209,7 +210,7 @@ await backCtx.route(`${SUPA}/**`, answer)
 const nav = await backCtx.newPage()
 const back = () => nav.getByRole('button', { name: 'Back', exact: true })
 await nav.goto(`${site.base}/home/`)
-await nav.getByRole('heading', { level: 1, name: /^Good/ }).waitFor()
+await nav.getByRole('heading', { level: 1, name: HOME_HEADING }).waitFor()
 check((await back().count()) === 0, 'Home has no Back')
 await nav
   .getByRole('navigation', { name: 'Screens' })
@@ -248,7 +249,7 @@ const wide = await fresh.newPage()
 for (const width of [320, 360, 390, 768, 1280, 1920]) {
   await wide.setViewportSize({ width, height: 800 })
   await wide.goto(`${site.base}/home/`)
-  await wide.getByRole('heading', { level: 1, name: /^Good/ }).waitFor()
+  await wide.getByRole('heading', { level: 1, name: HOME_HEADING }).waitFor()
   await wide.getByRole('button', { name: 'Menu', exact: true }).click()
   const box = await wide.getByRole('menu', { name: 'Menu' }).boundingBox()
   check(box && box.x >= 0 && box.x + box.width <= width, `the menu fits at ${width}`)

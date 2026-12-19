@@ -15,7 +15,18 @@
  * Usage: build web/ with NEXT_PUBLIC_SUPABASE_URL set to the testing
  * address, then: node scripts/screens/jobs.mjs [folder for screenshots]
  */
-import { SUPA, USER, check, chromium, finish, json, serve, shotsFolder, signedIn } from './lib.mjs'
+import {
+  SUPA,
+  USER,
+  check,
+  chromium,
+  finish,
+  json,
+  serve,
+  shotsFolder,
+  signedIn,
+  HOME_HEADING,
+} from './lib.mjs'
 
 const SHOTS = shotsFolder()
 const site = serve()
@@ -83,6 +94,8 @@ async function supabase(route) {
   if (path === '/rest/v1/rpc/team_accept') return json(route, 0)
   // Any member reads what a booking has paid (booking_states, is_member).
   if (path === '/rest/v1/rpc/booking_states') return json(route, [])
+  // Home's Arrivals chart only reads counts (guest_arrivals, sees_guests).
+  if (path === '/rest/v1/rpc/guest_arrivals') return json(route, [])
   // RLS: only the jobs that deal with guests read them.
   if (
     [
@@ -120,7 +133,7 @@ const bottom = async () =>
 
 // ===== 2. A supervisor without admin access: sees, changes nothing ============
 await page.goto(`${site.base}/home/`)
-await page.getByRole('heading', { level: 1, name: /^Good/ }).waitFor()
+await page.getByRole('heading', { level: 1, name: HOME_HEADING }).waitFor()
 check(
   (await page.getByRole('link', { name: 'Check-Ins', exact: true }).count()) > 0 &&
     !(await page.getByRole('link', { name: 'Check a guest in' }).count()),
@@ -179,7 +192,7 @@ check(
 who.role = 'kitchen'
 who.admin = false
 await page.goto(`${site.base}/home/`)
-await page.getByRole('heading', { level: 1, name: /^Good/ }).waitFor()
+await page.getByRole('heading', { level: 1, name: HOME_HEADING }).waitFor()
 const kitchenBar = await bottom()
 check(
   kitchenBar.join(',') === 'Home,Rooms',

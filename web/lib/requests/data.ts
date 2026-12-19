@@ -54,6 +54,23 @@ export async function listRequests(
   return { data: (data ?? []) as unknown as GuestRequest[], problem: null }
 }
 
+// Every request still waiting, newest first: for the bell, the banner and
+// Requests for you on Home (lib/requests/waiting.tsx).
+export async function listWaiting(
+  db: SupabaseClient,
+  venueId: string,
+): Promise<Answer<GuestRequest[]>> {
+  const { data, error } = await db
+    .from('concierge_requests')
+    .select(FIELDS)
+    .eq('venue_id', venueId)
+    .is('done_at', null)
+    .order('asked_at', { ascending: false })
+    .limit(200)
+  if (error) return { data: null, problem: problem(error) }
+  return { data: (data ?? []) as unknown as GuestRequest[], problem: null }
+}
+
 // The newest waiting request, and how many are waiting: for the alert.
 export async function newestWaiting(
   db: SupabaseClient,

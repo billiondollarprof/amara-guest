@@ -139,6 +139,46 @@ export const opinions = [
   },
 ]
 
+// The arrivals chart (guest_arrivals): made up counts for each period, on
+// Lagos time. The week has 18 guests against 16, busiest on its sixth day.
+export const ARRIVALS = {
+  day: { values: [0, 0, 0, 0, 0, 0, 0, 1, 2, 1, 3, 0, 1, 0, 2, 0, 0, 1, 0, 0, 0, 0, 0, 0] },
+  week: { values: [2, 3, 1, 2, 3, 6, 1], earlier: [2, 2, 2, 2, 2, 3, 3] },
+  month: { values: Array.from({ length: 30 }, (_, i) => (i * 7) % 5) },
+  year: { values: [40, 35, 52, 48, 60, 71, 66, 80, 58, 49, 62, 70] },
+}
+function lagosNow() {
+  return new Date(Date.now() + 3_600_000)
+}
+export function arrivalRows(period) {
+  const now = lagosNow()
+  const pad = (n) => String(n).padStart(2, '0')
+  const stamp = (d) =>
+    `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}T${pad(d.getUTCHours())}:00:00`
+  const set = ARRIVALS[period]
+  const count = set.values.length
+  const starts = (offset) =>
+    Array.from({ length: count }, (_, i) => {
+      const d = new Date(now)
+      d.setUTCMinutes(0, 0, 0)
+      if (period === 'day') d.setUTCHours(i - offset * 24)
+      else if (period === 'year') {
+        d.setUTCHours(0)
+        d.setUTCDate(1)
+        d.setUTCMonth(d.getUTCMonth() - (count - 1 - i) - offset * count)
+      } else {
+        d.setUTCHours(0)
+        d.setUTCDate(d.getUTCDate() - (count - 1 - i) - offset * count)
+      }
+      return stamp(d)
+    })
+  const earlier = set.earlier ?? set.values.map((v) => Math.max(0, v - 1))
+  return [
+    ...starts(1).map((s, i) => ({ starts: s, arrivals: earlier[i], earlier: true })),
+    ...starts(0).map((s, i) => ({ starts: s, arrivals: set.values[i], earlier: false })),
+  ]
+}
+
 // ===== 2. A stand-in Supabase for it =========================================
 // newHotel() gives a fresh copy whose rows a test can change, and answer(),
 // the function to hand to context.route.
@@ -155,7 +195,14 @@ export function newHotel() {
     const path = new URL(req.url()).pathname
     if (path === '/auth/v1/user') return json(route, USER)
     if (path === '/rest/v1/rpc/my_pin_state') return json(route, 'set')
-    if (path === '/rest/v1/venue_members') return json(route, [{ role: db.role, venue: VENUE }])
+    if (path === '/rest/v1/venue_members')
+      return json(route, [{ role: db.role, full_name: db.name ?? null, venue: VENUE }])
+    if (path === '/rest/v1/rpc/guest_arrivals') {
+      const period = JSON.parse(req.postData() ?? '{}').p_period
+      return db.arrivalsFail
+        ? json(route, { message: 'no' }, 500)
+        : json(route, arrivalRows(period))
+    }
     if (path === '/rest/v1/rooms') return json(route, db.rooms)
     if (path === '/rest/v1/stays') return json(route, db.stays)
     if (path === '/rest/v1/guests') return json(route, db.gold)
@@ -170,6 +217,12 @@ export function newHotel() {
     if (path === '/rest/v1/hook_events') return json(route, [])
     if (path === '/rest/v1/opinions') return json(route, db.opinions ?? opinions)
     if (path === '/rest/v1/concierge_requests') return json(route, db.requests ?? [])
+    if (path === '/rest/v1/rpc/concierge_done') {
+      const at = new Date().toISOString()
+      const which = JSON.parse(req.postData() ?? '{}').p_request_id
+      for (const r of db.requests ?? []) if (r.id === which) r.done_at = at
+      return json(route, at)
+    }
     // History (OPEN 52, 2b): one cash and one POS payment this shift.
     if (path === '/rest/v1/rpc/my_shift_start') return json(route, ago(0.3))
     if (path === '/rest/v1/rpc/takings_people') return json(route, [])

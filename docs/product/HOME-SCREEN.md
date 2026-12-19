@@ -1,6 +1,7 @@
 # The hotel's Home screen (Anthony, 2026-12-18)
 
-Recorded from Anthony's words for next week's work. Not built yet.
+Recorded from Anthony's words for next week's work. Built on testing
+2026-12-19 (OPEN 66); how it was built is at the end.
 
 ## The order, top to bottom
 
@@ -43,3 +44,23 @@ Gold List guests are not the people in the hotel now.
 
 Rhema's Home chart is the model to study first (rule 3A). Skills beauty,
 ux and align; screenshots looked at; every button clicked.
+
+## As built (2026-12-19)
+
+- **Greeting**: `shared/src/staff-greeting.ts`, by first name from the team
+  list (`venue_members.full_name`). Kept for the tab, changed at the next
+  sign in or part of the day; the last words stay on the device so they
+  are never repeated. No name: the line without one.
+- **Arrivals chart**: the database counts (`guest_arrivals`, migration
+  `20261219090000_arrivals.sql`, test 039), on the venue's own clock: today
+  by hour, 7 and 30 days by day, 12 months by month, each with the period
+  before as a dashed line. Drawn at the card's real width with a smooth
+  line that never dips below nought (`shared/src/curve.ts`); touch, hover
+  or the arrow keys read one slot. The note is `shared/src/trend.ts`: a
+  per cent only when the period before had 10 or more, a busiest slot only
+  when one stands alone, today set against yesterday by the same hour.
+- **Requests**: one ask every 15 seconds feeds the bell (every screen), the
+  banner (Home only, above every other banner), Requests for you and the
+  chime (`web/lib/requests/waiting.tsx`).
+- **In house**: three guests and See all (`home/InHouse.tsx`). The Gold
+  List card is gone; its quick button stays.

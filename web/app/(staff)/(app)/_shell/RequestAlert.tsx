@@ -2,13 +2,14 @@
 /*
  * _shell/RequestAlert.tsx: a new request from a guest's TV, on whatever
  * screen staff are on: a soft two-note chime and a banner under the top
- * bar ("Room 501: Fresh towels"), with Open Requests (BUILD 4.2).
+ * bar ("Room 501: Fresh towels"), with Open Requests (BUILD 4.2). It reads
+ * the waiting requests the frame already asks for (lib/requests/waiting.tsx).
  *
  * Why: PLAN.md section 7: "A request from the TV lands on the dashboard
- * for staff, with a sound." It asks every 20 seconds while the app is on
- * screen, and at once when staff come back to it. The chime is made in the
- * browser (no sound file); a browser keeps it quiet until staff have
- * tapped something, which they always have by then.
+ * for staff, with a sound." The list is asked for every 15 seconds while
+ * the app is on screen, and at once when staff come back to it. The chime
+ * is made in the browser (no sound file); a browser keeps it quiet until
+ * staff have tapped something, which they always have by then.
  *
  * Never: sound for requests that were already waiting when the app opened
  * (the Requests screen shows those); name the guest; ask while the app is
@@ -18,9 +19,9 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import type { SupabaseClient } from '@supabase/supabase-js'
 import { requestLine } from '@amara/shared'
-import { newestWaiting, roomWords, type GuestRequest } from '@/lib/requests/data'
+import { roomWords, type GuestRequest } from '@/lib/requests/data'
+import { useWaiting } from '@/lib/requests/waiting'
 import styles from './shell.module.css'
 
 let sound: AudioContext | null = null
@@ -54,41 +55,37 @@ function chime() {
   }
 }
 
-type Props = { db: SupabaseClient; venueId: string }
-
-export function RequestAlert({ db, venueId }: Props) {
+export function RequestAlert() {
+  const { all } = useWaiting()
   const [fresh, setFresh] = useState<{ request: GuestRequest; waiting: number } | null>(null)
-  // The newest waiting request already known; undefined until the first ask.
+  // When the newest request known was asked; undefined until the first
+  // answer. A time, not an id: when the newest is ticked done, the one
+  // before it becomes the newest, and that is not a new request.
   const known = useRef<string | null | undefined>(undefined)
 
+  // ===== 1. A request asked after the last one known: show it, and chime ===
   useEffect(() => {
-    let stopped = false
-    known.current = undefined
-    const run = async () => {
-      if (document.visibilityState !== 'visible') return
-      const now = await newestWaiting(db, venueId)
-      if (stopped || !now) return
-      const id = now.newest?.id ?? null
-      if (known.current !== undefined && id && id !== known.current) {
-        setFresh({ request: now.newest!, waiting: now.waiting })
-        chime()
-      }
-      known.current = id
+    if (!all) return
+    const newest = all[0] ?? null
+    const at = newest?.asked_at ?? null
+    if (known.current !== undefined && newest && at && at > (known.current ?? '')) {
+      // Drawn just after this answer is in.
+      void Promise.resolve().then(() => setFresh({ request: newest, waiting: all.length }))
+      chime()
     }
-    void run()
-    const timer = setInterval(() => void run(), 20_000)
-    const back = () => void run()
-    document.addEventListener('visibilitychange', back)
+    if (at && at > (known.current ?? '')) known.current = at
+    else if (known.current === undefined) known.current = at
+  }, [all])
+
+  // ===== 2. Browsers only play sound after a tap or a key =================
+  useEffect(() => {
     window.addEventListener('pointerdown', wakeSound)
     window.addEventListener('keydown', wakeSound)
     return () => {
-      stopped = true
-      clearInterval(timer)
-      document.removeEventListener('visibilitychange', back)
       window.removeEventListener('pointerdown', wakeSound)
       window.removeEventListener('keydown', wakeSound)
     }
-  }, [db, venueId])
+  }, [])
 
   if (!fresh) return null
   const { request, waiting } = fresh

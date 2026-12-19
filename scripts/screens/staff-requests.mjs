@@ -46,17 +46,20 @@ async function supabase(route) {
   const request = route.request()
   const url = new URL(request.url())
   if (url.pathname === '/rest/v1/concierge_requests') {
-    // The alert asks for waiting ones only, newest first, with a count.
+    // The frame asks for the waiting ones only, newest first, up to the
+    // limit it gives (lib/requests/waiting.tsx).
     if (url.searchParams.get('done_at') === 'is.null') {
       const list = waiting().sort((a, b) => b.asked_at.localeCompare(a.asked_at))
+      const limit = Number(url.searchParams.get('limit') ?? list.length)
+      const shown = list.slice(0, limit)
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
         headers: {
           'access-control-expose-headers': 'content-range',
-          'content-range': `0-${Math.max(0, Math.min(list.length, 1) - 1)}/${list.length}`,
+          'content-range': `0-${Math.max(0, shown.length - 1)}/${list.length}`,
         },
-        body: JSON.stringify(list.slice(0, 1)),
+        body: JSON.stringify(shown),
       })
     }
     return json(route, db.requests)

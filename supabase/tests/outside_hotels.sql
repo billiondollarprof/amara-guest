@@ -98,4 +98,6 @@ from unnest(array['venue_created', 'room_added', 'room_archived', 'room_viewed',
   'room_price_changed', 'checked_in', 'checked_out', 'tv_paired', 'tv_unpaired', 'dish_added',
   'payment_recorded', 'payment_removed', 'payment_restored', 'payment_deleted', 'dish_deleted',
   'room_deleted', 'room_type_deleted', 'checkout_changed', 'service_asked', 'opinion_dropped',
-  'photo_added', 'photo_deleted']) a;
+  'photo_added', 'photo_deleted', 'booking_made', 'booking_changed', 'booking_cancelled',
+  'booking_checked_in', 'charge_added', 'charge_removed', 'charge_restored', 'concierge_asked',
+  'concierge_done', 'left_owing', 'opinion_attended']) a;

@@ -26,6 +26,7 @@ import {
   signedIn,
   SUPA,
   USER,
+  HOME_HEADING,
 } from './lib.mjs'
 
 const SHOTS = shotsFolder()
@@ -143,7 +144,7 @@ const last = (path, method) =>
 
 // ===== 2. The menu of screens, and the screens a restaurant has not got =====
 await page.goto(`${site.base}/home/`)
-await page.getByRole('heading', { level: 1, name: /^Good/ }).waitFor()
+await page.getByRole('heading', { level: 1, name: HOME_HEADING }).waitFor()
 const places = await page
   .getByRole('navigation', { name: 'Screens' })
   .first()

@@ -10,7 +10,9 @@
  * always in the same spot, each with a picture and a word (Anthony,
  * 2026-12-14: "It makes it easy for people to know where to go").
  *
- * Never: hold data for a screen. Each screen loads its own.
+ * Never: hold data for a screen. Each screen loads its own, but for the
+ * requests still waiting, which the bell, Home's banner, Requests for you
+ * and the alert all show (lib/requests/waiting.tsx).
  */
 'use client'
 
@@ -23,8 +25,11 @@ import { useVenue } from '@/lib/venues/context'
 import { warm } from '@/lib/early/warm'
 import { LogoMark } from '@/lib/brand/Logo'
 import { Icon } from '@/lib/ui/Icon'
+import { WaitingProvider } from '@/lib/requests/waiting'
+import { Bell } from './Bell'
 import { MoreMenu } from './MoreMenu'
 import { RequestAlert } from './RequestAlert'
+import { WaitingBanner } from './WaitingBanner'
 import { moreItems, navItems } from './nav'
 import styles from './shell.module.css'
 
@@ -85,65 +90,79 @@ export function Shell({ children }: { children: React.ReactNode }) {
     </nav>
   )
 
+  const hotel = venue.kind === 'hotel'
   return (
-    <div className={styles.frame}>
-      {/* ===== 1. The top bar ===== */}
-      <header className={styles.bar}>
-        <div className={styles.brand}>
-          {/* Back, on every screen but Home: most phones and computers have
+    <WaitingProvider
+      db={db}
+      venueId={venue.id}
+      role={role}
+      desk={canDesk}
+      on={hotel}
+      key={venue.id}
+    >
+      <div className={styles.frame}>
+        {/* ===== 1. The top bar ===== */}
+        <header className={styles.bar}>
+          <div className={styles.brand}>
+            {/* Back, on every screen but Home: most phones and computers have
               no back button of their own (Anthony, 2026-12-16). */}
-          {!home && (
-            <button
-              type="button"
-              className={styles.back}
-              onClick={goBack}
-              aria-label="Back"
-              title="Back"
-            >
-              <Icon name="back" size={20} />
-            </button>
-          )}
-          <span className={styles.mark}>
-            <LogoMark size={38} label="AmaraGuest" />
-          </span>
-          <div className={styles.names}>
-            <span className={styles.venue}>{venue.name}</span>
+            {!home && (
+              <button
+                type="button"
+                className={styles.back}
+                onClick={goBack}
+                aria-label="Back"
+                title="Back"
+              >
+                <Icon name="back" size={20} />
+              </button>
+            )}
+            <span className={styles.mark}>
+              <LogoMark size={38} label="AmaraGuest" />
+            </span>
+            <div className={styles.names}>
+              <span className={styles.venue}>{venue.name}</span>
+            </div>
           </div>
-        </div>
-        <div className={styles.actions}>
-          {venues.length > 1 && (
-            <label className={styles.switcher}>
-              <span className={styles.hidden}>Venue</span>
-              <Icon name="swap" size={16} />
-              <select value={venue.id} onChange={(e) => choose(e.target.value)}>
-                {venues.map((v) => (
-                  <option key={v.venue.id} value={v.venue.id}>
-                    {v.venue.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          <MoreMenu
-            items={moreItems(canEdit, seesAll, seesGuests, venue.kind === 'hotel', canDesk)}
-            initial={initial}
-            email={email ?? ''}
-            roleWords={jobWords}
-            onLock={lock}
-            onSignOut={() => void signOut()}
-          />
-        </div>
-      </header>
+          <div className={styles.actions}>
+            {venues.length > 1 && (
+              <label className={styles.switcher}>
+                <span className={styles.hidden}>Venue</span>
+                <Icon name="swap" size={16} />
+                <select value={venue.id} onChange={(e) => choose(e.target.value)}>
+                  {venues.map((v) => (
+                    <option key={v.venue.id} value={v.venue.id}>
+                      {v.venue.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {hotel && <Bell />}
+            <MoreMenu
+              items={moreItems(canEdit, seesAll, seesGuests, hotel, canDesk)}
+              initial={initial}
+              email={email ?? ''}
+              roleWords={jobWords}
+              onLock={lock}
+              onSignOut={() => void signOut()}
+            />
+          </div>
+        </header>
 
-      {/* A new request from a guest's TV, on any screen (BUILD 4.2). */}
-      {venue.kind === 'hotel' && <RequestAlert key={venue.id} db={db} venueId={venue.id} />}
+        {/* On Home, requests waiting for this job, above every other banner
+          (HOME-SCREEN.md); then a new request from a guest's TV, on any
+          screen (BUILD 4.2). */}
+        {hotel && home && <WaitingBanner />}
+        {hotel && <RequestAlert />}
 
-      {/* ===== 2. The places, and the screen ===== */}
-      <div className={styles.body}>
-        {nav('rail')}
-        <main className={styles.main}>{children}</main>
+        {/* ===== 2. The places, and the screen ===== */}
+        <div className={styles.body}>
+          {nav('rail')}
+          <main className={styles.main}>{children}</main>
+        </div>
+        {nav('tabs')}
       </div>
-      {nav('tabs')}
-    </div>
+    </WaitingProvider>
   )
 }

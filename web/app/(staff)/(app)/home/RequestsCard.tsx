@@ -13,6 +13,8 @@
  *
  * Room service opens ServeWindow, so the kitchen ticks what went up and it
  * lands on the guest's bill. Anything else asks "Are you sure?" first.
+ * The list comes from the frame, so the bell, the banner and this card
+ * always agree.
  *
  * Never: show the guest's name (a request names the room); show a job
  * another job's requests (the database refuses the tick as well).
@@ -20,10 +22,11 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { isOrder, mayServe, requestLine, requestOrder } from '@amara/shared'
-import { listRequests, markDone, roomWords, type GuestRequest } from '@/lib/requests/data'
+import { isOrder, requestLine } from '@amara/shared'
+import { markDone, roomWords, type GuestRequest } from '@/lib/requests/data'
+import { useWaiting } from '@/lib/requests/waiting'
 import { ServeWindow } from '@/lib/requests/ServeWindow'
 import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
 import { Cut } from '@/lib/ui/Cut'
@@ -34,8 +37,6 @@ type Props = {
   db: SupabaseClient
   venueId: string
   currency: string
-  role: string
-  desk: boolean
 }
 
 const SHOW = 6
@@ -48,35 +49,24 @@ function ago(iso: string, now: number): string {
   return `${Math.floor(minutes / 60)} h ago`
 }
 
-export function RequestsCard({ db, venueId, currency, role, desk }: Props) {
-  const [list, setList] = useState<GuestRequest[] | null>(null)
+export function RequestsCard({ db, venueId, currency }: Props) {
+  // The frame asks for the waiting requests every 15 seconds; these are
+  // the ones for this person's job, the oldest first (lib/requests/waiting.tsx).
+  const { mine, finished: gone } = useWaiting()
   const [open, setOpen] = useState<GuestRequest | null>(null)
   const [now, setNow] = useState(() => Date.now())
 
-  // ===== 1. Load, and again every 15 seconds while Home is open ============
-  const load = useCallback(async () => {
-    const answer = await listRequests(db, venueId)
-    setNow(Date.now())
-    if (answer.problem === null) setList(answer.data)
-  }, [db, venueId])
+  // ===== 1. Keep "12 min ago" true ==========================================
   useEffect(() => {
-    void Promise.resolve().then(load)
-    const timer = setInterval(() => {
-      if (document.visibilityState === 'visible') void load()
-    }, 15_000)
+    const timer = setInterval(() => setNow(Date.now()), 30_000)
     return () => clearInterval(timer)
-  }, [load])
+  }, [])
 
-  // ===== 2. Mine, waiting, the oldest first ================================
-  const mine = requestOrder(
-    (list ?? [])
-      .filter((r) => !r.done_at && mayServe(role, desk, r.kind))
-      .map((r) => ({ ...r, askedAt: r.asked_at, doneAt: r.done_at })),
-  )
+  // ===== 2. Nothing waiting: no card =======================================
   if (mine.length === 0 && !open) return null
 
-  const finished = (id: string, at: string) => {
-    setList((all) => (all ?? []).map((r) => (r.id === id ? { ...r, done_at: at } : r)))
+  const finished = (id: string) => {
+    gone(id)
     setOpen(null)
   }
 
@@ -119,7 +109,7 @@ export function RequestsCard({ db, venueId, currency, role, desk }: Props) {
           venueId={venueId}
           currency={currency}
           request={open}
-          onDone={(at) => finished(open.id, at)}
+          onDone={() => finished(open.id)}
           onCancel={() => setOpen(null)}
         />
       )}
@@ -132,7 +122,7 @@ export function RequestsCard({ db, venueId, currency, role, desk }: Props) {
           run={async () => {
             const answer = await markDone(db, open.id)
             if (answer.problem !== null) return answer.problem
-            finished(open.id, answer.data)
+            finished(open.id)
             return null
           }}
           onDone={() => setOpen(null)}

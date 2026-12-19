@@ -1,0 +1,90 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * bell.module.css: the bell in the top bar and Home's waiting banner
+ * (Bell.tsx, WaitingBanner.tsx). The bell matches the bar's other buttons:
+ * 40px, hairline, ivory on emerald. The banner is the emerald of the bar,
+ * so it reads as part of the frame and above any other banner.
+ */
+
+/* 1. The bell. */
+.bell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(247, 243, 234, 0.25);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ivory);
+}
+.bell:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(201, 168, 76, 0.6);
+}
+.count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 2px solid var(--emerald-deep);
+  border-radius: 10px;
+  background: #e8c97a;
+  color: var(--emerald-deep);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 2. The banner on Home. */
+.banner {
+  position: sticky;
+  top: 64px;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 10px 16px 0;
+  padding: 8px 8px 8px 16px;
+  border-radius: 12px;
+  background: var(--emerald);
+  color: var(--ivory);
+  box-shadow: 0 8px 24px rgba(8, 42, 32, 0.18);
+}
+.bannerDot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #e8c97a;
+  box-shadow: 0 0 0 4px rgba(232, 201, 122, 0.25);
+}
+.bannerWords {
+  flex: 1 1 180px;
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+}
+.bannerWords strong {
+  color: #e8c97a;
+}
+.bannerGo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: #e8c97a;
+  color: var(--emerald-deep);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.bannerGo:hover {
+  background: #f0d68e;
+}

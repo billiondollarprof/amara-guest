@@ -27,6 +27,9 @@ type VenueState = {
   venues: MyVenue[]
   venue: Venue
   role: Role
+  // The signed in person's name here, if the team list has one (Home's
+  // greeting, HOME-SCREEN.md).
+  myName: string | null
   // A supervisor given admin access (shared/access.ts, mayManage).
   adminAccess: boolean
   // The owner, or whoever set the venue up: they deal with managers and
@@ -106,6 +109,7 @@ export function useVenueLoad(): VenueLoad {
         venues,
         venue: mine.venue,
         role: mine.role,
+        myName: mine.full_name?.trim() || null,
         adminAccess: mine.admin_access === true,
         top: mine.role === 'owner' || (!!userId && mine.venue.created_by === userId),
         ...accessFromTicks(mine.role, {

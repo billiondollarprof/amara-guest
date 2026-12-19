@@ -421,11 +421,10 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     receipts** (to build): `docs/product/BOOKINGS-AND-BILLS.md` sections 5
     to 12. Done: Kitchen and Bar menus, Find a dish. Next: sections 11 and
     12 (smart search, dish photo, restaurant screens), pictures, hotel QR,
-    phone orders, then 6 to 8. Both scheduled tasks are off until Anthony
-    resumes (2026-12-16).
-66. **2026-12-18. Home screen reshaped** (to build next week): quick buttons,
-    numbers, a chart with a note, requests for you with a banner and bell,
-    a personal greeting, no Gold List. `docs/product/HOME-SCREEN.md`.
+    phone orders, then 6 to 8.
+66. **2026-12-18. Home screen reshaped**: `docs/product/HOME-SCREEN.md`.
+    Built on testing 2026-12-19, live at the next 06:00. In house shows
+    three guests and See all; his to change to none.
 
 ## Waiting on Anthony
 

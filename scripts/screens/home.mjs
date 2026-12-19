@@ -3,9 +3,13 @@
  * screens/home.mjs: use Home and the frame around every staff screen, as an
  * owner and as front desk, with made up guests.
  *
- * Checks: the greeting and how full the venue is, the four big buttons
- * each land on the right screen, the four numbers match the data, In house
- * now and the Gold List show the right guests and no phone numbers,
+ * Checks: the greeting by name (nice to meet you the first time, then
+ * never the same words twice running) and how full the venue is, the four
+ * big buttons each land on the right screen, the four numbers match the
+ * data, Home's order (HOME-SCREEN.md), the Arrivals chart, its periods,
+ * its reading of one slot and its note, the banner and the bell for
+ * requests waiting, In house now shows three guests and no phone numbers,
+ * no Gold List card,
  * Getting ready shows until the venue is set up, the menu reaches every
  * screen without a reload, front desk sees See rooms in place of Pair a TV,
  * and nothing is wider than the screen from 320 to 1920.
@@ -16,9 +20,13 @@
 import { check, chromium, finish, serve, shotsFolder, signedIn, SUPA } from './lib.mjs'
 import { ago, gold, newHotel, rooms, stays } from './hotel.mjs'
 
+const GREETING =
+  /^(Good (morning|afternoon|evening)|Welcome back|Nice to see you (today|this evening)|Night owl|Working late|Nice to meet you), Amarachi\.$/
+
 const SHOTS = shotsFolder()
 const site = serve()
 const db = newHotel()
+db.name = 'Amarachi Test'
 const supabase = db.answer
 
 // ===== 1. As the owner =======================================================
@@ -33,10 +41,24 @@ const shot = (name, full = true) =>
   page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: full })
 
 await page.goto(`${site.base}/home/`)
-await page
-  .getByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening)\.$/ })
-  .waitFor()
-check(true, 'Home greets by the time of day')
+await page.getByRole('heading', { level: 1, name: 'Nice to meet you, Amarachi.' }).waitFor()
+check(true, 'the first sign in says Nice to meet you, by first name')
+const heading = () => page.getByRole('heading', { level: 1 }).innerText()
+await page.reload()
+await page.getByText('3 of 8 rooms in use today').waitFor()
+check((await heading()) === 'Nice to meet you, Amarachi.', 'the greeting stays put in the same tab')
+// A new sign in (a new tab) greets afresh, never with the last words.
+let last = await heading()
+let fresh = true
+for (let i = 0; i < 6; i++) {
+  await page.evaluate(() => sessionStorage.clear())
+  await page.reload()
+  await page.getByText('3 of 8 rooms in use today').waitFor()
+  const now = await heading()
+  if (now === last || !GREETING.test(now) || now.startsWith('Nice to meet')) fresh = false
+  last = now
+}
+check(fresh, `each new sign in greets by name, never twice the same (last: ${last})`)
 await page.getByText('3 of 8 rooms in use today').waitFor()
 check(true, 'the banner says 3 of 8 rooms in use')
 
@@ -62,9 +84,65 @@ check(
 )
 check(!(await page.locator('main').innerText()).includes('+234'), 'no phone number on Home')
 check(
-  (await page.locator('section[aria-labelledby="gold"] li').count()) === 2,
-  'the Gold List card shows 2',
+  (await page.locator('section[aria-labelledby="gold"]').count()) === 0,
+  'no Gold List card on Home',
 )
+// Anthony's order: buttons, numbers, Arrivals, then In house.
+const order = await page
+  .locator('main nav[aria-label="Quick actions"], main section')
+  .evaluateAll((els) =>
+    els.map((e) => e.getAttribute('aria-label') ?? e.getAttribute('aria-labelledby')),
+  )
+check(
+  order.join(',') === 'Quick actions,Today,arrivals,in-house',
+  `Home's order: buttons, numbers, Arrivals, In house (${order.join(',')})`,
+)
+
+// ===== 1b. Arrivals ==========================================================
+const arrivals = page.locator('section[aria-labelledby="arrivals"]')
+await arrivals.locator('svg').waitFor()
+const total = () => arrivals.locator('span').filter({ hasText: /^\d+$/ }).first().innerText()
+check((await total()) === '18', 'Arrivals: 18 in the last 7 days')
+check((await arrivals.innerText()).includes('▲ 13%'), 'up 13 per cent on the 7 days before')
+const note = await arrivals.locator('p').last().innerText()
+check(
+  /^18 guests arrived in the last 7 days, up 13 per cent on the 7 days before\. Busiest on \w+day, with 6\.$/.test(
+    note,
+  ),
+  `the note reads true (${note})`,
+)
+check(
+  (await arrivals.getByRole('img').getAttribute('aria-label')) === note,
+  'the chart tells a screen reader the same as the note',
+)
+for (const [label, sum, words] of [
+  ['Year', '691', 'last 12 months'],
+  ['Month', '60', 'last 30 days'],
+  ['Day', null, 'today'],
+  ['Week', '18', 'last 7 days'],
+]) {
+  await arrivals.getByRole('button', { name: label, exact: true }).click()
+  await arrivals.getByText(`Guests who checked in, ${words}`).waitFor()
+  const pressed = await arrivals
+    .getByRole('button', { name: label, exact: true })
+    .getAttribute('aria-pressed')
+  if (sum) await arrivals.getByText(sum, { exact: true }).waitFor()
+  check(pressed === 'true', `${label} shows ${words}${sum ? `, ${sum} guests` : ''}`)
+}
+// Hover or touch reads one slot; the arrow keys move along.
+const plot = arrivals.getByRole('img')
+const box = await plot.boundingBox()
+await page.mouse.move(box.x + box.width - 12, box.y + box.height / 2)
+const read = await arrivals.locator('p[aria-live]').innerText()
+check(/: 1 guest, 3 the 7 days before$/.test(read), `hovering the last day reads it (${read})`)
+await plot.focus()
+await page.keyboard.press('ArrowLeft')
+check(
+  /: 6 guests, 3 the 7 days before$/.test(await arrivals.locator('p[aria-live]').innerText()),
+  'the left arrow moves to the day before',
+)
+await page.keyboard.press('Tab')
+await shot('h1b-arrivals', false)
 check(
   !(await page.getByRole('heading', { name: 'Getting ready' }).isVisible()),
   'Getting ready is gone once rooms, a TV and a guest exist',
@@ -111,7 +189,7 @@ for (const [label, heading] of [
   ['Rooms', 'Rooms'],
   ['In house', 'In house'],
   ['Gold List', 'Gold List'],
-  ['Home', /^Good/],
+  ['Home', /Amarachi\.$/],
 ]) {
   await page
     .getByRole('navigation', { name: 'Screens' })
@@ -147,6 +225,70 @@ db.rooms = rooms
 db.stays = stays
 db.gold = gold
 db.tvs = [{ room_id: rooms[0].id, paired_at: ago(50), last_seen_at: ago(0.1) }]
+
+// ===== 1c. Requests waiting: the banner on Home, and the bell ==================
+const asked = (n, kind, room, mins) => ({
+  id: `rq-${n}`,
+  stay_id: stays[0].id,
+  kind,
+  choice: null,
+  items: null,
+  asked_at: ago(mins / 60),
+  done_at: null,
+  room: { number: room, name: null },
+})
+check(
+  (await page.getByRole('link', { name: 'Requests: none waiting for you' }).count()) === 1,
+  'the bell says none waiting',
+)
+db.requests = [asked(1, 'towels', '101', 5), asked(2, 'cleaning', '102', 2)]
+await page.goto(`${site.base}/home/`)
+const banner = page.getByRole('status').filter({ hasText: 'waiting for your action' })
+await banner.waitFor()
+check(
+  (await banner.innerText()).includes('You have 2 requests waiting for your action.'),
+  'the banner says You have 2 requests waiting for your action',
+)
+const bell = page.getByRole('link', { name: 'Requests: 2 waiting for you' })
+check((await bell.innerText()).trim() === '2', 'the bell shows 2')
+const bannerTop = (await banner.boundingBox()).y
+const heroTop = (await page.locator('main header').first().boundingBox()).y
+check(bannerTop < heroTop, 'the banner sits above everything else on Home')
+await shot('h1c-waiting', false)
+await banner.getByRole('link', { name: 'See them' }).click()
+await page.waitForTimeout(600)
+const card = await page.locator('section[aria-labelledby="for-you"]').boundingBox()
+check(card.y >= 0 && card.y < 900, 'See them brings Requests for you into view')
+await page.getByRole('button', { name: /^Done: Room 101/ }).click()
+await page.getByRole('alertdialog').getByRole('button', { name: 'Mark done' }).click()
+await page.getByText('You have 1 request waiting for your action.').waitFor()
+check(true, 'ticking one done leaves 1 request, said in the singular')
+check(
+  (await page.getByRole('link', { name: 'Requests: 1 waiting for you' }).count()) === 1,
+  'the bell follows: 1',
+)
+await page.getByRole('navigation', { name: 'Screens' }).getByRole('link', { name: 'Rooms' }).click()
+await page.getByRole('heading', { level: 1, name: 'Rooms' }).waitFor()
+check(!(await banner.isVisible()), 'the banner is for Home only')
+check(
+  (await page.getByRole('link', { name: 'Requests: 1 waiting for you' }).count()) === 1,
+  'the bell shows on every screen',
+)
+db.requests = []
+
+// The chart cannot load: it says so, and Try again works.
+db.arrivalsFail = true
+await page.evaluate(() => sessionStorage.clear())
+await page.goto(`${site.base}/home/`)
+await page.getByText('3 of 8 rooms in use today').waitFor()
+await arrivals.getByRole('button', { name: 'Day', exact: true }).click()
+await arrivals.getByRole('button', { name: 'Month', exact: true }).click()
+await arrivals.getByText('The chart did not load. Please try again.').waitFor()
+check(true, 'a chart that cannot load says so')
+db.arrivalsFail = false
+await arrivals.getByRole('button', { name: 'Try again' }).click()
+await arrivals.getByText('60', { exact: true }).waitFor()
+check(true, 'Try again loads it')
 
 // ===== 2. As front desk ======================================================
 db.role = 'front_desk'
@@ -188,6 +330,20 @@ for (const width of [320, 360, 390, 768, 1024, 1280, 1920]) {
     [...rows.values()].every((hs) => new Set(hs).size === 1),
     `the big buttons line up at ${width}`,
   )
+  const fits = await page.locator('section[aria-labelledby="arrivals"]').evaluate((card) => {
+    const svg = card.querySelector('svg')
+    return !!svg && svg.getBoundingClientRect().right <= card.getBoundingClientRect().right
+  })
+  check(fits, `the chart fits its card at ${width}`)
+  // Every period button whole inside the card, its word not cut.
+  const whole = await page.locator('section[aria-labelledby="arrivals"]').evaluate((card) => {
+    const edge = card.getBoundingClientRect()
+    return [...card.querySelectorAll('[aria-label="Period"] button')].every((b) => {
+      const r = b.getBoundingClientRect()
+      return r.left >= edge.left && r.right <= edge.right && b.scrollWidth <= b.clientWidth
+    })
+  })
+  check(whole, `Day, Week, Month and Year all show whole at ${width}`)
   if (width === 1280) await shot('h3-home-desktop')
   if (width === 320) await shot('h4-home-320')
 }

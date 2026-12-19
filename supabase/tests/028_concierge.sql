@@ -142,7 +142,8 @@ end $$;
 reset role;
 do $$
 begin
-  if (select count(*) from public.activity_log where action = 'concierge_asked') <> 2 then
+  if (select count(*) from public.activity_log where action = 'concierge_asked'
+      and venue_id in (current_setting('test.c')::uuid, current_setting('test.d')::uuid)) <> 2 then
     raise exception 'FAIL 3: the asks were not logged exactly once each';
   end if;
 end $$;
@@ -185,7 +186,8 @@ begin
      is distinct from '00000000-0000-0000-0000-0000000000c2' then
     raise exception 'FAIL 4: the wrong person is recorded';
   end if;
-  if (select count(*) from public.activity_log where action = 'concierge_done') <> 1 then
+  if (select count(*) from public.activity_log where action = 'concierge_done'
+      and venue_id in (current_setting('test.c')::uuid, current_setting('test.d')::uuid)) <> 1 then
     raise exception 'FAIL 4: done was not logged exactly once';
   end if;
 end $$;

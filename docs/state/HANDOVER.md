@@ -78,9 +78,8 @@ going; once a day at 06:00 West African time the day's work goes live.
 
 ## 3. What to build next, in order (each waits for him to resume)
 
-1. **OPEN 66, Home screen reshaped**: quick buttons, numbers, a chart
-   with a note, "requests for you" with a banner and bell, a personal
-   greeting, no Gold List. In full: `docs/product/HOME-SCREEN.md`.
+1. **OPEN 66, Home screen reshaped**: built on testing 2026-12-19
+   (`docs/product/HOME-SCREEN.md`, "As built"); goes live at 06:00.
 2. **OPEN 65**, `docs/product/BOOKINGS-AND-BILLS.md` sections 11 and 12:
    smart search (no AI: categories and a word list) and TV search (TV
    keyboard, else our own on screen), a dish photo on Add a dish,

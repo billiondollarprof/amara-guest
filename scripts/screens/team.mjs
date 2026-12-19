@@ -36,6 +36,7 @@ import {
   asking,
   typePin,
   layoutWordFaults,
+  HOME_HEADING,
 } from './lib.mjs'
 
 import { db, supabase, ticks } from './team-db.mjs'
@@ -74,7 +75,7 @@ const said = (words) =>
 
 // ===== 2. The owner: the Staff tab, from the menu ============================
 await page.goto(`${site.base}/home/`)
-await page.getByRole('heading', { level: 1, name: /^Good/ }).waitFor()
+await page.getByRole('heading', { level: 1, name: HOME_HEADING }).waitFor()
 await fromMenu(page, 'Team')
 await page.waitForURL('**/team/')
 await team().getByText('Ngozi Ade').waitFor()
