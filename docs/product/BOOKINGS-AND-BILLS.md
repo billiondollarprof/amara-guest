@@ -205,6 +205,13 @@ one, it's code."
   in any dish's name or line, it still offers similar dishes to check.
   His examples: someone types "ofada rice", or "native soup", and the hotel
   has neither by that name.
+- **Built on the staff menu (2026-12-19)**: `shared/src/dish-kinds.ts`
+  holds the word list (about 25 kinds, from rice dishes to hot drinks).
+  A dish's kinds are read from its name, section and line, so no column
+  is needed yet; a catalogue dish (section 10) can bring more words.
+  Nothing matching shows "... is not on the menu, but you might be
+  looking for one of these", up to 6, the closest first, from every menu;
+  one on the other department's menu opens that menu with it at the top.
 - **How, without AI**: every dish carries categories beyond its section
   and cuisine (African, continental and so on): rice dishes, soups and
   stews, swallows, grills, pepper soups, small chops, juices, cocktails,

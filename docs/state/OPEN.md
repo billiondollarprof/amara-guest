@@ -419,8 +419,10 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     `docs/product/BOOKINGS-AND-BILLS.md` sections 1 to 4.
 65. **2026-12-16. Orders by phone, payments by department, check out and
     receipts** (to build): `docs/product/BOOKINGS-AND-BILLS.md` sections 5
-    to 12. Done: Kitchen and Bar menus, Find a dish. Next: sections 11 and
-    12 (smart search, dish photo, restaurant screens), pictures, hotel QR,
+    to 12. Done: Kitchen and Bar menus, Find a dish, and on testing
+    (2026-12-19) section 11's close dishes on the staff menu. Next: guests
+    narrowing on the TV and phone menu, TV search, then section 12 (dish
+    photo, restaurant screens), pictures, hotel QR,
     phone orders, then 6 to 8.
 66. **2026-12-18. Home screen reshaped**: `docs/product/HOME-SCREEN.md`.
     Built on testing 2026-12-19, live at the next 06:00. In house shows

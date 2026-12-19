@@ -181,6 +181,49 @@ await find.fill('')
 check(/Palm Sunset/.test(await menuList(page).innerText()), 'cleared, the whole menu is back')
 await page.getByRole('tab', { name: 'Kitchen' }).click()
 
+// ===== 3c. Nothing matches: what is close, by kind (section 11) ==============
+const closeList = page.getByRole('list', { name: 'Close to what you typed' })
+await find.fill('ofada rice')
+words = await menuList(page).innerText()
+check(
+  /“ofada rice” is not on the menu, but you might be looking for one of these\./.test(words) &&
+    (await closeList.innerText()).includes('Jollof rice and chicken'),
+  'ofada rice: not on the menu, but Jollof rice and chicken is offered',
+)
+await closeList.getByRole('button', { name: /Jollof rice and chicken/ }).click()
+await page.getByRole('dialog').waitFor()
+check(true, 'tapping it opens the dish')
+await page.keyboard.press('Escape')
+await page.getByRole('dialog').waitFor({ state: 'detached' })
+await find.fill('native soup')
+check(
+  (await closeList.innerText()).includes('Pepper soup'),
+  'native soup offers Pepper soup, with no word in common but soup',
+)
+await find.fill('margarita')
+const offered = await closeList.innerText()
+check(
+  /Chapman/.test(offered) && /On the Bar menu/.test(offered),
+  `a cocktail asked for on the kitchen offers the bar's Chapman (${offered.split('\n').join(' / ')})`,
+)
+await page.screenshot({ path: `${SHOTS}/hm4b-close-390.png`, fullPage: true })
+await closeList.getByRole('button', { name: /Chapman/ }).click()
+words = await menuList(page).innerText()
+check(
+  (await page.getByRole('tab', { name: 'Bar' }).getAttribute('aria-selected')) === 'true' &&
+    /Chapman/.test(words) &&
+    (await find.inputValue()) === 'Chapman',
+  'and opens the bar with Chapman at the top',
+)
+await find.fill('xyzzy')
+check(
+  /Nothing here matches “xyzzy”/.test(await menuList(page).innerText()) &&
+    (await closeList.count()) === 0,
+  'a word nobody knows offers nothing, and says so',
+)
+await find.fill('')
+await page.getByRole('tab', { name: 'Kitchen' }).click()
+
 // ===== 4. Naming the bar, and its number =====================================
 const bar = page.getByRole('form', { name: 'The bar' })
 const before = sent('/rest/v1/rpc/set_department').length

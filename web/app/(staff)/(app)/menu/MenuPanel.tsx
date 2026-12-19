@@ -18,7 +18,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { findDishes, formatPrice, sortSections } from '@amara/shared'
+import { closeDishes, findDishes, formatPrice, sortSections } from '@amara/shared'
 import { listDishes, type Dish } from '@/lib/menu/data'
 import type { Department, Job } from '@/lib/menu/departments'
 import { AddDish } from './AddDish'
@@ -98,6 +98,16 @@ export function MenuPanel({ db, venueId, currency, canEdit, departments }: Props
             ).length,
           }))
           .filter((e) => e.n > 0)
+      : []
+  // Nothing matches: the dishes close to it, by kind (shared/dish-kinds.ts),
+  // from every menu at the hotel, so a drink asked for on the kitchen's
+  // menu is offered from the bar's (BOOKINGS-AND-BILLS.md section 11).
+  const close =
+    groups.length === 0 && elsewhere.length === 0 && find.trim()
+      ? closeDishes(
+          (dishes ?? []).filter((x) => !!x.archived_at === showOff),
+          find,
+        )
       : []
   const nextOrder = (dishes ?? []).reduce((most, d) => Math.max(most, d.sort_order), 0) + 1
 
@@ -180,8 +190,45 @@ export function MenuPanel({ db, venueId, currency, canEdit, departments }: Props
             />
           </div>
         )}
-        {groups.length > 0 || (showOff ? off : live).length === 0 ? null : (
+        {groups.length > 0 || (showOff ? off : live).length === 0 ? null : close.length > 0 ? (
+          <p className={panels.quiet}>
+            “{find.trim()}” is not on the menu, but you might be looking for one of these.
+          </p>
+        ) : (
           <p className={panels.quiet}>Nothing here matches “{find.trim()}”.</p>
+        )}
+        {close.length > 0 && (
+          <ul className={styles.dishes} aria-label="Close to what you typed">
+            {close.map((dish) => {
+              const theirs = (dish.department ?? 'kitchen') !== job && split
+              const depOf = departments?.find((d) => d.job === (dish.department ?? 'kitchen'))
+              return (
+                <li key={dish.id}>
+                  <button
+                    type="button"
+                    className={`${styles.dish} ${dish.sold_out ? styles.soldOut : ''}`}
+                    onClick={() => {
+                      if (!theirs) return setOpen(dish)
+                      // On the other menu: open it with this dish at the top.
+                      setJob(dish.department ?? 'kitchen')
+                      setFind(dish.name)
+                    }}
+                  >
+                    <span className={styles.dishMain}>
+                      <Cut className={styles.dishName}>{dish.name}</Cut>
+                      <Cut className={styles.dishNote}>
+                        {theirs && depOf ? `On the ${depOf.name} menu` : dish.section}
+                      </Cut>
+                      {dish.sold_out && <span className={styles.badge}>Sold out</span>}
+                    </span>
+                    <span className={styles.price}>
+                      {formatPrice(dish.price_minor, currency) || 'No price'}
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
         )}
         {elsewhere.map(({ dep, n }) => (
           <button
