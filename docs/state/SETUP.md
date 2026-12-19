@@ -10,6 +10,10 @@ Moved here from OPEN.md on 2026-12-15, unchanged, to keep OPEN.md under
   2 hours (BUILD.md section 9). On 2026-12-15 it and the 06:00 go live
   task were gone (another account); Anthony asked for both again here the
   same day ("do the schedule yourself here").
+- On 2026-12-19 both were made again, bound to
+  session_01S8VxFMnCPRwDw3d83xCgLW: trig_018WLN3FKYeQQjWZUaGYLsBk (keep
+  building, `37 */2 * * *`) and trig_01T9dbV66qgqnPmv81xkf4E5 (go live,
+  06:00 WAT). All older Amara Guest tasks stay off.
 
 - Supabase, new account: `amara-guest-testing` (ref nohdmnlvvadxcrfmyomi)
   and `amara-guest-live` (ref vsfrgbvcqcuhljdlwjze), both eu-west-1.

@@ -33,7 +33,11 @@ SETUP.md or SESSIONS.md. (This replaces the handover of 2026-12-15.)
 Anthony's standing order (2026-12-13): the work wakes itself and keeps
 going; once a day at 06:00 West African time the day's work goes live.
 
-- **Today all Amara Guest scheduled tasks are OFF.** The two old ones from
+- **On since 2026-12-19**, bound to session_01S8VxFMnCPRwDw3d83xCgLW:
+  trig_018WLN3FKYeQQjWZUaGYLsBk (keep building) and
+  trig_01T9dbV66qgqnPmv81xkf4E5 (go live). A new session that takes over
+  asks Anthony to pause these two first, then makes its own.
+- **Before 2026-12-19 all Amara Guest scheduled tasks were OFF.** The two old ones from
   the first session (trig_01GKx7nganhNCPTDkwDtrNtV keep building,
   trig_01ErXCPMoenoLf7egD79UXyf go live) are paused and bound to that old
   session. The third session's pair (trig_01BGUzFi78RACpRa5Pw8b2pk keep
