@@ -20,7 +20,7 @@ SETUP.md or SESSIONS.md. (This replaces the handover of 2026-12-15.)
   Expired, transfer to a walk in, release with refund and PIN), menus by
   department (Kitchen and Bar), Find a dish, the TV menu and requests to
   jobs. Demo data is seeded on testing only (`scripts/testing-seed.mjs`).
-- **Testing** (d875b24): live plus three doc commits (the Home screen
+- **Testing** (a1455ae): live plus four doc commits (the Home screen
   plan, `docs/product/HOME-SCREEN.md`, and two session notes). Nothing
   untested is waiting to go live.
 - **Anthony's login**: myamarabusiness@gmail.com. Testing:
@@ -36,9 +36,14 @@ going; once a day at 06:00 West African time the day's work goes live.
 - **Today all Amara Guest scheduled tasks are OFF.** The two old ones from
   the first session (trig_01GKx7nganhNCPTDkwDtrNtV keep building,
   trig_01ErXCPMoenoLf7egD79UXyf go live) are paused and bound to that old
-  session. The second session's pair (trig_01BGUzFi78RACpRa5Pw8b2pk,
-  trig_0175armiPp7a3AQRbBu9gnUG) were switched off on 2026-12-16 and no
-  longer show in this account's list. Other tasks in the list (a Dreef
+  session. The third session's pair (trig_01BGUzFi78RACpRa5Pw8b2pk keep
+  building, trig_0175armiPp7a3AQRbBu9gnUG go live) were switched OFF on
+  2026-12-16 at his request. They still exist (get_trigger finds them) but
+  `list_triggers` with enabled=true shows none, which is why they look
+  gone. They are bound to session_01C7Q81RX5oPASP4458RMDzu, the session
+  that wrote this note, and their stored prompts are stale (the keep
+  building one still names OPEN 45 and 46, long done). Do not switch them
+  back on: create new ones below. Deleting them needs his yes. Other tasks in the list (a Dreef
   reminder, Rhema's 21:00 go live) belong to other projects: leave them.
 - **When Anthony says he is back**, in your first turn:
   1. `list_triggers`, and make sure no Amara Guest task is on anywhere
@@ -168,3 +173,69 @@ credential form, never in chat.
   the `gh` command line.
 - **Made-up test account on testing:** agent.check@example.com, owner of
   Amara Test Hotel, for walking the real site.
+
+## 7. Added by the third session, 2026-12-19 (details nobody should have to rediscover)
+
+**What that session built (all live):** bookings with money; menus by
+department; Find a dish. In order of commits: 215b9e1 and 1fc8485
+(bookings database and screens), 4b53eae (departments), 08ee58e (Find a
+dish), then doc commits. Migrations `20261216170000_booking_money`,
+`170100_hook_paid`, `180000_transfer_unpaid`, `190000_departments`; tests
+035 to 038; screens `booking-money.mjs`, `booking-money-db.mjs`,
+`hotel-menu.mjs`. Last go live: live deploy 49889487978 green, CI run
+49887647461 and testing deploy 49887651997 green, 1,286 screen checks.
+
+**How the departments work (so nobody re-derives it):**
+- Table `departments` (venue_id, job kitchen or bar, name up to 30 letters,
+  dial digits up to 8), seeded Kitchen and Bar for every venue by trigger.
+  Admin changes them through `set_department` (logged).
+- `dishes.department` is kitchen or bar. `concierge_kinds` gained
+  `bar_service` (the TV tile "Drinks"). `request_job` maps it to the bar;
+  `request_served` refuses a dish from another department; `tv_order` makes
+  one request per department so a mixed order splits.
+- `tv_concierge` returns each dish with its department and a
+  `departments` list; the Worker passes it through. The TV shows Room
+  service (Kitchen's name) and Drinks (Bar's name), each opening its own
+  menu, with the name and number at the top. No bar dishes: Drinks is a
+  plain request.
+- Shared code: `shared/src/menu.ts` `findDishes` (first letters of any word,
+  accents ignored); `shared/src/concierge.ts` `isOrder`, `RequestJob` bar.
+
+**Things that bite (learned the hard way):**
+- A migration already on testing is never edited: change it with a new one.
+- As `service_role` in a database test, only call functions; read tables
+  after `reset role`. Supabase testing refuses what the local copy allows.
+- Screen scripts: the floating confirm is role `alertdialog`, window
+  panels are `dialog`; CSS uppercase changes `innerText`, so match with a
+  case-insensitive regex. After adding a Concierge tile or a nav item,
+  update `tv-concierge.mjs`, `staff-requests.mjs` (12 ticks) and
+  `menu.mjs` (the menu list includes Menu for hotels).
+- `npm run verify` builds WITHOUT the testing address; rebuild with it
+  before `check:screens`. A script over 500 lines fails check-repo (docs
+  and scripts count; it counts one more than `wc -l`). OPEN.md is at 498.
+- Planted faults: copy the migration, change a line with python, run
+  `npm run check:db`, expect FAIL, restore the copy.
+- Commit trailers: use exactly the attribution lines in the current system
+  reminder; never name a model anywhere else.
+
+**Decisions waiting on Anthony (next week, with his notes):**
+- In house on Home: three guests and See all, or none (HOME-SCREEN.md).
+- Whether to switch the PIN unlock to the whole browser. It is per tab by
+  design (sessionStorage; sign in is shared through localStorage). He said
+  leave it. Do not change it.
+- He will bring notes from using the live app. Record each in OPEN.md at
+  once, in his words.
+
+**Known loose ends (not forgotten, not urgent):**
+- Takings do not yet account for refunds. The old `check_in` door does not
+  force money (the new `arrive` and `check_in_paid` do). Unpaid expired
+  bookings pile up in `booking_states`. OPEN 52 items 6, 9, 7 and 10, and
+  OPEN 55, 58 and 61 are still open (see OPEN.md).
+- Drive folder "Amara Guest": the plan copy lacks BOOKINGS-AND-BILLS
+  sections 9 to 12 and HOME-SCREEN.md. Update it with the next build.
+- TV keyboard for search (BOOKINGS-AND-BILLS.md section 11): the Android
+  app detects the TV keyboard; otherwise a small keyboard icon beside a
+  corner search box and a closable pointer note.
+- Section 12: "Attach a photo of the dish" on Add a dish (default
+  picture otherwise); restaurant screens show popular dishes, one by one or
+  in a grid, then the QR code.

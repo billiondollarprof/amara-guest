@@ -89,3 +89,4 @@ One dated line per finished piece of work.
 - 2026-12-16. Paused at Anthony's request until next week: both scheduled tasks switched off, keep building (trig_01BGUzFi78RACpRa5Pw8b2pk) and the 06:00 go live (trig_0175armiPp7a3AQRbBu9gnUG). Switch them back on when he resumes.
 - 2026-12-18 Recorded Anthony's Home screen plan as docs/product/HOME-SCREEN.md (OPEN 66). Also answered: the PIN unlock is per tab by design (sessionStorage); he said leave it.
 - 2026-12-19 Handover rewritten for the next session (docs/state/HANDOVER.md): where things stand, how to switch the scheduler back on bound to the new session, what to build next in order, how to work, commands, and what the environment needs.
+- 2026-12-19 Handover extended (HANDOVER.md sections 2 and 7): the third session's two scheduled tasks are off but still exist, bound to that session; departments design, test quirks, loose ends and Anthony's open decisions written down.
