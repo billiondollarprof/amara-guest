@@ -48,6 +48,14 @@ venue's data where another can reach it; a check switched off or narrowed
 to get green; a force push or rewritten history on `main` or `testing`;
 spending money he has not agreed to.
 
+**Updated by Anthony, 2026-12-21:** the daily 06:00 go live and every
+scheduled task are paused. Work is checked by hand. When a whole piece of
+work is completely done and CI is green, push it to live straight away;
+if it is not finished, or not all decided, it stays on testing.
+**Zero assumptions: always verify.** Study Rhema and the hotel apps first.
+Never say something is so, or built so, without checking the code or the
+source; if it cannot be checked, say that.
+
 **Everything else, do it**: SQL that adds or changes, migrations, Worker
 and edge function changes, tests, deploys to testing, the daily go live.
 

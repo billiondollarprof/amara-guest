@@ -421,7 +421,7 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     On testing, not live. Changed by item 67 (C).
 67. **2026-12-21. Anthony's review of the app, and how we work now.** He
     reads and directs as we go: no scheduled tasks, nothing built ahead of
-    his yes. His notes, sorted, and four questions:
+    his yes. His notes and answers:
     `docs/product/REVIEW-2026-12-21.md`. Plan: roles first.
 
 ## Waiting on Anthony
