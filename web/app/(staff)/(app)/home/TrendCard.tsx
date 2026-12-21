@@ -1,7 +1,7 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * home/TrendCard.tsx: "Arrivals" on Home: how many guests checked in today,
- * this week, this month or this year, the change on the period before,
+ * home/TrendCard.tsx: "Arrivals" on Home: how many guests checked in this
+ * week, this month or this year (no Day: Anthony, 2026-12-21), the change on the period before,
  * the chart (AreaChart.tsx), and a short note beneath it that reads as if
  * an analyst wrote it (shared/trend.ts).
  *
@@ -22,7 +22,6 @@ import { AreaChart } from './AreaChart'
 import styles from './trend.module.css'
 
 const PERIODS: { key: TrendPeriod; label: string; now: string; before: string }[] = [
-  { key: 'day', label: 'Day', now: 'Today', before: 'yesterday' },
   { key: 'week', label: 'Week', now: 'Last 7 days', before: '7 days before' },
   { key: 'month', label: 'Month', now: 'Last 30 days', before: '30 days before' },
   { key: 'year', label: 'Year', now: 'Last 12 months', before: '12 months before' },

@@ -118,7 +118,6 @@ check(
 for (const [label, sum, words] of [
   ['Year', '691', 'last 12 months'],
   ['Month', '60', 'last 30 days'],
-  ['Day', null, 'today'],
   ['Week', '18', 'last 7 days'],
 ]) {
   await arrivals.getByRole('button', { name: label, exact: true }).click()
@@ -281,7 +280,6 @@ db.arrivalsFail = true
 await page.evaluate(() => sessionStorage.clear())
 await page.goto(`${site.base}/home/`)
 await page.getByText('3 of 8 rooms in use today').waitFor()
-await arrivals.getByRole('button', { name: 'Day', exact: true }).click()
 await arrivals.getByRole('button', { name: 'Month', exact: true }).click()
 await arrivals.getByText('The chart did not load. Please try again.').waitFor()
 check(true, 'a chart that cannot load says so')
@@ -343,7 +341,7 @@ for (const width of [320, 360, 390, 768, 1024, 1280, 1920]) {
       return r.left >= edge.left && r.right <= edge.right && b.scrollWidth <= b.clientWidth
     })
   })
-  check(whole, `Day, Week, Month and Year all show whole at ${width}`)
+  check(whole, `Week, Month and Year all show whole at ${width}`)
   if (width === 1280) await shot('h3-home-desktop')
   if (width === 320) await shot('h4-home-320')
 }
