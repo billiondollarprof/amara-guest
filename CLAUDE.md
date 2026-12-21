@@ -12,7 +12,7 @@ Copilot and whatever comes next. `AGENTS.md` only points here.
 Read `billiondollarprof/rhema`, file `CLAUDE.md`. How to talk to Anthony,
 he is in charge, what an agent may do, must ask and must never do, one task
 at a time, nothing is done until it has been used, the database rules, the
-daily go live (here at 06:00, section 3). Also Anthony's Drive, folder of
+go live (here by hand, section 3). Also Anthony's Drive, folder of
 standing instructions, files 00 and 08. This file only adds what is
 particular to Amara Guest. Where this file is stricter, this file wins.
 
@@ -57,17 +57,17 @@ Never say something is so, or built so, without checking the code or the
 source; if it cannot be checked, say that.
 
 **Everything else, do it**: SQL that adds or changes, migrations, Worker
-and edge function changes, tests, deploys to testing, the daily go live.
+and edge function changes, tests, deploys to testing, going live when a piece of work is done.
 
-**Go live once a day, at 06:00 West African time** (Anthony, 2026-12-13;
-Rhema uses 21:00, this project uses the morning). During the day: check on
-this machine (`npm run verify`, the screen checks), push to `testing`, and
-do not run GitHub checks per push, to save GitHub minutes. At 06:00 a
-scheduled task runs the GitHub checks once on `testing`; if all are green,
-`testing` merges into `main`, `main` merges back into `testing`, and a
-short report is written. Plan, keep working, and come back only when a
-person must act (a login in his name, a secret, a payment, a deletion).
-Record each step in `docs/state/OPEN.md` as you go.
+**Going live** (Anthony, 2026-12-21, replacing the 06:00 daily go live of
+2026-12-13): by hand, when a whole piece of work is done and CI is green,
+as in the update above. During the day: check on this machine
+(`npm run verify`, the screen checks) and push to `testing`. Before going
+live, run the GitHub checks on `testing`; if all are green, `testing`
+merges into `main`, `main` merges back into `testing`, and a short report
+is written. Say what you will do and wait for his direction; come back
+whenever a person must act (a login in his name, a secret, a payment, a
+deletion). Record each step in `docs/state/OPEN.md` as you go.
 
 ## 3A. Built in Rhema already? Match it or do better
 
