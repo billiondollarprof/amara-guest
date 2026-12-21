@@ -4,8 +4,9 @@
  * staff (BUILD 4.2), and the Concierge ticks in Details, as the people who
  * use them, in a real browser.
  *
- * Checks: Requests sits behind the menu for every job at a hotel, kitchen
- * and housekeeping too, and not at a restaurant (nor by address); waiting
+ * Checks: Requests is first behind the menu for admin and manager, a main
+ * button for front desk, kitchen, bar and housekeeping, and not at a
+ * restaurant (nor by address); waiting
  * ones first, oldest at the top, in plain words with the room; Done marks
  * once on a double tap, moves it to Done, and stays done after a refresh;
  * a refusal reads in plain words; a request already waiting when the app
@@ -109,11 +110,26 @@ const menuItems = async (page) => {
 }
 
 // ===== 1. Who finds Requests =================================================
-for (const role of ['front_desk', 'housekeeping', 'kitchen', 'admin']) {
+// Admins and managers watch: Requests is first behind the menu. Those who do
+// the requests have it as a main button instead (Home, or along the bottom),
+// and not behind the menu (Anthony, 2026-12-21).
+for (const role of ['admin', 'manager']) {
   const { context, page } = await open(role)
   await page.goto(`${site.base}/home/`)
   await page.getByRole('button', { name: 'Menu', exact: true }).waitFor()
   check((await menuItems(page))[0] === 'Requests', `${role} finds Requests first behind the menu`)
+  await context.close()
+}
+for (const role of ['front_desk', 'housekeeping', 'kitchen', 'bar']) {
+  const { context, page } = await open(role)
+  await page.goto(`${site.base}/home/`)
+  await page.getByRole('button', { name: 'Menu', exact: true }).waitFor()
+  check(!(await menuItems(page)).includes('Requests'), `${role} has no Requests behind the menu`)
+  const main = page
+    .getByRole('navigation', { name: 'Quick actions' })
+    .or(page.locator('nav[aria-label="Screens"]:visible'))
+    .getByRole('link', { name: /^Requests/ })
+  check((await main.count()) >= 1, `${role} has Requests as a main button`)
   await context.close()
 }
 {
@@ -131,8 +147,10 @@ for (const role of ['front_desk', 'housekeeping', 'kitchen', 'admin']) {
 // ===== 2. The list, and Done =================================================
 let { context, page } = await open('front_desk')
 await page.goto(`${site.base}/home/`)
-await page.getByRole('button', { name: 'Menu', exact: true }).click()
-await page.getByRole('menuitem', { name: 'Requests' }).click()
+await page
+  .getByRole('navigation', { name: 'Quick actions' })
+  .getByRole('link', { name: /^Requests/ })
+  .click()
 await page.getByRole('heading', { name: 'Requests', level: 1 }).waitFor()
 await cards(page).first().waitFor()
 const first = await cards(page).nth(0).innerText()

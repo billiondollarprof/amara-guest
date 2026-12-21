@@ -30,7 +30,7 @@ import { Bell } from './Bell'
 import { MoreMenu } from './MoreMenu'
 import { RequestAlert } from './RequestAlert'
 import { WaitingBanner } from './WaitingBanner'
-import { moreItems, navItems } from './nav'
+import { mayOpen, navFor } from './nav'
 import styles from './shell.module.css'
 
 // ===== 0. Back (OPEN 59, Rhema's request 171b) ===============================
@@ -63,7 +63,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     void warm(db, venue)
   }, [db, venue])
-  const items = navItems(venue.kind, seesGuests)
+  const places = { kind: venue.kind, job: role, canEdit, canDesk, seesGuests, seesAll }
+  const { bottom: items, menu: menuItems } = navFor(places)
+  // A place that is not this job's goes Home (the database refuses it too).
+  const allowed = mayOpen(path, places)
+  useEffect(() => {
+    if (!allowed) router.replace('/home/')
+  }, [allowed, router])
   // A supervisor given admin access says so, so nobody has to ask.
   const jobWords = role === 'supervisor' && canEdit ? 'Supervisor, admin access' : JOB_WORDS[role]
   const initial = (email || venue.name).trim().charAt(0).toUpperCase()
@@ -144,7 +150,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             )}
             {hotel && <Bell />}
             <MoreMenu
-              items={moreItems(canEdit, seesAll, seesGuests, hotel, canDesk)}
+              items={menuItems}
               initial={initial}
               email={email ?? ''}
               roleWords={jobWords}
@@ -163,7 +169,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         {/* ===== 2. The places, and the screen ===== */}
         <div className={styles.body}>
           {nav('rail')}
-          <main className={styles.main}>{children}</main>
+          <main className={styles.main}>{allowed ? children : null}</main>
         </div>
         {nav('tabs')}
       </div>

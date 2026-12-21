@@ -6,7 +6,7 @@
  * Checks: a supervisor without admin access sees Check-Ins and In house
  * but cannot open a room to check in, and a guest's window has no Check
  * out, no Take a payment and no extend; Home says Check-Ins, not Check a
- * guest in; the menu says Supervisor. Kitchen sees only Home and Rooms,
+ * guest in; the menu says Supervisor. Kitchen sees Home, Requests and Menu,
  * no guest tiles or counts, and a typed /check-ins/ or /in-house/ goes
  * Home. Front desk still checks in. Widths 320 and 1280.
  *
@@ -140,12 +140,9 @@ check(
   'Home offers Check-Ins to look, not Check a guest in',
 )
 await page.getByRole('button', { name: 'Menu', exact: true }).click()
-const menuWords = await page.getByRole('menu', { name: 'Menu' }).innerText()
+const menuOf = await page.getByRole('menu', { name: 'Menu' }).innerText()
 await page.keyboard.press('Escape')
-check(
-  menuWords.includes('Supervisor') && !menuWords.includes('admin access'),
-  'the menu says Supervisor',
-)
+check(menuOf.includes('Supervisor') && !menuOf.includes('admin access'), 'the menu says Supervisor')
 
 await page.goto(`${site.base}/check-ins/`)
 await page.getByText('You can see every room and who is in it.').waitFor()
@@ -188,15 +185,15 @@ check(
   'with admin access the rooms open again',
 )
 
-// ===== 4. Kitchen: Home and Rooms, never a guest ==============================
+// ===== 4. Kitchen: Home, Requests and Menu, never a guest ==============================
 who.role = 'kitchen'
 who.admin = false
 await page.goto(`${site.base}/home/`)
 await page.getByRole('heading', { level: 1, name: HOME_HEADING }).waitFor()
 const kitchenBar = await bottom()
 check(
-  kitchenBar.join(',') === 'Home,Rooms',
-  `kitchen has only Home and Rooms at the bottom (${kitchenBar.join(', ')})`,
+  kitchenBar.join(',') === 'Home,Requests,Menu',
+  `kitchen has Home, Requests and Menu at the bottom (${kitchenBar.join(', ')})`,
 )
 check(
   !(await page
@@ -210,6 +207,42 @@ for (const where of ['check-ins', 'in-house', 'gold-list']) {
   await page.goto(`${site.base}/${where}/`)
   await page.waitForURL('**/home/')
   check(true, `a typed /${where}/ sends kitchen Home`)
+}
+
+// ===== 4b. Each job gets its own places, and none of the others ==============
+// Behind the menu icon, and a typed address goes Home when it is not theirs
+// (shared/places.ts; Anthony, 2026-12-21).
+const menuListed = async () => {
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  const words = (await page.getByRole('menuitem').allInnerTexts()).map((t) => t.trim())
+  await page.keyboard.press('Escape')
+  return words.filter((w) => w !== 'Lock screen' && w !== 'Sign out').join(',')
+}
+const SCOPES = [
+  // role, menu behind the icon, an address that is not theirs
+  [
+    'admin',
+    'Requests,Menu,History,Private Opinions,Details,Team,Removed,Services,Automations',
+    null,
+  ],
+  ['front_desk', 'Menu,History,Private Opinions,Details,Services', '/team/'],
+  ['housekeeping', '', '/details/'],
+  ['kitchen', '', '/team/'],
+  ['bar', '', '/history/'],
+  ['storekeeper', '', '/menu/'],
+]
+for (const [role, expected, stray] of SCOPES) {
+  who.role = role
+  who.admin = false
+  await page.goto(`${site.base}/home/`)
+  await page.getByRole('heading', { level: 1, name: HOME_HEADING }).waitFor()
+  const words = await menuListed()
+  check(words === expected, `${role} has behind the menu: ${expected || 'nothing'} (${words})`)
+  if (stray) {
+    await page.goto(`${site.base}${stray}`)
+    await page.waitForURL('**/home/')
+    check(true, `a typed ${stray} sends ${role} Home`)
+  }
 }
 
 // ===== 5. Widths =============================================================

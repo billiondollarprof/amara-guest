@@ -423,9 +423,9 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     reads and directs as we go: no scheduled tasks, nothing built ahead of
     his yes. His notes and answers:
     `docs/product/REVIEW-2026-12-21.md`. Plan: roles first.
-68. **2026-12-21. No owner job: only admin** (REVIEW section J). On
-    testing (migration 20261221100000, test 040): owners are admins, last
-    admin guard, 3 managers with titles, own job editable, role in top bar.
+68. **2026-12-21. No owner job: only admin** (REVIEW J). On testing
+    (migration 20261221100000, test 040); last admin guard, 3 managers.
+69. **2026-12-21. Role scoped places** (REVIEW J6): on testing.
 
 ## Waiting on Anthony
 

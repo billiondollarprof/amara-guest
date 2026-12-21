@@ -223,7 +223,11 @@ await context.close()
 ;({ context, page } = await open('kitchen'))
 await page.goto(`${site.base}/home/`)
 await page.getByRole('button', { name: 'Menu', exact: true }).click()
-await page.getByRole('menuitem', { name: 'Details' }).waitFor()
+await page.getByRole('menu').waitFor()
+check(
+  (await page.getByRole('menuitem', { name: 'Details' }).count()) === 0,
+  'kitchen has no Details in the menu',
+)
 check(
   (await page.getByRole('menuitem', { name: 'Private Opinions' }).count()) === 0,
   'kitchen has no Private Opinions in the menu',

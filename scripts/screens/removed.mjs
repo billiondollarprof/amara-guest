@@ -339,10 +339,11 @@ check(
   'front desk has no way to Removed',
 )
 await page.goto(`${site.base}/removed/`)
-await page.getByText('The Removed list is for those with admin access').waitFor()
+await page.waitForURL(/\/home\/$/)
+check(true, 'front desk typing the address to Removed is sent Home')
 check(
   (await page.getByRole('button', { name: /^Put back/ }).count()) === 0,
-  'front desk sees who can, and no Put back',
+  'front desk is sent Home and sees no Put back',
 )
 db.role = 'admin'
 

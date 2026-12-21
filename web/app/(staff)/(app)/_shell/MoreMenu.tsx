@@ -2,7 +2,7 @@
 /*
  * _shell/MoreMenu.tsx: the menu icon (three lines) at the right of the top
  * bar, and the list it opens: who is signed in, the places used less
- * (nav.ts, moreItems), then Lock screen and Sign out.
+ * (nav.ts, navFor), then Lock screen and Sign out.
  *
  * Why: request 35 (Anthony, 2026-12-14), the way Rhema's MainMenu works.
  *

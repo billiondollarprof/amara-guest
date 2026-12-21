@@ -13,56 +13,43 @@
  * Never: show an admin only place to anyone without admin access. The
  * database refuses them anyway; hiding it keeps the screen honest.
  */
-import type { VenueKind } from '@/lib/venues/data'
+import { placesFor, type Place, type PlaceInput } from '@amara/shared'
 
 export type NavItem = { href: string; label: string; icon: string }
 
-// ===== 1. Along the bottom ===================================================
-export function navItems(kind: VenueKind, seesGuests = true): NavItem[] {
-  // A restaurant: its menu and its screens. No check ins, no Gold List.
-  if (kind === 'restaurant')
-    return [
-      { href: '/home/', label: 'Home', icon: 'home' },
-      { href: '/menu/', label: 'Menu', icon: 'dish' },
-      { href: '/rooms/', label: 'Screens', icon: 'tv' },
-    ]
-  // Kitchen, bar, storekeeper and housekeeping never see guests.
-  if (!seesGuests)
-    return [
-      { href: '/home/', label: 'Home', icon: 'home' },
-      { href: '/rooms/', label: 'Rooms', icon: 'bed' },
-    ]
-  return [
-    { href: '/home/', label: 'Home', icon: 'home' },
-    { href: '/check-ins/', label: 'Check-Ins', icon: 'key' },
-    { href: '/in-house/', label: 'In house', icon: 'users' },
-    { href: '/rooms/', label: 'Rooms', icon: 'bed' },
-    { href: '/gold-list/', label: 'Gold List', icon: 'crown' },
-  ]
+// ===== 1. Every place, in words ==============================================
+const ITEM: Record<Place, NavItem> = {
+  home: { href: '/home/', label: 'Home', icon: 'home' },
+  'check-ins': { href: '/check-ins/', label: 'Check-Ins', icon: 'key' },
+  'in-house': { href: '/in-house/', label: 'In house', icon: 'users' },
+  rooms: { href: '/rooms/', label: 'Rooms', icon: 'bed' },
+  'gold-list': { href: '/gold-list/', label: 'Gold List', icon: 'crown' },
+  requests: { href: '/requests/', label: 'Requests', icon: 'bell' },
+  menu: { href: '/menu/', label: 'Menu', icon: 'dish' },
+  screens: { href: '/rooms/', label: 'Screens', icon: 'tv' },
+  history: { href: '/history/', label: 'History', icon: 'clock' },
+  opinions: { href: '/opinions/', label: 'Private Opinions', icon: 'heart' },
+  details: { href: '/details/', label: 'Details', icon: 'sliders' },
+  team: { href: '/team/', label: 'Team', icon: 'users' },
+  removed: { href: '/removed/', label: 'Removed', icon: 'bin' },
+  services: { href: '/services/', label: 'Services', icon: 'briefcase' },
+  automations: { href: '/automations/', label: 'Automations', icon: 'bolt' },
 }
 
-// ===== 2. Behind the menu icon ===============================================
-// seesAll: owner, manager and supervisor see the Team (BUILD A.3).
-// seesGuests: Private Opinions, for every job that deals with guests (4.1b).
-// hotel: Requests from the Concierge on the TVs, for every job (4.2).
-// desk: those who take payments see History, their takings (OPEN 52, 2b).
-export function moreItems(
-  admin: boolean,
-  seesAll = admin,
-  seesGuests = seesAll,
-  hotel = false,
-  desk = admin,
-): NavItem[] {
-  return [
-    ...(hotel ? [{ href: '/requests/', label: 'Requests', icon: 'bell' }] : []),
-    // The hotel's menus, by department (BOOKINGS-AND-BILLS.md 9).
-    ...(hotel ? [{ href: '/menu/', label: 'Menu', icon: 'dish' }] : []),
-    ...(hotel && desk ? [{ href: '/history/', label: 'History', icon: 'clock' }] : []),
-    ...(seesGuests ? [{ href: '/opinions/', label: 'Private Opinions', icon: 'heart' }] : []),
-    { href: '/details/', label: 'Details', icon: 'sliders' },
-    ...(seesAll ? [{ href: '/team/', label: 'Team', icon: 'users' }] : []),
-    ...(admin ? [{ href: '/removed/', label: 'Removed', icon: 'bin' }] : []),
-    { href: '/services/', label: 'Services', icon: 'briefcase' },
-    { href: '/automations/', label: 'Automations', icon: 'bolt' },
-  ]
+// ===== 2. Which places this person gets (shared/places.ts) ====================
+// Along the bottom (a rail down the left on a desktop), and behind the menu
+// icon. A restaurant's Rooms is called Screens.
+export function navFor(input: PlaceInput): { bottom: NavItem[]; menu: NavItem[] } {
+  const { bottom, menu } = placesFor(input)
+  return { bottom: bottom.map((k) => ITEM[k]), menu: menu.map((k) => ITEM[k]) }
+}
+
+// Is this address one of the person's places? Anything else is sent Home.
+// Requests is always reachable by address and by the bell, for a hotel.
+export function mayOpen(path: string, input: PlaceInput): boolean {
+  const here = path.endsWith('/') ? path : `${path}/`
+  const { bottom, menu } = navFor(input)
+  const hrefs = [...bottom, ...menu].map((i) => i.href)
+  if (input.kind === 'hotel') hrefs.push('/requests/')
+  return hrefs.some((h) => here === h || here.startsWith(h))
 }
