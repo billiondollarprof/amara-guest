@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { accessFor, accessFromTicks, jobLine, jobTicks, jobsToGive, mayManage } from './access'
 
 describe('accessFor', () => {
-  it('owner and manager have admin access by the job', () => {
-    expect(accessFor('owner', false)).toEqual({
+  it('admin and manager have admin access by the job', () => {
+    expect(accessFor('admin', false)).toEqual({
       canEdit: true,
       canDesk: true,
       seesGuests: true,
@@ -53,27 +53,25 @@ describe('accessFor', () => {
 })
 
 describe('the team', () => {
-  it('nobody gives the owner job; only the owner gives manager', () => {
-    expect(jobsToGive('owner')).toContain('manager')
-    expect(jobsToGive('owner')).not.toContain('owner')
+  it('there is no owner job; an admin gives manager and admin, a manager does not', () => {
+    expect(jobsToGive('admin')).toContain('manager')
+    expect(jobsToGive('admin')).not.toContain('owner' as never)
     expect(jobsToGive('manager')).not.toContain('manager')
     expect(jobsToGive('supervisor')).toHaveLength(6)
   })
-  it('whoever set the venue up gives manager and admin; nobody else but the owner', () => {
-    expect(jobsToGive('owner')).toContain('admin')
-    expect(jobsToGive('admin')).not.toContain('admin')
-    expect(jobsToGive('admin', true)).toEqual(expect.arrayContaining(['manager', 'admin']))
-    expect(jobsToGive('manager', true)).not.toContain('owner')
-    expect(mayManage('admin', true, 'admin')).toBe(false)
-    expect(mayManage('admin', true, 'manager')).toBe(false)
-    expect(mayManage('admin', true, 'admin', true)).toBe(true)
-    expect(mayManage('manager', true, 'owner', true)).toBe(false)
+  it('an admin, or whoever set the venue up, gives manager and admin; nobody else does', () => {
+    expect(jobsToGive('admin')).toContain('admin')
+    expect(jobsToGive('manager')).not.toContain('admin')
+    expect(jobsToGive('manager', true)).toEqual(expect.arrayContaining(['manager', 'admin']))
+    expect(mayManage('admin', true, 'admin')).toBe(true)
+    expect(mayManage('admin', true, 'manager')).toBe(true)
+    expect(mayManage('manager', true, 'admin')).toBe(false)
+    expect(mayManage('manager', true, 'admin', true)).toBe(true)
     expect(mayManage('admin', true, 'kitchen')).toBe(true)
   })
-  it('admin access manages everyone but the owner; managers only by the owner', () => {
-    expect(mayManage('owner', true, 'manager')).toBe(true)
+  it('admin access manages everyone; managers and admins only by an admin', () => {
+    expect(mayManage('admin', true, 'manager')).toBe(true)
     expect(mayManage('manager', true, 'manager')).toBe(false)
-    expect(mayManage('manager', true, 'owner')).toBe(false)
     expect(mayManage('front_desk', true, 'kitchen')).toBe(true)
     expect(mayManage('supervisor', true, 'supervisor')).toBe(true)
     expect(mayManage('supervisor', true, 'manager')).toBe(false)
@@ -113,10 +111,10 @@ describe('the access ticks (OPEN.md 45)', () => {
       seesAll: true,
     })
   })
-  it('the owner and managers always have everything', () => {
+  it('admins and managers always have everything', () => {
     const none = { desk: false, guests: false, all: false, admin: false }
     expect(accessFromTicks('manager', none).canEdit).toBe(true)
-    expect(accessFromTicks('owner', none).canDesk).toBe(true)
+    expect(accessFromTicks('admin', none).canDesk).toBe(true)
     expect(accessFromTicks('admin', none)).toEqual({
       canEdit: true,
       canDesk: true,

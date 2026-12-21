@@ -26,8 +26,8 @@ insert into public.venues (id, name, kind, created_at, created_by) values
   ('00000000-0000-0000-0000-00000000e101', 'Outside Hotel', 'hotel', '2026-01-01', '00000000-0000-0000-0000-00000000e001'),
   ('00000000-0000-0000-0000-00000000e102', 'Outside Kitchen', 'restaurant', '2026-01-01', '00000000-0000-0000-0000-00000000e001');
 insert into public.venue_members (venue_id, user_id, role) values
-  ('00000000-0000-0000-0000-00000000e101', '00000000-0000-0000-0000-00000000e001', 'owner'),
-  ('00000000-0000-0000-0000-00000000e102', '00000000-0000-0000-0000-00000000e001', 'owner');
+  ('00000000-0000-0000-0000-00000000e101', '00000000-0000-0000-0000-00000000e001', 'admin'),
+  ('00000000-0000-0000-0000-00000000e102', '00000000-0000-0000-0000-00000000e001', 'admin');
 -- A team: front desk, someone taken off, open and taken invites.
 insert into public.venue_members (venue_id, user_id, role, removed_at) values
   ('00000000-0000-0000-0000-00000000e101', '00000000-0000-0000-0000-00000000e002', 'front_desk', null),

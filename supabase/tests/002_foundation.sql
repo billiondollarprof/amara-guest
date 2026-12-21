@@ -27,7 +27,7 @@ reset role;
 insert into public.venue_members (venue_id, user_id, role)
 values (current_setting('test.a')::uuid, '00000000-0000-0000-0000-0000000000a2', 'front_desk');
 
--- ===== 1. Creating a venue makes the creator its owner, and logs it ==========
+-- ===== 1. Creating a venue makes the creator its admin, and logs it ==========
 do $$
 declare a uuid := current_setting('test.a')::uuid;
 begin
@@ -35,14 +35,14 @@ begin
     raise exception 'FAIL 1: the name was not trimmed';
   end if;
   if (select role from public.venue_members
-      where venue_id = a and user_id = '00000000-0000-0000-0000-0000000000a1') <> 'owner' then
-    raise exception 'FAIL 1: the creator is not the owner';
+      where venue_id = a and user_id = '00000000-0000-0000-0000-0000000000a1') <> 'admin' then
+    raise exception 'FAIL 1: the creator is not an admin';
   end if;
   if not exists (select 1 from public.activity_log where venue_id in (select id from public.venues where created_at = now()) and venue_id = a and action = 'venue_created') then
     raise exception 'FAIL 1: venue_created was not logged';
   end if;
 end $$;
-\echo 'PASS 1: create_venue makes an owner and logs it'
+\echo 'PASS 1: create_venue makes an admin and logs it'
 
 -- ===== 2. Somebody not signed in can do nothing ==============================
 set local role anon;
@@ -107,10 +107,10 @@ begin
     raise exception 'FAIL 5: inserted a venue directly';
   exception when insufficient_privilege then null; end;
   begin insert into public.venue_members (venue_id, user_id, role)
-    values (current_setting('test.b')::uuid, '00000000-0000-0000-0000-0000000000a1', 'owner');
+    values (current_setting('test.b')::uuid, '00000000-0000-0000-0000-0000000000a1', 'admin');
     raise exception 'FAIL 5: joined hotel B directly';
   exception when insufficient_privilege then null; end;
-  begin update public.venue_members set role = 'owner' where venue_id = a;
+  begin update public.venue_members set role = 'admin' where venue_id = a;
     raise exception 'FAIL 5: changed a role directly';
   exception when insufficient_privilege then null; end;
   begin insert into public.activity_log (venue_id, action) values (a, 'forged');

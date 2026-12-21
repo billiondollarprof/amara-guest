@@ -57,7 +57,7 @@ const VENUE = {
 }
 const ago = (days) => new Date(Date.now() - days * 86_400_000).toISOString()
 const db = {
-  role: 'owner',
+  role: 'admin',
   types: [
     { id: 't-suite', name: 'Suite', price_minor: 12000000, sort_order: 0, archived_at: null },
     { id: 't-old', name: 'Garden', price_minor: 5000000, sort_order: 1, archived_at: ago(3) },
@@ -344,7 +344,7 @@ check(
   (await page.getByRole('button', { name: /^Put back/ }).count()) === 0,
   'front desk sees who can, and no Put back',
 )
-db.role = 'owner'
+db.role = 'admin'
 
 // ===== 4. Widths =============================================================
 db.payments[0].archived_at = ago(0)

@@ -52,7 +52,7 @@ const dish = (n, section, name, price, department) => ({
   department,
 })
 const db = {
-  role: 'owner',
+  role: 'admin',
   dishes: [
     dish(10, 'Mains', 'Jollof rice and chicken', 450000, 'kitchen'),
     dish(11, 'Soups', 'Pepper soup', 380000, 'kitchen'),
@@ -281,7 +281,7 @@ check(
   'and cannot add a dish',
 )
 await context.close()
-db.role = 'owner'
+db.role = 'admin'
 
 // ===== 6. Widths =============================================================
 for (const width of [320, 360, 390, 768, 1280, 1920]) {

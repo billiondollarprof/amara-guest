@@ -197,7 +197,7 @@ check(
 await shot('hi1-desk-390')
 
 // ===== 3. As the owner =======================================================
-db.role = 'owner'
+db.role = 'admin'
 await page.goto(`${site.base}/history/`)
 await panel().getByText('Taken by everybody').waitFor()
 // Last 24 hours, so the check does not hang on the time of day it runs.

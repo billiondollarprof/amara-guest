@@ -117,8 +117,7 @@ export function Invitations({ db, venueId, venueName, myJob, canEdit, invites, r
         {invites.map((i) => {
           const state = inviteState(i)
           const [words, colour] = TAG[state]
-          // An owner invite: anyone with admin access (OPEN.md 46).
-          const may = canEdit && (i.role === 'owner' || mayManage(myJob, canEdit, i.role, top))
+          const may = canEdit && mayManage(myJob, canEdit, i.role, top)
           return (
             <li key={i.id} className={own.line}>
               <span className={own.main}>

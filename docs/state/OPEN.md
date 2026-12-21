@@ -339,8 +339,8 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     on the plan; voice recorded for later.
 45. **2026-12-15. The invite mirrors Rhema; build what Rhema has, better.**
     Built, on testing; waits for his use (the email waits for RESEND).
-46. **2026-12-15. Who registers picks owner, manager or admin**; venue,
-    country, city, location. Admin may invite the owner. Built, on testing.
+46. **2026-12-15. Who registers picks manager or admin** (no owner job
+    since 2026-12-21, item 68); venue, country, city, location. On testing.
 48. **2026-12-15. Positions: admin, several managers, area supervisors.**
     "The admin can be a job on its own now." "They used to have Manager
     one, Manager two, Manager three in a hotel ... a supervisor is
@@ -423,6 +423,9 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     reads and directs as we go: no scheduled tasks, nothing built ahead of
     his yes. His notes and answers:
     `docs/product/REVIEW-2026-12-21.md`. Plan: roles first.
+68. **2026-12-21. No owner job: only admin** (REVIEW section J). On
+    testing (migration 20261221100000, test 040): owners are admins, last
+    admin guard, 3 managers with titles, own job editable, role in top bar.
 
 ## Waiting on Anthony
 

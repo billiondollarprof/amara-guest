@@ -305,7 +305,7 @@ check(
   deskMenu.includes('Front desk') && !deskMenu.includes('Removed'),
   'the menu says Front desk, with no Removed',
 )
-db.role = 'owner'
+db.role = 'admin'
 
 // ===== 3. Widths =============================================================
 for (const width of [320, 360, 390, 768, 1024, 1280, 1920]) {

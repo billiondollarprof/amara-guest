@@ -1,7 +1,7 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * screens/positions.mjs: a manager's title, a supervisor's areas, and the
- * owner invite (OPEN.md 46 and 48), on Team in a real browser, with the
+ * screens/positions.mjs: a manager's title and a supervisor's areas
+ * (OPEN.md 48, no owner job), on Team in a real browser, with the
  * stand-in Supabase in team-db.mjs.
  *
  * Checks: a manager's titles are one tap, Other is typed, a one letter
@@ -9,10 +9,8 @@
  * as Whole hotel, Kitchen then Bar replaces it, the ticks follow the
  * areas, the last area stays, and the areas are sent and shown; a
  * person's window keeps the title and saves a new one, and drops it when
- * the job changes; with an owner on the team nobody is offered the owner;
- * an admin of a venue with no owner invites one in two taps, the owner's
- * ticks are fixed, the offer goes while the invite waits, and the admin
- * may cancel it; a 320 phone fits the form.
+ * the job changes; the owner job is never offered; a fourth manager is
+ * refused in plain words; a 320 phone fits the form.
  *
  * The names and emails are made up. Never a real person here.
  *
@@ -58,13 +56,17 @@ const fresh = async (hash = '#invite') => {
   await page.getByText('Ngozi Ade').or(form()).first().waitFor()
 }
 
-// ===== 1. With an owner on the team, nobody is offered the owner ============
+const said = (words) =>
+  page
+    .getByRole('alert')
+    .filter({ hasText: words })
+    .waitFor({ timeout: 5000 })
+    .then(() => true)
+    .catch(() => false)
+
+// ===== 1. There is no owner job: it is never offered ========================
 await fresh()
-check(
-  !(await form().getByText('Nobody is the owner on the team yet').count()) &&
-    !(await job('Owner').count()),
-  'with an owner on the team, the owner is not offered',
-)
+check(!(await job('Owner').count()), 'the owner job is not offered')
 
 // ===== 2. A manager's title ==================================================
 await fill('Nnamdi Test', 'night@palm.test')
@@ -174,39 +176,14 @@ check(
 )
 db.team[1] = { ...db.team[1], role: 'manager', ...ticks('manager'), title: null, areas: [] }
 
-// ===== 5. No owner: the admin invites one ====================================
-const owner = db.team[0]
-db.team[0] = { ...owner, role: 'admin', title: null, areas: [] }
-db.me = { role: 'admin', ...ticks('owner') }
+// ===== 5. Up to 3 managers: the fourth is refused, in words =================
 await fresh()
-const offer = form().getByText('Nobody is the owner on the team yet.')
-check(await offer.isVisible(), 'with no owner, the admin is offered the owner')
-await form().getByRole('button', { name: 'Invite the owner' }).click()
-check(
-  (await job('Owner').getAttribute('aria-checked')) === 'true' &&
-    (await form().getByRole('radio').count()) === 1,
-  'Invite the owner picks Owner, alone',
-)
-check(
-  (await ticked(form())) === 'true,true,true,true' &&
-    (await form().getByText('The owner can do everything').isVisible()),
-  "the owner's ticks are all on and fixed",
-)
-await shot('p3-owner-invite')
-await form().getByRole('button', { name: 'Pick another job' }).click()
-check((await form().getByRole('radio').count()) > 1, 'Pick another job brings the jobs back')
-await form().getByRole('button', { name: 'Invite the owner' }).click()
-await fill('Ola Test', 'ola@palm.test')
+db.refuseManagers = true
+await job('Manager').click()
+await fill('Fourth Manager', 'fourth@palm.test')
 await send()
-await page.getByText('ola@palm.test is invited.').waitFor()
-check(sent('team_invite_position')?.p_role === 'owner', 'the owner invite is sent')
-check(!(await offer.count()), 'while the owner invite waits, it is not offered again')
-await row('Ola Test').getByRole('button', { name: 'Cancel' }).click()
-await win.getByRole('button', { name: 'Cancel invitation' }).click()
-await win.waitFor({ state: 'detached' })
-check(count('team_cancel_invite') === 1, 'the admin may cancel the owner invite')
-await form().getByText('Nobody is the owner on the team yet.').waitFor()
-check(true, 'once cancelled, the owner is offered again')
+check(await said('A venue has up to 3 managers.'), 'a fourth manager is refused in plain words')
+db.refuseManagers = false
 
 // ===== 6. A 320 phone ========================================================
 await page.setViewportSize({ width: 320, height: 700 })
@@ -215,8 +192,6 @@ const wide = await page.evaluate(() => document.documentElement.scrollWidth)
 check(wide <= 320, `no sideways scroll at 320 with the areas open (${wide})`)
 await shot('p4-areas-320')
 check(errors.length === 0, `no page errors (${errors.join(' | ')})`)
-db.team[0] = owner
-db.me = { role: 'owner', ...ticks('owner'), id: USER.id }
 
 await browser.close()
 site.close()

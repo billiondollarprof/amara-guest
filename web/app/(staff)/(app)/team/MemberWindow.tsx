@@ -5,11 +5,11 @@
  * access ticks (OPEN.md 45), or take them off the team (BUILD A.3).
  *
  * Why: Anthony, 2026-12-15: admin access removes, and the records stay so
- * the owner still sees everything. Taking someone off asks first, in this
+ * an admin still sees everything. Taking someone off asks first, in this
  * floating window (Rhema's rule, 2026-12-02), and says what happens.
  *
- * Never: delete the person; offer this window for the owner or for
- * yourself (TeamPanel does not open it, and the database refuses).
+ * Never: delete the person; offer to take yourself off (the database
+ * refuses it too), or let the last admin lose admin access.
  */
 'use client'
 
@@ -162,9 +162,11 @@ export function MemberWindow({ db, venueId, venueName, myJob, member, onDone, on
             </p>
           )}
           <div className={styles.windowActions}>
-            <button type="button" className={styles.link} onClick={() => setConfirming(true)}>
-              Take off the team
-            </button>
+            {!member.is_me && (
+              <button type="button" className={styles.link} onClick={() => setConfirming(true)}>
+                Take off the team
+              </button>
+            )}
             <button type="button" className={styles.link} onClick={onClose}>
               Close
             </button>

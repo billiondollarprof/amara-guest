@@ -25,15 +25,14 @@ type Props = {
 }
 
 export function AccessTicks({ job, value, onChange }: Props) {
-  // The owner, managers and admins always have everything.
+  // Managers and admins always have everything.
   const fixed = job !== null && hasEverything(job)
   return (
     <fieldset className={own.ticks}>
       <legend className={styles.label}>What they can do</legend>
       {fixed && (
         <p className={own.tickNote}>
-          {job === 'owner' ? 'The owner' : job === 'admin' ? 'An admin' : 'A manager'} can do
-          everything. This cannot change.
+          {job === 'admin' ? 'An admin' : 'A manager'} can do everything. This cannot change.
         </p>
       )}
       {TICK_WORDS.map(([key, words]) => (

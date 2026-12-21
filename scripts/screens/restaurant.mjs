@@ -102,7 +102,7 @@ async function supabase(route) {
   if (body) db.sent.push({ method: req.method(), path, body })
   if (path === '/auth/v1/user') return json(route, USER)
   if (path === '/rest/v1/rpc/my_pin_state') return json(route, 'set')
-  if (path === '/rest/v1/venue_members') return json(route, [{ role: 'owner', venue: VENUE }])
+  if (path === '/rest/v1/venue_members') return json(route, [{ role: 'admin', venue: VENUE }])
   if (path === '/rest/v1/rpc/room_tvs') return json(route, db.tvs)
   if (path === '/rest/v1/venues' && req.method() === 'PATCH') {
     Object.assign(VENUE, body)

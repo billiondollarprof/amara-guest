@@ -76,7 +76,7 @@ const STAY = {
   guest: { name: 'Ada Test', phone: '+2348030000001', gold_since: null },
 }
 const who = { role: 'supervisor', admin: false }
-const seesGuests = () => ['owner', 'manager', 'supervisor', 'front_desk'].includes(who.role)
+const seesGuests = () => ['admin', 'manager', 'supervisor', 'front_desk'].includes(who.role)
 const writes = []
 
 async function supabase(route) {

@@ -3,8 +3,8 @@
  * screens/team-db.mjs: the stand-in Supabase for Team (team.mjs and
  * positions.mjs). It keeps one made up hotel's team and invites, and
  * answers the way 20261215070000_team.sql, 20261215090000_invite_ticks.sql
- * and 20261215150000_positions.sql do: who may invite whom, the owner
- * invite while there is no owner, titles and areas kept.
+ * and 20261215150000_positions.sql do: who may invite whom, titles and
+ * areas kept (no owner job).
  *
  * Never: a real person's name or email. Every one here is made up.
  */
@@ -23,7 +23,7 @@ export const VENUE = {
 const day = '2026-12-01T09:00:00Z'
 export const ago = (days) => new Date(Date.now() - days * 86_400_000).toISOString()
 export const TICKS = {
-  owner: [true, true, true, true],
+  admin: [true, true, true, true],
   manager: [true, true, true, true],
   supervisor: [false, true, true, false],
   front_desk: [true, true, false, false],
@@ -42,10 +42,10 @@ export const person = (user_id, email, role, full_name = null) => ({
   removed_at: null,
 })
 export const db = {
-  me: { role: 'owner', ...ticks('owner') },
+  me: { role: 'admin', ...ticks('admin') },
   gone: false,
   team: [
-    person(USER.id, USER.email, 'owner', 'Amaka Nwosu'),
+    person(USER.id, USER.email, 'admin', 'Amaka Nwosu'),
     person('u-manager', 'manager@palm.test', 'manager', 'Ngozi Ade'),
     person('u-desk', 'desk@palm.test', 'front_desk'),
     { ...person('u-old', 'old@palm.test', 'bar', 'Emeka Obi'), removed_at: ago(40) },
@@ -63,17 +63,13 @@ export const db = {
   ],
   calls: [],
 }
-const isAdmin = () => ['owner', 'manager', 'admin'].includes(db.me.role) || db.me.admin_access
+const isAdmin = () => ['admin', 'manager'].includes(db.me.role) || db.me.admin_access
 const seesAll = () => isAdmin() || db.me.can_all
 const refuse = (route, message, code = '42501') => json(route, { code, message }, 400)
-// The owner: anyone with admin access, while nobody is owner and no owner
-// invite waits (private.owner_may).
-const ownerOpen = () =>
-  isAdmin() &&
-  !db.team.some((m) => m.role === 'owner' && !m.removed_at) &&
-  !db.invites.some((i) => i.role === 'owner' && open(i))
+// An admin gives any job; a manager gives all but manager and admin
+// (private.team_may, 20261221100000_no_owner.sql).
 const mayFor = (role) =>
-  isAdmin() && role !== 'owner' && (role !== 'manager' || db.me.role === 'owner')
+  isAdmin() && (!['manager', 'admin'].includes(role) || db.me.role === 'admin')
 const open = (i) => !i.cancelled_at && Date.parse(i.invited_at) > Date.now() - 14 * 86_400_000
 
 export async function supabase(route) {
@@ -110,8 +106,10 @@ export async function supabase(route) {
     return json(route, seesAll() ? [...db.invites].reverse() : [])
   if (path.startsWith('/rest/v1/rpc/team_')) db.calls.push({ path, body })
   if (path === '/rest/v1/rpc/team_invite_position') {
-    if (body.p_role === 'owner' ? !ownerOpen() : !mayFor(body.p_role))
-      return refuse(route, 'Only the owner can do this for a manager')
+    if (!mayFor(body.p_role))
+      return refuse(route, 'Only an admin can do this for a manager or an admin')
+    if (db.refuseManagers && body.p_role === 'manager')
+      return refuse(route, 'too_many_managers', '23514')
     if (!body.p_full_name || body.p_full_name.trim().length < 2)
       return refuse(route, 'full_name', '23514')
     if (db.invites.some((i) => open(i) && i.email === body.p_email))
@@ -140,8 +138,10 @@ export async function supabase(route) {
   const m = db.team.find((t) => t.user_id === body.p_user_id)
   if (['team_update_position', 'team_remove', 'team_restore'].some((n) => path.endsWith(n))) {
     if (path.endsWith('team_remove') && pinWord(body)) return json(route, pinWord(body))
-    if (!m || m.user_id === USER.id || !mayFor(m.role))
-      return refuse(route, 'Nobody changes their own job or access')
+    if (m && m.user_id === USER.id && !path.endsWith('team_update_position'))
+      return refuse(route, 'Nobody removes themselves')
+    if (!m || !mayFor(m.role))
+      return refuse(route, 'Only an admin can do this for a manager or an admin')
     if (path.endsWith('team_update_position'))
       Object.assign(m, {
         title: body.p_title,

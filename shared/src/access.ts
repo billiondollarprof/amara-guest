@@ -3,8 +3,8 @@
  * shared/access.ts: the jobs at a venue, and what each one may do on the
  * screens (BUILD A.1).
  *
- * Why: Anthony, 2026-12-15. Owner, manager and admin (a job of its own,
- * OPEN.md 48) have admin access. A
+ * Why: Anthony, 2026-12-15. Manager and admin have admin access (2026-12-21:
+ * there is no owner job; the owner and the MD are admins). A
  * supervisor sees everything and changes nothing, unless an admin gives
  * them admin access. Front desk works the desk. Kitchen, bar, storekeeper
  * and housekeeping get their own sides with the Inventory Tracker.
@@ -15,7 +15,6 @@
 
 // ===== 1. The jobs ===========================================================
 export type Job =
-  | 'owner'
   | 'manager'
   | 'admin'
   | 'supervisor'
@@ -27,7 +26,6 @@ export type Job =
 
 // The job's name in plain words, as staff say it.
 export const JOB_WORDS: Record<Job, string> = {
-  owner: 'Owner',
   manager: 'Manager',
   admin: 'Admin',
   supervisor: 'Supervisor',
@@ -46,7 +44,7 @@ export type Access = {
   canDesk: boolean
   // See guests, their stays, payments and Private Opinions.
   seesGuests: boolean
-  // See everything, the team included: owner, manager, supervisor.
+  // See everything, the team included: admin, manager, supervisor.
   seesAll: boolean
 }
 
@@ -64,7 +62,7 @@ export const TICK_WORDS: [keyof Ticks, string][] = [
 
 // The jobs that always have all four ticks (20261215110000_register.sql).
 export function hasEverything(job: Job): boolean {
-  return job === 'owner' || job === 'manager' || job === 'admin'
+  return job === 'manager' || job === 'admin'
 }
 
 // The ticks a job starts with (private.job_ticks in the database).
@@ -78,8 +76,8 @@ export function jobTicks(job: Job): Ticks {
   }
 }
 
-// What a person may do, from their job and their ticks. The owner,
-// managers and admins always have everything; admin access includes everything;
+// What a person may do, from their job and their ticks. Managers
+// and admins always have everything; admin access includes everything;
 // seeing everything includes the guests.
 export function accessFromTicks(job: Job, ticks: Ticks): Access {
   const canEdit = hasEverything(job) || ticks.admin
@@ -102,12 +100,12 @@ export function accessFor(job: Job, adminAccess: boolean): Access {
 }
 
 // ===== 3. The team: who may change whom (20261215070000_team.sql) ===========
-// Nobody is invited or made owner. Only the top person deals with managers
-// and admins: the owner, or whoever set the venue up (private.is_top,
-// 20261215110000_register.sql). top: whether this person is that one.
+// There is no owner job. Only the top person deals with managers and
+// admins: an admin, or whoever set the venue up (private.is_top,
+// 20261221100000_no_owner.sql). top: whether this person is that one.
 const TOP_ONLY: Job[] = ['manager', 'admin']
 
-export function jobsToGive(myJob: Job, top: boolean = myJob === 'owner'): Job[] {
+export function jobsToGive(myJob: Job, top: boolean = myJob === 'admin'): Job[] {
   const all: Job[] = [
     'manager',
     'admin',
@@ -122,17 +120,16 @@ export function jobsToGive(myJob: Job, top: boolean = myJob === 'owner'): Job[] 
 }
 
 // May someone with admin access change, or take off, a person with this
-// job? Never the owner, never themselves (the caller checks that), and a
-// manager or an admin only by the top person.
+// job? Never themselves removed (the caller checks that), and a manager
+// or an admin only by the top person.
 // canEdit: whether the person asking has admin access (accessFromTicks).
 export function mayManage(
   myJob: Job,
   canEdit: boolean,
   theirJob: Job,
-  top: boolean = myJob === 'owner',
+  top: boolean = myJob === 'admin',
 ): boolean {
   if (!canEdit) return false
-  if (theirJob === 'owner') return false
   if (TOP_ONLY.includes(theirJob)) return top
   return true
 }

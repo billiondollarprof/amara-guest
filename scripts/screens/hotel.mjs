@@ -184,7 +184,7 @@ export function arrivalRows(period) {
 // the function to hand to context.route.
 export function newHotel() {
   const db = {
-    role: 'owner',
+    role: 'admin',
     rooms,
     stays,
     gold,
@@ -299,7 +299,7 @@ export function newRestaurant() {
       if (path === '/auth/v1/user') return json(route, USER)
       if (path === '/rest/v1/rpc/my_pin_state') return json(route, 'set')
       if (path === '/rest/v1/venue_members')
-        return json(route, [{ role: 'owner', venue: RESTAURANT }])
+        return json(route, [{ role: 'admin', venue: RESTAURANT }])
       if (path === '/rest/v1/rooms') return json(route, screens)
       if (path === '/rest/v1/dishes') return json(route, dishes)
       if (path === '/rest/v1/rpc/room_tvs') return json(route, tvs)

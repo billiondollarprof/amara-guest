@@ -1,12 +1,12 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
  * SetupVenue.tsx: the first screen for whoever registers a venue. Say who
- * you are there (owner, manager or admin), name the hotel or restaurant,
+ * you are there (manager or admin), name the hotel or restaurant,
  * say which it is, then where it is: country, city and location. Then its
  * time zone. One tap each where it can be (Rhema's "pick, never type").
  *
  * Why: Anthony, 2026-12-15 (OPEN.md 46): the person who registers "can be
- * asked during registration who ... is the owner, the manager or the
+ * asked during registration who ... is the manager or the
  * admin ... because they have the admin access they will be able to invite
  * the others." Country, city and location as Amara asks state and city.
  * No phone number here: it comes later, when messaging starts. The time
@@ -24,7 +24,6 @@ import styles from '@/lib/ui/panels.module.css'
 
 // ===== 1. The choices ========================================================
 const WHO: [Registrant, string][] = [
-  ['owner', 'The owner'],
   ['manager', 'A manager'],
   ['admin', 'The admin'],
 ]

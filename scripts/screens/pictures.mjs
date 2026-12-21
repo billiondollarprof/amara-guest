@@ -91,7 +91,7 @@ const VENUE = {
   currency: 'NGN',
   dial_numbers: [],
 }
-const db = { role: 'owner', photos: [], tickets: 0, files: new Map(), uploads: [] }
+const db = { role: 'admin', photos: [], tickets: 0, files: new Map(), uploads: [] }
 const eq = (url, key) => (url.searchParams.get(key) ?? '').replace(/^eq\./, '')
 const uuid = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 
@@ -272,7 +272,7 @@ await panel().locator('img').first().waitFor()
 check(!(await panel().getByRole('button').count()), 'front desk sees the pictures, with no tools')
 check(!(await panel().locator('input').count()), 'and cannot add or retitle')
 await context.close()
-db.role = 'owner'
+db.role = 'admin'
 
 // ===== 5. Nothing spills sideways ============================================
 for (const width of [320, 768, 1280]) {

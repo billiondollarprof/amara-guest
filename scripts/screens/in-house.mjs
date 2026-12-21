@@ -350,7 +350,7 @@ check(
 check(errors.length === 0, `no page errors (${errors.join(' | ')})`)
 
 // ===== 2b. As admin access ===================================================
-db.role = 'owner'
+db.role = 'admin'
 await page.goto(`${site.base}/in-house/`)
 await row('Ada Test').click()
 // Take the soup off, with the PIN.

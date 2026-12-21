@@ -284,7 +284,7 @@ check(
 check(errors.length === 0, `no page errors (${errors.join(' | ')})`)
 
 // ===== 3. The owner sets the rule ============================================
-db.role = 'owner'
+db.role = 'admin'
 await page.reload()
 await rule.waitFor()
 await rule.getByRole('button', { name: 'Paid in full' }).click()

@@ -112,8 +112,9 @@ export async function myVenues(db: SupabaseClient, userId: string): Promise<Answ
   return { data: (data ?? []) as unknown as MyVenue[], problem: null }
 }
 
-// Who sets the venue up: the owner, a manager or the admin (OPEN.md 46).
-export type Registrant = 'owner' | 'manager' | 'admin'
+// Who sets the venue up: a manager or the admin (OPEN.md 46; no owner job,
+// 2026-12-21).
+export type Registrant = 'manager' | 'admin'
 
 export type NewVenue = {
   name: string

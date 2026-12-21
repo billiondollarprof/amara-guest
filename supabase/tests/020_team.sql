@@ -1,8 +1,8 @@
 -- Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 -- =============================================================================
 -- 020_team.sql: the team and invites (BUILD A.2, A.3). Admin access invites,
--- changes and takes off; nobody touches the owner or themselves; only the
--- owner deals with managers; an invite waits for its own email only; one
+-- changes and takes off; nobody makes an owner or removes themselves; only an
+-- admin deals with managers; an invite waits for its own email only; one
 -- venue never reaches another's team. Made up venues only; rolled back.
 -- =============================================================================
 \set ON_ERROR_STOP on
@@ -53,7 +53,7 @@ begin
   exception when check_violation then null; end;
   begin perform public.team_invite(b, 'boss@test.amara', 'owner');
     raise exception 'FAIL 1: somebody was invited as owner';
-  exception when insufficient_privilege then null; end;
+  exception when check_violation then null; end;
   begin perform public.team_invite(b, 'boss@test.amara', 'chief');
     raise exception 'FAIL 1: a made up job was taken';
   exception when check_violation then null; end;
@@ -187,15 +187,12 @@ begin
          where venue_id = b and user_id = '00000000-0000-0000-0000-0000000000b4') then
     raise exception 'FAIL 5: admin access went to the wrong job';
   end if;
-  begin perform public.team_change(b, '00000000-0000-0000-0000-0000000000b1', 'bar');
-    raise exception 'FAIL 5: the owner changed their own job';
-  exception when insufficient_privilege then null; end;
   begin perform public.team_change(b, '00000000-0000-0000-0000-0000000000b4', 'owner');
     raise exception 'FAIL 5: someone was made owner';
-  exception when insufficient_privilege then null; end;
+  exception when check_violation then null; end;
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b2"}', true);
   begin perform public.team_change(b, '00000000-0000-0000-0000-0000000000b1', 'bar');
-    raise exception 'FAIL 5: a manager changed the owner';
+    raise exception 'FAIL 5: a manager changed the admin';
   exception when insufficient_privilege then null; end;
   begin perform public.team_change(b, '00000000-0000-0000-0000-0000000000b4', 'manager');
     raise exception 'FAIL 5: a manager made a manager';
@@ -206,11 +203,10 @@ begin
     raise exception 'FAIL 5: a supervisor with admin access changed a manager';
   exception when insufficient_privilege then null; end;
   perform public.team_change(b, '00000000-0000-0000-0000-0000000000b4', 'front_desk');
-  -- Only the "not themselves" rule stops these: a supervisor with admin
-  -- access may change other supervisors.
-  begin perform public.team_change(b, '00000000-0000-0000-0000-0000000000b7', 'front_desk');
-    raise exception 'FAIL 5: a supervisor changed their own job';
-  exception when insufficient_privilege then null; end;
+  -- A person with admin access may change their own job (as in Rhema); here
+  -- to the same job, so the rest of the test stands. Removing themselves is
+  -- still refused.
+  perform public.team_change(b, '00000000-0000-0000-0000-0000000000b7', 'supervisor', true);
   begin perform private.team_remove(b, '00000000-0000-0000-0000-0000000000b7');
     raise exception 'FAIL 5: a supervisor took themselves off';
   exception when insufficient_privilege then null; end;
@@ -224,7 +220,7 @@ begin
     raise exception 'FAIL 5: the job did not end as front desk';
   end if;
 end $$;
-\echo 'PASS 5: jobs change by the rules; nobody touches the owner or themselves'
+\echo 'PASS 5: jobs change by the rules; nobody makes an owner, a manager cannot touch an admin, nobody removes themselves'
 
 -- ===== 6. Taking someone off, and putting them back ============================
 do $$

@@ -25,8 +25,8 @@ SETUP.md or SESSIONS.md. (This replaces the handover of 2026-12-15.)
   and `testing` are the same commit (c968c37, newest); `claude/eager-hypatia-
   qmtulf` is older (b74784f, a handover); `main` is oldest. Always compare
   commit dates, not names.
-- **Anthony's login**: myamarabusiness@gmail.com, owner of Amara Test
-  Hotel. Testing:
+- **Anthony's login**: myamarabusiness@gmail.com, admin of Amara Test
+  Hotel (was owner; moved by 20261221100000). Testing:
   https://amara-guest-testing.billiondollarprof.workers.dev/sign-in/
   Until the RESEND key is added, the email carries a sign in link.
 

@@ -54,7 +54,7 @@ const VENUE = {
   currency: 'NGN',
   dial_numbers: [],
 }
-const staff = { role: 'owner', tv: null, pairCalls: 0 }
+const staff = { role: 'admin', tv: null, pairCalls: 0 }
 
 async function worker(route) {
   const req = route.request()
@@ -233,7 +233,7 @@ check(
 )
 
 // The room window still fits a 320 screen with the TV part.
-staff.role = 'owner'
+staff.role = 'admin'
 await page.setViewportSize({ width: 320, height: 640 })
 await page.goto(`${site.base}/home/`)
 await page.getByRole('link', { name: 'Rooms', exact: true }).click()

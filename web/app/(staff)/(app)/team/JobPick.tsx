@@ -6,7 +6,7 @@
  *
  * Why: Rhema's "pick, never type" rule. Eight jobs at most, so buttons (Rhema: up to 8).
  *
- * Never: offer the owner job, or manager or admin to anyone but the top person
+ * Never: offer manager or admin to anyone but the top person
  * (shared/access.ts, jobsToGive).
  */
 'use client'

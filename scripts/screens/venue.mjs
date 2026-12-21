@@ -30,7 +30,7 @@ const SHOTS = shotsFolder()
 const site = serve()
 
 // ===== 1. A stand-in database ================================================
-const db = { venues: [], members: [], rooms: [], types: [], role: 'owner' }
+const db = { venues: [], members: [], rooms: [], types: [], role: 'admin' }
 let nextId = 1
 const id = () => `00000000-0000-0000-0000-${String(nextId++).padStart(12, '0')}`
 const eq = (url, key) => url.searchParams.get(key)?.replace(/^eq\./, '')
@@ -135,7 +135,7 @@ async function supabase(route) {
 }
 // Admin access as the database decides it (20261215050000_jobs_access).
 const isAdmin = () =>
-  db.role === 'owner' ||
+  db.role === 'admin' ||
   db.role === 'manager' ||
   (db.role === 'supervisor' && db.adminAccess === true)
 
@@ -151,10 +151,10 @@ const shot = (name) => page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage:
 
 await page.goto(`${site.base}/home/`)
 await page.getByRole('heading', { name: 'Set up your venue' }).waitFor()
-check(true, 'a new owner is asked to set up the venue')
+check(true, 'a new admin is asked to set up the venue')
 await shot('v1-setup')
 
-await page.getByRole('radio', { name: 'The owner' }).click()
+await page.getByRole('radio', { name: 'The admin' }).click()
 await page.getByRole('button', { name: 'Set up my hotel' }).click()
 check(
   await page
@@ -415,7 +415,7 @@ db.adminAccess = false
 check(errors.length === 0, `no page errors (${errors.join(' | ')})`)
 
 // ===== 4. Widths =============================================================
-db.role = 'owner'
+db.role = 'admin'
 for (const width of [320, 360, 390, 768, 1280, 1920]) {
   await page.setViewportSize({ width, height: 900 })
   await page.goto(`${site.base}/home/`)

@@ -2,9 +2,9 @@
 -- =============================================================================
 -- 022_register.sql: who registers, and where the venue is
 -- (20261215110000_register). The person who sets a venue up says whether
--- they are the owner, a manager or the admin, and has everything either way;
+-- they are a manager or the admin, and has everything either way;
 -- an admin is a job with everything; the person who set the venue up deals
--- with managers and admins; nobody else does, except an owner; the venue
+-- with managers and admins, as every admin does; the venue
 -- keeps its country, city and address; one venue never reaches another.
 -- Made up venues only; rolled back.
 -- =============================================================================
@@ -43,7 +43,7 @@ begin
     raise exception 'FAIL 1: a refused answer still left a venue behind';
   end if;
 end $$;
-\echo 'PASS 1: a job other than owner, manager or admin, or no country or city, is refused'
+\echo 'PASS 1: a job other than manager or admin, or no country or city, is refused'
 
 -- ===== 2. Registered as the admin: everything, and where the venue is ==========
 select set_config('test.f', public.register_venue(' Hotel F ', 'hotel', 'Africa/Lagos', 'admin',
@@ -72,7 +72,7 @@ begin
     raise exception 'FAIL 2: the manager who registered was not a manager with everything';
   end if;
   if exists (select 1 from public.venue_members where venue_id in (f, g) and role = 'owner') then
-    raise exception 'FAIL 2: an owner appeared that nobody said they were';
+    raise exception 'FAIL 2: an owner appeared; there is no owner job';
   end if;
   if not exists (select 1 from public.activity_log where venue_id = f
       and action = 'venue_created') then
@@ -110,7 +110,7 @@ begin
 end $$;
 \echo 'PASS 3: whoever set the venue up invites a manager and an admin'
 
--- ===== 4. An admin who did not set it up deals with the rest only =============
+-- ===== 4. An invited admin is an admin like any other ==========================
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000f2"}';
 do $$
@@ -119,29 +119,22 @@ begin
   if not private.is_admin(f) or not private.works_desk(f) or not private.sees_all(f) then
     raise exception 'FAIL 4: an admin was not let in';
   end if;
-  if private.is_top(f) then
-    raise exception 'FAIL 4: an invited admin counted as the one who set it up';
+  if not private.is_top(f) then
+    raise exception 'FAIL 4: an invited admin could not deal with managers and admins';
   end if;
   -- The rest of the team, yes.
   perform public.team_update(f, '00000000-0000-0000-0000-0000000000f4', null, 'kitchen',
                              true, false, false, false);
-  begin perform public.team_update(f, '00000000-0000-0000-0000-0000000000f1', null,
-                                   'front_desk', false, false, false, false);
-    raise exception 'FAIL 4: an invited admin changed the person who set the venue up';
+  -- Nobody takes themselves off.
+  begin perform private.team_remove(f, '00000000-0000-0000-0000-0000000000f2');
+    raise exception 'FAIL 4: an admin took themselves off';
   exception when insufficient_privilege then null; end;
-  begin perform private.team_remove(f, '00000000-0000-0000-0000-0000000000f3');
-    raise exception 'FAIL 4: an invited admin took a manager off';
-  exception when insufficient_privilege then null; end;
-  begin perform public.team_update(f, '00000000-0000-0000-0000-0000000000f4', null, 'admin',
+  -- A manager cannot make an admin or a manager.
+  begin perform public.team_update(f, '00000000-0000-0000-0000-0000000000f4', null, 'manager',
                                    true, true, true, true);
-    raise exception 'FAIL 4: an invited admin made someone an admin';
-  exception when insufficient_privilege then null; end;
-  begin perform public.team_invite_person(f, 'another@test.amara', 'An Other', 'manager',
-                                          true, true, true, true);
-    raise exception 'FAIL 4: an invited admin invited a manager';
-  exception when insufficient_privilege then null; end;
+  exception when others then raise exception 'FAIL 4: an invited admin could not make a manager: %', sqlerrm; end;
 end $$;
-\echo 'PASS 4: an invited admin changes the team, but not managers, admins or the one who set it up'
+\echo 'PASS 4: an invited admin deals with the team, managers and admins; nobody removes themselves'
 
 -- ===== 5. Made admin: everything, whatever the ticks say; and taken off ========
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000f1"}';
@@ -189,7 +182,7 @@ reset role;
 set local role anon;
 do $$
 begin
-  perform public.register_venue('Hotel Z', 'hotel', 'Africa/Lagos', 'owner', 'Nigeria', 'Lagos', null);
+  perform public.register_venue('Hotel Z', 'hotel', 'Africa/Lagos', 'admin', 'Nigeria', 'Lagos', null);
   raise exception 'FAIL 6: somebody not signed in set up a venue';
 exception when insufficient_privilege then null;
 end $$;

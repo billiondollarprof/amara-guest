@@ -96,16 +96,16 @@ function problem(error: { message?: string; code?: string }): string {
   if (m.includes('fetch') || m.includes('network'))
     return 'No connection. Check the internet, then try again.'
   if (m.includes('already_on_team')) return 'That person is already on the team.'
-  if (m.includes('owner_invited')) return 'An invite for the owner is already waiting.'
-  if (m.includes('has_owner')) return 'The venue already has an owner.'
+  if (m.includes('last_admin'))
+    return 'Someone must always have admin access. Make another person an admin first.'
+  if (m.includes('too_many_managers')) return 'A venue has up to 3 managers.'
   if (error.code === '23505') return 'That email already has an invite waiting.'
   if (m.includes('too_many_invites'))
     return 'That is a lot of invites in one hour. Please try again a little later.'
   if (error.code === '23514') return 'Please check the email address.'
   if (m.includes('full_name')) return 'Please type their full name.'
-  if (m.includes('their own')) return 'Nobody changes their own job. Ask another admin.'
-  if (m.includes('for a manager')) return 'Only the owner can do this for a manager.'
-  if (m.includes('changes the owner')) return 'Nobody changes the owner.'
+  if (m.includes('removes themselves')) return 'You cannot take yourself off. Ask another admin.'
+  if (m.includes('for a manager')) return 'Only an admin can do this for a manager or an admin.'
   if (error.code === '42501') return 'Only someone with admin access can do this.'
   if (error.code === '22023') return 'That has already changed. The list is up to date now.'
   return 'That did not save. Please try again.'

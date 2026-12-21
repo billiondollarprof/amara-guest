@@ -193,7 +193,7 @@ export async function supabase(route) {
   }
   if (path === '/rest/v1/rpc/set_booking_rule') {
     count('set_booking_rule', body)
-    if (db.role !== 'owner')
+    if (db.role !== 'admin')
       return json(route, { code: '42501', message: 'Only admin access can do this' }, 403)
     db.rule = body.p_rule
     return json(route, null)

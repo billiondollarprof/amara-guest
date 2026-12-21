@@ -2,14 +2,13 @@
 /*
  * team/StaffTab.tsx: who works at the venue (BUILD A.3), the Staff tab of
  * Team. On the team, each by name, email and job; taken off, with Put
- * back. Tapping a person opens their window: name, job, access ticks, or
- * take them off.
+ * back. Tapping a person (yourself too, as in Rhema) opens their window:
+ * name, job, access ticks, or take them off (not yourself).
  *
  * Why: Rhema's Admin has Staff and Invite tabs (StaffTab.tsx, studied);
  * Anthony, 2026-12-15: "the invite should be done the Rhema way."
  *
- * Never: open the window for the owner or for yourself, or for someone
- * this person may not change (mayManage; the database refuses it too).
+ * Never: open the window for someone this person may not change (mayManage; the database refuses it too).
  */
 'use client'
 
@@ -87,7 +86,7 @@ export function StaffTab({ db, venue, myJob, canEdit, members, day, reload }: Pr
                 </span>
               </span>
             )
-            return !m.is_me && may(m.role) ? (
+            return may(m.role) ? (
               <li key={m.user_id}>
                 <button
                   type="button"

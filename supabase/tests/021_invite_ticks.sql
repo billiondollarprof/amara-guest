@@ -144,10 +144,9 @@ set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000d3"}'
 do $$
 declare d uuid := current_setting('test.d')::uuid;
 begin
-  begin perform public.team_update(d, '00000000-0000-0000-0000-0000000000d3', null,
-                                   'supervisor', true, true, true, true);
-    raise exception 'FAIL 4: someone changed their own ticks';
-  exception when insufficient_privilege then null; end;
+  -- Someone with admin access may change their own ticks (as in Rhema).
+  perform public.team_update(d, '00000000-0000-0000-0000-0000000000d3', null,
+                             'supervisor', true, true, true, true);
   begin perform public.team_update(d, '00000000-0000-0000-0000-0000000000d4', null,
                                    'manager', false, false, false, false);
     raise exception 'FAIL 4: a supervisor changed a manager';

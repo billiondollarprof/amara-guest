@@ -1,13 +1,6 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 import { describe, expect, it } from 'vitest'
-import {
-  areaTicks,
-  areasFor,
-  mayInviteOwner,
-  positionLine,
-  tidyTitle,
-  toggleArea,
-} from './positions'
+import { areaTicks, areasFor, positionLine, tidyTitle, toggleArea } from './positions'
 
 describe('tidyTitle', () => {
   it('trims and squeezes spaces, and empty is none', () => {
@@ -72,15 +65,5 @@ describe('positionLine', () => {
     expect(positionLine({ role: 'supervisor', admin_access: false, areas: [] }, 'restaurant')).toBe(
       'Supervisor, whole restaurant',
     )
-  })
-})
-
-describe('mayInviteOwner', () => {
-  it('only with admin access, no owner on the team, and none invited', () => {
-    expect(mayInviteOwner(true, [{ role: 'admin', removed_at: null }], [])).toBe(true)
-    expect(mayInviteOwner(false, [{ role: 'admin', removed_at: null }], [])).toBe(false)
-    expect(mayInviteOwner(true, [{ role: 'owner', removed_at: null }], [])).toBe(false)
-    expect(mayInviteOwner(true, [{ role: 'owner', removed_at: '2026-12-01' }], [])).toBe(true)
-    expect(mayInviteOwner(true, [], [{ role: 'owner' }])).toBe(false)
   })
 })

@@ -235,7 +235,7 @@ await context.close()
 
 // ===== 5. None yet ===========================================================
 db.opinions = []
-;({ context, page } = await open('owner'))
+;({ context, page } = await open('admin'))
 await page.goto(`${site.base}/opinions/`)
 await page.getByText('No opinions yet.').waitFor()
 check(

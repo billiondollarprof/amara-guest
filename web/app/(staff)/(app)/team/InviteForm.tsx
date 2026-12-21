@@ -14,11 +14,11 @@
  * admin tells the person; the Invitations list has Copy link for that.
  *
  * A manager gets a title and a supervisor areas (PositionPick, OPEN.md 48).
- * While the venue has no owner, anyone with admin access may invite one
- * (Anthony, 2026-12-15: "Someone who has admin can invite the owner").
+ * There is no owner job (Anthony, 2026-12-21): the owner and the MD are
+ * admins. A venue may have up to 3 managers, each with a title.
  *
  * Never: send twice for one tap (the button waits); offer a job this
- * person may not give (JobPick); offer the owner while there is one.
+ * person may not give (JobPick); offer an owner job (there is none).
  */
 'use client'
 
@@ -48,15 +48,13 @@ type Props = {
   myJob: Job
   // Everybody, taken off too: inviting someone taken off before reminds.
   members: Member[]
-  // True while the venue has no owner and no owner invite waits.
-  ownerOpen: boolean
   day: (iso: string) => string
   onInvited: (email: string) => void
 }
 
 const NO_TICKS: Ticks = { desk: false, guests: false, all: false, admin: false }
 
-export function InviteForm({ db, venueId, myJob, members, ownerOpen, day, onInvited }: Props) {
+export function InviteForm({ db, venueId, myJob, members, day, onInvited }: Props) {
   const { top, venue } = useVenue()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -173,33 +171,7 @@ export function InviteForm({ db, venueId, myJob, members, ownerOpen, day, onInvi
             />
           </div>
         </div>
-        {job === 'owner' ? (
-          <>
-            <JobPick jobs={['owner']} job={job} onJob={pickJob} />
-            <button
-              type="button"
-              className={styles.link}
-              onClick={() => {
-                setJob(null)
-                setTicks(NO_TICKS)
-              }}
-            >
-              Pick another job
-            </button>
-          </>
-        ) : (
-          <>
-            {ownerOpen && (
-              <p className={own.ownerNote}>
-                Nobody is the owner on the team yet.{' '}
-                <button type="button" className={styles.link} onClick={() => pickJob('owner')}>
-                  Invite the owner
-                </button>
-              </p>
-            )}
-            <JobPick jobs={jobsToGive(myJob, top)} job={job} onJob={pickJob} />
-          </>
-        )}
+        <JobPick jobs={jobsToGive(myJob, top)} job={job} onJob={pickJob} />
         <PositionPick
           key={job ?? 'none'}
           job={job}

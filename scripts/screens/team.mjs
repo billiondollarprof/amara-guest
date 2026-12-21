@@ -73,7 +73,7 @@ const said = (words) =>
     .then(() => true)
     .catch(() => false)
 
-// ===== 2. The owner: the Staff tab, from the menu ============================
+// ===== 2. The admin: the Staff tab, from the menu ============================
 await page.goto(`${site.base}/home/`)
 await page.getByRole('heading', { level: 1, name: HOME_HEADING }).waitFor()
 await fromMenu(page, 'Team')
@@ -81,7 +81,7 @@ await page.waitForURL('**/team/')
 await team().getByText('Ngozi Ade').waitFor()
 check(
   (await page.getByRole('tab').allInnerTexts()).join('|') === 'Staff|Invite',
-  'the owner sees two tabs, Staff and Invite',
+  'the admin sees two tabs, Staff and Invite',
 )
 check(
   (await team().getByRole('heading', { name: 'On the team (3)' }).count()) === 1 &&
@@ -90,10 +90,10 @@ check(
   'people show by name with their email and job; no name shows the email',
 )
 check(
-  !(await team()
+  (await team()
     .getByRole('button', { name: /Amaka Nwosu/ })
-    .count()) && (await team().getByText('(you)').isVisible()),
-  "the owner's own row is marked (you) and does not open",
+    .count()) === 1 && (await team().getByText('(you)').isVisible()),
+  "the admin's own row is marked (you) and opens, as in Rhema",
 )
 await shot('t1-staff-390')
 
@@ -120,7 +120,7 @@ check(
     jobs.includes('Manager') &&
     jobs.includes('Admin') &&
     !jobs.includes('Owner'),
-  `the owner may give 8 jobs, manager and admin among them, never owner (${jobs.join(', ')})`,
+  `an admin may give 8 jobs, manager and admin among them, never owner (${jobs.join(', ')})`,
 )
 check((await ticked(form())) === 'false,false,false,false', 'no job yet: no ticks')
 check(await tick(form(), 0).isDisabled(), 'no job yet: the ticks wait for a job')
@@ -297,21 +297,21 @@ const asMe = async (role, extra = {}) => {
   await page.goto(`${site.base}/team/`)
 }
 db.team[0].role = 'manager'
-db.team[1].role = 'owner'
+db.team[1].role = 'admin'
 await asMe('manager')
 await team().getByText('Ngozi Ade').waitFor()
 check(
   !(await team()
     .getByRole('button', { name: /Ngozi Ade/ })
     .count()),
-  "a manager cannot open the owner's row",
+  "a manager cannot open an admin's row",
 )
 await page.getByRole('tab', { name: 'Invite' }).click()
 check(
   !(await form().getByRole('radio').allInnerTexts()).some((j) => j === 'Manager' || j === 'Admin'),
   'a manager who did not set the venue up cannot give manager or admin',
 )
-db.team[0].role = 'owner'
+db.team[0].role = 'admin'
 db.team[1].role = 'manager'
 
 await asMe('supervisor')
@@ -349,7 +349,7 @@ check(
 db.gone = false
 
 // ===== 8. Widths =============================================================
-db.me = { role: 'owner', ...ticks('owner') }
+db.me = { role: 'admin', ...ticks('admin') }
 for (const width of [320, 768, 1280]) {
   await page.setViewportSize({ width, height: 900 })
   for (const tab of ['', '#invite']) {

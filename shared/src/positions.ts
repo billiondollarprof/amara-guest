@@ -1,13 +1,12 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * shared/positions.ts: a manager's title, a supervisor's areas, and who may
- * invite the owner (OPEN.md 46 and 48).
+ * shared/positions.ts: a manager's title and a supervisor's areas (OPEN.md 48).
  *
  * Why: Anthony, 2026-12-15. Hotels "used to have Manager one, Manager two,
  * Manager three", so each manager gets a title from a list; "a supervisor
  * is assigned maybe supervisor for Kitchen, Bar, different areas", so a
- * supervisor gets one or more areas. And "Someone who has admin can invite
- * the owner", while the venue has none.
+ * supervisor gets one or more areas.. 2026-12-21: there is no owner job; a venue
+ * may have up to 3 managers, each with a title.
  *
  * The areas say where a supervisor works. What they can see stays the four
  * access ticks: the areas only set where the ticks start, and an admin may
@@ -15,13 +14,16 @@
  * until those sides are built.
  *
  * Never: be the only guard. The database refuses a title on any job but
- * manager, areas on any job but supervisor, and a second owner
- * (20261215150000_positions.sql).
+ * manager, areas on any job but supervisor (20261215150000_positions.sql),
+ * or a fourth manager (20261221100000_no_owner.sql).
  */
 import type { Job, Ticks } from './access'
 import { JOB_WORDS, hasEverything, jobTicks } from './access'
 
 // ===== 1. A manager's title ==================================================
+// A venue may have up to 3 managers (the database counts open invites too).
+export const MAX_MANAGERS = 3
+
 // The usual ones, one tap each. Other is typed.
 export const MANAGER_TITLES = [
   'General Manager',
@@ -105,17 +107,4 @@ export function positionLine(p: Position, kind: 'hotel' | 'restaurant'): string 
     line = `Supervisor, ${joined}`
   }
   return !hasEverything(p.role) && p.admin_access ? `${line}, admin access` : line
-}
-
-// ===== 4. Inviting the owner =================================================
-// Anyone with admin access, while nobody on the team is the owner and no
-// owner invite is waiting.
-export function mayInviteOwner(
-  canEdit: boolean,
-  members: { role: Job; removed_at: string | null }[],
-  waitingInvites: { role: Job }[],
-): boolean {
-  if (!canEdit) return false
-  if (members.some((m) => m.role === 'owner' && !m.removed_at)) return false
-  return !waitingInvites.some((i) => i.role === 'owner')
 }

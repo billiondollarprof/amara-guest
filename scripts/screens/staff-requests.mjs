@@ -109,7 +109,7 @@ const menuItems = async (page) => {
 }
 
 // ===== 1. Who finds Requests =================================================
-for (const role of ['front_desk', 'housekeeping', 'kitchen', 'owner']) {
+for (const role of ['front_desk', 'housekeeping', 'kitchen', 'admin']) {
   const { context, page } = await open(role)
   await page.goto(`${site.base}/home/`)
   await page.getByRole('button', { name: 'Menu', exact: true }).waitFor()
@@ -118,7 +118,7 @@ for (const role of ['front_desk', 'housekeeping', 'kitchen', 'owner']) {
 }
 {
   const r = newRestaurant()
-  const { context, page } = await open('owner', 390, (route) => r.answer(route))
+  const { context, page } = await open('admin', 390, (route) => r.answer(route))
   await page.goto(`${site.base}/home/`)
   await page.getByRole('button', { name: 'Menu', exact: true }).waitFor()
   check(!(await menuItems(page)).includes('Requests'), 'a restaurant has no Requests')
@@ -245,7 +245,7 @@ check(
 await context.close()
 
 // ===== 4. Details: what the Concierge offers =================================
-;({ context, page } = await open('owner', 1280))
+;({ context, page } = await open('admin', 1280))
 await page.goto(`${site.base}/details/`)
 const form = page.getByRole('form', { name: 'Concierge' })
 await form.waitFor()

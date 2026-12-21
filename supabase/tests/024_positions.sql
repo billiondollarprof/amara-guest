@@ -19,7 +19,7 @@ insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000c5', 'super-p@test.amara'),
   ('00000000-0000-0000-0000-0000000000c6', 'owner-q@test.amara');
 
--- Hotel P is set up by its admin, so it has no owner. Hotel Q by its owner.
+-- Hotel P and Hotel Q are each set up by an admin.
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000c1"}';
 select set_config('test.p', public.register_venue('Hotel P', 'hotel', 'Africa/Lagos', 'admin',
@@ -29,96 +29,47 @@ select public.team_invite_person(current_setting('test.p')::uuid, 'kitchen-p@tes
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000c3"}';
 select public.team_accept();
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000c6"}';
-select set_config('test.q', public.register_venue('Hotel Q', 'hotel', 'Africa/Lagos', 'owner',
+select set_config('test.q', public.register_venue('Hotel Q', 'hotel', 'Africa/Lagos', 'admin',
   'Nigeria', 'Lagos', null)::text, true);
 
--- ===== 1. Without admin access, or from another venue: no owner invite ========
-set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000c3"}';
-do $$
-begin
-  begin perform public.team_invite_person(current_setting('test.p')::uuid, 'owner-p@test.amara',
-                                          'Ola Test', 'owner', false, false, false, false);
-    raise exception 'FAIL 1: kitchen staff invited the owner';
-  exception when insufficient_privilege then null; end;
-end $$;
-set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000c6"}';
-do $$
-begin
-  begin perform public.team_invite_person(current_setting('test.p')::uuid, 'owner-p@test.amara',
-                                          'Ola Test', 'owner', false, false, false, false);
-    raise exception 'FAIL 1: another venue''s owner invited an owner here';
-  exception when insufficient_privilege then null; end;
-  begin perform public.team_invite_person(current_setting('test.q')::uuid, 'x@test.amara',
-                                          'X Test', 'owner', false, false, false, false);
-    raise exception 'FAIL 1: a venue with an owner invited a second one';
-  exception when insufficient_privilege then null; end;
-end $$;
-\echo 'PASS 1: no owner invite without admin access, from another venue, or when there is an owner'
-
--- ===== 2. The admin invites the owner, once =====================================
-set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000c1"}';
-select set_config('test.oi', public.team_invite_person(current_setting('test.p')::uuid,
-  'owner-p@test.amara', 'Ola Test', 'owner', false, false, false, false)::text, true);
-do $$
-begin
-  begin perform public.team_invite_person(current_setting('test.p')::uuid, 'other@test.amara',
-                                          'Other Test', 'owner', false, false, false, false);
-    raise exception 'FAIL 2: a second owner invite was taken while one waits';
-  exception when unique_violation then null; end;
-end $$;
--- Taken back and sent again.
-select public.team_cancel_invite(current_setting('test.oi')::uuid);
-select public.team_invite_person(current_setting('test.p')::uuid,
-  'owner-p@test.amara', 'Ola Test', 'owner', false, false, false, false);
-\echo 'PASS 2: the admin invites the owner, takes it back, sends it again; never two at once'
-
--- ===== 3. The owner joins with everything, and nobody changes them ==============
-set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000c2"}';
-select public.team_accept();
-reset role;
-do $$
-begin
-  if not exists (select 1 from public.venue_members
-      where venue_id = current_setting('test.p')::uuid
-        and user_id = '00000000-0000-0000-0000-0000000000c2' and role = 'owner'
-        and can_desk and can_guests and can_all and admin_access and removed_at is null) then
-    raise exception 'FAIL 3: the invited owner did not join as owner with everything';
-  end if;
-end $$;
-set local role authenticated;
+-- ===== 1. There is no owner job: it is refused every way =====================
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000c1"}';
 do $$
 declare p uuid := current_setting('test.p')::uuid;
 begin
-  begin perform public.team_invite_person(p, 'other@test.amara', 'Other Test', 'owner',
+  begin perform public.team_invite_person(p, 'owner-p@test.amara', 'Ola Test', 'owner',
                                           false, false, false, false);
-    raise exception 'FAIL 3: another owner was invited after the owner joined';
-  exception when insufficient_privilege then null; end;
-  begin perform public.team_update_position(p, '00000000-0000-0000-0000-0000000000c2', null,
-                                            'front_desk', true, false, false, false, null, '{}');
-    raise exception 'FAIL 3: the admin changed the owner';
-  exception when insufficient_privilege then null; end;
-  begin perform private.team_remove(p, '00000000-0000-0000-0000-0000000000c2');
-    raise exception 'FAIL 3: the admin took the owner off';
-  exception when insufficient_privilege then null; end;
+    raise exception 'FAIL 1: an owner was invited';
+  exception when check_violation then null; end;
+  begin perform public.register_venue('Hotel Y', 'hotel', 'Africa/Lagos', 'owner',
+                                      'Nigeria', 'Lagos', null);
+    raise exception 'FAIL 1: a venue was set up with an owner';
+  exception when check_violation then null; end;
   begin perform public.team_update_position(p, '00000000-0000-0000-0000-0000000000c3', null,
                                             'owner', true, true, true, true, null, '{}');
-    raise exception 'FAIL 3: someone was made owner by a change';
-  exception when insufficient_privilege then null; end;
-  if not private.is_top(p) then
-    raise exception 'FAIL 3: the one who set it up stopped being top when the owner came';
-  end if;
+    raise exception 'FAIL 1: someone was made owner by a change';
+  exception when check_violation then null; end;
 end $$;
-set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000c2"}';
+\echo 'PASS 1: no owner job: not by invite, set up or change'
+
+-- ===== 2. The one who set it up is top, an admin stays top =====================
 do $$
 begin
   if not private.is_top(current_setting('test.p')::uuid) then
-    raise exception 'FAIL 3: the owner who joined is not top';
+    raise exception 'FAIL 2: the admin who set the venue up is not top';
   end if;
 end $$;
-\echo 'PASS 3: the owner joins with everything; nobody changes, removes or makes an owner'
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000c3"}';
+do $$
+begin
+  if private.is_top(current_setting('test.p')::uuid) then
+    raise exception 'FAIL 2: kitchen staff are top';
+  end if;
+end $$;
+\echo 'PASS 2: the admin is top; kitchen staff are not'
 
 -- ===== 4. Titles and areas: only where they belong ==============================
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000c1"}';
 do $$
 declare p uuid := current_setting('test.p')::uuid;
 begin

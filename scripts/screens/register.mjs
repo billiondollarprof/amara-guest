@@ -54,7 +54,7 @@ async function supabase(route) {
     db.calls.push(body)
     if (db.cut) return route.abort('internetdisconnected')
     if (db.slow) await new Promise((done) => setTimeout(done, 600))
-    if (!['owner', 'manager', 'admin'].includes(body.p_role))
+    if (!['admin', 'manager', 'admin'].includes(body.p_role))
       return json(route, { code: '23514', message: 'role' }, 400)
     db.role = body.p_role
     db.venues.push({
@@ -150,8 +150,8 @@ check(
       .getByRole('radiogroup', { name: 'Who you are here' })
       .getByRole('radio')
       .allInnerTexts()
-  ).join('|') === 'The owner|A manager|The admin',
-  'the choices are The owner, A manager, The admin',
+  ).join('|') === 'A manager|The admin',
+  'the choices are A manager, The admin (no owner)',
 )
 await shot('r1-setup')
 
@@ -268,12 +268,12 @@ check(
 )
 await shot('r3-team')
 
-// An admin who did not set it up: neither.
+// An admin who did not set it up gives both too: every admin is top.
 db.venues[0].created_by = '00000000-0000-0000-0000-0000000000ff'
 jobs = await jobsOffered()
 check(
-  !jobs.includes('Manager') && !jobs.includes('Admin') && jobs.includes('Kitchen'),
-  `an admin who did not set it up may give neither (${jobs.join(', ')})`,
+  jobs.includes('Manager') && jobs.includes('Admin') && jobs.includes('Kitchen'),
+  `an admin who did not set it up gives manager and admin too (${jobs.join(', ')})`,
 )
 
 // ===== 6. Every width =========================================================

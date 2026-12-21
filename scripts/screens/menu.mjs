@@ -182,7 +182,7 @@ check(
   'front desk sees the services, who can ask, and no Ask',
 )
 await desk.close()
-hotel.role = 'owner'
+hotel.role = 'admin'
 
 // ===== 4. A restaurant ========================================================
 const restaurant = newRestaurant()
