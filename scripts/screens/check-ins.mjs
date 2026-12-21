@@ -231,7 +231,10 @@ check(
     (await page.getByRole('dialog').getByText('Dinner', { exact: true }).count()) === 1,
   'the check in window asks for meals the admin has not set',
 )
-await page.getByRole('dialog').getByRole('button', { name: '07:00 to 10:00' }).click()
+await page
+  .getByRole('dialog')
+  .getByRole('combobox', { name: 'Breakfast hours' })
+  .selectOption({ label: '07:00 to 10:00' })
 await pay('45,000')
 const button = page.getByRole('button', { name: 'Check in' })
 await button.click()
@@ -264,10 +267,13 @@ check((await roomButton('101').innerText()).includes('Ada Test'), 'room 101 show
 
 // The next check in on this device starts with the same times.
 await roomButton('102').click()
-const pressed = (name) =>
-  page.getByRole('dialog').getByRole('button', { name }).getAttribute('aria-pressed')
+const chosen = (meal) =>
+  page
+    .getByRole('dialog')
+    .getByRole('combobox', { name: `${meal} hours` })
+    .evaluate((el) => el.selectedOptions[0].textContent)
 check(
-  (await pressed('07:00 to 10:00')) === 'true' && (await pressed('12:00 to 15:00')) === 'false',
+  (await chosen('Breakfast')) === '07:00 to 10:00' && (await chosen('Lunch')) !== '12:00 to 15:00',
   'the next check in remembers the times typed on this device',
 )
 await shot('c2b-check-in-meals')

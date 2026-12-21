@@ -22,12 +22,17 @@ export type GuestRequest = {
   items?: OrderLine[] | null
   asked_at: string
   done_at: string | null
+  // New, then In progress, then Ready; Served is done_at (20261221140000).
+  stage?: 'new' | 'in_progress' | 'ready'
+  // Dishes of the order the kitchen cannot supply.
+  cant?: string[]
   room: { number: string; name: string | null } | null
 }
 
 type Answer<T> = { data: T; problem: null } | { data: null; problem: string }
 
-const FIELDS = 'id, stay_id, kind, choice, items, asked_at, done_at, room:rooms(number, name)'
+const FIELDS =
+  'id, stay_id, kind, choice, items, stage, cant, asked_at, done_at, room:rooms(number, name)'
 
 function problem(error: { message?: string; code?: string }): string {
   const m = (error.message ?? '').toLowerCase()
@@ -36,6 +41,7 @@ function problem(error: { message?: string; code?: string }): string {
   if (error.code === '42501') return 'This request is for another job.'
   if (m.includes('stay_closed')) return 'The guest has checked out, so nothing can go on the bill.'
   if (m.includes('no_price')) return 'A dish picked has no price. Set it on the Menu first.'
+  if (m.includes('already_done')) return 'This order is already served.'
   if (m.includes('bad_items')) return 'Please check the dishes and how many.'
   return 'That did not work. Please try again.'
 }
@@ -127,4 +133,31 @@ export async function serveRequest(
 export function roomWords(room: GuestRequest['room']): string {
   if (!room) return 'A room'
   return room.name ? `${room.name} (${room.number})` : `Room ${room.number}`
+}
+
+// Move an order along: In progress, then Ready (20261221140000).
+export async function stageRequest(
+  db: SupabaseClient,
+  requestId: string,
+  stage: 'in_progress' | 'ready',
+): Promise<Answer<string>> {
+  const { data, error } = await db.rpc('request_stage', { p_request_id: requestId, p_stage: stage })
+  if (error) return { data: null, problem: problem(error) }
+  return { data: String(data), problem: null }
+}
+
+// Mark one dish "Can't supply", or clear it. Returns the dishes now marked.
+export async function cantRequest(
+  db: SupabaseClient,
+  requestId: string,
+  dish: string,
+  cant: boolean,
+): Promise<Answer<string[]>> {
+  const { data, error } = await db.rpc('request_cant', {
+    p_request_id: requestId,
+    p_dish: dish,
+    p_cant: cant,
+  })
+  if (error) return { data: null, problem: problem(error) }
+  return { data: (data ?? []) as string[], problem: null }
 }

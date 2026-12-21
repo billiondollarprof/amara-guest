@@ -24,19 +24,32 @@ import { listDishes, type Dish } from '@/lib/menu/data'
 import { Cut } from '@/lib/ui/Cut'
 import { FloatingWindow, floatingStyles as styles } from '@/lib/ui/FloatingWindow'
 import panels from '@/lib/ui/panels.module.css'
+import { OrderWindow } from './OrderWindow'
 import { serveRequest, roomWords, type GuestRequest } from './data'
 import own from './serve.module.css'
 
-type Props = {
+export type Props = {
   db: SupabaseClient
   venueId: string
   currency: string
   request: GuestRequest
   onDone: (doneAt: string) => void
   onCancel: () => void
+  // The order moved a stage or a dish was marked: lists may refresh.
+  onChanged?: () => void
 }
 
-export function ServeWindow({ db, venueId, currency, request, onDone, onCancel }: Props) {
+// An order that arrived with its dishes (the TV, later a phone call) opens
+// as the order window; one with none is ticked from the menu.
+export function ServeWindow(props: Props) {
+  return props.request.items && props.request.items.length > 0 ? (
+    <OrderWindow {...props} />
+  ) : (
+    <TickWindow {...props} />
+  )
+}
+
+function TickWindow({ db, venueId, currency, request, onDone, onCancel }: Props) {
   const [dishes, setDishes] = useState<Dish[] | null>(null)
   // What the guest ordered on the TV, ticked to start with.
   const [count, setCount] = useState<Map<string, number>>(

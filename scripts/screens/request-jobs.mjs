@@ -106,7 +106,7 @@ const dishes = [
   },
 ]
 const hotel = newHotel()
-const db = { requests: fresh(), served: [], slow: 0 }
+const db = { requests: fresh(), served: [], staged: [], slow: 0 }
 async function supabase(route) {
   const request = route.request()
   const url = new URL(request.url())
@@ -133,6 +133,20 @@ async function supabase(route) {
     const r = db.requests.find((x) => x.id === body.p_request_id)
     if (r && !r.done_at) r.done_at = new Date().toISOString()
     return json(route, r?.done_at)
+  }
+  if (url.pathname === '/rest/v1/rpc/request_stage') {
+    const body = request.postDataJSON()
+    const r = db.requests.find((x) => x.id === body.p_request_id)
+    if (r && (r.stage ?? 'new') !== 'ready') r.stage = body.p_stage
+    db.staged.push(body)
+    return json(route, r?.stage)
+  }
+  if (url.pathname === '/rest/v1/rpc/request_cant') {
+    const body = request.postDataJSON()
+    const r = db.requests.find((x) => x.id === body.p_request_id)
+    r.cant = (r.cant ?? []).filter((d) => d !== body.p_dish)
+    if (body.p_cant) r.cant.push(body.p_dish)
+    return json(route, r.cant)
   }
   if (url.pathname === '/rest/v1/rpc/concierge_done') {
     const r = db.requests.find((x) => x.id === request.postDataJSON().p_request_id)
@@ -253,7 +267,7 @@ check(!list.includes('Fresh towels'), 'and none of another room')
 await page.screenshot({ path: `${SHOTS}/rj-2-guest-window-390.png`, fullPage: true })
 await context.close()
 
-// ===== 4. An order from the TV's menu comes ticked already =====================
+// ===== 4. An order from the TV arrives complete ==============================
 db.requests = [
   {
     id: 'r-menu',
@@ -264,6 +278,8 @@ db.requests = [
       { dish: 'd1', qty: 2, name: 'Jollof rice' },
       { dish: 'd2', qty: 1, name: 'Chapman' },
     ],
+    stage: 'new',
+    cant: [],
     asked_at: at(1),
     done_at: null,
     room: room(0),
@@ -272,25 +288,44 @@ db.requests = [
 db.served = []
 ;({ context, page } = await open('kitchen', 320))
 check(
-  (await card(page).innerText()).includes('Room service: 2 × Jollof rice, Chapman'),
-  'the card says what was ordered on the TV',
+  (await card(page).innerText()).includes('Room service: 2 × Jollof rice, Chapman') &&
+    (await card(page).innerText()).includes('New'),
+  'the card says what was ordered on the TV, and its stage',
 )
 await card(page)
   .getByRole('button', { name: /^Done: .*Room service/ })
   .click()
 await asking(page).getByText('Jollof rice').waitFor()
+const orderText = await asking(page).innerText()
 check(
-  (await asking(page).innerText()).includes('₦11,500'),
-  'the order comes ticked: 2 Jollof and a Chapman, ₦11,500',
+  orderText.includes('× 2') && orderText.includes('× 1'),
+  'the order shows the counts the guest chose',
+)
+check(
+  (await asking(page)
+    .getByRole('button', { name: /^One (more|less)/ })
+    .count()) === 0,
+  'there is no way to change a count',
 )
 await page.screenshot({ path: `${SHOTS}/rj-3-tv-order-320.png` })
-await asking(page).getByRole('button', { name: 'One less Chapman' }).click()
-await asking(page).getByRole('button', { name: 'Done, put on the bill' }).click()
-await page.waitForTimeout(600)
+await asking(page).getByRole('button', { name: 'Start', exact: true }).click()
+await asking(page).getByText('Order: In progress').waitFor()
+await asking(page).getByRole('button', { name: 'Ready', exact: true }).click()
+await asking(page).getByText('Order: Ready').waitFor()
 check(
-  JSON.stringify(db.served[0]?.p_items) === JSON.stringify([{ dish: 'd1', qty: 2 }]),
-  'the kitchen can change it to what really went up',
+  db.requests[0].stage === 'ready' &&
+    (await asking(page).getByRole('button', { name: 'Start', exact: true }).count()) === 0,
+  'New, In progress, Ready go forward, and Start goes once passed',
 )
+await asking(page).getByRole('button', { name: "Can't supply Chapman" }).click()
+await asking(page).getByText('Not charged').waitFor()
+check(
+  JSON.stringify(db.requests[0].cant) === JSON.stringify(['d2']),
+  "Chapman is marked Can't supply",
+)
+await asking(page).getByRole('button', { name: 'Served, put on the bill' }).click()
+await page.waitForTimeout(600)
+check(db.served.length === 1 && db.requests[0].done_at, 'Served sends once and the order is done')
 await context.close()
 
 check(errors.length === 0, `no page errors (${errors.join(' | ')})`)

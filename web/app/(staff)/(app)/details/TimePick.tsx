@@ -10,6 +10,7 @@
  */
 'use client'
 
+import { useState } from 'react'
 import styles from '@/lib/ui/panels.module.css'
 
 export function TimePick({
@@ -27,33 +28,42 @@ export function TimePick({
   disabled: boolean
   onChange: (v: string) => void
 }) {
+  const [other, setOther] = useState(false)
   return (
     <div>
       <label className={styles.label} htmlFor={id}>
         {label}
       </label>
-      <div className={styles.choices}>
+      <select
+        id={id}
+        className={`${styles.field} ${styles.pickSelect}`}
+        value={usual.includes(value) ? value : 'other'}
+        disabled={disabled}
+        onChange={(e) => {
+          if (e.target.value === 'other') setOther(true)
+          else {
+            setOther(false)
+            onChange(e.target.value)
+          }
+        }}
+      >
         {usual.map((t) => (
-          <button
-            key={t}
-            type="button"
-            disabled={disabled}
-            aria-pressed={value === t}
-            className={`${styles.choice} ${value === t ? styles.choiceOn : ''}`}
-            onClick={() => onChange(t)}
-          >
+          <option key={t} value={t}>
             {t}
-          </button>
+          </option>
         ))}
+        <option value="other">Other time</option>
+      </select>
+      {(other || !usual.includes(value)) && (
         <input
-          id={id}
+          aria-label={`${label}, other time`}
           type="time"
-          className={`${styles.field} ${styles.floorField}`}
+          className={`${styles.field} ${styles.pickOther}`}
           value={value}
           disabled={disabled}
           onChange={(e) => onChange(e.target.value)}
         />
-      </div>
+      )}
     </div>
   )
 }

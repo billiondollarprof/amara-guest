@@ -39,6 +39,7 @@ type Props = {
   currency: string
 }
 
+const STAGE_WORDS = { new: 'New', in_progress: 'In progress', ready: 'Ready' } as const
 const SHOW = 6
 
 // "just now", "12 min ago", "2 h ago".
@@ -86,7 +87,10 @@ export function RequestsCard({ db, venueId, currency }: Props) {
             <span className={styles.roomPill}>{r.room?.number ?? '?'}</span>
             <span className={styles.rowMain}>
               <Cut className={styles.rowName}>{requestLine(r.kind, r.choice, r.items)}</Cut>
-              <span className={styles.rowMeta}>{ago(r.asked_at, now)}</span>
+              <span className={styles.rowMeta}>
+                {r.items?.length ? `${STAGE_WORDS[r.stage ?? 'new']} · ` : ''}
+                {ago(r.asked_at, now)}
+              </span>
             </span>
             <button
               type="button"
@@ -94,7 +98,7 @@ export function RequestsCard({ db, venueId, currency }: Props) {
               aria-label={`Done: ${roomWords(r.room)}, ${requestLine(r.kind, r.choice, r.items)}`}
               onClick={() => setOpen(r)}
             >
-              {isOrder(r.kind) ? 'Sent' : 'Done'}
+              {isOrder(r.kind) ? (r.items?.length ? 'Open' : 'Sent') : 'Done'}
             </button>
           </li>
         ))}

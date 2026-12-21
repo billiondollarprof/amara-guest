@@ -56,6 +56,9 @@ function Meal({
   // Other opens by itself when the saved hours are not one of the usual.
   const [other, setOther] = useState(hasValue && !isUsual)
   const id = `${idPrefix}${meal.key}`
+  const usualAt = meal.usual.findIndex((u) => u.from === value.from && u.to === value.to)
+  // What the box shows: Other when opened, a usual hour, or Not served.
+  const shown = other || (hasValue && usualAt < 0) ? 'other' : usualAt >= 0 ? String(usualAt) : ''
 
   if (locked)
     return (
@@ -71,47 +74,29 @@ function Meal({
   return (
     <fieldset className={styles.meal} disabled={disabled}>
       <legend className={styles.mealName}>{meal.label}</legend>
-      <div className={styles.choices}>
-        {meal.usual.map((u) => {
-          const on = !other && u.from === value.from && u.to === value.to
-          return (
-            <button
-              key={rangeWords(u)}
-              type="button"
-              aria-pressed={on}
-              className={`${styles.choice} ${on ? styles.choiceOn : ''}`}
-              onClick={() => {
-                setOther(false)
-                onChange(u)
-              }}
-            >
-              {rangeWords(u)}
-            </button>
-          )
-        })}
-        <button
-          type="button"
-          aria-pressed={other}
-          aria-label={`Other ${meal.label.toLowerCase()} hours`}
-          className={`${styles.choice} ${other ? styles.choiceOn : ''}`}
-          onClick={() => setOther(true)}
-        >
-          Other
-        </button>
-        {hasValue && (
-          <button
-            type="button"
-            className={styles.link}
-            aria-label={`Clear ${meal.label.toLowerCase()}`}
-            onClick={() => {
-              setOther(false)
-              onChange(EMPTY)
-            }}
-          >
-            Clear
-          </button>
-        )}
-      </div>
+      <select
+        className={`${styles.field} ${styles.pickSelect}`}
+        aria-label={`${meal.label} hours`}
+        value={shown}
+        onChange={(e) => {
+          const v = e.target.value
+          if (v === 'other') {
+            setOther(true)
+            return
+          }
+          setOther(false)
+          if (v === '') onChange(EMPTY)
+          else onChange(meal.usual[Number(v)] ?? EMPTY)
+        }}
+      >
+        <option value="">Not served</option>
+        {meal.usual.map((u, i) => (
+          <option key={rangeWords(u)} value={String(i)}>
+            {rangeWords(u)}
+          </option>
+        ))}
+        <option value="other">Other hours</option>
+      </select>
       {other && (
         <div className={`${styles.row} ${styles.mealOther}`}>
           <div>

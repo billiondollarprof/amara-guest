@@ -5,7 +5,7 @@
  * welcome. Up to 6.
  *
  * Why: Anthony's TV design shows them (TV-APP.md section 6). Pick, never
- * type: the usual names are buttons; only the number is typed.
+ * type: the usual names are in a drop down; only the number is typed.
  *
  * Never: save a row without a number or a name (the database refuses it
  * too: private.dial_numbers_ok).
@@ -86,16 +86,23 @@ export function DialNumbers({ rows, disabled, onChange }: Props) {
         </div>
       ))}
       {!disabled && rows.length < MOST_LINES && (
-        <div className={styles.choices}>
+        <select
+          className={`${styles.field} ${styles.pickSelect}`}
+          aria-label="Add a number"
+          value=""
+          onChange={(e) => {
+            if (e.target.value === '__other') add('')
+            else if (e.target.value) add(e.target.value)
+          }}
+        >
+          <option value="">Add a number…</option>
           {USUAL_LINES.filter((l) => !used.has(l)).map((label) => (
-            <button key={label} type="button" className={styles.choice} onClick={() => add(label)}>
-              + {label}
-            </button>
+            <option key={label} value={label}>
+              {label}
+            </option>
           ))}
-          <button type="button" className={styles.choice} onClick={() => add('')}>
-            + Other
-          </button>
-        </div>
+          <option value="__other">Other</option>
+        </select>
       )}
     </div>
   )

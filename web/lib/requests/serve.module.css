@@ -85,3 +85,50 @@
   white-space: nowrap;
   font-variant-numeric: lining-nums tabular-nums;
 }
+
+/* An order from the guest: counts are fixed, a dish can be marked Can't supply. */
+.dishes li.off {
+  border-color: rgba(30, 33, 36, 0.12);
+  background: rgba(30, 33, 36, 0.04);
+}
+.dishes li.off .name {
+  text-decoration: line-through;
+  color: #5a5f63;
+}
+.cant {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgba(30, 33, 36, 0.2);
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--emerald);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cantOn {
+  border-color: var(--emerald);
+  background: var(--emerald);
+  color: #fff;
+}
+.cant:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* The order's rows: the dish gets the whole top line, so no name is cut. */
+.order li {
+  grid-template-areas: 'name name' 'price count';
+  row-gap: 8px;
+}
+.order .name {
+  text-align: left;
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+}
+.order .price {
+  align-self: center;
+}

@@ -242,10 +242,12 @@ await roomTypeChecks({ page, db, check, shot })
 // Details.
 await fromMenu(page, 'Details')
 await page.getByLabel('Wi-Fi name').fill('PalmCourt-Guest')
-await page.getByRole('button', { name: '07:00 to 10:00' }).click()
-await page.getByRole('button', { name: '11:00', exact: true }).click()
+await page
+  .getByRole('combobox', { name: 'Breakfast hours' })
+  .selectOption({ label: '07:00 to 10:00' })
+await page.getByLabel('Checkout', { exact: true }).selectOption({ label: '11:00' })
 // Lunch typed with Other; dinner may end after midnight; a half filled meal is refused.
-await page.getByRole('button', { name: 'Other lunch hours' }).click()
+await page.getByRole('combobox', { name: 'Lunch hours' }).selectOption({ label: 'Other hours' })
 await page.getByLabel('Lunch starts').fill('12:30')
 await page.getByRole('button', { name: 'Save', exact: true }).click()
 check(
@@ -255,21 +257,22 @@ check(
   'a meal with only a start is refused, naming it',
 )
 await page.getByLabel('Lunch ends').fill('15:00')
-await page.getByRole('button', { name: 'Other dinner hours' }).click()
+await page.getByRole('combobox', { name: 'Dinner hours' }).selectOption({ label: 'Other hours' })
 await page.getByLabel('Dinner starts').fill('19:00')
 await page.getByLabel('Dinner ends').fill('00:30')
 // The room phone numbers: two picked, then one with a name and no number.
-await page.getByRole('button', { name: '+ Front Desk' }).click()
-await page.getByRole('button', { name: '+ Room Service' }).click()
+await page.getByLabel('Add a number').selectOption({ label: 'Front Desk' })
+await page.getByLabel('Add a number').selectOption({ label: 'Room Service' })
 check(
   (await page.getByLabel('Number for Room Service').inputValue()) === '1',
   'a picked line starts with the next number',
 )
 check(
-  (await page.getByRole('button', { name: '+ Front Desk' }).count()) === 0,
+  (await page.getByLabel('Add a number').locator('option', { hasText: 'Front Desk' }).count()) ===
+    0,
   'a line already added is not offered again',
 )
-await page.getByRole('button', { name: '+ Other' }).click()
+await page.getByLabel('Add a number').selectOption({ label: 'Other' })
 await page.getByLabel('Name of line 3').fill('Pool bar')
 await page.getByLabel('Number for Pool bar').fill('')
 await page.getByRole('button', { name: 'Save', exact: true }).click()
@@ -353,7 +356,7 @@ check(await page.getByLabel('Wi-Fi name').isDisabled(), 'front desk sees the Wi-
 check(
   (await page.getByText('Set by the admin', { exact: true }).count()) === 3 &&
     (await page.getByText('07:00 to 10:00', { exact: true }).isVisible()) &&
-    (await page.getByRole('button', { name: 'Other breakfast hours' }).count()) === 0,
+    (await page.getByRole('combobox', { name: 'Breakfast hours' }).count()) === 0,
   'meals the admin set are words only for front desk, and say so',
 )
 // The admin clears breakfast: now front desk may fill it in, on this device.
@@ -362,14 +365,16 @@ db.venues[0].breakfast_to = null
 await page.reload()
 await page.getByRole('heading', { level: 1, name: 'Details' }).waitFor()
 check(
-  (await page.getByRole('button', { name: 'Other breakfast hours' }).isEnabled()) &&
-    (await page.getByRole('button', { name: 'Other lunch hours' }).count()) === 0 &&
+  (await page.getByRole('combobox', { name: 'Breakfast hours' }).isEnabled()) &&
+    (await page.getByRole('combobox', { name: 'Lunch hours' }).count()) === 0 &&
     (await page.getByText('Set by the admin', { exact: true }).count()) === 2,
   'a meal the admin left open is open to front desk',
 )
 const patches = []
 page.on('request', (r) => r.method() === 'PATCH' && patches.push(r.url()))
-await page.getByRole('button', { name: '06:30 to 10:30' }).click()
+await page
+  .getByRole('combobox', { name: 'Breakfast hours' })
+  .selectOption({ label: '06:30 to 10:30' })
 await page.getByRole('button', { name: 'Save', exact: true }).click()
 await page.getByText('Saved on this device.').waitFor()
 check(
@@ -379,8 +384,9 @@ check(
 await page.reload()
 await page.getByRole('heading', { level: 1, name: 'Details' }).waitFor()
 check(
-  (await page.getByRole('button', { name: '06:30 to 10:30' }).getAttribute('aria-pressed')) ===
-    'true',
+  (await page
+    .getByRole('combobox', { name: 'Breakfast hours' })
+    .evaluate((el) => el.selectedOptions[0].textContent)) === '06:30 to 10:30',
   'after a refresh this device remembers the times',
 )
 await shot('v6-details-front-desk')

@@ -159,11 +159,10 @@ do $$ begin
 end $$;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000038a3"}';
 do $$ begin
-  begin
-    perform public.request_served(pg_temp.req('bar_service'),
-      jsonb_build_array(jsonb_build_object('dish', pg_temp.dish('Jollof rice'), 'qty', 1)));
-    raise exception 'FAIL 3: the bar charged the kitchen''s food';
-  exception when invalid_parameter_value then null; end;
+  -- The order's own dishes are charged; what the screen sends is ignored
+  -- (20261221140000), so the kitchen's food sent here charges nothing extra.
+  perform public.request_served(pg_temp.req('bar_service'),
+    jsonb_build_array(jsonb_build_object('dish', pg_temp.dish('Jollof rice'), 'qty', 1)));
   perform public.request_served(pg_temp.req('bar_service'),
     jsonb_build_array(jsonb_build_object('dish', pg_temp.dish('Chapman'), 'qty', 1)));
   perform public.request_served(pg_temp.req('bar_service'),
@@ -177,5 +176,5 @@ do $$ begin
       from public.stay_charges where venue_id = current_setting('test.d')::uuid);
   end if;
 end $$;
-\echo 'PASS 3: the bar serves its drinks onto the bill once, as bar; neither serves the other''s'
+\echo 'PASS 3: the bar serves its drinks onto the bill once, as bar; neither serves the other''s, and the screen cannot change what was ordered'
 rollback;

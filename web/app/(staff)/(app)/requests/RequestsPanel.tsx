@@ -34,6 +34,7 @@ type Props = {
   // Works the desk: front desk or admin access, who tick anything.
   desk: boolean
 }
+const STAGE_WORDS = { new: 'New', in_progress: 'In progress', ready: 'Ready' } as const
 type Filter = 'waiting' | 'done' | 'all'
 
 function clock(iso: string, timezone: string): string {
@@ -157,6 +158,7 @@ export function RequestsPanel({ db, venueId, timezone, currency, role, desk }: P
                   <span className={own.what}>{requestLine(r.kind, r.choice, r.items)}</span>
                 </p>
                 <p className={own.meta}>
+                  {!r.done_at && r.items?.length ? `${STAGE_WORDS[r.stage ?? 'new']} · ` : ''}
                   {r.done_at
                     ? `Asked ${day(r.asked_at, timezone)} ${clock(r.asked_at, timezone)} · Done ${clock(r.done_at, timezone)}`
                     : `Asked ${clock(r.asked_at, timezone)} · ${ago(r.asked_at, now)}`}
@@ -169,7 +171,7 @@ export function RequestsPanel({ db, venueId, timezone, currency, role, desk }: P
                   aria-label={`Done: ${roomWords(r.room)}, ${requestLine(r.kind, r.choice, r.items)}`}
                   onClick={() => setAsking(r)}
                 >
-                  {isOrder(r.kind) ? 'Sent' : 'Done'}
+                  {isOrder(r.kind) ? (r.items?.length ? 'Open' : 'Sent') : 'Done'}
                 </button>
               )}
             </li>
@@ -182,6 +184,7 @@ export function RequestsPanel({ db, venueId, timezone, currency, role, desk }: P
           venueId={venueId}
           currency={currency}
           request={asking}
+          onChanged={() => void load()}
           onDone={(at) => {
             setList((all) =>
               (all ?? []).map((y) => (y.id === asking.id ? { ...y, done_at: at } : y)),
