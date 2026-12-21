@@ -29,3 +29,9 @@ yourself." And for Amara Guest, 2026-12-14: "You visualize everything."
    each check said, and what fixed each fault.
 
 Never narrow a check, drop a screen or skip a step to get green.
+
+## Log (newest last)
+
+Each time this skill is improved, add one dated line: what went wrong, and what changed.
+
+- 2026-12-21: log started. Earlier changes are in the git history of this folder.

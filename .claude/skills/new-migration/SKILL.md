@@ -40,3 +40,9 @@ Written 2026-12-13 from BUILD step 1.5. Improve it whenever it misses something.
 8. Live happens only at the 06:00 go live (`supabase-migrate.mjs live --live`).
 
 A migration already on testing is never edited. Change it with a new one.
+
+## Log (newest last)
+
+Each time this skill is improved, add one dated line: what went wrong, and what changed.
+
+- 2026-12-21: log started. Earlier changes are in the git history of this folder.
