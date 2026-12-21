@@ -87,7 +87,7 @@ check(
     'Requests,Menu,History,Private Opinions,Details,Team,Removed,Services,Automations,Lock screen,Sign out',
   `the menu holds the rest, lock and sign out (${items})`,
 )
-check((await menu().innerText()).includes('Owner'), 'the menu says who is signed in')
+check((await menu().innerText()).includes('Admin'), 'the menu says who is signed in')
 check((await menuButton().getAttribute('aria-expanded')) === 'true', 'the button says it is open')
 await shot('m1-menu-open')
 await page.keyboard.press('Escape')
