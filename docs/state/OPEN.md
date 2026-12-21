@@ -105,15 +105,10 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     the restaurant's admin, every 1 hour by default. Status: database,
     Worker, staff screens and the restaurant TV built (R.1 to R.4, on
     testing). The TV's QR code opens /o/, which says Private Opinions opens
-    soon, until BUILD 4.1. The hotel TV now follows his design too
-    (welcome restyled, details at the foot, idle loop). The hotel TV's
-    Private Opinions card after 24 hours (3.4) is built, 2026-12-14. Next:
-    each venue's own picture upload (3.2, needs R2 checked on Cloudflare
-    with Anthony there). The /o/ page itself (4.1) is built, 2026-12-15:
-    guests can drop an opinion from the TV's QR code. The staff screen
-    (4.1b) is built, 2026-12-16: Private Opinions behind the menu icon
-    (say if you want it on the bottom bar). It shows the guest's name and
-    room with each opinion, never the phone; say if the name should go.
+    soon, until BUILD 4.1. The hotel TV follows his design too. Built: the
+    TV's Private Opinions card (3.4), the /o/ page (4.1), the staff screen
+    (4.1b). Next: each venue's own pictures (3.2, R2 checked with him).
+    His note 2026-12-21 (F1): show the guest's phone on the card.
 
 26. **2026-12-14. Home shows analytics, not the Gold List.** "The home
     screen shouldn't have too much ... gold list already has a button of
@@ -418,15 +413,16 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     walk-in), paid, Expired, release with refund and the PIN. In full:
     `docs/product/BOOKINGS-AND-BILLS.md` sections 1 to 4.
 65. **2026-12-16. Orders by phone, payments by department, check out and
-    receipts** (to build): `docs/product/BOOKINGS-AND-BILLS.md` sections 5
-    to 12. Done: Kitchen and Bar menus, Find a dish, and on testing
-    (2026-12-19) section 11's close dishes on the staff menu and search
-    on the TV with our own keyboard. Next: section 12 (dish photo,
-    restaurant screens), pictures, hotel QR, phone orders (with narrowing
-    on the phone menu), then 6 to 8.
+    receipts**: `docs/product/BOOKINGS-AND-BILLS.md` sections 5 to 12.
+    On testing: Kitchen and Bar menus, Find a dish with close dishes, TV
+    search with our own keyboard. Left: dish photo (12), restaurant
+    screens, hotel QR, phone orders, then 6 to 8. Reshaped by item 67.
 66. **2026-12-18. Home screen reshaped**: `docs/product/HOME-SCREEN.md`.
-    Built on testing 2026-12-19, live at the next 06:00. In house shows
-    three guests and See all; his to change to none.
+    On testing, not live. Changed by item 67 (C).
+67. **2026-12-21. Anthony's review of the app, and how we work now.** He
+    reads and directs as we go: no scheduled tasks, nothing built ahead of
+    his yes. His notes, sorted, and four questions:
+    `docs/product/REVIEW-2026-12-21.md`. Plan: roles first.
 
 ## Waiting on Anthony
 

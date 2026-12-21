@@ -6,34 +6,38 @@ then `docs/state/OPEN.md`. Keep this file true while you work: when a
 step below is done, say so here, and move lasting facts into OPEN.md,
 SETUP.md or SESSIONS.md. (This replaces the handover of 2026-12-15.)
 
-## 1. Where things stand today
+## 1. Where things stand today (rewritten 2026-12-21)
 
-- **Paused at Anthony's request** since 2026-12-16 ("until next week", to
-  save his weekly limit). He is using the live app and noting what he
-  sees. Do not start new building until he says he is back.
-- **Live** (`main`, 2f3512d, gone live 2026-12-16 at his request): all of
-  BUILD up to Phase 2A, plus the invite the Rhema way with access ticks,
-  registration (owner, manager or admin picks their role; venue, country,
-  city, location), manager titles and supervisor areas, sign in with the
-  moving pictures, the AmaraGuest brand, the PIN screen as Rhema's, the
-  back button, bookings with money (Booked unpaid, Part paid, Paid,
-  Expired, transfer to a walk in, release with refund and PIN), menus by
-  department (Kitchen and Bar), Find a dish, the TV menu and requests to
-  jobs. Demo data is seeded on testing only (`scripts/testing-seed.mjs`).
-- **Testing** (a1455ae): live plus four doc commits (the Home screen
-  plan, `docs/product/HOME-SCREEN.md`, and two session notes). Nothing
-  untested is waiting to go live.
-- **Anthony's login**: myamarabusiness@gmail.com. Testing:
+- **How we work from now (Anthony, 2026-12-21):** he reads and directs as
+  the work goes. No scheduled tasks. Do not build ahead of his yes: say
+  back what you will do, wait, then build. Things have confused him
+  because he was not in the loop. His review of the app is in
+  `docs/product/REVIEW-2026-12-21.md` (OPEN 67): read it before anything.
+- **Live** (`main`, 2f3512d, 2026-12-16): bookings with money, menus by
+  department (Kitchen and Bar), Find a dish. No go live since.
+- **Testing** (c968c37, deployed to testing, green): live plus work from
+  the session after the third one (session_01S8VxFMnCPRwDw3d83xCgLW),
+  NOT live: Home reshaped (greeting by name, Arrivals chart with a note,
+  bell, banner on Home), close dishes when a search finds nothing, TV
+  search with our own keyboard. Migration 20261219090000_arrivals is on
+  the testing database only. No CI run exists for these commits.
+- **Branches** (compared by time, 2026-12-21): `claude/relaxed-gauss-s2ksya`
+  and `testing` are the same commit (c968c37, newest); `claude/eager-hypatia-
+  qmtulf` is older (b74784f, a handover); `main` is oldest. Always compare
+  commit dates, not names.
+- **Anthony's login**: myamarabusiness@gmail.com, owner of Amara Test
+  Hotel. Testing:
   https://amara-guest-testing.billiondollarprof.workers.dev/sign-in/
-  Until the RESEND key is added, the email carries a sign in link (15
-  minutes, 2 emails an hour, only to emails on the Supabase team).
+  Until the RESEND key is added, the email carries a sign in link.
 
 ## 2. The scheduler: what to do with it
 
 Anthony's standing order (2026-12-13): the work wakes itself and keeps
 going; once a day at 06:00 West African time the day's work goes live.
 
-- **On since 2026-12-19**, bound to session_01S8VxFMnCPRwDw3d83xCgLW:
+- **Made on 2026-12-19 and NOT reachable from the 2026-12-21 session** (get and
+  update both answer not found), bound to session_01S8VxFMnCPRwDw3d83xCgLW.
+  Anthony must pause them in the Claude app; do not recreate them:
   trig_018WLN3FKYeQQjWZUaGYLsBk (keep building) and
   trig_01T9dbV66qgqnPmv81xkf4E5 (go live). A new session that takes over
   asks Anthony to pause these two first, then makes its own.
@@ -49,7 +53,9 @@ going; once a day at 06:00 West African time the day's work goes live.
   building one still names OPEN 45 and 46, long done). Do not switch them
   back on: create new ones below. Deleting them needs his yes. Other tasks in the list (a Dreef
   reminder, Rhema's 21:00 go live) belong to other projects: leave them.
-- **When Anthony says he is back**, in your first turn:
+- **Superseded 2026-12-21:** Anthony wants no schedule now. Skip the steps
+  below unless he asks for scheduled work again.
+- **If he asks for it again**, in your first turn:
   1. `list_triggers`, and make sure no Amara Guest task is on anywhere
      else (two go lives at once would clash).
   2. Create two tasks with `create_trigger`, bound to YOUR session
@@ -76,10 +82,19 @@ going; once a day at 06:00 West African time the day's work goes live.
 - If the session ends again, hand over the same way: write this file,
   then pause your own tasks so the next session can take them.
 
-## 3. What to build next, in order (each waits for him to resume)
+## 3. What to build next (2026-12-21: only on his yes, one step at a time)
 
-1. **OPEN 66, Home screen reshaped**: built on testing 2026-12-19
-   (`docs/product/HOME-SCREEN.md`, "As built"); goes live at 06:00.
+0. **Anthony's review, `docs/product/REVIEW-2026-12-21.md` (OPEN 67).** The
+   plan there: roles first (role under the name, his own role switch, the
+   app scoped by role, Admin the Rhema way); then requests and orders
+   (urgent red banner, Requests page, instant delivery, accept and
+   unavailable, phone orders by department, payments, receipts, check
+   out); then Home and check in and bookings; then opinions filters and
+   menu photos. Four questions wait for his answers at the end of that
+   file. He also needs to pause the two 2026-12-19 scheduled tasks in the
+   Claude app.
+1. **OPEN 66, Home reshaped**: on testing, not live; reshaped again by the
+   review (C).
 2. **OPEN 65**, `docs/product/BOOKINGS-AND-BILLS.md` sections 11 and 12:
    smart search (no AI: categories and a word list) and TV search (TV
    keyboard, else our own on screen), a dish photo on Add a dish,
