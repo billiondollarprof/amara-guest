@@ -231,7 +231,9 @@ export function isOrder(kind: string): boolean {
   return kind === 'room_service' || kind === 'bar_service'
 }
 
-// Whether this person has any requests to pick up at all.
-export function servesRequests(role: string, desk: boolean): boolean {
-  return desk || role === 'kitchen' || role === 'bar' || role === 'housekeeping'
+// Whether this person does the requests: front desk, kitchen, bar and
+// housekeeping. Admins and managers only watch (Anthony, 2026-12-21), so
+// the Requests button and card on Home are not theirs; the menu has the page.
+export function servesRequests(role: string): boolean {
+  return role === 'front_desk' || role === 'kitchen' || role === 'bar' || role === 'housekeeping'
 }

@@ -40,16 +40,27 @@ describe('staffGreeting', () => {
     expect(staffGreeting({ ...base, hour: 2 })).toBe('Night owl, Amarachi')
   })
 
+  it('says Good morning once a day; later unlocks get the other lines', () => {
+    const later = { ...base, goodDone: true }
+    for (const pick of [0, 0.5, 0.99]) {
+      expect(staffGreeting({ ...later, pick })).not.toMatch(/^Good /)
+      expect(staffGreeting({ ...later, hour: 14, pick })).not.toMatch(/^Good /)
+      expect(staffGreeting({ ...later, hour: 19, pick })).not.toMatch(/^Good /)
+    }
+  })
+
   it('never repeats the last greeting', () => {
     for (const pick of [0, 0.3, 0.6, 0.99, 1]) {
-      expect(staffGreeting({ ...base, last: 'Good morning, Amarachi', pick })).not.toBe(
-        'Good morning, Amarachi',
+      const later = { ...base, goodDone: true, last: 'Welcome back, Amarachi', pick }
+      expect(staffGreeting(later)).not.toBe('Welcome back, Amarachi')
+      expect(staffGreeting({ ...later, hour: 2, last: 'Night owl, Amarachi' })).not.toBe(
+        'Night owl, Amarachi',
       )
     }
   })
 
   it('varies with the pick', () => {
-    const seen = new Set([0, 0.5, 0.9].map((pick) => staffGreeting({ ...base, pick })))
+    const seen = new Set([0, 0.5, 0.9].map((pick) => staffGreeting({ ...base, hour: 2, pick })))
     expect(seen.size).toBe(3)
   })
 

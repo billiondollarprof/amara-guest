@@ -88,3 +88,20 @@
 .bannerGo:hover {
   background: #f0d68e;
 }
+
+/* The X that asks before the banner goes. 44px to tap. */
+.bannerX {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(247, 243, 234, 0.35);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ivory);
+  cursor: pointer;
+}
+.bannerX:hover {
+  background: rgba(247, 243, 234, 0.12);
+}

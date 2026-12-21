@@ -9,6 +9,9 @@
  * happen on a guest in In house, so there is no separate Check out button
  * (Anthony, 2026-12-14: "Don't do redundant buttons").
  *
+ * Requests (with its count) is the first key for the jobs that do requests:
+ * front desk, kitchen, bar, housekeeping (Anthony, 2026-12-21).
+ *
  * Never: put two buttons that go to the same place. Never offer what the
  * person cannot do: front desk gets See rooms in place of Pair a TV; a
  * supervisor without admin access gets Check-Ins, to look, in place of
@@ -23,11 +26,14 @@ export function Actions({
   canDesk = true,
   seesGuests = true,
   placeWord,
+  requests = null,
 }: {
   canEdit: boolean
   canDesk?: boolean
   seesGuests?: boolean
   placeWord: string
+  // How many requests wait for this person; null: this job does not serve them.
+  requests?: number | null
 }) {
   const guestTiles = [
     {
@@ -47,6 +53,22 @@ export function Actions({
   ]
   return (
     <nav className={styles.actions} aria-label="Quick actions">
+      {requests !== null && (
+        <Link
+          href="/requests/"
+          className={`${styles.action} ${styles.actionWide} ${styles.toneEmerald}`}
+        >
+          <span className={styles.actionIcon}>
+            <Icon name="bell" size={22} />
+          </span>
+          <span className={styles.actionLabel}>Requests</span>
+          {requests > 0 && (
+            <span className={styles.actionBadge} aria-label={`${requests} waiting for you`}>
+              {requests}
+            </span>
+          )}
+        </Link>
+      )}
       {tiles.map((t) => (
         <Link key={t.label} href={t.href} className={`${styles.action} ${t.tone}`}>
           <span className={styles.actionIcon}>

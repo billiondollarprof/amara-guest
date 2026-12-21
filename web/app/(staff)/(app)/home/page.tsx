@@ -35,6 +35,7 @@ import { RequestsCard } from './RequestsCard'
 import { RestaurantActions, RestaurantCounts } from './Restaurant'
 import { Steps } from './Steps'
 import { TrendCard } from './TrendCard'
+import { useWaiting } from '@/lib/requests/waiting'
 import { useToday } from './useToday'
 import styles from './home.module.css'
 
@@ -44,6 +45,7 @@ export default function HomePage() {
   const restaurant = venue.kind === 'restaurant'
   const { today, problem, reload } = useToday(db, venue.id, restaurant)
   const word = placeWord(venue.kind)
+  const waiting = useWaiting().mine.length
 
   return (
     <div className={styles.home}>
@@ -70,10 +72,16 @@ export default function HomePage() {
         </>
       ) : (
         <>
-          <Actions canEdit={canEdit} canDesk={canDesk} seesGuests={seesGuests} placeWord={word} />
+          <Actions
+            canEdit={canEdit}
+            canDesk={canDesk}
+            seesGuests={seesGuests}
+            placeWord={word}
+            requests={servesRequests(role) ? waiting : null}
+          />
           {seesGuests && <Counts today={today} word={word} />}
           {seesGuests && <TrendCard db={db} venueId={venue.id} timezone={venue.timezone} />}
-          {servesRequests(role, canDesk) && (
+          {servesRequests(role) && (
             <RequestsCard db={db} venueId={venue.id} currency={venue.currency} />
           )}
         </>

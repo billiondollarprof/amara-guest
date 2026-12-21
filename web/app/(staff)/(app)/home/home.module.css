@@ -137,6 +137,26 @@
   background: rgba(255, 255, 255, 0.16);
   border: 1px solid rgba(255, 255, 255, 0.22);
 }
+.actionWide {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  min-height: 72px;
+}
+.actionBadge {
+  margin-left: auto;
+  min-width: 30px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e8c97a;
+  color: #0f3b2e;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: lining-nums;
+}
 .actionLabel {
   font-size: 15px;
   font-weight: 600;

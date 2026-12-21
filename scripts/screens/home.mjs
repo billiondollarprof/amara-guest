@@ -21,7 +21,7 @@ import { check, chromium, finish, serve, shotsFolder, signedIn, SUPA } from './l
 import { ago, gold, newHotel, rooms, stays } from './hotel.mjs'
 
 const GREETING =
-  /^(Good (morning|afternoon|evening)|Welcome back|Nice to see you (today|this evening)|Night owl|Working late|Nice to meet you), Amarachi\.$/
+  /^(Good (morning|afternoon|evening)|Welcome back|Nice to see you (again|this evening)|Hope the day is going well|Night owl|Working late|Quiet night|Nice to meet you), Amarachi\.$/
 
 const SHOTS = shotsFolder()
 const site = serve()
@@ -50,14 +50,17 @@ check((await heading()) === 'Nice to meet you, Amarachi.', 'the greeting stays p
 // A new sign in (a new tab) greets afresh, never with the last words.
 let last = await heading()
 let fresh = true
+let goods = 0
 for (let i = 0; i < 6; i++) {
   await page.evaluate(() => sessionStorage.clear())
   await page.reload()
   await page.getByText('3 of 8 rooms in use today').waitFor()
   const now = await heading()
   if (now === last || !GREETING.test(now) || now.startsWith('Nice to meet')) fresh = false
+  if (now.startsWith('Good ')) goods += 1
   last = now
 }
+check(goods <= 1, `Good morning, afternoon or evening is said once in 24 hours (${goods})`)
 check(fresh, `each new sign in greets by name, never twice the same (last: ${last})`)
 await page.getByText('3 of 8 rooms in use today').waitFor()
 check(true, 'the banner says 3 of 8 rooms in use')
@@ -240,6 +243,13 @@ check(
   (await page.getByRole('link', { name: 'Requests: none waiting for you' }).count()) === 1,
   'the bell says none waiting',
 )
+// An admin only watches: no Requests button on Home.
+check(
+  (await page.getByRole('navigation', { name: 'Quick actions' }).getByText('Requests').count()) ===
+    0,
+  'an admin has no Requests button on Home',
+)
+db.role = 'front_desk'
 db.requests = [asked(1, 'towels', '101', 5), asked(2, 'cleaning', '102', 2)]
 await page.goto(`${site.base}/home/`)
 const banner = page.getByRole('status').filter({ hasText: 'waiting for your action' })
@@ -254,6 +264,32 @@ const bannerTop = (await banner.boundingBox()).y
 const heroTop = (await page.locator('main header').first().boundingBox()).y
 check(bannerTop < heroTop, 'the banner sits above everything else on Home')
 await shot('h1c-waiting', false)
+const quick = page.getByRole('navigation', { name: 'Quick actions' })
+check(
+  (await quick.getByRole('link', { name: /^Requests/ }).innerText()).replace(/\s+/g, ' ').trim() ===
+    'Requests 2',
+  'front desk has a Requests button with the count 2',
+)
+// The X asks first; Cancel keeps the banner; removing it keeps the button.
+await banner.getByRole('button', { name: 'Remove this banner' }).click()
+const ask = page.getByRole('alertdialog')
+await ask.waitFor()
+check(
+  /2 guests are waiting/.test(await ask.innerText()),
+  'the X asks first, and says how many are waiting',
+)
+await ask.getByRole('button', { name: 'Cancel' }).click()
+check(await banner.isVisible(), 'Cancel keeps the banner')
+await banner.getByRole('button', { name: 'Remove this banner' }).click()
+await ask.getByRole('button', { name: 'Remove the banner' }).click()
+await banner.waitFor({ state: 'detached' })
+check(
+  (await quick.getByRole('link', { name: /^Requests/ }).innerText()).includes('2'),
+  'with the banner removed, the Requests button still shows 2',
+)
+await page.evaluate(() => sessionStorage.removeItem('amara-guest-banner-removed'))
+await page.reload()
+await banner.waitFor()
 await banner.getByRole('link', { name: 'See them' }).click()
 await page.waitForTimeout(600)
 const card = await page.locator('section[aria-labelledby="for-you"]').boundingBox()
@@ -273,6 +309,7 @@ check(
   (await page.getByRole('link', { name: 'Requests: 1 waiting for you' }).count()) === 1,
   'the bell shows on every screen',
 )
+db.role = 'admin'
 db.requests = []
 
 // The chart cannot load: it says so, and Try again works.

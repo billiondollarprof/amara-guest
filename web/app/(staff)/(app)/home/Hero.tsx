@@ -50,7 +50,20 @@ function greetingFor(userId: string, name: string, timezone: string): string {
     } | null
     if (kept && kept.part === part && kept.name === name) return kept.words
     const last = localStorage.getItem(lastKey)
-    const words = staffGreeting({ hour, name, first: last === null, last, pick: Math.random() })
+    // "Good morning" and its kin once in 24 hours, signed in or out (Anthony,
+    // 2026-12-21); later unlocks the same day get the other lines.
+    const goodKey = `amara-guest-goodat:${userId}`
+    const goodAt = Number(localStorage.getItem(goodKey) ?? 0)
+    const goodDone = Date.now() - goodAt < 24 * 60 * 60 * 1000
+    const words = staffGreeting({
+      hour,
+      name,
+      first: last === null,
+      last,
+      pick: Math.random(),
+      goodDone,
+    })
+    if (words.startsWith('Good ')) localStorage.setItem(goodKey, String(Date.now()))
     sessionStorage.setItem(tabKey, JSON.stringify({ part, words, name }))
     localStorage.setItem(lastKey, words)
     return words
