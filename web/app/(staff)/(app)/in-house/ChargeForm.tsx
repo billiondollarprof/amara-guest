@@ -21,6 +21,7 @@ import { currencySymbol, formatPrice, parsePrice } from '@amara/shared'
 import { addCharge, AREAS, USUAL, type Area } from '@/lib/stays/charges'
 import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
 import styles from '@/lib/ui/panels.module.css'
+import own from './inhouse.module.css'
 
 type Props = {
   db: SupabaseClient
@@ -58,63 +59,52 @@ export function ChargeForm({ db, stayId, guestName, currency, onDone, onCancel }
     return (await addCharge(db, stayId, r.what, area, r.minor)).problem
   }
 
-  const chip = (on: boolean) => `${styles.choice} ${on ? styles.choiceOn : ''}`
-
   return (
     <form onSubmit={save} noValidate aria-label="Add to the bill">
       <h3 className={styles.subTitle}>Add to the bill</h3>
-      <span className={styles.label} id="charge-from">
+      <label className={styles.label} htmlFor="charge-from">
         From
-      </span>
-      <div className={styles.choices} role="group" aria-labelledby="charge-from">
+      </label>
+      <select
+        id="charge-from"
+        className={styles.field}
+        value={area}
+        onChange={(e) => {
+          setArea(e.target.value as Area)
+          if (!other) setWhat('')
+        }}
+      >
         {AREAS.map((a) => (
-          <button
-            key={a.key}
-            type="button"
-            aria-pressed={area === a.key}
-            className={chip(area === a.key)}
-            onClick={() => {
-              setArea(a.key)
-              if (!other) setWhat('')
-            }}
-          >
+          <option key={a.key} value={a.key}>
             {a.label}
-          </button>
+          </option>
         ))}
-      </div>
-      <span className={styles.label} id="charge-what">
+      </select>
+      <label className={styles.label} htmlFor="charge-what">
         What it was
-      </span>
-      <div className={styles.choices} role="group" aria-labelledby="charge-what">
+      </label>
+      <select
+        id="charge-what"
+        className={styles.field}
+        value={other ? 'other' : what}
+        onChange={(e) => {
+          setOther(e.target.value === 'other')
+          setWhat(e.target.value === 'other' ? '' : e.target.value)
+        }}
+      >
+        <option value="" disabled>
+          Pick one
+        </option>
         {USUAL[area].map((x) => (
-          <button
-            key={x}
-            type="button"
-            aria-pressed={!other && what === x}
-            className={chip(!other && what === x)}
-            onClick={() => {
-              setOther(false)
-              setWhat(x)
-            }}
-          >
+          <option key={x} value={x}>
             {x}
-          </button>
+          </option>
         ))}
-        <button
-          type="button"
-          aria-pressed={other}
-          className={chip(other)}
-          onClick={() => {
-            setOther(true)
-            setWhat('')
-          }}
-        >
-          Other
-        </button>
-      </div>
+        <option value="other">Other</option>
+      </select>
       {other && (
         <input
-          className={styles.field}
+          className={`${styles.field} ${own.otherDay}`}
           aria-label="Type what it was"
           value={what}
           maxLength={60}

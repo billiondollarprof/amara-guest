@@ -11,7 +11,7 @@
  * once on a double tap, moves it to Done, and stays done after a refresh;
  * a refusal reads in plain words; a request already waiting when the app
  * opens makes no sound; a new one, on any screen, chimes and shows a
- * banner naming the room, and Open Requests lands on Requests; Details
+ * banner naming the room, and Open lands on Requests; Details
  * ticks: the owner takes items off and saves exactly those, front desk
  * sees them read only; nothing slides sideways at 320. Made up rooms only.
  *
@@ -188,7 +188,7 @@ check(
     (await page.getByRole('button', { name: /^Waiting/ }).innerText()) === 'Waiting (1)',
   'it leaves Waiting, and the count goes down',
 )
-await page.getByRole('button', { name: 'Done', exact: true }).click()
+await page.getByRole('button', { name: /^Done \(\d+\)$/ }).click()
 check(
   (await cards(page).first().innerText()).includes('Wake up call') &&
     /Done \d\d:\d\d/.test(await cards(page).first().innerText()),
@@ -230,9 +230,8 @@ await page.mouse.click(5, 300)
 await page.clock.runFor(21_000)
 await page.waitForTimeout(500)
 check(
-  (await page.locator('header ~ [role=alert]').count()) === 0 &&
-    (await page.evaluate(() => window.__tones)) === 0,
-  'requests already waiting when the app opens make no sound and no banner',
+  (await page.evaluate(() => window.__tones)) === 0,
+  'requests already waiting when the app opens make no sound',
 )
 db.requests.push({
   id: 'r-brand-new',
@@ -243,23 +242,20 @@ db.requests.push({
   room: room(4),
 })
 await page.clock.runFor(21_000)
-const banner = page.locator('[role=alert]', { hasText: 'Open Requests' })
-await banner.waitFor()
+const banner = page.locator('[role=status]', { hasText: 'waiting for your action' })
+await banner.getByText(`Room ${rooms[4].number}`).waitFor()
 const words = await banner.innerText()
 check(
   words.includes(`Room ${rooms[4].number}`) && words.includes('Late checkout, until 2 pm'),
   `a new request shows a banner naming the room (${words.split('\n').join(' / ')})`,
 )
-check(words.includes('3 waiting'), 'it says how many are waiting')
+check(words.includes('You have 3 requests'), 'it says how many are waiting')
 check((await page.evaluate(() => window.__tones)) === 2, 'and chimes, two soft notes')
 await page.waitForTimeout(600)
 await page.screenshot({ path: `${SHOTS}/rq-4-alert-390.png` })
-await banner.getByRole('link', { name: 'Open Requests' }).click()
+await banner.getByRole('link', { name: 'Open' }).click()
 await page.getByRole('heading', { name: 'Requests', level: 1 }).waitFor()
-check(
-  (await page.locator('[role=alert]', { hasText: 'Open Requests' }).count()) === 0,
-  'Open Requests lands on Requests and the banner goes',
-)
+check((await banner.count()) === 0, 'Open lands on Requests and the banner goes')
 await context.close()
 
 // ===== 4. Details: what the Concierge offers =================================

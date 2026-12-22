@@ -5,14 +5,16 @@
  * The rules (Anthony, 2026-12-22, and BOOKINGS-AND-BILLS.md section 8): a
  * receipt shows everything bought or used, each by its full name with the
  * amount, then any discount, the total, what was paid and what is left. The
- * whole stay, only the room, only one department's sales, or one payment.
+ * whole stay, only the room, only one department's sales, one thing, or one
+ * payment. A department's own window passes only its own lines, so its
+ * whole receipt is its own sales (departmentReceipt).
  * A receipt for one thing hides nothing: the full record stays.
  *
  * Never: work a sum anywhere but here and bill.ts. Round money.
  */
 import type { Bill } from './bill'
 
-export type ReceiptCharge = { what: string; area: string; amount_minor: number }
+export type ReceiptCharge = { id?: string; what: string; area: string; amount_minor: number }
 export type ReceiptPayment = {
   id: string
   amount_minor: number
@@ -32,7 +34,7 @@ export type ReceiptInput = {
   discountNote: string | null
 }
 
-// 'whole', 'room', 'area:kitchen' or 'pay:<payment id>'.
+// 'whole', 'room', 'area:kitchen', 'charge:<charge id>' or 'pay:<payment id>'.
 export type ReceiptScope = string
 
 export type ReceiptLine = { what: string; amountMinor: number }
@@ -84,8 +86,11 @@ export function receiptFor(input: ReceiptInput, scope: ReceiptScope): Receipt {
       owedMinor: null,
     }
   }
-  if (scope.startsWith('area:')) {
-    const lines = chargeLines(input.charges.filter((c) => c.area === scope.slice(5)))
+  if (scope.startsWith('area:') || scope.startsWith('charge:')) {
+    const wanted = scope.slice(scope.indexOf(':') + 1)
+    const lines = chargeLines(
+      input.charges.filter((c) => (scope.startsWith('area:') ? c.area : c.id) === wanted),
+    )
     return {
       lines,
       discount: null,
@@ -106,5 +111,33 @@ export function receiptFor(input: ReceiptInput, scope: ReceiptScope): Receipt {
     payments: input.payments,
     paidMinor: bill.paidRoomMinor,
     owedMinor: bill.owedMinor,
+  }
+}
+
+// What a department sold one guest, as a receipt's input: no room, no
+// coupon, nothing of another department.
+export function departmentReceipt(
+  charges: ReceiptCharge[],
+  payments: ReceiptPayment[],
+  owedMinor: number,
+): ReceiptInput {
+  const sold = charges.reduce((n, c) => n + c.amount_minor, 0)
+  const paid = payments.reduce((n, p) => n + p.amount_minor, 0)
+  return {
+    nights: 0,
+    nightPriceMinor: null,
+    charges,
+    payments,
+    discountNote: null,
+    bill: {
+      subtotalMinor: sold,
+      discountMinor: 0,
+      roomMinor: null,
+      chargesMinor: sold,
+      paidRoomMinor: paid,
+      paidExtrasMinor: 0,
+      collectedMinor: paid,
+      owedMinor,
+    },
   }
 }

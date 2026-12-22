@@ -277,6 +277,26 @@ one, it's code."
   each thing by its full name with the amount, the discount, the total, the
   payments and what is left. A drop down picks the whole stay, the room, one
   department's sales or one payment. Print sends the sheet alone.
-- **Still to do:** a department's own receipt for kitchen and bar staff,
-  the receipt inside the check out window, emailing it, and a list of the
-  hotel's own coupons set under Details.
+- **Still to do:** emailing the receipt (waits for the Resend key and
+  amaraguest.com), and a list of the hotel's own coupons under Details.
+
+## 14. Built 2026-12-22: orders by phone, department payments, check out
+
+- **Orders by phone (section 5).** The kitchen and the bar have their own In
+  house: every guest staying, found by name, room or whole phone number, and
+  an order window with their own dishes. The front desk can order from either
+  menu in a guest's window. The order goes to Requests like one from the TV,
+  and onto the bill when it is served.
+- **What a department sees.** The guest's name and room, its own sales, its
+  own payments and what is left of them. The database never gives it the
+  phone number, the room's price or another department's sales.
+- **Payments (section 6).** Menu, Departments: "Takes payment for what it
+  sells", off at first, admin only, with the advice beside it. A department
+  can never take more than it is owed. The front desk can also take a
+  department's part alone.
+- **Check out (section 7).** One window: the whole bill, Print, Take payment
+  while anything is owed, then Check out and the PIN.
+- **Receipts (section 8).** A department prints its own, under its own name.
+  The front desk can also print one thing.
+- **The red banner** (REVIEW B1) is on every screen but Requests. Removed, it
+  comes back when a newer request arrives.

@@ -24,6 +24,8 @@ export type Payment = {
   purpose: Purpose
   note: string | null
   taken_at: string
+  // The department it was for, or null for the bill (20261222120000).
+  area?: 'kitchen' | 'bar' | null
 }
 
 export const METHODS: { key: Method; label: string }[] = [
@@ -54,7 +56,7 @@ function problem(error: { message?: string; code?: string }): string {
 }
 
 // ===== 2. Read ===============================================================
-const FIELDS = 'id, stay_id, amount_minor, method, purpose, note, taken_at'
+const FIELDS = 'id, stay_id, amount_minor, method, purpose, note, taken_at, area'
 
 // The payments for the stays given, oldest first.
 export async function paymentsFor(

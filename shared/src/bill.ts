@@ -118,3 +118,17 @@ export function billFor(
 
 // "1 night", "3 nights".
 export const nightWords = (n: number) => (n === 1 ? '1 night' : `${n} nights`)
+
+// Still owed for what one department sold: its sales less the payments for
+// it, never more than the whole stay owes (private.department_money, the
+// same sum in the database, 20261222120000_department_orders).
+export function departmentOwed(
+  job: string,
+  charges: { area: string; amount_minor: number }[],
+  payments: { area?: string | null; amount_minor: number }[],
+  stayOwedMinor: number,
+): number {
+  const sum = (rows: { area?: string | null; amount_minor: number }[]) =>
+    rows.filter((r) => r.area === job).reduce((n, r) => n + r.amount_minor, 0)
+  return Math.max(0, Math.min(sum(charges) - sum(payments), stayOwedMinor))
+}

@@ -1,9 +1,9 @@
 /* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
 /*
- * bell.module.css: the bell in the top bar and Home's waiting banner
- * (Bell.tsx, WaitingBanner.tsx). The bell matches the bar's other buttons:
- * 40px, hairline, ivory on emerald. The banner is the emerald of the bar,
- * so it reads as part of the frame and above any other banner.
+ * bell.module.css: the bell in the top bar and the banner under it
+ * (Bell.tsx, RequestBanner.tsx). The bell matches the bar's other buttons:
+ * 40px, hairline, ivory on emerald. The count and the banner are red and
+ * white: people are waiting (Anthony, 2026-12-21, REVIEW B1).
  */
 
 /* 1. The bell. */
@@ -31,8 +31,8 @@
   padding: 0 5px;
   border: 2px solid var(--emerald-deep);
   border-radius: 10px;
-  background: #e8c97a;
-  color: var(--emerald-deep);
+  background: #c0261c;
+  color: #fff;
   font-size: 11px;
   font-weight: 700;
   line-height: 16px;
@@ -40,68 +40,85 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 2. The banner on Home. */
+/* 2. The banner, on every screen: words on the left, Open and the X on the
+   right, on one line at every width. */
 .banner {
   position: sticky;
   top: 64px;
   z-index: 20;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 14px;
+  gap: 10px;
   margin: 10px 16px 0;
-  padding: 8px 8px 8px 16px;
-  border-radius: 12px;
-  background: var(--emerald);
-  color: var(--ivory);
-  box-shadow: 0 8px 24px rgba(8, 42, 32, 0.18);
-}
-.bannerDot {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #e8c97a;
-  box-shadow: 0 0 0 4px rgba(232, 201, 122, 0.25);
+  padding: 10px 6px 10px 16px;
+  border-radius: 14px;
+  background: #b3231a;
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(126, 24, 16, 0.24);
+  animation: bannerIn 0.3s ease-out both;
 }
 .bannerWords {
-  flex: 1 1 180px;
+  flex: 1;
   min-width: 0;
+}
+.bannerWords p {
   margin: 0;
   font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
 }
-.bannerWords strong {
-  color: #e8c97a;
+.bannerWords .bannerNewest {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 400;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .bannerGo {
+  flex: none;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 18px;
-  border-radius: 10px;
-  background: #e8c97a;
-  color: var(--emerald-deep);
+  padding: 0 20px;
+  border-radius: 999px;
+  background: #fff;
+  color: #a01d15;
+  font-size: 15px;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
 }
 .bannerGo:hover {
-  background: #f0d68e;
+  background: #fdf1ef;
 }
-
 /* The X that asks before the banner goes. 44px to tap. */
 .bannerX {
+  flex: none;
   display: grid;
   place-items: center;
-  flex: none;
   width: 44px;
   height: 44px;
-  border: 1px solid rgba(247, 243, 234, 0.35);
-  border-radius: 10px;
+  border: 0;
+  border-radius: 999px;
   background: transparent;
-  color: var(--ivory);
+  color: #fff;
   cursor: pointer;
 }
 .bannerX:hover {
-  background: rgba(247, 243, 234, 0.12);
+  background: rgba(255, 255, 255, 0.14);
+}
+@keyframes bannerIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .banner {
+    animation: none;
+  }
 }

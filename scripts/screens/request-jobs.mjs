@@ -1,15 +1,14 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * screens/request-jobs.mjs: each request lands on the Home of the job that
- * does it, and the kitchen's room service goes on the bill (HOTEL-OPS.md
+ * screens/request-jobs.mjs: each request lands with the job that does it, and the kitchen's room service goes on the bill (HOTEL-OPS.md
  * item 3, 20261216130000_request_jobs.sql), as the people who use it.
  *
  * Checks: an order from the TV's menu reads as its dishes and comes
  * ticked in the window; the kitchen sees room service only, housekeeping towels only, the
- * front desk everything, the bar nothing (no card at all); Sent opens the
+ * front desk everything, the bar nothing; Sent opens the
  * kitchen's window with the menu (no sold out dish, no dish without a
  * price); the count and the total add up; Cancel sends nothing; Done sends
- * the dishes once on a double tap, and the card goes when nothing is left;
+ * the dishes once on a double tap, and nothing is left waiting;
  * the window fits a 320 phone; the guest's window in In house lists their
  * requests. Made up rooms and dishes only.
  *
@@ -165,11 +164,11 @@ async function open(role, width = 390) {
   await context.route(`${SUPA}/**`, supabase)
   const page = await context.newPage()
   page.on('pageerror', (e) => errors.push(e.message))
-  await page.goto(`${site.base}/home/`)
+  await page.goto(`${site.base}/requests/`)
   await page.getByRole('heading', { level: 1 }).first().waitFor()
   return { context, page }
 }
-const card = (page) => page.locator('section[aria-labelledby="for-you"]')
+const card = (page) => page.locator('section[aria-label="Requests"]')
 
 // ===== 1. Each job sees its own ==============================================
 for (const [role, want] of [
@@ -178,21 +177,21 @@ for (const [role, want] of [
   ['front_desk', ['Room service', 'Fresh towels', 'A taxi']],
 ]) {
   const { context, page } = await open(role)
-  await card(page).waitFor()
+  await card(page).getByText(want[0]).waitFor()
   const words = await card(page).innerText()
   const all = ['Room service', 'Fresh towels', 'A taxi']
   check(
     want.every((w) => words.includes(w)) &&
       all.filter((w) => !want.includes(w)).every((w) => !words.includes(w)),
-    `${role} sees ${want.join(', ')} on Home, and nothing of another job`,
+    `${role} sees ${want.join(', ')} on Requests, and nothing of another job`,
   )
-  check(words.includes(`Requests for you (${want.length})`), `${role}'s card counts ${want.length}`)
+  check(words.includes(`Waiting (${want.length})`), `${role}'s list counts ${want.length}`)
   await context.close()
 }
 {
   const { context, page } = await open('bar')
-  await page.waitForTimeout(800)
-  check((await card(page).count()) === 0, 'the bar has no requests card at all')
+  await card(page).getByText('No requests yet').waitFor()
+  check(true, 'the bar has nothing, and is told so')
   await context.close()
 }
 
@@ -248,14 +247,17 @@ check(
     ]),
   'the dishes and counts are sent, never a price',
 )
-check((await card(page).count()) === 0, 'nothing left for the kitchen: the card goes')
+check(
+  (await card(page).innerText()).includes('Nothing is waiting'),
+  'nothing left for the kitchen, and it says so',
+)
 await context.close()
 
 // ===== 3. The guest's window lists their requests ============================
 ;({ context, page } = await open('front_desk'))
 await page.goto(`${site.base}/in-house/?stay=${stayIn(0)}`)
-await page.getByRole('dialog').getByText('Requests from the TV').waitFor()
-const list = await page.getByRole('list', { name: 'Requests from the TV' }).innerText()
+await page.getByRole('dialog').getByText('Requests and orders').waitFor()
+const list = await page.getByRole('list', { name: 'Requests and orders' }).innerText()
 check(
   list.includes('Room service') &&
     list.includes('Done') &&
@@ -290,7 +292,7 @@ db.served = []
 check(
   (await card(page).innerText()).includes('Room service: 2 × Jollof rice, Chapman') &&
     (await card(page).innerText()).includes('New'),
-  'the card says what was ordered on the TV, and its stage',
+  'the list says what was ordered on the TV, and its stage',
 )
 await card(page)
   .getByRole('button', { name: /^Done: .*Room service/ })

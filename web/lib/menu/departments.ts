@@ -14,7 +14,13 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 export type Job = 'kitchen' | 'bar'
 
-export type Department = { job: Job; name: string; dial: string | null }
+export type Department = {
+  job: Job
+  name: string
+  dial: string | null
+  // The hotel lets it take payment for what it sells (20261222120000).
+  takes_payment?: boolean
+}
 
 type Answer<T> = { data: T; problem: null } | { data: null; problem: string }
 
@@ -37,7 +43,7 @@ export async function listDepartments(
 ): Promise<Answer<Department[]>> {
   const { data, error } = await db
     .from('departments')
-    .select('job, name, dial')
+    .select('job, name, dial, takes_payment')
     .eq('venue_id', venueId)
   if (error) return { data: null, problem: problem(error) }
   const rows = (data ?? []) as Department[]
@@ -56,6 +62,22 @@ export async function setDepartment(
     p_job: job,
     p_name: name,
     p_dial: dial,
+  })
+  if (error) return { data: null, problem: problem(error) }
+  return { data: true, problem: null }
+}
+
+// Whether a department may take payment for what it sells. Admin access only.
+export async function setDepartmentPays(
+  db: SupabaseClient,
+  venueId: string,
+  job: Job,
+  on: boolean,
+): Promise<Answer<true>> {
+  const { error } = await db.rpc('set_department_pays', {
+    p_venue_id: venueId,
+    p_job: job,
+    p_on: on,
   })
   if (error) return { data: null, problem: problem(error) }
   return { data: true, problem: null }

@@ -41,10 +41,10 @@ describe('placesFor', () => {
     expect(p.menu).toEqual(['menu', 'history', 'opinions', 'details', 'services'])
   })
 
-  it('kitchen and bar have Requests and their Menu along the bottom, and little behind the icon', () => {
+  it('kitchen and bar have Requests, In house and their Menu along the bottom, and little behind the icon', () => {
     for (const job of ['kitchen', 'bar'] as Job[]) {
       const p = as(job)
-      expect(p.bottom).toEqual(['home', 'requests', 'menu'])
+      expect(p.bottom).toEqual(['home', 'requests', 'in-house', 'menu'])
       expect(p.menu).toEqual([])
     }
   })

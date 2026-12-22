@@ -132,7 +132,7 @@ export function BillLines({
           <>
             <div>
               <dt>Paid</dt>
-              <dd>{money(bill.paidRoomMinor)}</dd>
+              <dd>{bill.paidRoomMinor ? `− ${money(bill.paidRoomMinor)}` : money(0)}</dd>
             </div>
             <div className={own.total}>
               <dt>Still to pay</dt>
@@ -150,10 +150,13 @@ export function BillLines({
             <dd>{money(bill.paidExtrasMinor)}</dd>
           </div>
         )}
-        <div>
-          <dt>Collected so far</dt>
-          <dd>{money(bill.collectedMinor)}</dd>
-        </div>
+        {/* Said only when it is not the Paid line again. */}
+        {(bill.paidExtrasMinor > 0 || bill.owedMinor === null) && (
+          <div>
+            <dt>Collected so far</dt>
+            <dd>{money(bill.collectedMinor)}</dd>
+          </div>
+        )}
       </dl>
 
       {guest.payments.length > 0 && (
@@ -165,6 +168,7 @@ export function BillLines({
                 {' · '}
                 {methodWord.get(p.method)}
                 {p.purpose === 'extra' ? ` · ${p.note ?? 'Extra'}` : ''}
+                {p.area ? ` · ${areaWord.get(p.area)}` : ''}
               </Cut>
               <span className={own.amount}>
                 {money(p.amount_minor)}

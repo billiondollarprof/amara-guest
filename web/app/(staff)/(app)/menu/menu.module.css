@@ -120,3 +120,25 @@
 .find {
   margin-bottom: 8px;
 }
+
+/* Whether a department takes payment: one tick, the words beside it. */
+.pays {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin-top: 10px;
+  font-size: 15px;
+  cursor: pointer;
+}
+.pays input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--emerald);
+  cursor: inherit;
+}
+.advice {
+  margin: 18px 0 0;
+}

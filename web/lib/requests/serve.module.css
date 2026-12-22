@@ -1,7 +1,7 @@
 /* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
 /*
  * serve.module.css: the room service window (ServeWindow.tsx). Each dish is
- * one row: its name and price on the left, one line each, and the count
+ * one row: its name in full and its price on the left, and the count
  * with − and + on the right. The price is never cut (OPEN 60, 64).
  */
 .dishes {
@@ -30,14 +30,15 @@
 }
 .name {
   grid-area: name;
+  text-align: left;
   min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
   font-weight: 600;
 }
 .price {
   grid-area: price;
+  text-align: left;
   font-size: 13px;
   color: #5a5f63;
   white-space: nowrap;
@@ -134,4 +135,35 @@
 .notAvailable:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+/* An order taken on the phone: which menu, and what is picked so far, so a
+   dish scrolled or searched out of sight still shows. */
+.centred {
+  justify-content: center;
+}
+.summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(30, 33, 36, 0.12);
+  text-align: left;
+}
+.summary p {
+  min-width: 0;
+  max-height: 4.2em;
+  margin: 0;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.summary b {
+  flex: none;
+  font-size: 18px;
+  color: var(--emerald);
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
 }

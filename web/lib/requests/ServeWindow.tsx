@@ -17,13 +17,12 @@
  */
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { formatPrice } from '@amara/shared'
-import { listDishes, type Dish } from '@/lib/menu/data'
-import { Cut } from '@/lib/ui/Cut'
 import { FloatingWindow, floatingStyles as styles } from '@/lib/ui/FloatingWindow'
 import panels from '@/lib/ui/panels.module.css'
+import { DishCounts, useOffered, withCount } from './DishCounts'
 import { OrderWindow } from './OrderWindow'
 import { serveRequest, roomWords, type GuestRequest } from './data'
 import own from './serve.module.css'
@@ -50,7 +49,12 @@ export function ServeWindow(props: Props) {
 }
 
 function TickWindow({ db, venueId, currency, request, onDone, onCancel }: Props) {
-  const [dishes, setDishes] = useState<Dish[] | null>(null)
+  // Only this request's department: the bar ticks drinks, the kitchen food.
+  const { dishes, problem: menuProblem } = useOffered(
+    db,
+    venueId,
+    request.kind === 'bar_service' ? 'bar' : 'kitchen',
+  )
   // What the guest ordered on the TV, ticked to start with.
   const [count, setCount] = useState<Map<string, number>>(
     () => new Map((request.items ?? []).map((i) => [i.dish, Math.min(20, i.qty)])),
@@ -60,38 +64,10 @@ function TickWindow({ db, venueId, currency, request, onDone, onCancel }: Props)
   // Set at once, before the screen redraws, so two quick taps run once.
   const running = useRef(false)
 
-  // ===== 1. The menu: dishes with a price that are not sold out ============
-  useEffect(() => {
-    void listDishes(db, venueId).then((answer) => {
-      if (answer.problem !== null) setProblem(answer.problem)
-      else {
-        const on = answer.data.filter(
-          (d) =>
-            !d.archived_at &&
-            !d.sold_out &&
-            (d.price_minor ?? 0) > 0 &&
-            // Only this request's department: the bar ticks drinks, the
-            // kitchen food (20261216190000_departments).
-            (d.department ?? 'kitchen') === (request.kind === 'bar_service' ? 'bar' : 'kitchen'),
-        )
-        setDishes(on)
-        // A dish ordered but since taken off the menu cannot be ticked.
-        setCount((now) => new Map([...now].filter(([id]) => on.some((d) => d.id === id))))
-      }
-    })
-  }, [db, venueId, request.kind])
-
-  const total = useMemo(
-    () => (dishes ?? []).reduce((sum, d) => sum + (d.price_minor ?? 0) * (count.get(d.id) ?? 0), 0),
-    [dishes, count],
-  )
-  const set = (id: string, n: number) =>
-    setCount((now) => {
-      const next = new Map(now)
-      if (n <= 0) next.delete(id)
-      else next.set(id, Math.min(20, n))
-      return next
-    })
+  // ===== 1. What is ticked, and what it comes to ===========================
+  // Counted from the dishes on offer, so one taken off the menu never counts.
+  const picked = (dishes ?? []).filter((d) => count.has(d.id))
+  const total = picked.reduce((sum, d) => sum + (d.price_minor ?? 0) * (count.get(d.id) ?? 0), 0)
 
   // ===== 2. Done ===========================================================
   async function go() {
@@ -99,7 +75,7 @@ function TickWindow({ db, venueId, currency, request, onDone, onCancel }: Props)
     running.current = true
     setBusy(true)
     setProblem(null)
-    const items = [...count.entries()].map(([dish, qty]) => ({ dish, qty }))
+    const items = picked.map((d) => ({ dish: d.id, qty: count.get(d.id) ?? 0 }))
     const answer = await serveRequest(db, request.id, items)
     running.current = false
     setBusy(false)
@@ -114,53 +90,27 @@ function TickWindow({ db, venueId, currency, request, onDone, onCancel }: Props)
       busy={busy}
       onClose={onCancel}
     >
-      {!dishes && !problem && <p className={panels.quiet}>Loading the menu…</p>}
+      {!dishes && !menuProblem && <p className={panels.quiet}>Loading the menu…</p>}
       {dishes && dishes.length === 0 && (
         <p className={panels.quiet}>No dishes with a price on the Menu yet.</p>
       )}
       {dishes && dishes.length > 0 && (
-        <ul className={own.dishes} aria-label="Dishes sent">
-          {dishes.map((d) => {
-            const n = count.get(d.id) ?? 0
-            return (
-              <li key={d.id} className={n ? own.picked : undefined}>
-                <Cut className={own.name}>{d.name}</Cut>
-                <span className={own.price}>{formatPrice(d.price_minor ?? 0, currency)}</span>
-                <span className={own.count}>
-                  <button
-                    type="button"
-                    className={own.step}
-                    aria-label={`One less ${d.name}`}
-                    disabled={!n || busy}
-                    onClick={() => set(d.id, n - 1)}
-                  >
-                    −
-                  </button>
-                  <b aria-live="polite" aria-label={`${n} ${d.name}`}>
-                    {n}
-                  </b>
-                  <button
-                    type="button"
-                    className={own.step}
-                    aria-label={`One more ${d.name}`}
-                    disabled={n >= 20 || busy}
-                    onClick={() => set(d.id, n + 1)}
-                  >
-                    +
-                  </button>
-                </span>
-              </li>
-            )
-          })}
-        </ul>
+        <DishCounts
+          label="Dishes sent"
+          dishes={dishes}
+          count={count}
+          currency={currency}
+          busy={busy}
+          onCount={(id, n) => setCount((now) => withCount(now, id, n))}
+        />
       )}
       <p className={own.total}>
         <span>On the bill</span>
         <b>{total ? formatPrice(total, currency) : 'Nothing'}</b>
       </p>
-      {problem && (
+      {(problem ?? menuProblem) && (
         <p className={styles.problem} role="alert">
-          {problem}
+          {problem ?? menuProblem}
         </p>
       )}
       <div className={styles.buttons}>

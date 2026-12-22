@@ -110,7 +110,17 @@ const page = await context.newPage()
 const errors = []
 page.on('pageerror', (e) => errors.push(e.message))
 await page.route(`${SUPA}/**`, supabase)
-const title = () => page.locator('h1').innerText()
+// The heading once it has settled: while the app looks, it says "One moment",
+// and a busy machine shows that for longer (found 2026-12-22).
+const title = async () => {
+  await page
+    .waitForFunction(() => {
+      const h = document.querySelector('h1')
+      return h && h.innerText !== 'One moment'
+    })
+    .catch(() => {})
+  return page.locator('h1').innerText()
+}
 const shot = (name) => page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true })
 
 await page.goto(`${BASE}/home/`)

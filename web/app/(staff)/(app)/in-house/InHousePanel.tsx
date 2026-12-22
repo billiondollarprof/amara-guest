@@ -146,7 +146,7 @@ export function InHousePanel({ db, venue, canEdit, canDesk = true }: Props) {
           guest={open}
           canEdit={canEdit}
           canDesk={canDesk}
-          onChanged={() => void reload()}
+          onChanged={reload}
           onCheckedOut={(name) => {
             setOpenId(null)
             setLeft(`${name} is checked out. The room is free.`)

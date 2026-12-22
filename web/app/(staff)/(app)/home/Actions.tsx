@@ -15,7 +15,8 @@
  * Never: put two buttons that go to the same place. Never offer what the
  * person cannot do: front desk gets See rooms in place of Pair a TV; a
  * supervisor without admin access gets Check-Ins, to look, in place of
- * Check a guest in; a job that never sees guests gets only its rooms.
+ * Check a guest in; a job that never sees guests gets only its rooms;
+ * the kitchen and the bar, who have no Rooms, get Take an order.
  */
 import Link from 'next/link'
 import { Icon } from '@/lib/ui/Icon'
@@ -26,12 +27,15 @@ export function Actions({
   canDesk = true,
   seesGuests = true,
   placeWord,
+  sells = false,
   requests = null,
 }: {
   canEdit: boolean
   canDesk?: boolean
   seesGuests?: boolean
   placeWord: string
+  // The kitchen or the bar: takes orders when a guest rings.
+  sells?: boolean
   // How many requests wait for this person; null: this job does not serve them.
   requests?: number | null
 }) {
@@ -47,9 +51,11 @@ export function Actions({
   ]
   const tiles = [
     ...(seesGuests ? guestTiles : []),
-    canEdit
-      ? { href: '/rooms/', label: 'Pair a TV', icon: 'tv', tone: styles.toneIvory }
-      : { href: '/rooms/', label: `See ${placeWord}`, icon: 'bed', tone: styles.toneIvory },
+    !seesGuests && sells
+      ? { href: '/in-house/', label: 'Take an order', icon: 'dish', tone: styles.toneIvory }
+      : canEdit
+        ? { href: '/rooms/', label: 'Pair a TV', icon: 'tv', tone: styles.toneIvory }
+        : { href: '/rooms/', label: `See ${placeWord}`, icon: 'bed', tone: styles.toneIvory },
   ]
   return (
     <nav className={styles.actions} aria-label="Quick actions">

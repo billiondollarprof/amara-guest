@@ -47,9 +47,20 @@ reset role;
 update public.stays set expected_checkout = (checked_in_at at time zone 'Africa/Lagos')::date + 2
 where venue_id = current_setting('test.v')::uuid;
 
--- ===== 1. Anyone on the team puts what a guest takes on the bill ==============
+-- ===== 1. The desk puts what a guest takes on the bill =========================
+-- A typed price is for the desk (20261222120000): the kitchen's charges come
+-- from an order, at the menu's price.
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000f3"}';
+do $$
+begin
+  begin
+    perform public.add_charge(current_setting('test.s')::uuid, 'Jollof rice', 'kitchen', 100);
+    raise exception 'FAIL 1: the kitchen put a typed price on a bill';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000f2"}';
 select set_config('test.c', public.add_charge(current_setting('test.s')::uuid,
   '  Jollof   rice ', 'kitchen', 1200000)::text, true);
 do $$
@@ -77,6 +88,7 @@ begin
   end;
 end $$;
 -- The kitchen cannot read the bill: it is for those who deal with guests.
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000f3"}';
 do $$
 begin
   if exists (select 1 from public.stay_charges) then
@@ -105,7 +117,7 @@ begin
     raise exception 'FAIL 1: the charge was not logged';
   end if;
 end $$;
-\echo 'PASS 1: what a guest takes goes on the bill once, from the team only'
+\echo 'PASS 1: what a guest takes goes on the bill once, from the desk only'
 
 -- ===== 2. What is owed ========================================================
 set local role authenticated;

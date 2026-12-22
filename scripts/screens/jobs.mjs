@@ -6,9 +6,9 @@
  * Checks: a supervisor without admin access sees Check-Ins and In house
  * but cannot open a room to check in, and a guest's window has no Check
  * out, no Take a payment and no extend; Home says Check-Ins, not Check a
- * guest in; the menu says Supervisor. Kitchen sees Home, Requests and Menu,
- * no guest tiles or counts, and a typed /check-ins/ or /in-house/ goes
- * Home. Front desk still checks in. Widths 320 and 1280.
+ * guest in; the menu says Supervisor. Kitchen sees Home, Requests, In house
+ * (its own, with no phone or room price) and Menu, no guest tiles or counts,
+ * and a typed /check-ins/ goes Home. Front desk still checks in. Widths 320 and 1280.
  *
  * The names are made up. Never a real guest here.
  *
@@ -96,6 +96,12 @@ async function supabase(route) {
   if (path === '/rest/v1/rpc/booking_states') return json(route, [])
   // Home's Arrivals chart only reads counts (guest_arrivals, sees_guests).
   if (path === '/rest/v1/rpc/guest_arrivals') return json(route, [])
+  // The kitchen's own In house (20261222120000): read, never a change.
+  if (path === '/rest/v1/departments') return json(route, [])
+  if (path === '/rest/v1/rpc/department_guests')
+    return json(route, [
+      { stay_id: STAY.id, room: '101', guest: 'Ada Test', sold_minor: 0, owed_minor: 0 },
+    ])
   // RLS: only the jobs that deal with guests read them.
   if (
     [
@@ -185,25 +191,36 @@ check(
   'with admin access the rooms open again',
 )
 
-// ===== 4. Kitchen: Home, Requests and Menu, never a guest ==============================
+// ===== 4. Kitchen: its four places, never a guest's record ==============================
 who.role = 'kitchen'
 who.admin = false
 await page.goto(`${site.base}/home/`)
 await page.getByRole('heading', { level: 1, name: HOME_HEADING }).waitFor()
 const kitchenBar = await bottom()
 check(
-  kitchenBar.join(',') === 'Home,Requests,Menu',
-  `kitchen has Home, Requests and Menu at the bottom (${kitchenBar.join(', ')})`,
+  kitchenBar.join(',') === 'Home,Requests,In house,Menu',
+  `kitchen has Home, Requests, In house and Menu at the bottom (${kitchenBar.join(', ')})`,
 )
 check(
   !(await page
     .locator('main')
-    .getByText(/Check a guest in|Guests in house|Gold List|in use|In house|first guest/)
+    .getByText(/Check a guest in|Guests in house|Gold List|in use|In house|first guest|See rooms/)
     .count()),
   'Home has no guest tiles, lists, steps or rooms in use for kitchen',
 )
 await shot('j3-kitchen-home-390')
-for (const where of ['check-ins', 'in-house', 'gold-list']) {
+check(
+  (await page.getByRole('link', { name: 'Take an order' }).getAttribute('href')) === '/in-house/',
+  'Home offers the kitchen Take an order, not rooms it has no screen for',
+)
+await page.goto(`${site.base}/in-house/`)
+await page.getByRole('button', { name: /Ada Test/ }).waitFor()
+const theirs = await page.locator('main').innerText()
+check(
+  !theirs.includes('+234') && !theirs.includes('120,000') && !theirs.includes('collected'),
+  "the kitchen's In house has no phone number, room price or takings",
+)
+for (const where of ['check-ins', 'gold-list']) {
   await page.goto(`${site.base}/${where}/`)
   await page.waitForURL('**/home/')
   check(true, `a typed /${where}/ sends kitchen Home`)

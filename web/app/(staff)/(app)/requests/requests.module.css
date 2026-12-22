@@ -17,11 +17,11 @@
   padding: 14px 0;
   border-bottom: 1px solid var(--line);
 }
-.card:last-child {
+.card:last-child:not(.waiting) {
   border-bottom: 0;
 }
 .waiting {
-  margin: 0 -12px 8px;
+  margin: 0 0 8px;
   padding: 14px 12px;
   border: 1px solid var(--gold-soft);
   border-radius: 12px;

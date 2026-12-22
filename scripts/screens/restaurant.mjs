@@ -219,7 +219,7 @@ check(
   (await add.getByRole('alert').innerText()).includes('as a number'),
   'a price in words is refused, in plain words',
 )
-await add.getByRole('button', { name: 'Other' }).click()
+await add.getByLabel('Section', { exact: true }).selectOption({ label: 'Other' })
 await add.getByLabel(/Price/).fill('1,500')
 await add.getByRole('button', { name: 'Add the dish' }).click()
 check(
@@ -239,8 +239,8 @@ check(
 await menu.getByText('Zobo').waitFor()
 check(true, 'the new dish shows under its section at once')
 check(
-  (await add.getByRole('button', { name: 'Cocktails' }).count()) === 1,
-  'the new section becomes a button',
+  (await add.getByLabel('Section', { exact: true }).innerText()).includes('Cocktails'),
+  'the new section joins the list',
 )
 
 // Sold out, from the dish's window.

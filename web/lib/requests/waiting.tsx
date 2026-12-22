@@ -2,9 +2,9 @@
 /*
  * lib/requests/waiting.tsx: the requests still waiting, asked for once
  * every 15 seconds for the whole staff frame, and shared by everything
- * that shows them: the bell in the top bar, the banner on Home ("You have
- * 3 requests waiting for your action"), Requests for you on Home, and the
- * chime for a new one.
+ * that shows them: the bell in the top bar, the red banner on every screen
+ * ("You have 3 requests waiting for your action") and its chime, Home's
+ * Requests button, and the Requests page as it opens.
  *
  * Why: Anthony, 2026-12-18 (HOME-SCREEN.md): requests must be seen even
  * when nobody looks for them. One ask feeds all four, so they always agree

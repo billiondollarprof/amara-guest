@@ -101,6 +101,7 @@ await asking(page).getByText('That PIN is not right').waitFor()
 check(!db.discounts, 'a wrong PIN gives nothing')
 await typePin(page)
 await win(page).getByText('Welcome back, 10% off, given.').waitFor()
+await win(page).getByText('₦234,000', { exact: true }).first().waitFor()
 const given = await win(page).innerText()
 check(
   given.includes('Discount') && given.includes('− ₦26,000') && given.includes('₦234,000'),
@@ -148,7 +149,8 @@ check(!whole.includes('+234'), 'no phone number on the receipt')
 await page.screenshot({ path: `${SHOTS}/bd-2-receipt-390.png` })
 const options = await receipt.getByLabel('Receipt for').locator('option').allInnerTexts()
 check(
-  options.join('|') === 'The whole stay|The room only|Kitchen only|Bar only',
+  options.join('|') ===
+    'The whole stay|The room only|Kitchen only|Bar only|Jollof rice with fried plantain, ₦15,000|Chapman, ₦5,000',
   `the drop down offers only what there is (${options.join('|')})`,
 )
 await receipt.getByLabel('Receipt for').selectOption({ label: 'Bar only' })
@@ -160,6 +162,9 @@ check(
     !bar.includes('Discount'),
   'a department receipt holds only what it sold',
 )
+await receipt.getByLabel('Receipt for').selectOption({ label: 'Chapman, ₦5,000' })
+const one = await receipt.locator('article').first().innerText()
+check(one.includes('Chapman') && !one.includes('Jollof'), 'one thing gets its own receipt')
 await receipt.getByLabel('Receipt for').selectOption({ label: 'The room only' })
 check(
   (await receipt.locator('article').first().innerText()).includes('₦240,000'),
@@ -175,7 +180,16 @@ await receipt.getByRole('button', { name: 'Close' }).click()
 check((await asking(page).count()) === 0, 'Close shuts the receipt')
 
 // ===== 3. After a payment: one payment's receipt ============================
+// The bill, or only what a department sold, each starting at its own amount.
 await win(page).getByRole('button', { name: 'Take a payment' }).click()
+await win(page).getByRole('button', { name: 'Kitchen only' }).click()
+check(
+  (await win(page)
+    .getByLabel(/Amount/)
+    .inputValue()) === '15000',
+  'Kitchen only starts at what the kitchen is owed',
+)
+await win(page).getByRole('button', { name: 'The bill', exact: true }).click()
 await win(page).getByRole('button', { name: 'Cash' }).click()
 await win(page).getByRole('button', { name: 'Record payment' }).click()
 await asking(page).getByRole('button', { name: 'Take it', exact: true }).click()
@@ -185,7 +199,7 @@ check(
   (await asking(page).locator('article').first().innerText()).includes('Paid in full'),
   'after a payment, Receipt opens and says Paid in full',
 )
-await asking(page).getByLabel('Receipt for').selectOption({ index: 4 })
+await asking(page).getByLabel('Receipt for').selectOption({ index: 6 })
 const pay = await asking(page).locator('article').first().innerText()
 check(
   /payment/i.test(pay) && pay.includes('Cash') && !pay.includes('Jollof'),
@@ -197,6 +211,10 @@ await asking(page).getByRole('button', { name: 'Close' }).click()
 await win(page).getByRole('button', { name: 'Take the discount off the bill' }).click()
 await typePin(page)
 await win(page).getByText('The discount is off the bill.').waitFor()
+await win(page)
+  .getByText('Discount', { exact: true })
+  .waitFor({ state: 'detached', timeout: 5000 })
+  .catch(() => {})
 check(
   db.stays[0].discount_kind === null &&
     (await win(page).getByText('Discount', { exact: true }).count()) === 0,

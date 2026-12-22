@@ -4,7 +4,7 @@
  * black on white in print. Amounts never wrap or get cut.
  */
 .preview {
-  max-height: min(48vh, 420px);
+  max-height: max(220px, calc(100dvh - 400px));
   margin-top: 12px;
   overflow-y: auto;
   border: 1px solid rgba(30, 33, 36, 0.12);
@@ -100,8 +100,10 @@
   color: #5a5f63;
 }
 .balance {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
   margin: 14px 0 0;
-  text-align: right;
   font-weight: 700;
   color: var(--emerald, #0f3d2e);
 }
@@ -114,4 +116,13 @@
 .forLabel {
   display: block;
   text-align: left;
+}
+/* Print, and what only admin may do, under the sheet: text, not buttons, so
+   the next step stays the one thing that stands out. */
+.quietActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 22px;
+  margin: -6px 0;
 }

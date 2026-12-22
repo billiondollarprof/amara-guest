@@ -281,37 +281,28 @@
   align-items: baseline;
   font-weight: inherit;
 }
-/* Add to the bill, under the bill: outlined and quiet, so Take a payment
-   stays the main action. */
+/* What can be done to the bill, under it: words on one line, so Take a
+   payment stays the main action (Anthony, 2026-12-22: simpler buttons). */
 .lineActions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 0 18px;
+  margin-top: 6px;
 }
-.addLine {
-  margin-top: 10px;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px dashed var(--emerald);
-  border-radius: 999px;
-  background: #fff;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--emerald);
-  cursor: pointer;
+.lineActions button {
+  padding: 0;
 }
-.addLine:disabled {
-  opacity: 0.6;
+.otherDay {
+  margin-top: 8px;
 }
 /* Check out, beside Take a payment: outlined, so the payment stays the
    main action. */
 .secondary {
   margin-top: 18px;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0 22px;
   border: 1px solid var(--emerald);
-  border-radius: 10px;
+  border-radius: 999px;
   background: #fff;
   font: inherit;
   font-size: 15px;
@@ -327,8 +318,27 @@
   font-weight: 600;
 }
 /* Close, Check out and Take a payment on one line, their middles level. */
+/* It stays in sight at the foot of the window while the bill scrolls under
+   it, with what was just saved or refused said there too, so a message is
+   never hidden below. The numbers undo the window's own padding (panels.module.css). */
+.foot {
+  position: sticky;
+  bottom: -22px;
+  margin: 18px -22px -22px;
+  padding: 12px 22px 18px;
+  border-top: 1px solid var(--line);
+  background: #fff;
+}
+.foot > p {
+  margin: 0 0 10px;
+}
 .mainActions {
-  margin-top: 18px;
+  margin-top: 0;
+}
+/* What a guest asked for, in full, with when it was asked under it. */
+.ask {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .mainActions > button {
   margin-top: 0;
@@ -336,8 +346,30 @@
 /* On a phone the three do not fit on one line: Take a payment goes on top,
    full width, with Close and Check out under it. */
 @media (max-width: 599px) {
+  /* Four words do not fit one line: two and two, in columns. */
+  .lineActions:has(> :nth-child(3)) {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 0 32px;
+    justify-items: start;
+  }
   .mainActions > button:last-child {
     order: -1;
     flex: 1 1 100%;
   }
+}
+/* A department's side: the name, then the room straight under it. */
+.tightTitle {
+  margin-bottom: 2px;
+}
+.under {
+  margin: 0;
+  font-size: 14px;
+  color: #5a5f63;
+}
+.under + h3 {
+  margin-top: 16px;
+}
+.firstLabel {
+  margin-top: 0;
 }

@@ -13,8 +13,8 @@
  * method is refused; Cancel takes nothing; a refresh keeps it; a guest
  * with no price says where to set it; putting what a guest took on the
  * bill (picked, priced, asked first, once for a double tap, Cancel sends
- * nothing); check out waits while anything is owed, for front desk; once
- * paid, it checks out in the middle with the PIN (Cancel and a wrong PIN
+ * nothing); check out shows the whole bill and waits while anything is owed,
+ * for front desk; paying from there comes back to it; once paid, it checks out in the middle with the PIN (Cancel and a wrong PIN
  * send nothing); admin access lets a guest leave owing, with the PIN, and
  * takes a charge off with the PIN; widths 320 to 1920.
  *
@@ -114,11 +114,11 @@ check(
   'with no checkout day, the nights so far, and the price a night whole',
 )
 // Change the checkout to 3 nights.
-await win().getByRole('button', { name: '3 nights' }).click()
+await win().getByLabel('Extend or shorten the stay').selectOption({ index: 3 })
 await win()
   .getByText(/^Due out /)
   .waitFor()
-check(db.stays[0].expected_checkout !== null, 'the checkout is changed with one tap')
+check(db.stays[0].expected_checkout !== null, 'the checkout is changed from the drop down')
 await win().locator('dt').getByText('3 nights', { exact: true }).waitFor()
 check((await win().innerText()).includes('₦360,000'), 'the bill follows the new checkout')
 
@@ -206,7 +206,7 @@ check(
   (await win().getByRole('alert').innerText()).includes('what the extra was for'),
   'an extra with no reason is refused',
 )
-await win().getByRole('button', { name: 'Laundry' }).click()
+await win().getByLabel('What the extra was for').selectOption('Laundry')
 await win().getByRole('button', { name: 'Record payment' }).click()
 check(
   (await asking(page).innerText()).includes('paid for Laundry'),
@@ -232,20 +232,20 @@ check(
   (await win().getByRole('alert').innerText()).includes('what it was'),
   'nothing picked is refused',
 )
-await win().getByRole('button', { name: 'Dinner' }).click()
+await win().getByLabel('What it was').selectOption('Dinner')
 await win().getByRole('button', { name: 'Add to the bill' }).last().click()
 check((await win().getByRole('alert').innerText()).includes('price'), 'no price is refused')
 await win().getByRole('button', { name: 'Cancel' }).click()
 check(!db.chargeCalls, 'Cancel and refusals put nothing on the bill')
 await win().getByRole('button', { name: 'Add to the bill' }).click()
-await win().getByRole('button', { name: 'Bar' }).click()
+await win().getByLabel('From').selectOption('bar')
+const barSells = await win().getByLabel('What it was').innerText()
 check(
-  (await win().getByRole('button', { name: 'Minibar' }).count()) === 1 &&
-    (await win().getByRole('button', { name: 'Dinner' }).count()) === 0,
+  barSells.includes('Minibar') && !barSells.includes('Dinner'),
   'each area offers what it usually sells',
 )
-await win().getByRole('button', { name: 'Kitchen' }).click()
-await win().getByRole('button', { name: 'Other' }).click()
+await win().getByLabel('From').selectOption('kitchen')
+await win().getByLabel('What it was', { exact: true }).selectOption('other')
 await win().getByLabel('Type what it was').fill('  Pepper   soup ')
 await win().getByLabel(/Price/).fill('15,000')
 await win().getByRole('button', { name: 'Add to the bill' }).last().click()
@@ -302,35 +302,41 @@ check(
 )
 await win().getByRole('button', { name: 'Close' }).click()
 
-// Check out waits while Chi owes: front desk is told to take the payment
-// first, and nothing is sent.
+// Check out shows Chi's whole bill. While Chi owes, front desk may only take
+// the payment; nothing is sent.
 await row('Chi Test').click()
 await win().getByRole('button', { name: 'Check out', exact: true }).click()
+const leaving = asking(page)
+const owing = await leaving.innerText()
 check(
-  (await win().getByRole('alert').innerText()).includes(
-    '₦120,000 is still to pay. Take the payment first.',
-  ),
-  'front desk checking out a guest who owes is told to take the payment first',
+  owing.includes('Check out Chi Test?') &&
+    owing.includes('₦120,000 is still to pay. Take the payment first.') &&
+    owing.includes('Room, 1 night'),
+  'check out shows the bill, line by line, and that the payment comes first',
 )
-check((await asking(page).count()) === 0 && !db.checkouts, 'and nothing is asked or sent')
+check(
+  (await leaving.getByRole('button', { name: 'Check out', exact: true }).count()) === 0 &&
+    (await leaving.getByRole('button', { name: 'Let them leave owing' }).count()) === 0 &&
+    !db.checkouts,
+  'front desk is offered no way past an unpaid bill, and nothing is sent',
+)
 await shot('h3a-check-out-owes')
-// Chi pays, then checks out in the middle with the PIN.
-await win().getByRole('button', { name: 'Take a payment' }).click()
+// Take the payment from there; it comes back to check out by itself.
+await leaving.getByRole('button', { name: 'Take payment' }).click()
 await win().getByRole('button', { name: 'Card' }).click()
 await win().getByRole('button', { name: 'Record payment' }).click()
 await asking(page).getByRole('button', { name: 'Take it', exact: true }).click()
-await win().getByText('Paid in full').waitFor()
-await win().getByRole('button', { name: 'Check out', exact: true }).click()
-const leaving = asking(page)
+await leaving.getByText('Paid in full. Thank you.').waitFor()
 check(
   (await leaving.innerText()).includes('Check out Chi Test?'),
-  'once paid, check out asks in the middle',
+  'once paid, it is back at check out with the receipt',
 )
-await shot('h3-check-out-pin')
+await shot('h3-check-out-paid')
 await leaving.getByRole('button', { name: 'Cancel' }).click()
 check(!db.checkouts && !db.stays[2].checked_out_at, 'Cancel sends nothing')
 check((await win().count()) === 1, 'Cancel leaves the guest window open')
 await win().getByRole('button', { name: 'Check out', exact: true }).click()
+await leaving.getByRole('button', { name: 'Check out', exact: true }).click()
 await typePin(page, '1111')
 await leaving.getByText('That PIN is not right').waitFor()
 check(!db.checkouts, 'a wrong PIN checks nobody out')
@@ -364,16 +370,21 @@ await win().getByText('Pepper soup taken off the bill.').waitFor()
 check(!!db.charges[0].archived_at, 'admin access takes a charge off with the PIN')
 await win().getByText('₦240,000', { exact: true }).waitFor()
 check(true, 'still to pay drops by the charge')
-// Let Ada leave owing: in the middle, danger, the PIN.
-await win().getByRole('button', { name: 'Check out', exact: true }).click()
+// Let Ada leave owing: from the bill in check out, then danger and the PIN.
+const openOwing = async () => {
+  await win().getByRole('button', { name: 'Check out', exact: true }).click()
+  await asking(page).getByRole('button', { name: 'Let them leave owing' }).click()
+  await page.getByLabel('Your PIN').waitFor()
+  return asking(page).innerText()
+}
 check(
-  (await asking(page).innerText()).includes('Let Ada Test leave owing ₦240,000?'),
+  (await openOwing()).includes('Let Ada Test leave owing ₦240,000?'),
   'admin access is asked "Let Ada Test leave owing ₦240,000?"',
 )
 await shot('h3b-leave-owing')
 await asking(page).getByRole('button', { name: 'Cancel' }).click()
 check(!db.leftOwing, 'Cancel lets nobody leave owing')
-await win().getByRole('button', { name: 'Check out', exact: true }).click()
+await openOwing()
 await typePin(page, '1111')
 await asking(page).getByText('That PIN is not right').waitFor()
 check(!db.leftOwing, 'a wrong PIN lets nobody leave owing')

@@ -261,6 +261,8 @@ check(
 const bell = page.getByRole('link', { name: 'Requests: 2 waiting for you' })
 check((await bell.innerText()).trim() === '2', 'the bell shows 2')
 const bannerTop = (await banner.boundingBox()).y
+const colour = await banner.evaluate((el) => getComputedStyle(el).backgroundColor)
+check(colour === 'rgb(179, 35, 26)', `the banner is red (${colour})`)
 const heroTop = (await page.locator('main header').first().boundingBox()).y
 check(bannerTop < heroTop, 'the banner sits above everything else on Home')
 await shot('h1c-waiting', false)
@@ -287,24 +289,40 @@ check(
   (await quick.getByRole('link', { name: /^Requests/ }).innerText()).includes('2'),
   'with the banner removed, the Requests button still shows 2',
 )
-await page.evaluate(() => sessionStorage.removeItem('amara-guest-banner-removed'))
+// Removed, it stays away for these, and comes back when a newer one arrives,
+// even when the count is no higher than it was.
+await page.reload()
+await quick.waitFor()
+await page.waitForTimeout(500)
+check((await banner.count()) === 0, 'removed, it stays away after a refresh')
+db.requests = [asked(1, 'towels', '101', 5), asked(3, 'taxi', '103', 0)]
 await page.reload()
 await banner.waitFor()
-await banner.getByRole('link', { name: 'See them' }).click()
-await page.waitForTimeout(600)
-const card = await page.locator('section[aria-labelledby="for-you"]').boundingBox()
-check(card.y >= 0 && card.y < 900, 'See them brings Requests for you into view')
+check(
+  (await banner.innerText()).includes('Room 103: A taxi'),
+  'a newer request brings it back, with the same count, naming the newest',
+)
+check(
+  (await page.getByRole('heading', { name: /Requests for you/ }).count()) === 0,
+  'Home does not list the requests as well',
+)
+await banner.getByRole('link', { name: 'Open' }).click()
+await page.getByRole('heading', { level: 1, name: 'Requests' }).waitFor()
+check((await banner.count()) === 0, 'Open goes straight to Requests, and no banner sits over it')
 await page.getByRole('button', { name: /^Done: Room 101/ }).click()
 await page.getByRole('alertdialog').getByRole('button', { name: 'Mark done' }).click()
-await page.getByText('You have 1 request waiting for your action.').waitFor()
-check(true, 'ticking one done leaves 1 request, said in the singular')
+await page.getByRole('link', { name: 'Requests: 1 waiting for you' }).waitFor()
+check(true, 'ticking one done takes the bell to 1 at once')
 check(
   (await page.getByRole('link', { name: 'Requests: 1 waiting for you' }).count()) === 1,
   'the bell follows: 1',
 )
 await page.getByRole('navigation', { name: 'Screens' }).getByRole('link', { name: 'Rooms' }).click()
 await page.getByRole('heading', { level: 1, name: 'Rooms' }).waitFor()
-check(!(await banner.isVisible()), 'the banner is for Home only')
+check(
+  (await banner.innerText()).includes('You have 1 request waiting for your action.'),
+  'the banner is on Rooms too, with 1 left, said in the singular',
+)
 check(
   (await page.getByRole('link', { name: 'Requests: 1 waiting for you' }).count()) === 1,
   'the bell shows on every screen',

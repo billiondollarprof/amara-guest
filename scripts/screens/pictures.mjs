@@ -234,6 +234,11 @@ check((await panel().innerText()).includes('3 of 12'), 'Cancel keeps the picture
 await panel().getByRole('button', { name: 'Remove' }).first().click()
 await asking(page).getByRole('button', { name: 'Remove', exact: true }).click()
 await panel().getByText('Removed. It is in Removed for 30 days.').waitFor()
+// The words come a moment before the fresh list.
+await panel()
+  .getByText('2 of 12')
+  .waitFor({ timeout: 5000 })
+  .catch(() => {})
 check((await panel().innerText()).includes('2 of 12'), 'Remove takes it off')
 await page.goto(`${site.base}/removed/`)
 const removed = page.locator('section[aria-label="Removed"]')

@@ -11,8 +11,8 @@
  * 2026-12-14: "It makes it easy for people to know where to go").
  *
  * Never: hold data for a screen. Each screen loads its own, but for the
- * requests still waiting, which the bell, Home's banner, Requests for you
- * and the alert all show (lib/requests/waiting.tsx).
+ * requests still waiting, which the bell, the red banner and Home's button
+ * all show (lib/requests/waiting.tsx).
  */
 'use client'
 
@@ -28,8 +28,7 @@ import { Icon } from '@/lib/ui/Icon'
 import { WaitingProvider } from '@/lib/requests/waiting'
 import { Bell } from './Bell'
 import { MoreMenu } from './MoreMenu'
-import { RequestAlert } from './RequestAlert'
-import { WaitingBanner } from './WaitingBanner'
+import { RequestBanner } from './RequestBanner'
 import { mayOpen, navFor } from './nav'
 import styles from './shell.module.css'
 
@@ -160,11 +159,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        {/* On Home, requests waiting for this job, above every other banner
-          (HOME-SCREEN.md); then a new request from a guest's TV, on any
-          screen (BUILD 4.2). */}
-        {hotel && home && <WaitingBanner />}
-        {hotel && <RequestAlert />}
+        {/* Requests waiting for this person, on every screen, above every
+          other banner (REVIEW B1). */}
+        {hotel && <RequestBanner role={role} here={path.startsWith('/requests')} />}
 
         {/* ===== 2. The places, and the screen ===== */}
         <div className={styles.body}>

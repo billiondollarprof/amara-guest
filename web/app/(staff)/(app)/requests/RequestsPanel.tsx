@@ -5,11 +5,14 @@
  *
  * Why: PLAN.md section 7: "A request from the TV lands on the dashboard for
  * staff, with a sound." The sound and the banner are in the frame
- * (_shell/RequestAlert.tsx); this is the list. Whoever brings the towels
+ * (_shell/RequestBanner.tsx); this is the list. Whoever brings the towels
  * marks it done. Each job ticks its own (food the kitchen, towels and
  * cleaning housekeeping, the rest the front desk); the desk ticks anything
  * (20261216130000_request_jobs.sql). Room service opens ServeWindow, so
  * what went up lands on the guest's bill.
+ *
+ * It opens at once with what the frame already knows is waiting; the rest
+ * follows. Kitchen, bar and housekeeping see only their own (REVIEW B9).
  *
  * Never: show the guest's name or phone (a request names the room only);
  * stop reading new ones while the screen is open.
@@ -18,7 +21,8 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { isOrder, mayServe, requestLine, requestOrder } from '@amara/shared'
+import { isOrder, mayServe, requestLine, requestOrder, servesRequests } from '@amara/shared'
+import { useWaiting } from '@/lib/requests/waiting'
 import { listRequests, markDone, roomWords, type GuestRequest } from '@/lib/requests/data'
 import { ServeWindow } from '@/lib/requests/ServeWindow'
 import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
@@ -61,7 +65,12 @@ export function ago(iso: string, now: number): string {
 }
 
 export function RequestsPanel({ db, venueId, timezone, currency, role, desk }: Props) {
-  const [list, setList] = useState<GuestRequest[] | null>(null)
+  // A job that does requests sees its own; the desk and those who watch, all.
+  const ownOnly = servesRequests(role) && !desk
+  const frame = useWaiting()
+  const [loaded, setList] = useState<GuestRequest[] | null>(null)
+  const list =
+    (loaded ?? frame.all)?.filter((r) => mayServe(role, desk, r.kind) || !ownOnly) ?? null
   const [problem, setProblem] = useState<string | null>(null)
   const [filter, setFilter] = useState<Filter>('waiting')
   // The one waiting for "Are you sure?" (HOTEL-OPS.md item 1).
@@ -87,10 +96,15 @@ export function RequestsPanel({ db, venueId, timezone, currency, role, desk }: P
   }, [load])
 
   // ===== 2. Done, once =======================================================
+  // Gone from the banner and the bell at once, not at the next ask.
+  function ticked(id: string, at: string) {
+    setList((all) => (all ?? frame.all ?? []).map((y) => (y.id === id ? { ...y, done_at: at } : y)))
+    frame.finished(id)
+  }
   async function done(x: GuestRequest): Promise<string | null> {
     const answer = await markDone(db, x.id)
     if (answer.problem !== null) return answer.problem
-    setList((all) => (all ?? []).map((y) => (y.id === x.id ? { ...y, done_at: answer.data } : y)))
+    ticked(x.id, answer.data)
     return null
   }
 
@@ -113,7 +127,7 @@ export function RequestsPanel({ db, venueId, timezone, currency, role, desk }: P
   )
   const filters: [Filter, string][] = [
     ['waiting', `Waiting (${waiting})`],
-    ['done', 'Done'],
+    ['done', `Done (${list.length - waiting})`],
     ['all', `All (${list.length})`],
   ]
 
@@ -141,8 +155,8 @@ export function RequestsPanel({ db, venueId, timezone, currency, role, desk }: P
 
       {list.length === 0 ? (
         <p className={styles.quiet}>
-          No requests yet. Guests ask from the Concierge on their room&rsquo;s TV, and each one
-          lands here with a sound.
+          No requests yet. Guests ask on their room&rsquo;s TV or ring you, and each one lands here
+          with a sound.
         </p>
       ) : shown.length === 0 ? (
         <p className={styles.quiet}>
@@ -186,9 +200,7 @@ export function RequestsPanel({ db, venueId, timezone, currency, role, desk }: P
           request={asking}
           onChanged={() => void load()}
           onDone={(at) => {
-            setList((all) =>
-              (all ?? []).map((y) => (y.id === asking.id ? { ...y, done_at: at } : y)),
-            )
+            ticked(asking.id, at)
             setAsking(null)
           }}
           onCancel={() => setAsking(null)}

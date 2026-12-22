@@ -53,11 +53,13 @@ export function placesFor(p: PlaceInput): { bottom: Place[]; menu: Place[] } {
   if (!hotel) bottom = ['home', 'menu', 'screens']
   else if (p.seesGuests) bottom = ['home', 'check-ins', 'in-house', 'rooms', 'gold-list']
   else {
-    // Kitchen, bar, housekeeping and storekeeper never see guests.
+    // Kitchen, bar, housekeeping and storekeeper never see guests' records.
+    // Kitchen and bar get an In house of their own: the guest to order for,
+    // and their own sales to that guest only (20261222120000).
     bottom = [
       'home',
       ...(serves ? (['requests'] as Place[]) : []),
-      ...(kitchenOrBar ? (['menu'] as Place[]) : []),
+      ...(kitchenOrBar ? (['in-house', 'menu'] as Place[]) : []),
       ...(!kitchenOrBar ? (['rooms'] as Place[]) : []),
     ]
   }

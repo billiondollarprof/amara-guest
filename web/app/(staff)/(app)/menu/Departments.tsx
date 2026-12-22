@@ -7,14 +7,18 @@
  *
  * Why: the TV shows a tile for each, and its number at the top of its menu.
  *
+ * Admin access also says whether each may take payment for what it sells
+ * (section 6), with the advice beside it: the front desk is cleaner.
+ *
  * Never: save a number that is not digits (set_department refuses it too).
  */
 'use client'
 
 import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { setDepartment, type Department } from '@/lib/menu/departments'
+import { setDepartment, setDepartmentPays, type Department } from '@/lib/menu/departments'
 import styles from '@/lib/ui/panels.module.css'
+import own from './menu.module.css'
 
 type Props = {
   db: SupabaseClient
@@ -36,6 +40,16 @@ function Row({
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
+  // Saved as it is ticked: the tick shows what the database holds.
+  const [paying, setPaying] = useState(false)
+  async function pays(on: boolean) {
+    setPaying(true)
+    setProblem(null)
+    const answer = await setDepartmentPays(db, venueId, dep.job, on)
+    setPaying(false)
+    if (answer.problem !== null) return setProblem(answer.problem)
+    onSaved({ ...dep, takes_payment: on })
+  }
   const id = `dep-${dep.job}`
   const changed = name !== dep.name || dial !== (dep.dial ?? '')
 
@@ -54,7 +68,7 @@ function Row({
     setSaved(true)
     setName(tidy)
     setDial(digits)
-    onSaved({ job: dep.job, name: tidy, dial: digits || null })
+    onSaved({ ...dep, name: tidy, dial: digits || null })
   }
 
   return (
@@ -98,6 +112,15 @@ function Row({
           />
         </div>
       </div>
+      <label className={own.pays}>
+        <input
+          type="checkbox"
+          checked={dep.takes_payment ?? false}
+          disabled={!canEdit || paying}
+          onChange={(e) => void pays(e.target.checked)}
+        />
+        <span>Takes payment for what it sells</span>
+      </label>
       {problem && (
         <p className={styles.problem} role="alert">
           {problem}
@@ -134,6 +157,10 @@ export function Departments({ db, venueId, departments, canEdit, onSaved }: Prop
           onSaved={onSaved}
         />
       ))}
+      <p className={`${styles.quiet} ${own.advice}`}>
+        Letting every payment pass through the front desk is cleaner: one place holds the money.
+        What a department does not collect, the front desk does.
+      </p>
       {!canEdit && <p className={styles.quiet}>Only someone with admin access can change these.</p>}
     </section>
   )
