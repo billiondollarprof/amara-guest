@@ -92,8 +92,32 @@ How Anthony builds Rhema, and the rule here (2026-12-13):
    a picture that is 40 MB, a name with an emoji, the network cut halfway.
 5. Read the diff back and ask of every change: what did this break that
    worked before? Run everything again after each fix.
-6. Repeat until a full pass finds nothing. Then `npm run verify`. Then say
-   what you checked.
+6. Fix what the pass finds, then finish with section 4A. Then say what you
+   checked, and what you could not check.
+
+## 4A. How we work together (Anthony's answers, 2026-12-22)
+
+- **Critique before done.** For any new or changed screen, a fresh subagent
+  that did not build it looks at the phone and desktop screenshots and
+  judges them against the look rules below. Fix what it finds. Two rounds
+  at most. Weigh what it says: Anthony's word wins over any reviewer.
+- **Full checks once.** While building, run only the checks for what
+  changed. Run every screen check and `npm run verify` once at the end,
+  before pushing to `testing`; after a fix, re-run what failed and what the
+  fix touches. Money, guest data and database changes always get the full
+  checks, with planted faults.
+- **Extra faults.** Fix small ones, and places that break the look rules,
+  and say so. List anything bigger at the end for him to decide.
+- **One whole feature at a time.** Finish every piece, put it on `testing`,
+  then report once with what to try. Stop earlier only for a deletion, a
+  cost or a decision that is his. Going live waits for his word.
+
+**The look rules, in his words made short:**
+- More than 3 or 4 choices: a drop down with the triangle arrow.
+- Buttons are true pills, never swollen. A small action on a line (Not
+  available, Remove) is a text button.
+- A count sits beside the name it counts, on the same line.
+- Few buttons, clean lines, calm sections. Calmer than Rhema.
 
 ## 5. When you do not know how, research until you do
 
