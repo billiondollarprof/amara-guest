@@ -30,7 +30,10 @@ import type { Venue } from '@/lib/venues/data'
 import { PinWindow } from '@/lib/ui/PinWindow'
 import { BillLines } from './BillLines'
 import { ChargeForm } from './ChargeForm'
+import { DiscountForm } from './DiscountForm'
+import { ReceiptWindow } from './Receipt'
 import { PaymentForm } from './PaymentForm'
+import { clearDiscount } from '@/lib/stays/discount'
 import { StayRequests } from './StayRequests'
 import { dayWords, type GuestInHouse } from './useInHouse'
 import styles from '@/lib/ui/panels.module.css'
@@ -77,6 +80,11 @@ export function GuestWindow({
   const owes = bill.owedMinor ?? 0
   const [paying, setPaying] = useState(false)
   const [adding, setAdding] = useState(false)
+  const [discounting, setDiscounting] = useState(false)
+  const [unDiscount, setUnDiscount] = useState(false)
+  // The receipt window: 'whole', or 'pay:<id>'; and the offer after a payment.
+  const [receipt, setReceipt] = useState<string | null>(null)
+  const [offerReceipt, setOfferReceipt] = useState(false)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const [saved, setSaved] = useState<string | null>(null)
@@ -152,7 +160,7 @@ export function GuestWindow({
           </div>
         </dl>
 
-        {!paying && !adding && canDesk && (
+        {!paying && !adding && !discounting && canDesk && (
           <>
             <span className={styles.label} id="due-out-pick">
               Extend or shorten the stay
@@ -192,7 +200,14 @@ export function GuestWindow({
           venue={venue}
           guest={guest}
           canEdit={canEdit}
+          canDesk={canDesk}
           busy={busy}
+          onRemoveDiscount={() => {
+            setSaved(null)
+            setPaying(false)
+            setLeaving(false)
+            setUnDiscount(true)
+          }}
           onRemoveCharge={(c) => {
             setSaved(null)
             setPaying(false)
@@ -207,19 +222,41 @@ export function GuestWindow({
           }}
         />
         <StayRequests db={db} stayId={stay.id} timezone={venue.timezone} />
-        {canDesk && !paying && !adding && (
-          <button
-            type="button"
-            className={own.addLine}
-            disabled={busy}
-            onClick={() => {
-              setSaved(null)
-              setProblem(null)
-              setAdding(true)
-            }}
-          >
-            Add to the bill
-          </button>
+        {canDesk && !paying && !adding && !discounting && (
+          <div className={own.lineActions}>
+            <button
+              type="button"
+              className={own.addLine}
+              disabled={busy}
+              onClick={() => {
+                setSaved(null)
+                setProblem(null)
+                setAdding(true)
+              }}
+            >
+              Add to the bill
+            </button>
+            <button
+              type="button"
+              className={own.addLine}
+              disabled={busy}
+              onClick={() => {
+                setSaved(null)
+                setProblem(null)
+                setDiscounting(true)
+              }}
+            >
+              {guest.bill.discountMinor > 0 ? 'Change the discount' : 'Give a discount'}
+            </button>
+            <button
+              type="button"
+              className={own.addLine}
+              disabled={busy}
+              onClick={() => setReceipt('whole')}
+            >
+              Receipt
+            </button>
+          </div>
         )}
 
         {problem && (
@@ -230,6 +267,14 @@ export function GuestWindow({
         {saved && (
           <p className={styles.saved} role="status">
             {saved}
+            {offerReceipt && (
+              <>
+                {' '}
+                <button type="button" className={styles.link} onClick={() => setReceipt('whole')}>
+                  Receipt
+                </button>
+              </>
+            )}
           </p>
         )}
 
@@ -241,10 +286,25 @@ export function GuestWindow({
             currency={venue.currency}
             onDone={(line) => {
               setAdding(false)
+              setOfferReceipt(false)
               setSaved(line)
               onChanged()
             }}
             onCancel={() => setAdding(false)}
+          />
+        ) : discounting ? (
+          <DiscountForm
+            db={db}
+            stayId={stay.id}
+            guestName={stay.guest.name}
+            currency={venue.currency}
+            onDone={(line) => {
+              setDiscounting(false)
+              setOfferReceipt(false)
+              setSaved(line)
+              onChanged()
+            }}
+            onCancel={() => setDiscounting(false)}
           />
         ) : paying ? (
           <PaymentForm
@@ -254,6 +314,7 @@ export function GuestWindow({
             suggestMinor={bill.owedMinor}
             onDone={(line) => {
               setPaying(false)
+              setOfferReceipt(true)
               setSaved(line)
               onChanged()
             }}
@@ -297,6 +358,31 @@ export function GuestWindow({
               </>
             )}
           </div>
+        )}
+        {receipt && (
+          <ReceiptWindow
+            venue={venue}
+            guest={guest}
+            initial={receipt}
+            onClose={() => setReceipt(null)}
+          />
+        )}
+        {unDiscount && (
+          <PinWindow
+            title="Take the discount off the bill?"
+            why={`${guest.stay.discount_note ?? 'The coupon'} no longer counts. What is owed goes back up.`}
+            action="Take it off"
+            doing="Removing…"
+            danger
+            run={async (pin) => (await clearDiscount(db, stay.id, pin)).problem}
+            onDone={() => {
+              setUnDiscount(false)
+              setOfferReceipt(false)
+              setSaved('The discount is off the bill.')
+              onChanged()
+            }}
+            onCancel={() => setUnDiscount(false)}
+          />
         )}
         {leaving && owes > 0 && (
           <PinWindow

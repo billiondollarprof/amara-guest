@@ -52,3 +52,21 @@ a {
   outline: 2px solid var(--gold);
   outline-offset: 3px;
 }
+
+/* The receipt: on paper, the sheet alone, with nothing of the app around it
+   (in-house/Receipt.tsx). On screen the printing copy stays out of sight. */
+[data-receipt-print] {
+  display: none;
+}
+@media print {
+  body > *:not([data-receipt-print]) {
+    display: none !important;
+  }
+  [data-receipt-print] {
+    display: block;
+    margin: 0 auto;
+    max-width: 380px;
+    color: #000;
+    background: #fff;
+  }
+}

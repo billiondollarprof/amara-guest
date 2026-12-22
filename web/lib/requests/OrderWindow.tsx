@@ -10,7 +10,7 @@
  * and count, which is wrong for an order the guest already made. The stages
  * are the ones hotels use (REVIEW I9).
  *
- * Never: edit a count; charge a dish marked Can't supply; let two quick taps
+ * Never: edit a count; charge a dish marked Not available; let two quick taps
  * serve twice (the button waits and the database marks it once).
  */
 'use client'
@@ -71,30 +71,28 @@ export function OrderWindow({ db, request, onDone, onCancel, onChanged }: Props)
   return (
     <FloatingWindow
       title={`Order: ${STAGE_WORDS[stage]}`}
-      why={`${roomWords(request.room)}. This is what the guest ordered. Mark anything you cannot supply; it is not charged.`}
+      why={`${roomWords(request.room)}. This is what the guest ordered. Mark anything that is not available; it is not charged.`}
       busy={busy}
       onClose={onCancel}
     >
-      <ul className={`${own.dishes} ${own.order}`} aria-label="The order">
+      <ul className={own.orderList} aria-label="The order">
         {items.map((d) => {
           const off = cant.includes(d.dish)
           return (
             <li key={d.dish} className={off ? own.off : undefined}>
-              <span className={own.name}>{d.name}</span>
-              <span className={own.price}>{off ? 'Not charged' : ''}</span>
-              <span className={own.count}>
-                <b>{`× ${d.qty}`}</b>
-                <button
-                  type="button"
-                  className={`${own.cant} ${off ? own.cantOn : ''}`}
-                  aria-pressed={off}
-                  aria-label={`Can't supply ${d.name}`}
-                  disabled={busy}
-                  onClick={() => void toggle(d.dish)}
-                >
-                  Can&rsquo;t supply
-                </button>
+              <span className={own.line}>
+                {d.name} <b>× {d.qty}</b>
               </span>
+              <button
+                type="button"
+                className={own.notAvailable}
+                aria-pressed={off}
+                aria-label={`${off ? 'Undo' : 'Not available'}: ${d.name}`}
+                disabled={busy}
+                onClick={() => void toggle(d.dish)}
+              >
+                {off ? 'Undo' : 'Not available'}
+              </button>
             </li>
           )
         })}
@@ -118,7 +116,7 @@ export function OrderWindow({ db, request, onDone, onCancel, onChanged }: Props)
             Start
           </button>
         )}
-        {stage !== 'ready' && (
+        {stage === 'in_progress' && (
           <button
             type="button"
             className={styles.button}

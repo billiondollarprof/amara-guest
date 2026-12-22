@@ -86,49 +86,52 @@
   font-variant-numeric: lining-nums tabular-nums;
 }
 
-/* An order from the guest: counts are fixed, a dish can be marked Can't supply. */
-.dishes li.off {
-  border-color: rgba(30, 33, 36, 0.12);
-  background: rgba(30, 33, 36, 0.04);
+/* An order from the guest: one quiet line per dish, the count beside the name,
+   and a text button that takes the dish off (Anthony, 2026-12-22). */
+.orderList {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(30, 33, 36, 0.1);
 }
-.dishes li.off .name {
+.orderList li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  border-bottom: 1px solid rgba(30, 33, 36, 0.1);
+  text-align: left;
+}
+.line {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.line b {
+  margin-left: 6px;
+  font-weight: 500;
+  color: #5a5f63;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.orderList li.off .line {
   text-decoration: line-through;
   color: #5a5f63;
 }
-.cant {
-  min-height: 40px;
-  padding: 0 14px;
-  border: 1px solid rgba(30, 33, 36, 0.2);
-  border-radius: 999px;
-  background: #fff;
+.notAvailable {
+  flex: none;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
   font: inherit;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
   color: var(--emerald);
-  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
 }
-.cantOn {
-  border-color: var(--emerald);
-  background: var(--emerald);
-  color: #fff;
-}
-.cant:disabled {
+.notAvailable:disabled {
   opacity: 0.5;
   cursor: default;
-}
-
-/* The order's rows: the dish gets the whole top line, so no name is cut. */
-.order li {
-  grid-template-areas: 'name name' 'price count';
-  row-gap: 8px;
-}
-.order .name {
-  text-align: left;
-  overflow: visible;
-  white-space: normal;
-  text-overflow: clip;
-}
-.order .price {
-  align-self: center;
 }

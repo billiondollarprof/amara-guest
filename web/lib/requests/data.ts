@@ -146,7 +146,7 @@ export async function stageRequest(
   return { data: String(data), problem: null }
 }
 
-// Mark one dish "Can't supply", or clear it. Returns the dishes now marked.
+// Mark one dish "Not available", or clear it. Returns the dishes now marked.
 export async function cantRequest(
   db: SupabaseClient,
   requestId: string,

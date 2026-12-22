@@ -156,6 +156,9 @@ export function CheckInsPanel({ db, venue, canDesk = true }: Props) {
         checked_in_at: new Date().toISOString(),
         expected_checkout: null,
         night_price_minor: null,
+        discount_kind: null,
+        discount_value: null,
+        discount_note: null,
         guest: { name, phone, gold_since: d.gold ? new Date().toISOString() : null },
       },
     ])

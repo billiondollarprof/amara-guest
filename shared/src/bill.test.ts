@@ -42,6 +42,8 @@ describe('billFor', () => {
       { amount_minor: 500_000, purpose: 'extra' },
     ])
     expect(bill).toEqual({
+      subtotalMinor: 36_000_000,
+      discountMinor: 0,
       roomMinor: 36_000_000,
       chargesMinor: 0,
       paidRoomMinor: 12_000_000,
@@ -71,6 +73,26 @@ describe('billFor', () => {
     expect(paid.owedMinor).toBe(1_200_000)
     // No price a night, but a dinner on the bill: the dinner is owed.
     expect(billFor(1, null, [], charges).owedMinor).toBe(1_200_000)
+  })
+  it('a coupon takes a percent or an amount off, never below nothing', () => {
+    const charges = [{ amount_minor: 1_200_000 }]
+    // Two nights at 50,000 and a 12,000 charge: 112,000 in all.
+    const ten = billFor(2, 5_000_000, [], charges, { kind: 'percent', value: 10 })
+    expect(ten.subtotalMinor).toBe(11_200_000)
+    expect(ten.discountMinor).toBe(1_120_000)
+    expect(ten.owedMinor).toBe(10_080_000)
+    const amount = billFor(2, 5_000_000, [], charges, { kind: 'amount', value: 1_000_000 })
+    expect(amount.owedMinor).toBe(10_200_000)
+    const huge = billFor(2, 5_000_000, [], charges, { kind: 'amount', value: 2_000_000_000 })
+    expect(huge.discountMinor).toBe(11_200_000)
+    expect(huge.owedMinor).toBe(0)
+    // Paid after the coupon: what is left is the discounted bill less payments.
+    const paid = billFor(2, 5_000_000, [{ amount_minor: 8_000_000, purpose: 'room' }], charges, {
+      kind: 'percent',
+      value: 10,
+    })
+    expect(paid.owedMinor).toBe(2_080_000)
+    expect(billFor(2, 5_000_000, [], charges).discountMinor).toBe(0)
   })
   it('words the nights', () => {
     expect(nightWords(1)).toBe('1 night')

@@ -266,3 +266,17 @@ one, it's code."
   first; sometimes several at once in a grid; then the QR code to scan,
   to order or to give a Private Opinion. The QR codes on the tables stay
   as they are.
+
+## 13. Built 2026-12-22: the discount and the receipt
+
+- **Discount (coupon).** On a guest's bill: a coupon name and a percent or an
+  amount, one per stay, front desk or admin access, with the PIN, logged. It
+  comes off the nights and charges and never below nothing. The database
+  (`private.bill_owed`) and `shared/src/bill.ts` do the same sum.
+- **Receipt.** `in-house/Receipt.tsx`, `shared/src/receipt.ts`: the room and
+  each thing by its full name with the amount, the discount, the total, the
+  payments and what is left. A drop down picks the whole stay, the room, one
+  department's sales or one payment. Print sends the sheet alone.
+- **Still to do:** a department's own receipt for kitchen and bar staff,
+  the receipt inside the check out window, emailing it, and a list of the
+  hotel's own coupons set under Details.

@@ -12,6 +12,8 @@
  *   - Payments are for the bill or for an extra paid on the spot. Only bill
  *     payments reduce what is still to pay; an extra settles itself.
  *     Collected is everything taken.
+ *   - A coupon takes a percent or an amount off the nights and charges, never
+ *     more than they come to (Anthony, 2026-12-22).
  *   - The same sum is private.bill_owed in the database, which refuses a
  *     check out while anything is owed. Change both together.
  *
@@ -58,7 +60,15 @@ export function nightsFor(
 export type PaymentLine = { amount_minor: number; purpose: 'room' | 'extra' }
 export type ChargeLine = { amount_minor: number }
 
+// One coupon on a stay (20261222090000_bill_discount): a percent of the
+// nights and charges, or an amount, never more than they come to.
+export type Discount = { kind: 'percent' | 'amount'; value: number; note?: string | null }
+
 export type Bill = {
+  // The nights and the charges, before any discount.
+  subtotalMinor: number
+  // What the coupon takes off; 0 with none.
+  discountMinor: number
   // Nights times the price a night; null when the stay has no price.
   roomMinor: number | null
   // Everything the guest took, on the bill.
@@ -76,6 +86,7 @@ export function billFor(
   nightPriceMinor: number | null,
   payments: PaymentLine[],
   charges: ChargeLine[] = [],
+  discount: Discount | null = null,
 ): Bill {
   let paidRoomMinor = 0
   let paidExtrasMinor = 0
@@ -87,13 +98,21 @@ export function billFor(
   for (const c of charges) chargesMinor += c.amount_minor
   const roomMinor = nightPriceMinor === null ? null : nights * nightPriceMinor
   const nothingToGoBy = roomMinor === null && chargesMinor === 0
+  const subtotalMinor = (roomMinor ?? 0) + chargesMinor
+  const discountMinor = !discount
+    ? 0
+    : discount.kind === 'percent'
+      ? Math.round((subtotalMinor * discount.value) / 100)
+      : Math.min(discount.value, subtotalMinor)
   return {
+    subtotalMinor,
+    discountMinor,
     roomMinor,
     chargesMinor,
     paidRoomMinor,
     paidExtrasMinor,
     collectedMinor: paidRoomMinor + paidExtrasMinor,
-    owedMinor: nothingToGoBy ? null : Math.max(0, (roomMinor ?? 0) + chargesMinor - paidRoomMinor),
+    owedMinor: nothingToGoBy ? null : Math.max(0, subtotalMinor - discountMinor - paidRoomMinor),
   }
 }
 

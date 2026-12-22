@@ -25,6 +25,10 @@ export type OpenStay = {
   expected_checkout: string | null
   // The room type's price a night when they checked in, in kobo.
   night_price_minor: number | null
+  // The coupon on this stay, if one was given (20261222090000_bill_discount).
+  discount_kind: 'percent' | 'amount' | null
+  discount_value: number | null
+  discount_note: string | null
   guest: { name: string; phone: string | null; gold_since: string | null }
 }
 
@@ -62,7 +66,7 @@ export async function openStays(db: SupabaseClient, venueId: string): Promise<An
   const { data, error } = await db
     .from('stays')
     .select(
-      'id, room_id, visit_number, checked_in_at, expected_checkout, night_price_minor, guest:guests(name, phone, gold_since)',
+      'id, room_id, visit_number, checked_in_at, expected_checkout, night_price_minor, discount_kind, discount_value, discount_note, guest:guests(name, phone, gold_since)',
     )
     .eq('venue_id', venueId)
     .is('checked_out_at', null)

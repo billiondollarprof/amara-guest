@@ -28,9 +28,21 @@ type Props = {
   busy: boolean
   onRemoveCharge: (c: Charge) => void
   onRemovePayment: (p: Payment) => void
+  // Front desk or admin access: may take the coupon off (with the PIN).
+  canDesk?: boolean
+  onRemoveDiscount?: () => void
 }
 
-export function BillLines({ venue, guest, canEdit, busy, onRemoveCharge, onRemovePayment }: Props) {
+export function BillLines({
+  venue,
+  guest,
+  canEdit,
+  busy,
+  onRemoveCharge,
+  onRemovePayment,
+  canDesk = false,
+  onRemoveDiscount,
+}: Props) {
   const { bill, nights } = guest
   const money = (minor: number | null) => formatPrice(minor ?? 0, venue.currency) || '0'
   const areaWord = new Map(AREAS.map((a) => [a.key, a.label]))
@@ -94,6 +106,28 @@ export function BillLines({ venue, guest, canEdit, busy, onRemoveCharge, onRemov
             </dd>
           </div>
         ))}
+        {bill.discountMinor > 0 && (
+          <div>
+            <dt>
+              <Cut className={own.one}>Discount</Cut>
+              <Cut className={`${own.one} ${own.from}`}>{guest.stay.discount_note}</Cut>
+            </dt>
+            <dd className={own.amount}>
+              {`− ${money(bill.discountMinor)}`}
+              {canDesk && onRemoveDiscount && (
+                <button
+                  type="button"
+                  className={own.remove}
+                  disabled={busy}
+                  aria-label="Take the discount off the bill"
+                  onClick={onRemoveDiscount}
+                >
+                  Remove
+                </button>
+              )}
+            </dd>
+          </div>
+        )}
         {bill.owedMinor !== null && (
           <>
             <div>

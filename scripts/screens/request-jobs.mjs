@@ -317,11 +317,11 @@ check(
     (await asking(page).getByRole('button', { name: 'Start', exact: true }).count()) === 0,
   'New, In progress, Ready go forward, and Start goes once passed',
 )
-await asking(page).getByRole('button', { name: "Can't supply Chapman" }).click()
-await asking(page).getByText('Not charged').waitFor()
+await asking(page).getByRole('button', { name: 'Not available: Chapman' }).click()
+await asking(page).getByRole('button', { name: 'Undo' }).waitFor()
 check(
   JSON.stringify(db.requests[0].cant) === JSON.stringify(['d2']),
-  "Chapman is marked Can't supply",
+  'Chapman is marked Not available',
 )
 await asking(page).getByRole('button', { name: 'Served, put on the bill' }).click()
 await page.waitForTimeout(600)

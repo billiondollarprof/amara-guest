@@ -283,12 +283,17 @@
 }
 /* Add to the bill, under the bill: outlined and quiet, so Take a payment
    stays the main action. */
+.lineActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .addLine {
   margin-top: 10px;
   min-height: 44px;
   padding: 0 14px;
   border: 1px dashed var(--emerald);
-  border-radius: 10px;
+  border-radius: 999px;
   background: #fff;
   font: inherit;
   font-size: 14px;

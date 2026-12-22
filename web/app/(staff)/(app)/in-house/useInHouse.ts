@@ -91,7 +91,15 @@ export function useInHouse(db: SupabaseClient, venue: Venue) {
         nightPriceMinor,
         priceFromToday: own === null && nightPriceMinor !== null,
         nights,
-        bill: billFor(nights.nights, nightPriceMinor, mine, taken),
+        bill: billFor(
+          nights.nights,
+          nightPriceMinor,
+          mine,
+          taken,
+          stay.discount_kind && stay.discount_value
+            ? { kind: stay.discount_kind, value: stay.discount_value, note: stay.discount_note }
+            : null,
+        ),
         payments: mine,
         charges: taken,
       }

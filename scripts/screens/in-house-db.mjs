@@ -53,6 +53,9 @@ const stay = (id, roomId, name, phone, days, price) => ({
   checked_in_at: ago(days),
   expected_checkout: null,
   night_price_minor: price,
+  discount_kind: null,
+  discount_value: null,
+  discount_note: null,
   checked_out_at: null,
   guest: { name, phone, gold_since: null },
 })
@@ -84,7 +87,14 @@ function owedBy(s) {
   const on = db.charges.filter((c) => c.stay_id === s.id && !c.archived_at)
   const paid = db.payments.filter((p) => p.stay_id === s.id && p.purpose === 'room')
   const sum = (rows) => rows.reduce((n, r) => n + r.amount_minor, 0)
-  return Math.max(0, room + sum(on) - sum(paid))
+  const total = room + sum(on)
+  const off =
+    s.discount_kind === 'percent'
+      ? Math.round((total * s.discount_value) / 100)
+      : s.discount_kind === 'amount'
+        ? Math.min(s.discount_value, total)
+        : 0
+  return Math.max(0, total - off - sum(paid))
 }
 
 export async function supabase(route) {
@@ -138,6 +148,23 @@ export async function supabase(route) {
     const word = pinWord(body)
     if (word) return json(route, word)
     db.charges.find((c) => c.id === body.p_charge_id).archived_at = new Date().toISOString()
+    return json(route, 'done')
+  }
+  if (path === '/rest/v1/rpc/set_discount') {
+    const word = pinWord(body)
+    if (word) return json(route, word)
+    const s = db.stays.find((x) => x.id === body.p_stay_id)
+    s.discount_kind = body.p_kind
+    s.discount_value = body.p_value
+    s.discount_note = body.p_note
+    db.discounts = (db.discounts ?? 0) + 1
+    return json(route, 'done')
+  }
+  if (path === '/rest/v1/rpc/clear_discount') {
+    const word = pinWord(body)
+    if (word) return json(route, word)
+    const s = db.stays.find((x) => x.id === body.p_stay_id)
+    s.discount_kind = s.discount_value = s.discount_note = null
     return json(route, 'done')
   }
   if (path === '/rest/v1/rpc/check_out_owing') {
