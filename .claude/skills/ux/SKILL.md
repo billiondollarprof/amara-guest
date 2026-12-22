@@ -19,10 +19,10 @@ with a guest at the desk. Every rule below serves that person.
    guest out, the Gold List, pair a TV: Home's four big tiles. A new job
    that happens every day earns a place there; anything rarer lives in its
    screen.
-2. **The menu never moves.** Five screens: Home, Check-Ins, Rooms (Tables
-   for a restaurant), Gold List, Details. Side rail on a computer, bottom
-   bar on a phone, the screen you are on marked. A sixth item is a
-   decision for Anthony, not an agent.
+2. **The menu never moves.** Each job has its own places, set in
+   `shared/src/places.ts`. Side rail on a computer, bottom bar on a phone,
+   the screen you are on marked. A new item there is a decision for
+   Anthony, not an agent.
 3. **Name things in the venue's words.** "Check a guest in", not "Create
    stay". "Pair a TV", not "Register device". Feature names stay whole
    (Check-Ins, Gold List, Private Opinions, Concierge). No technical word
@@ -30,8 +30,9 @@ with a guest at the desk. Every rule below serves that person.
 4. **Recognise, never recall** (Nielsen Norman Group's heuristic: keep
    options in view so nobody holds them in memory).
    https://www.nngroup.com/articles/recognition-and-recall/
-   Offer choices to tap (times, floors) with "Another" for the rest
-   (Rhema's pick, never type).
+   Pick, never type (Rhema's rule): up to 3 or 4 choices as buttons, more
+   as a drop down, with Other for the rest (skill `beauty`, the look
+   rules).
 5. **Tap a thing to act on it.** A free room opens check in; a room with a
    guest opens check out. No separate mode to switch into first.
 6. **Windows ask, then get out of the way.** A window says what is about
@@ -45,6 +46,8 @@ with a guest at the desk. Every rule below serves that person.
 10. **Nothing for the role that cannot use it.** Front desk sees "See
     rooms" where an owner sees "Pair a TV". A button that would only say
     "not allowed" is not shown.
+11. **No button that leads nowhere.** Press each one as every job that sees
+    it, and check it lands on a screen that job may open.
 
 ## Steps
 
@@ -66,3 +69,5 @@ with a guest at the desk. Every rule below serves that person.
   Getting ready list for a new venue, In house now and Gold List cards.
   Every screen moved to its own address, so the browser's back button
   works and a refresh stays put.
+- 2026-12-22: rule 11 added. The kitchen's Home had "See rooms", which sent
+  them straight back Home. Rules 2 and 4 brought up to date.

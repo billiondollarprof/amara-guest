@@ -11,21 +11,27 @@ yourself." And for Amara Guest, 2026-12-14: "You visualize everything."
 ## Steps
 
 1. **Build** `web/` with the testing address (skill `align`, step 1).
-2. **Run every screen check:** `npm run check:screens`. It runs, in order:
-   sign-in, venue, check-ins, tv, home and align. Each presses its
-   buttons as made up staff and asserts where each one lands.
+2. **Run the screen checks.** While building, only the ones for what
+   changed. At the end, once, every one in `check:screens` (package.json),
+   up to 4 at a time. After a fix, what failed and what the fix touches.
+   Each presses its buttons as made up staff and asserts where it lands.
+   **A check that fails only sometimes** is looked into, never just run
+   again: is the app wrong, or did the check read too early?
 3. **A new screen gets its own check** in `scripts/screens/`, and its
    entry in `align.mjs`. A screen script with its own widths loop also
    calls `layoutWordFaults(page)` there, so no amount or name wraps to 2
    lines (skill `align`, step 4a).
 4. **Look at the screenshots** the checks save (pass a folder as the first
    argument) at 320, 390 and 1280, and the TV at 1920 by 1080. Judge them
-   with skills `beauty` and `ux`. A passing check proves a value, not a
-   look.
+   with skills `beauty` (its look rules first) and `ux`. A passing check
+   proves a value, not a look. Then a fresh subagent that did not build it
+   judges them the same way, two rounds at most (CLAUDE.md section 4A).
 5. **Use it by hand as the person**: type the wrong thing, cancel and check
    nothing happened, refresh and check it saved.
 6. **Attack it** (CLAUDE.md section 4).
-7. **`npm run verify`**, then say what you checked: screens, widths, what
+7. **Read the diff of the checks themselves.** A test that went missing
+   shows no failure.
+8. **`npm run verify`**, then say what you checked: screens, widths, what
    each check said, and what fixed each fault.
 
 Never narrow a check, drop a screen or skip a step to get green.
@@ -35,3 +41,7 @@ Never narrow a check, drop a screen or skip a step to get green.
 Each time this skill is improved, add one dated line: what went wrong, and what changed.
 
 - 2026-12-21: log started. Earlier changes are in the git history of this folder.
+- 2026-12-22: step 2 now follows section 4A, and says what to do with a
+  check that fails only sometimes (sign-in, pictures and bill read the
+  screen before it had settled). Step 7 added: a scripted edit cut 60 lines
+  of sign-in tests by mistake, seen only by reading the diff.

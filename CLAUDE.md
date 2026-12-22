@@ -91,7 +91,7 @@ How Anthony builds Rhema, and the rule here (2026-12-13):
    from another room, the same check in twice, an opinion sent 100 times,
    a picture that is 40 MB, a name with an emoji, the network cut halfway.
 5. Read the diff back and ask of every change: what did this break that
-   worked before? Run everything again after each fix.
+   worked before? What to run again after a fix is in section 4A.
 6. Fix what the pass finds, then finish with section 4A. Then say what you
    checked, and what you could not check.
 
@@ -99,7 +99,7 @@ How Anthony builds Rhema, and the rule here (2026-12-13):
 
 - **Critique before done.** For any new or changed screen, a fresh subagent
   that did not build it looks at the phone and desktop screenshots and
-  judges them against the look rules below. Fix what it finds. Two rounds
+  judges them against the look rules (skill `beauty`). Fix what it finds. Two rounds
   at most. Weigh what it says: Anthony's word wins over any reviewer.
 - **Full checks once.** While building, run only the checks for what
   changed. Run every screen check and `npm run verify` once at the end,
@@ -108,16 +108,18 @@ How Anthony builds Rhema, and the rule here (2026-12-13):
   checks, with planted faults.
 - **Extra faults.** Fix small ones, and places that break the look rules,
   and say so. List anything bigger at the end for him to decide.
-- **One whole feature at a time.** Finish every piece, put it on `testing`,
-  then report once with what to try. Stop earlier only for a deletion, a
+- **One whole feature at a time.** For a new design, show him the first
+  screen before building the rest (he wants to read and direct as we go,
+  2026-12-21). For work already agreed, finish every piece, put it on
+  `testing`, then report once with what to try. Stop earlier only for a deletion, a
   cost or a decision that is his. Going live waits for his word.
 
-**The look rules, in his words made short:**
-- More than 3 or 4 choices: a drop down with the triangle arrow.
-- Buttons are true pills, never swollen. A small action on a line (Not
-  available, Remove) is a text button.
-- A count sits beside the name it counts, on the same line.
-- Few buttons, clean lines, calm sections. Calmer than Rhema.
+- **The skills learn.** Before the report on a feature, if Anthony
+  corrected something or a fault got past a check, add the rule to the
+  skill that should have caught it, with a dated log line. A check in
+  `scripts/screens/` is better still, where a script can see it. Nothing
+  missed, nothing added. A look rule he gives goes into skill `beauty` the
+  same day.
 
 ## 5. When you do not know how, research until you do
 

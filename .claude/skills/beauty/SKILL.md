@@ -21,13 +21,28 @@ Taken from Amara (`billiondollarprof/amara`, Rule 6-B) and kept:
 - **Type:** Playfair for headings and big numbers, Plus Jakarta Sans for
   everything else.
 - **Surfaces:** white cards, 16px corners, a hairline border and a shadow
-  so soft it is felt more than seen. Fields and buttons 10px corners;
-  choices fully round.
+  so soft it is felt more than seen. Buttons and choices are true
+  pills (fully round).
 - **Gold is a hairline**, never a filled badge or a loud gradient.
 - **Photographs carry the mood.** Every screen opens with a photo header
   (`web/lib/ui/PageHead.tsx`) under an emerald veil. Pictures live in
   `web/public/img/`, cropped so no other brand shows.
 - No colour emoji, no shouting, generous spacing.
+
+## The look rules (Anthony's own; they win over any reviewer)
+
+The one full copy. Other skills and CLAUDE.md point here.
+
+- **More than 3 or 4 choices is a drop down** with the triangle arrow, with
+  Other where something may be missing (2026-12-15, again 2026-12-21).
+- **Buttons are true pills, never swollen**, and their words stay on one
+  line (2026-12-21).
+- **A small action on a line is a text button**: Not available, Remove
+  (2026-12-22).
+- **A count sits beside the name it counts**, on the same line (2026-12-22).
+- **Few buttons, clean lines, calm sections.** Calmer than Rhema.
+- **Nothing wraps or spills that should not** (2026-12-16; skill `align`
+  checks it).
 
 ## What the best platforms teach (studied 2026-12-14)
 
@@ -62,6 +77,7 @@ Taken from Amara (`billiondollarprof/amara`, Rule 6-B) and kept:
    - Is anything loud: more than one gold thing fighting for the eye, a
      filled badge where a hairline would do?
    - Is the one thing a person came to do the most visible thing?
+   - Does it keep every look rule above?
 4. **Rework and screenshot again** until every answer is right. Then run
    skill `align`, because a restyle moves things.
 5. **Write what you learned below**, dated, so the next screen starts
@@ -75,3 +91,9 @@ Taken from Amara (`billiondollarprof/amara`, Rule 6-B) and kept:
   repeated the page title ("Check-Ins (2 of 4...)" became "2 of 4 rooms
   in use"). The photo header's shadow spilled onto the card below as a
   grey smudge: keep header shadows short (6px, 16px blur).
+- 2026-12-22: the look rules moved here. The drop down rule was given on
+  2026-12-15 and never written into a skill, so Anthony had to repeat it.
+- 2026-12-22: a fresh reviewer found, on the order flow: a tall window that
+  cut its main buttons in half (keep them at the foot of the window, with
+  the saved line beside them), money taken off a bill shown without a
+  minus, a dish name cut where staff pick it, and a lone half width tile.
