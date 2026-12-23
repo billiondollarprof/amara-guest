@@ -13,11 +13,10 @@
 
 import { PageHead } from '@/lib/ui/PageHead'
 import { useVenue } from '@/lib/venues/context'
-import styles from '@/lib/ui/panels.module.css'
+import { AutomationsBody } from './AutomationsBody'
 
 export default function AutomationsPage() {
   const { venue } = useVenue()
-  const hotel = venue.kind === 'hotel'
   return (
     <>
       <PageHead
@@ -26,17 +25,7 @@ export default function AutomationsPage() {
         title="Automations"
         line="Messages that go out by themselves, at the right moment."
       />
-      <section className={styles.panel} aria-label="Automations">
-        <h2 className={styles.panelTitle}>Coming soon</h2>
-        <p className={styles.lead}>
-          {hotel
-            ? 'A thank you to each guest after checkout, by name, and other messages you choose.'
-            : 'A thank you to each customer after their visit, and other messages you choose. You decide how to collect their numbers.'}
-        </p>
-        <p className={styles.quiet}>
-          An add on, pay as you go: you pay only for the messages sent.
-        </p>
-      </section>
+      <AutomationsBody key={venue.id} />
     </>
   )
 }

@@ -36,6 +36,8 @@ const PATHS: Record<string, string> = {
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
   // A bin with an arrow back: Removed, ready to put back.
   bin: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/><path d="M10 14l2-2 2 2M12 12v5"/>',
+  // A shield with a tick: Admin.
+  shield: '<path d="M12 3 4 6v6c0 5 3.4 8.2 8 9 4.6-.8 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
   // A briefcase: Services from StellaXafe.
   briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/>',
   // A lightning bolt: Automations.

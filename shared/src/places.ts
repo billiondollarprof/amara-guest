@@ -10,6 +10,12 @@
  * and housekeeping do them (their main buttons). Details and Services are
  * for those who set the venue up or work the desk.
  *
+ * One Admin button (Anthony, 2026-12-23): anybody with admin access gets it
+ * at the end of the bar, and it holds the team, rooms and prices, the menus,
+ * details, services and what was removed. The other places follow the
+ * person's job, so an admin who switches to the kitchen sees the kitchen's
+ * screens and Admin.
+ *
  * Never: be the only guard. The database refuses what a job may not do; this
  * decides what is drawn, and the shell sends a job home from a place that is
  * not theirs.
@@ -33,6 +39,7 @@ export type Place =
   | 'removed'
   | 'services'
   | 'automations'
+  | 'admin'
 
 export type PlaceInput = {
   kind: 'hotel' | 'restaurant'
@@ -47,11 +54,14 @@ export function placesFor(p: PlaceInput): { bottom: Place[]; menu: Place[] } {
   const hotel = p.kind === 'hotel'
   const serves = hotel && servesRequests(p.job)
   const kitchenOrBar = p.job === 'kitchen' || p.job === 'bar'
+  // A job away from the desk keeps its own screens when it has admin access.
+  const backOfHouse = kitchenOrBar || p.job === 'housekeeping' || p.job === 'storekeeper'
+  const guestSide = p.seesGuests && !(backOfHouse && p.canEdit)
 
   // ===== 1. Along the bottom ==================================================
   let bottom: Place[]
   if (!hotel) bottom = ['home', 'menu', 'screens']
-  else if (p.seesGuests) bottom = ['home', 'check-ins', 'in-house', 'rooms', 'gold-list']
+  else if (guestSide) bottom = ['home', 'check-ins', 'in-house', 'rooms', 'gold-list']
   else {
     // Kitchen, bar, housekeeping and storekeeper never see guests' records.
     // Kitchen and bar get an In house of their own: the guest to order for,
@@ -64,24 +74,22 @@ export function placesFor(p: PlaceInput): { bottom: Place[]; menu: Place[] } {
     ]
   }
 
+  if (p.canEdit) bottom = [...bottom, 'admin']
+
   // ===== 2. Behind the menu icon ===============================================
-  const setsUp = p.canEdit || p.canDesk
+  // What only admin access may change is in Admin, never here as well.
   const menu: Place[] = [
     // Those who do the requests have them as a main button; the rest watch.
-    ...(hotel && !serves && (p.seesGuests || p.seesAll) ? (['requests'] as Place[]) : []),
-    // The hotel's menus: set by admin access, read by the desk. Kitchen and
-    // bar have theirs along the bottom.
-    ...(hotel && !kitchenOrBar && (p.canEdit || p.job === 'front_desk')
-      ? (['menu'] as Place[])
-      : []),
-    ...(hotel && p.canDesk ? (['history'] as Place[]) : []),
-    ...(p.seesGuests ? (['opinions'] as Place[]) : []),
+    ...(hotel && !serves && (guestSide || p.seesAll) ? (['requests'] as Place[]) : []),
+    // The desk reads the hotel's menus. Kitchen and bar have theirs along
+    // the bottom.
+    ...(hotel && !p.canEdit && p.job === 'front_desk' ? (['menu'] as Place[]) : []),
+    ...(hotel && p.canDesk && !(backOfHouse && p.canEdit) ? (['history'] as Place[]) : []),
+    ...(guestSide ? (['opinions'] as Place[]) : []),
     // A plain supervisor reads Details and changes nothing (BUILD A.1).
-    ...(setsUp || p.job === 'supervisor' ? (['details'] as Place[]) : []),
-    ...(p.seesAll ? (['team'] as Place[]) : []),
-    ...(p.canEdit ? (['removed'] as Place[]) : []),
-    ...(setsUp ? (['services'] as Place[]) : []),
-    ...(p.canEdit ? (['automations'] as Place[]) : []),
+    ...(!p.canEdit && (p.canDesk || p.job === 'supervisor') ? (['details'] as Place[]) : []),
+    ...(!p.canEdit && p.seesAll ? (['team'] as Place[]) : []),
+    ...(!p.canEdit && p.canDesk ? (['services'] as Place[]) : []),
   ]
   return { bottom, menu }
 }

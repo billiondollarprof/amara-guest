@@ -1,0 +1,57 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * admin.module.css: Admin's tabs. One row inside a white pill where there is
+ * room for all of them; one drop down below that, never a row that runs off
+ * the screen. Must never show both.
+ */
+.row {
+  display: none;
+}
+.drop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.drop select {
+  max-width: 320px;
+  font-weight: 600;
+}
+@media (min-width: 1160px) {
+  .drop {
+    display: none;
+  }
+  .row {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 16px;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(8, 42, 32, 0.04);
+  }
+  .row button {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--emerald);
+    cursor: pointer;
+  }
+  .row button:hover {
+    background: rgba(15, 59, 46, 0.05);
+  }
+  .row button[aria-selected='true'] {
+    background: var(--emerald);
+    color: var(--ivory);
+  }
+}

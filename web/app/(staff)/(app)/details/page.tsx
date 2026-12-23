@@ -16,18 +16,12 @@
  */
 'use client'
 
-import Link from 'next/link'
 import { PageHead } from '@/lib/ui/PageHead'
 import { useVenue } from '@/lib/venues/context'
-import { BookingRule } from './BookingRule'
-import { BookingSystem } from './BookingSystem'
-import { ConciergeItems } from './ConciergeItems'
-import { DetailsPanel } from './DetailsPanel'
-import { Pictures } from './Pictures'
-import styles from '@/lib/ui/panels.module.css'
+import { DetailsBody } from './DetailsBody'
 
 export default function DetailsPage() {
-  const { db, venue, canEdit, replace } = useVenue()
+  const { venue } = useVenue()
   return (
     <>
       <PageHead
@@ -36,41 +30,7 @@ export default function DetailsPage() {
         title="Details"
         line="What every TV and the Concierge tell your guests."
       />
-      <DetailsPanel key={venue.id} db={db} venue={venue} canEdit={canEdit} onSaved={replace} />
-      {venue.kind === 'hotel' && (
-        <ConciergeItems
-          key={`concierge-${venue.id}`}
-          db={db}
-          venue={venue}
-          canEdit={canEdit}
-          onSaved={replace}
-        />
-      )}
-      {venue.kind === 'hotel' && (
-        <BookingRule
-          key={`rule-${venue.id}`}
-          db={db}
-          venue={venue}
-          canEdit={canEdit}
-          onSaved={replace}
-        />
-      )}
-      <Pictures key={`pictures-${venue.id}`} db={db} venueId={venue.id} canEdit={canEdit} />
-      {canEdit && venue.kind === 'hotel' && (
-        <BookingSystem key={`hooks-${venue.id}`} db={db} venueId={venue.id} />
-      )}
-      {canEdit && (
-        <section className={styles.panel} aria-label="Removed">
-          <h2 className={styles.panelTitle}>Removed</h2>
-          <p className={styles.quiet}>
-            Rooms, types, dishes, payments and pictures taken off are kept. Put back anything
-            removed by mistake.
-          </p>
-          <Link className={styles.goTo} href="/removed/">
-            Open Removed
-          </Link>
-        </section>
-      )}
+      <DetailsBody key={venue.id} />
     </>
   )
 }

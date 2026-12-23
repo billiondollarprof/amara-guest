@@ -1,7 +1,6 @@
 /* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
 /*
- * team.module.css: the Team screen. Two tabs, Staff and Invite (OPEN.md
- * 45, Rhema's Admin). One person a row: their name, their email and job
+ * team.module.css: Staff and Invite, in Admin (OPEN.md 45, Rhema's Admin). One person a row: their name, their email and job
  * underneath, an action at the right. A row that opens the person's window
  * is a whole button, so it is easy to tap. The invite form and the
  * Invitations list sit side by side on a wide screen, one above the other
@@ -84,35 +83,6 @@
   opacity: 0.6;
 }
 
-/* The tabs: Staff and Invite. */
-.tabs {
-  display: inline-flex;
-  gap: 4px;
-  margin-bottom: 16px;
-  padding: 4px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 4px 14px rgba(8, 42, 32, 0.04);
-}
-.tab {
-  min-height: 44px;
-  min-width: 110px;
-  padding: 0 20px;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--emerald);
-  cursor: pointer;
-}
-.tabOn {
-  background: var(--emerald);
-  color: var(--ivory);
-}
-
 /* The invite form beside the Invitations list. */
 .split {
   display: grid;
@@ -146,18 +116,72 @@
   }
 }
 
-/* The access ticks. */
-.ticks {
-  margin: 4px 0 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
+/* Folded lists: Access, and what a supervisor supervises. */
+.fold {
+  margin-top: 16px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
 }
-.ticks legend {
-  padding: 0;
+.fold[open] {
+  padding-bottom: 8px;
+}
+.fold summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  font-size: 14px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+.fold summary::after {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: -4px 4px 0 auto;
+  border-right: 2px solid var(--emerald);
+  border-bottom: 2px solid var(--emerald);
+  transform: rotate(45deg);
+}
+.fold[open] summary::after {
+  margin-top: 4px;
+  transform: rotate(225deg);
+}
+.count {
+  font-size: 13px;
+  font-weight: 400;
+  color: #5a5f63;
+}
+.everything {
+  margin: 16px 0 0;
+  font-size: 14px;
+  color: #5a5f63;
+}
+.typed {
+  margin-top: 8px;
+}
+.takeOff {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 14px;
+  border: 1px solid #8a2a1d;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #8a2a1d;
+  cursor: pointer;
 }
 .tickNote {
-  margin: 0 0 6px;
+  margin: 10px 0 0;
   font-size: 13px;
   color: #5a5f63;
 }
@@ -170,6 +194,11 @@
   line-height: 1.4;
   cursor: pointer;
 }
+.tick small {
+  display: block;
+  font-size: 13px;
+  color: #5a5f63;
+}
 .tick input {
   flex: none;
   width: 20px;
@@ -181,7 +210,6 @@
 .tick input:disabled,
 .tick input:disabled + span {
   cursor: default;
-  opacity: 0.7;
 }
 
 /* Invitations: the state, and the buttons. */

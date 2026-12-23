@@ -1,11 +1,8 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * team/page.tsx: Team, behind the menu icon. Who works at the venue, their
- * jobs, invites, and who was taken off (BUILD A.2, A.3).
- *
- * Why: Anthony, 2026-12-15: "Team, behind the menu icon: who works here,
- * their job, invite, change a job, give a supervisor admin access, take
- * someone off (kept on record)."
+ * team/page.tsx: Team for somebody who sees everything but has no admin
+ * access (a supervisor): who works here, and nothing to change. Somebody
+ * with admin access has it in Admin, so this address takes them there.
  *
  * Never: show it to a job that does not see everything; they are sent
  * Home (the database refuses the list anyway).
@@ -19,12 +16,14 @@ import { useVenue } from '@/lib/venues/context'
 import { TeamPanel } from './TeamPanel'
 
 export default function TeamPage() {
-  const { db, venue, role, canEdit, seesAll } = useVenue()
+  const { db, venue, canEdit, seesAll } = useVenue()
   const router = useRouter()
   useEffect(() => {
-    if (!seesAll) router.replace('/home/')
-  }, [seesAll, router])
-  if (!seesAll) return null
+    if (canEdit)
+      router.replace(location.hash === '#invite' ? '/admin/?tab=invite' : '/admin/?tab=staff')
+    else if (!seesAll) router.replace('/home/')
+  }, [canEdit, seesAll, router])
+  if (canEdit || !seesAll) return null
   return (
     <>
       <PageHead
@@ -33,7 +32,7 @@ export default function TeamPage() {
         title="Team"
         line="Everyone who works here, and what each of them can do."
       />
-      <TeamPanel key={venue.id} db={db} venue={venue} myJob={role} canEdit={canEdit} />
+      <TeamPanel key={venue.id} db={db} venue={venue} tab="staff" />
     </>
   )
 }

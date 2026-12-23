@@ -9,28 +9,13 @@
  */
 'use client'
 
-import { useEffect, useState } from 'react'
 import { PageHead } from '@/lib/ui/PageHead'
 import { useVenue } from '@/lib/venues/context'
-import { listDepartments, type Department } from '@/lib/menu/departments'
-import { Departments } from './Departments'
-import { MenuPanel } from './MenuPanel'
-import panels from '@/lib/ui/panels.module.css'
+import { MenuBody } from './MenuBody'
 
 export default function MenuPage() {
-  const { db, venue, canEdit } = useVenue()
+  const { venue } = useVenue()
   const hotel = venue.kind === 'hotel'
-  const [departments, setDepartments] = useState<Department[] | null>(null)
-  const [problem, setProblem] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (!hotel) return
-    void listDepartments(db, venue.id).then((answer) => {
-      if (answer.problem !== null) setProblem(answer.problem)
-      else setDepartments(answer.data)
-    })
-  }, [db, venue.id, hotel])
-
   return (
     <>
       <PageHead
@@ -43,34 +28,7 @@ export default function MenuPage() {
             : 'Your dishes and prices, in the order your screens show them.'
         }
       />
-      {hotel && problem && (
-        <p className={panels.problem} role="alert">
-          {problem}
-        </p>
-      )}
-      {hotel && !departments && !problem && <p className={panels.quiet}>Loading the menu…</p>}
-      {(!hotel || departments) && (
-        <MenuPanel
-          key={venue.id}
-          db={db}
-          venueId={venue.id}
-          currency={venue.currency}
-          canEdit={canEdit}
-          departments={departments ?? undefined}
-        />
-      )}
-      {hotel && departments && (
-        <Departments
-          key={`dep-${venue.id}`}
-          db={db}
-          venueId={venue.id}
-          departments={departments}
-          canEdit={canEdit}
-          onSaved={(next) =>
-            setDepartments((now) => (now ?? []).map((d) => (d.job === next.job ? next : d)))
-          }
-        />
-      )}
+      <MenuBody key={venue.id} />
     </>
   )
 }

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 import { describe, expect, it } from 'vitest'
-import { accessFor } from './access'
+import { accessFor, accessFromTicks, jobTicks } from './access'
 import type { Job } from './access'
 import { placesFor } from './places'
 
@@ -17,21 +17,11 @@ function as(job: Job, kind: 'hotel' | 'restaurant' = 'hotel', adminAccess = fals
 }
 
 describe('placesFor', () => {
-  it('an admin or a manager gets the whole hotel, and watches the requests', () => {
+  it('an admin or a manager gets the whole hotel, and one Admin button for all the setting up', () => {
     for (const job of ['admin', 'manager'] as Job[]) {
       const p = as(job)
-      expect(p.bottom).toEqual(['home', 'check-ins', 'in-house', 'rooms', 'gold-list'])
-      expect(p.menu).toEqual([
-        'requests',
-        'menu',
-        'history',
-        'opinions',
-        'details',
-        'team',
-        'removed',
-        'services',
-        'automations',
-      ])
+      expect(p.bottom).toEqual(['home', 'check-ins', 'in-house', 'rooms', 'gold-list', 'admin'])
+      expect(p.menu).toEqual(['requests', 'history', 'opinions'])
     }
   })
 
@@ -66,15 +56,23 @@ describe('placesFor', () => {
     expect(plain.bottom).toEqual(['home', 'check-ins', 'in-house', 'rooms', 'gold-list'])
     expect(plain.menu).toEqual(['requests', 'opinions', 'details', 'team'])
     const given = as('supervisor', 'hotel', true)
-    expect(given.menu).toContain('details')
-    expect(given.menu).toContain('removed')
-    expect(given.menu).toContain('automations')
+    expect(given.bottom).toContain('admin')
+    expect(given.menu).toEqual(['requests', 'history', 'opinions'])
   })
 
   it('a restaurant has Menu and Screens, and no Requests, History or Check-Ins', () => {
     const p = as('admin', 'restaurant')
-    expect(p.bottom).toEqual(['home', 'menu', 'screens'])
-    expect(p.menu).toEqual(['opinions', 'details', 'team', 'removed', 'services', 'automations'])
+    expect(p.bottom).toEqual(['home', 'menu', 'screens', 'admin'])
+    expect(p.menu).toEqual(['opinions'])
+  })
+
+  it('admin access on any job adds the Admin button and keeps that job’s own screens', () => {
+    const kind = 'hotel' as const
+    for (const job of ['front_desk', 'kitchen', 'bar', 'housekeeping', 'storekeeper'] as Job[]) {
+      const given = accessFromTicks(job, { ...jobTicks(job), admin: true })
+      expect(placesFor({ kind, job, ...given }).bottom).toEqual([...as(job).bottom, 'admin'])
+      expect(as(job).bottom).not.toContain('admin')
+    }
   })
 
   it('nobody is offered a place twice', () => {

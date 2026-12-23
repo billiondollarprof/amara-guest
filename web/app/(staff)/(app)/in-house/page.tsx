@@ -21,7 +21,7 @@ import { InHousePanel } from './InHousePanel'
 
 export default function InHousePage() {
   const { db, venue, canEdit, canDesk, seesGuests, role } = useVenue()
-  if (!seesGuests && (role === 'kitchen' || role === 'bar'))
+  if ((!seesGuests || canEdit) && (role === 'kitchen' || role === 'bar'))
     return (
       <OnlyFor kind="hotel">
         <PageHead

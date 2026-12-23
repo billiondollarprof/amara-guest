@@ -5,9 +5,9 @@
  *
  * Why: Anthony, 2026-12-15: "the invite should be done the Rhema way."
  * Studied: Rhema web/app/admin/_parts/InviteTab.tsx (the form, and the
- * "revoked before" reminder, request 310). Matched, and better: the job is
- * one tap instead of a drop down, and inviting someone taken off before
- * says when and as what, then lets the admin keep the old job or use the
+ * "revoked before" reminder, request 310). Matched: the Role
+ * drop down sets the access, and a folded Access list adds or takes away
+ * (his answer, 2026-12-23). Inviting someone taken off before says when and as what, then lets the admin keep the old job or use the
  * new one, in a floating window.
  *
  * Until Amara Guest sends its own email (RESEND key and the domain), the
@@ -37,8 +37,8 @@ import {
 import { invite, nameOf, tidyEmail, tidyName, type Member } from '@/lib/venues/team'
 import { useVenue } from '@/lib/venues/context'
 import { AccessTicks } from './AccessTicks'
-import { JobPick } from './JobPick'
 import { PositionPick } from './PositionPick'
+import { RolePick } from './RolePick'
 import styles from '@/lib/ui/panels.module.css'
 import own from './team.module.css'
 
@@ -52,14 +52,15 @@ type Props = {
   onInvited: (email: string) => void
 }
 
-const NO_TICKS: Ticks = { desk: false, guests: false, all: false, admin: false }
+// The form opens on the role invited most, as Rhema's does.
+const FIRST: Job = 'front_desk'
 
 export function InviteForm({ db, venueId, myJob, members, day, onInvited }: Props) {
   const { top, venue } = useVenue()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
-  const [job, setJob] = useState<Job | null>(null)
-  const [ticks, setTicks] = useState<Ticks>(NO_TICKS)
+  const [job, setJob] = useState<Job>(FIRST)
+  const [ticks, setTicks] = useState<Ticks>(jobTicks(FIRST))
   const [title, setTitle] = useState('')
   const [areas, setAreas] = useState<Area[]>([])
   const [before, setBefore] = useState<Member | null>(null)
@@ -72,8 +73,6 @@ export function InviteForm({ db, venueId, myJob, members, day, onInvited }: Prop
     setTitle('')
     // A supervisor starts as one for the whole venue, as before areas.
     setAreas(next === 'supervisor' ? ['whole'] : [])
-    // A warning about the job goes once one is picked.
-    setProblem((now) => (now === 'Please pick their job.' ? null : now))
   }
 
   // The areas set where the ticks start; admin stays as it was.
@@ -89,7 +88,6 @@ export function InviteForm({ db, venueId, myJob, members, day, onInvited }: Prop
     const tidy = tidyEmail(email)
     if (!fullName) return setProblem('Please type their full name.')
     if (!tidy) return setProblem('Please check the email address.')
-    if (!job) return setProblem('Please pick their job.')
     const tidyT = tidyTitle(title)
     if (job === 'manager' && tidyT !== null && tidyT.length < 2)
       return setProblem('Please type the title, or pick one.')
@@ -123,8 +121,8 @@ export function InviteForm({ db, venueId, myJob, members, day, onInvited }: Prop
     if (answer.problem !== null) return setProblem(answer.problem)
     setName('')
     setEmail('')
-    setJob(null)
-    setTicks(NO_TICKS)
+    setJob(FIRST)
+    setTicks(jobTicks(FIRST))
     setTitle('')
     setAreas([])
     onInvited(tidy)
@@ -171,19 +169,21 @@ export function InviteForm({ db, venueId, myJob, members, day, onInvited }: Prop
             />
           </div>
         </div>
-        <JobPick jobs={jobsToGive(myJob, top)} job={job} onJob={pickJob} />
-        <PositionPick
-          key={job ?? 'none'}
-          job={job}
-          kind={venue.kind}
-          title={title}
-          onTitle={(next) => {
-            setTitle(next)
-            setProblem(null)
-          }}
-          areas={areas}
-          onAreas={pickAreas}
-        />
+        <div className={own.pair}>
+          <RolePick id="invite-role" jobs={jobsToGive(myJob, top)} job={job} onJob={pickJob} />
+          <PositionPick
+            key={job}
+            job={job}
+            kind={venue.kind}
+            title={title}
+            onTitle={(next) => {
+              setTitle(next)
+              setProblem(null)
+            }}
+            areas={areas}
+            onAreas={pickAreas}
+          />
+        </div>
         <AccessTicks job={job} value={ticks} onChange={setTicks} />
         {problem && (
           <p className={styles.problem} role="alert">
@@ -195,7 +195,7 @@ export function InviteForm({ db, venueId, myJob, members, day, onInvited }: Prop
         </button>
       </form>
 
-      {before && job && (
+      {before && (
         <TakenOffBefore
           person={before}
           day={day}

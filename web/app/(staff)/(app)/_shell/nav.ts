@@ -33,6 +33,7 @@ const ITEM: Record<Place, NavItem> = {
   team: { href: '/team/', label: 'Team', icon: 'users' },
   removed: { href: '/removed/', label: 'Removed', icon: 'bin' },
   services: { href: '/services/', label: 'Services', icon: 'briefcase' },
+  admin: { href: '/admin/', label: 'Admin', icon: 'shield' },
   automations: { href: '/automations/', label: 'Automations', icon: 'bolt' },
 }
 
@@ -51,5 +52,17 @@ export function mayOpen(path: string, input: PlaceInput): boolean {
   const { bottom, menu } = navFor(input)
   const hrefs = [...bottom, ...menu].map((i) => i.href)
   if (input.kind === 'hotel') hrefs.push('/requests/')
+  // The addresses that Admin holds still open by themselves, for Home's
+  // steps and links people saved.
+  if (input.canEdit)
+    hrefs.push(
+      '/rooms/',
+      '/menu/',
+      '/details/',
+      '/team/',
+      '/services/',
+      '/removed/',
+      '/automations/',
+    )
   return hrefs.some((h) => here === h || here.startsWith(h))
 }

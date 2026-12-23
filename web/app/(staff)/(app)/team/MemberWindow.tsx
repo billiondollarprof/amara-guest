@@ -16,6 +16,7 @@
 import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import {
+  JOB_WORDS,
   areaTicks,
   jobTicks,
   jobsToGive,
@@ -35,10 +36,11 @@ import {
 } from '@/lib/venues/team'
 import { useVenue } from '@/lib/venues/context'
 import { AccessTicks } from './AccessTicks'
-import { JobPick } from './JobPick'
 import { PositionPick } from './PositionPick'
+import { RolePick } from './RolePick'
 import { PinWindow } from '@/lib/ui/PinWindow'
 import styles from '@/lib/ui/panels.module.css'
+import own from './team.module.css'
 
 type Props = {
   db: SupabaseClient
@@ -51,7 +53,9 @@ type Props = {
 }
 
 export function MemberWindow({ db, venueId, venueName, myJob, member, onDone, onClose }: Props) {
-  const { top, venue } = useVenue()
+  const { top, venue, reload } = useVenue()
+  // Once an admin, only another admin takes it off (Anthony, 2026-12-23).
+  const ownAdmin = member.is_me && member.admin_access
   const [name, setName] = useState(member.full_name ?? '')
   const [job, setJob] = useState<Job>(member.role)
   const [ticks, setTicks] = useState<Ticks>(ticksOf(member))
@@ -77,7 +81,7 @@ export function MemberWindow({ db, venueId, venueName, myJob, member, onDone, on
 
   function pickJob(next: Job) {
     setJob(next)
-    setTicks(jobTicks(next))
+    setTicks({ ...jobTicks(next), admin: ownAdmin || jobTicks(next).admin })
     setTitle(next === member.role ? (member.title ?? '') : '')
     setAreas(next === member.role ? (member.areas ?? []) : next === 'supervisor' ? ['whole'] : [])
   }
@@ -107,6 +111,8 @@ export function MemberWindow({ db, venueId, venueName, myJob, member, onDone, on
     })
     setBusy(false)
     if (answer.problem !== null) return setProblem(answer.problem)
+    // Your own new job changes your own screens at once.
+    if (member.is_me) await reload()
     const who = tidyName(name) ?? nameOf(member)
     const line = positionLine(
       { role: job, admin_access: ticks.admin, title: tidyT, areas },
@@ -142,7 +148,13 @@ export function MemberWindow({ db, venueId, venueName, myJob, member, onDone, on
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
-          <JobPick jobs={jobsToGive(myJob, top)} job={job} onJob={pickJob} />
+          <RolePick id="member-role" jobs={jobsToGive(myJob, top)} job={job} onJob={pickJob} />
+          {ownAdmin && job !== 'admin' && job !== 'manager' && job !== member.role && (
+            <p className={own.tickNote}>
+              You get the {JOB_WORDS[job].toLowerCase()} screens and keep Admin. Switch back here
+              any time.
+            </p>
+          )}
           <PositionPick
             key={job}
             job={job}
@@ -155,18 +167,13 @@ export function MemberWindow({ db, venueId, venueName, myJob, member, onDone, on
             areas={areas}
             onAreas={pickAreas}
           />
-          <AccessTicks job={job} value={ticks} onChange={setTicks} />
+          <AccessTicks job={job} value={ticks} onChange={setTicks} ownAdmin={ownAdmin} open />
           {problem && (
             <p className={styles.problem} role="alert">
               {problem}
             </p>
           )}
           <div className={styles.windowActions}>
-            {!member.is_me && (
-              <button type="button" className={styles.link} onClick={() => setConfirming(true)}>
-                Take off the team
-              </button>
-            )}
             <button type="button" className={styles.link} onClick={onClose}>
               Close
             </button>
@@ -175,6 +182,11 @@ export function MemberWindow({ db, venueId, venueName, myJob, member, onDone, on
             </button>
           </div>
         </form>
+        {!member.is_me && (
+          <button type="button" className={own.takeOff} onClick={() => setConfirming(true)}>
+            Take off the team
+          </button>
+        )}
         {confirming && (
           <PinWindow
             title={`Take ${nameOf(member)} off the team?`}
