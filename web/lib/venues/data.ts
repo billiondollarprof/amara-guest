@@ -58,6 +58,8 @@ export type DialNumber = { number: string; label: string }
 export type MyVenue = {
   role: Role
   admin_access?: boolean
+  // Admin or manager, while they work another job for now.
+  home_role?: 'admin' | 'manager' | null
   can_desk?: boolean
   can_guests?: boolean
   can_all?: boolean
@@ -104,7 +106,7 @@ export async function myVenues(db: SupabaseClient, userId: string): Promise<Answ
   const { data, error } = await db
     .from('venue_members')
     .select(
-      `role, admin_access, can_desk, can_guests, can_all, full_name, venue:venues(${VENUE_FIELDS})`,
+      `role, admin_access, home_role, can_desk, can_guests, can_all, full_name, venue:venues(${VENUE_FIELDS})`,
     )
     .eq('user_id', userId)
     .order('created_at')

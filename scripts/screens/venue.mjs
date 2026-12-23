@@ -22,6 +22,7 @@ import {
   serve,
   shotsFolder,
   signedIn,
+  fromAdmin,
   fromMenu,
 } from './lib.mjs'
 import { addRoomChecks, roomTypeChecks } from './venue-types.mjs'
@@ -240,7 +241,7 @@ await page.keyboard.press('Escape')
 await roomTypeChecks({ page, db, check, shot })
 
 // Details.
-await fromMenu(page, 'Details')
+await fromAdmin(page, 'Details')
 await page.getByLabel('Wi-Fi name').fill('PalmCourt-Guest')
 await page
   .getByRole('combobox', { name: 'Breakfast hours' })
@@ -311,8 +312,9 @@ await shot('v4-details')
 
 // Refresh keeps everything, and stays on the screen it was on.
 await page.reload()
-await page.getByRole('heading', { level: 1, name: 'Details' }).waitFor()
-check(page.url().endsWith('/details/'), 'a refresh stays on Details')
+await page.getByRole('tabpanel', { name: 'Details' }).waitFor()
+await page.getByLabel('Wi-Fi name').waitFor()
+check(page.url().endsWith('/admin/?tab=details'), 'a refresh stays on Details, in Admin')
 check(
   (await page.getByLabel('Number for Pool bar').inputValue()) === '5',
   'after a refresh the room phone numbers are still there',

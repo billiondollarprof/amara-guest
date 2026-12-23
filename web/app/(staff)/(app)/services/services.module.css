@@ -13,12 +13,17 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+/* An odd last card fills its row, never half of it beside a gap. */
+@media (min-width: 900px) {
+  .card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
 .card {
   display: flex;
   flex-direction: column;
   padding: 16px;
   border: 1px solid var(--line);
-  border-top: 2px solid var(--gold);
   border-radius: 14px;
   background: #fff;
 }
@@ -39,7 +44,7 @@
   min-height: 44px;
   padding: 0 16px;
   border: 1px solid var(--emerald);
-  border-radius: 10px;
+  border-radius: 999px;
   background: #fff;
   font: inherit;
   font-size: 15px;

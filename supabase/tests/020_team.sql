@@ -320,7 +320,7 @@ do $$
 declare b uuid := current_setting('test.b')::uuid;
 begin
   if (select count(*) from public.activity_log where venue_id = b
-      and action in ('member_invited', 'member_joined', 'member_changed',
+      and action in ('member_invited', 'member_joined', 'member_changed', 'job_changed', 'admin_given',
                      'member_removed', 'member_restored', 'invite_cancelled')) < 15 then
     raise exception 'FAIL 9: the team changes are not all in the log';
   end if;

@@ -201,7 +201,8 @@ export function RemovedPanel({ db, venue, canEdit }: Props) {
       <h2 className={styles.panelTitle}>Removed ({total})</h2>
       {total === 0 && (
         <p className={styles.quiet}>
-          Nothing removed. Anything taken off later shows here, ready to put back.
+          Nothing removed. Whatever you remove shows here, ready to put back. People taken off the
+          team are under Staff.
         </p>
       )}
       {problem && (

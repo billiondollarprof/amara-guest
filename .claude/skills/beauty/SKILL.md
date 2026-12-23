@@ -40,6 +40,8 @@ The one full copy. Other skills and CLAUDE.md point here.
 - **A small action on a line is a text button**: Not available, Remove
   (2026-12-22).
 - **A count sits beside the name it counts**, on the same line (2026-12-22).
+- **On a phone, the bottom bar has 5 buttons at most**, Admin counted
+  (2026-12-23; the bar is brought down to 5 in step 3).
 - **Few buttons, clean lines, calm sections.** Calmer than Rhema.
 - **Nothing wraps or spills that should not** (2026-12-16; skill `align`
   checks it).
@@ -100,3 +102,7 @@ The one full copy. Other skills and CLAUDE.md point here.
 - 2026-12-23: a window's breakdown carries two or three buttons, no more.
   Receipt, discount and print moved to the moment they are used (Anthony,
   on the bill).
+- 2026-12-23: critique of Admin. A line that tells a fact (a room, an amount, a
+  new job) wraps; it is never cut with "…". A tick that is on and locked still
+  looks on. An odd last card fills its row. Ticks show what a person can really
+  do: Admin brings the rest with it.

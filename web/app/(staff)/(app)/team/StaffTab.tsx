@@ -39,7 +39,10 @@ export function StaffTab({ db, venue, myJob, canEdit, members, day, reload }: Pr
   const [problem, setProblem] = useState<string | null>(null)
   const [saved, setSaved] = useState<string | null>(null)
   const { top } = useVenue()
-  const may = (job: Job) => mayManage(myJob, canEdit, job, top)
+  // Your own row always opens with admin access; somebody working another job
+  // for now is still the admin or manager they are.
+  const may = (m: Member) =>
+    m.is_me ? canEdit : mayManage(myJob, canEdit, m.home_role ?? m.role, top)
 
   const onTeam = members.filter((m) => !m.removed_at)
   const takenOff = members.filter((m) => m.removed_at)
@@ -86,7 +89,7 @@ export function StaffTab({ db, venue, myJob, canEdit, members, day, reload }: Pr
                 </span>
               </span>
             )
-            return may(m.role) ? (
+            return may(m) ? (
               <li key={m.user_id}>
                 <button
                   type="button"
@@ -130,7 +133,7 @@ export function StaffTab({ db, venue, myJob, canEdit, members, day, reload }: Pr
                     Taken off {day(m.removed_at!)}
                   </span>
                 </span>
-                {may(m.role) && (
+                {may(m) && (
                   <button
                     type="button"
                     className={own.act}

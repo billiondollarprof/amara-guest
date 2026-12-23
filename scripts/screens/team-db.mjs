@@ -4,7 +4,8 @@
  * positions.mjs). It keeps one made up hotel's team and invites, and
  * answers the way 20261215070000_team.sql, 20261215090000_invite_ticks.sql
  * and 20261215150000_positions.sql do: who may invite whom, titles and
- * areas kept (no owner job).
+ * areas kept (no owner job); and 20261223140000_admin_place.sql: your own
+ * job changes your screens, your own admin access stays, and the log.
  *
  * Never: a real person's name or email. Every one here is made up.
  */
@@ -62,14 +63,31 @@ export const db = {
     },
   ],
   calls: [],
+  // The activity log, newest first (tests add their own lines).
+  log: [],
 }
+const note = (action, about, more = {}) =>
+  db.log.unshift({
+    id: Math.max(0, ...db.log.map((l) => l.id)) + 1,
+    at: new Date().toISOString(),
+    actor_id: USER.id,
+    actor: db.team.find((t) => t.user_id === USER.id)?.full_name ?? USER.email,
+    action,
+    detail: null,
+    amount_minor: null,
+    room: null,
+    about: about?.full_name ?? about?.email ?? null,
+    own: about?.user_id === USER.id,
+    ...more,
+  })
 const isAdmin = () => ['admin', 'manager'].includes(db.me.role) || db.me.admin_access
 const seesAll = () => isAdmin() || db.me.can_all
 const refuse = (route, message, code = '42501') => json(route, { code, message }, 400)
 // An admin gives any job; a manager gives all but manager and admin
 // (private.team_may, 20261221100000_no_owner.sql).
 const mayFor = (role) =>
-  isAdmin() && (!['manager', 'admin'].includes(role) || db.me.role === 'admin')
+  isAdmin() &&
+  (!['manager', 'admin'].includes(role) || [db.me.role, db.me.home_role].includes('admin'))
 const open = (i) => !i.cancelled_at && Date.parse(i.invited_at) > Date.now() - 14 * 86_400_000
 
 export async function supabase(route) {
@@ -84,9 +102,17 @@ export async function supabase(route) {
   if (path === '/rest/v1/venue_members')
     return json(route, db.gone ? [] : [{ ...db.me, venue: VENUE }])
   if (
-    ['/rest/v1/rooms', '/rest/v1/room_types', '/rest/v1/venue_photos', '/rest/v1/stays'].includes(
-      path,
-    ) ||
+    [
+      '/rest/v1/dishes',
+      '/rest/v1/concierge_requests',
+      '/rest/v1/hook_events',
+      '/rest/v1/venue_hook_keys',
+      '/rest/v1/departments',
+      '/rest/v1/rooms',
+      '/rest/v1/room_types',
+      '/rest/v1/venue_photos',
+      '/rest/v1/stays',
+    ].includes(path) ||
     [
       '/rest/v1/guests',
       '/rest/v1/payments',
@@ -100,6 +126,16 @@ export async function supabase(route) {
     return json(
       route,
       db.team.map((m) => ({ ...m, is_me: m.user_id === USER.id })),
+    )
+  }
+  if (path === '/rest/v1/rpc/activity_list') {
+    if (!seesAll()) return refuse(route, 'Only someone who sees everything can see the log')
+    return json(
+      route,
+      db.log
+        .filter((l) => !body.p_person || l.actor_id === body.p_person)
+        .filter((l) => !body.p_before || l.id < body.p_before)
+        .slice(0, 50),
     )
   }
   if (path === '/rest/v1/venue_invites')
@@ -140,10 +176,25 @@ export async function supabase(route) {
     if (path.endsWith('team_remove') && pinWord(body)) return json(route, pinWord(body))
     if (m && m.user_id === USER.id && !path.endsWith('team_update_position'))
       return refuse(route, 'Nobody removes themselves')
-    if (!m || !mayFor(m.role))
+    const mine = m?.user_id === USER.id && path.endsWith('team_update_position')
+    if (mine && !body.p_admin && !['manager', 'admin'].includes(body.p_role))
+      return refuse(route, 'own_admin')
+    if (!m || !(mine ? isAdmin() : mayFor(m.home_role ?? m.role)))
       return refuse(route, 'Only an admin can do this for a manager or an admin')
-    if (path.endsWith('team_update_position'))
+    if (path.endsWith('team_update_position')) {
+      if (![m.role, m.home_role].includes(body.p_role) && !mayFor(body.p_role))
+        return refuse(route, 'Only an admin can do this for a manager or an admin')
+      const top = ['manager', 'admin']
+      if (body.p_role !== m.role) note('job_changed', m, { detail: body.p_role })
+      if (body.p_admin !== m.admin_access) note(body.p_admin ? 'admin_given' : 'admin_taken', m)
       Object.assign(m, {
+        home_role: top.includes(body.p_role)
+          ? null
+          : mine && top.includes(m.role)
+            ? m.role
+            : body.p_admin
+              ? (m.home_role ?? null)
+              : null,
         title: body.p_title,
         areas: body.p_areas,
         full_name: body.p_full_name ?? m.full_name,
@@ -153,7 +204,16 @@ export async function supabase(route) {
         can_all: body.p_all,
         admin_access: body.p_admin,
       })
-    if (path.endsWith('team_remove')) m.removed_at = new Date().toISOString()
+      // Your own row is what your own screens are drawn from.
+      if (mine) {
+        const { role, home_role, can_desk, can_guests, can_all, admin_access } = m
+        db.me = { ...db.me, role, home_role, can_desk, can_guests, can_all, admin_access }
+      }
+    }
+    if (path.endsWith('team_remove')) {
+      m.removed_at = new Date().toISOString()
+      note('member_removed', m)
+    }
     if (path.endsWith('team_restore')) m.removed_at = null
     return json(route, path.endsWith('team_remove') ? 'done' : null)
   }

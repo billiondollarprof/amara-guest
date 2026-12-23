@@ -237,11 +237,7 @@ const menuListed = async () => {
 }
 const SCOPES = [
   // role, menu behind the icon, an address that is not theirs
-  [
-    'admin',
-    'Requests,Menu,History,Private Opinions,Details,Team,Removed,Services,Automations',
-    null,
-  ],
+  ['admin', 'Requests,History,Private Opinions', null],
   ['front_desk', 'Menu,History,Private Opinions,Details,Services', '/team/'],
   ['housekeeping', '', '/details/'],
   ['kitchen', '', '/team/'],

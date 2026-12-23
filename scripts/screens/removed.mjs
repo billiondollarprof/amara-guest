@@ -227,8 +227,8 @@ const adaRow = () =>
 // Details shows the way to Removed.
 await page.goto(`${site.base}/details/`)
 await page.getByRole('link', { name: 'Open Removed' }).click()
-await page.getByRole('heading', { level: 1, name: 'Removed' }).waitFor()
-check(page.url().endsWith('/removed/'), 'Details opens Removed for the owner')
+await page.getByRole('tabpanel', { name: 'Removed' }).waitFor()
+check(page.url().endsWith('/admin/?tab=removed'), 'Details opens Removed for the owner')
 let text = await removedList().innerText()
 check(
   text.includes('Removed (4)') && text.includes('301') && text.includes('Garden'),

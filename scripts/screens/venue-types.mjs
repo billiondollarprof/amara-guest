@@ -37,10 +37,7 @@ export async function addRoomChecks({ page, db, check, shot }) {
   await page.getByRole('button', { name: 'Add rooms' }).click()
   check(await alertSays('pick the room type'), 'rooms with no type are refused')
   check(db.rooms.length === 0, 'nothing saved without a type')
-  await page
-    .getByRole('group', { name: 'Room type', exact: true })
-    .getByRole('button', { name: 'Deluxe' })
-    .click()
+  await page.getByLabel('Room type', { exact: true }).selectOption({ label: 'Deluxe' })
   await page.getByRole('button', { name: 'Add rooms' }).click()
   check(await alertSays('Deluxe its price'), 'a new type needs its price')
   check(db.types.length === 0, 'no type saved without its price')
@@ -72,10 +69,7 @@ export async function addRoomChecks({ page, db, check, shot }) {
   await page.getByRole('radio', { name: 'One room' }).click()
   await page.getByLabel('Room number or name').fill('Garden Suite')
   // A type the list does not have: Other, its name and its price.
-  await page
-    .getByRole('group', { name: 'Room type', exact: true })
-    .getByRole('button', { name: 'Other' })
-    .click()
+  await page.getByLabel('Room type', { exact: true }).selectOption({ label: 'Other' })
   await page.getByLabel('Name of the room type').fill('  Garden   View ')
   await page.locator('#add-type-price').fill('120000')
   check(
@@ -92,11 +86,9 @@ export async function addRoomChecks({ page, db, check, shot }) {
     'Other makes a new type for the hotel, name tidied, and the room has it',
   )
   check(
-    (await page
-      .getByRole('group', { name: 'Room type', exact: true })
-      .getByRole('button', { name: 'Garden View' })
-      .getAttribute('aria-pressed')) === 'true',
-    'the new type is now one tap in the list',
+    (await page.getByLabel('Room type', { exact: true }).locator('option:checked').innerText()) ===
+      'Garden View',
+    'the new type is now on the list, and picked',
   )
 
   // A duplicate is refused in plain words.

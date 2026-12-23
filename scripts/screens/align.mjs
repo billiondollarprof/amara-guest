@@ -54,6 +54,11 @@ const SCREENS = [
   { path: '/requests/', ready: 'No requests yet' },
   { path: '/details/', ready: 'What guests are told' },
   { path: '/removed/', ready: 'then it goes for good' },
+  { path: '/admin/?tab=rooms', ready: 'Add rooms', as: 'admin rooms' },
+  { path: '/admin/?tab=details', ready: 'What guests are told', as: 'admin details' },
+  { path: '/admin/?tab=removed', ready: 'then it goes for good', as: 'admin removed' },
+  { path: '/admin/?tab=services', ready: 'What we can build for you', as: 'admin services' },
+  { path: '/admin/?tab=automations', ready: 'Coming soon', as: 'admin automations' },
   { path: '/services/', ready: 'What we can build for you' },
   { path: '/automations/', ready: 'Coming soon' },
   // A restaurant's own screens, as The Saffron Table.

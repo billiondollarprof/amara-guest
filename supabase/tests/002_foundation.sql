@@ -162,28 +162,28 @@ end $$;
 reset role;
 \echo 'PASS 7: front desk reads the venue, cannot change it or read the log'
 
--- ===== 8. The log names the real actor, and only for members =================
+-- ===== 8. Nobody writes a line of their own into the log =====================
+-- (Closed by 20261223140000: a log people can write into proves nothing.)
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a2"}';
-select public.log_activity(current_setting('test.a')::uuid, 'room_viewed', 'rooms', '12');
 do $$
 begin
-  begin perform public.log_activity(current_setting('test.b')::uuid, 'forged');
-    raise exception 'FAIL 8: logged into hotel B without being a member';
+  begin perform public.log_activity(current_setting('test.a')::uuid, 'member_removed');
+    raise exception 'FAIL 8: a member wrote a line into the log';
   exception when insufficient_privilege then null; end;
-  begin perform public.log_activity(current_setting('test.a')::uuid, 'Guest Name Here');
-    raise exception 'FAIL 8: free text got into the action';
-  exception when check_violation then null; end;
+  begin perform private.log_activity(current_setting('test.a')::uuid, 'member_removed');
+    raise exception 'FAIL 8: a member wrote a line by the private door';
+  exception when insufficient_privilege then null; end;
 end $$;
 reset role;
 do $$
 begin
-  if (select actor_id from public.activity_log where venue_id in (select id from public.venues where created_at = now()) and action = 'room_viewed')
-     <> '00000000-0000-0000-0000-0000000000a2' then
-    raise exception 'FAIL 8: the log does not name the real actor';
-  end if;
+  begin insert into public.activity_log (venue_id, action)
+    values (current_setting('test.a')::uuid, 'Guest Name Here');
+    raise exception 'FAIL 8: free text got into the action';
+  exception when check_violation then null; end;
 end $$;
-\echo 'PASS 8: the log names the real actor, refuses outsiders and free text'
+\echo 'PASS 8: nobody writes their own line; the log refuses free text'
 
 -- ===== 9. One person cannot create venues without end =======================
 set local role authenticated;

@@ -34,14 +34,18 @@ export function AccessTicks({ job, value, onChange, ownAdmin = false, open = fal
         {job === 'admin' ? 'An' : 'A'} {JOB_WORDS[job].toLowerCase()} can do everything.
       </p>
     )
-  const on = TICK_WORDS.filter(([key]) => value[key]).length
+  // Admin access brings the other three with it (shared/access.ts), so they
+  // show on; what was ticked before comes back if Admin is taken off.
+  const admin = ownAdmin || value.admin
+  const on = admin ? TICK_WORDS.length : TICK_WORDS.filter(([key]) => value[key]).length
   return (
     <details className={own.fold} open={open}>
       <summary>
         Access <span className={own.count}>{on} of 4 on</span>
       </summary>
       {TICK_WORDS.map(([key, words]) => {
-        const locked = ownAdmin && key === 'admin'
+        const mine = ownAdmin && key === 'admin'
+        const locked = mine || (admin && key !== 'admin')
         return (
           <label key={key} className={own.tick}>
             <input
@@ -52,7 +56,7 @@ export function AccessTicks({ job, value, onChange, ownAdmin = false, open = fal
             />
             <span>
               {words}
-              {locked && <small>Yours. Only another admin can take this off.</small>}
+              {mine && <small>Yours. Only another admin can take this off.</small>}
             </span>
           </label>
         )

@@ -1,6 +1,14 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 import { describe, expect, it } from 'vitest'
-import { accessFor, accessFromTicks, jobLine, jobTicks, jobsToGive, mayManage } from './access'
+import {
+  accessFor,
+  accessFromTicks,
+  jobLine,
+  jobTicks,
+  jobsForMe,
+  jobsToGive,
+  mayManage,
+} from './access'
 
 describe('accessFor', () => {
   it('admin and manager have admin access by the job', () => {
@@ -77,6 +85,13 @@ describe('the team', () => {
     expect(mayManage('supervisor', true, 'manager')).toBe(false)
     expect(mayManage('supervisor', false, 'front_desk')).toBe(false)
     expect(mayManage('front_desk', false, 'kitchen')).toBe(false)
+  })
+  it('your own jobs: any you may give, your own, and the one you came from', () => {
+    expect(jobsForMe('manager', false, null)).toContain('manager')
+    expect(jobsForMe('manager', false, null)).not.toContain('admin')
+    expect(jobsForMe('bar', false, 'manager')).toContain('manager')
+    expect(jobsForMe('bar', false, null)).not.toContain('manager')
+    expect(jobsForMe('front_desk', true, 'admin')).toContain('admin')
   })
   it('says the job in plain words', () => {
     expect(jobLine('supervisor', true)).toBe('Supervisor, admin access')

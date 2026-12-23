@@ -39,20 +39,25 @@ const sent = (name) => db.calls.filter((c) => c.path.endsWith(name)).at(-1)?.bod
 const count = (name) => db.calls.filter((c) => c.path.endsWith(name)).length
 const ticked = async (where) => {
   const out = []
-  for (let n = 0; n < 4; n++) out.push(await where.getByRole('checkbox').nth(n).isChecked())
+  const list = where.locator('details').filter({ hasText: 'Access' })
+  for (let n = 0; n < 4; n++)
+    out.push(await list.locator('input[type=checkbox]').nth(n).isChecked())
   return out.join(',')
 }
-const job = (name) => form().getByRole('radio', { name, exact: true })
-const area = (name) => form().getByRole('button', { name, exact: true })
-const pressed = async (name) => (await area(name).getAttribute('aria-pressed')) === 'true'
+const role = (where) => where.getByLabel('Role', { exact: true })
+const pick = (name, where = form()) => role(where).selectOption({ label: name })
+const titles = (where) => where.getByLabel('Title', { exact: true })
+// The Supervises list folds; open it once, then tap its ticks.
+const supervises = (where) => where.locator('details').filter({ hasText: 'Supervises' })
+const area = (name, where = form()) => supervises(where).getByLabel(name, { exact: true })
+const pressed = (name, where) => area(name, where).isChecked()
 const fill = async (name, email) => {
   await form().getByLabel('Full name').fill(name)
   await form().getByLabel('Email').fill(email)
 }
 const send = () => form().getByRole('button', { name: 'Send invitation' }).click()
-const fresh = async (hash = '#invite') => {
-  await page.goto(`${site.base}/home/`)
-  await page.goto(`${site.base}/team/${hash}`)
+const fresh = async (tab = 'invite') => {
+  await page.goto(`${site.base}/admin/?tab=${tab}`)
   await page.getByText('Ngozi Ade').or(form()).first().waitFor()
 }
 
@@ -66,23 +71,21 @@ const said = (words) =>
 
 // ===== 1. There is no owner job: it is never offered ========================
 await fresh()
-check(!(await job('Owner').count()), 'the owner job is not offered')
+check(
+  !(await role(form()).locator('option').allInnerTexts()).includes('Owner'),
+  'the owner job is not offered',
+)
 
 // ===== 2. A manager's title ==================================================
 await fill('Nnamdi Test', 'night@palm.test')
-await job('Manager').click()
-const titles = await form()
-  .getByRole('radiogroup', { name: /title/ })
-  .getByRole('radio')
-  .allInnerTexts()
+await pick('Manager')
+const offered = await titles(form()).locator('option').allInnerTexts()
 check(
-  titles.join('|') === 'General Manager|Assistant Manager|Front Office Manager|Night Manager|Other',
-  `a manager's titles are one tap each, with Other (${titles.join(', ')})`,
+  offered.join('|') ===
+    'Manager, no title|General Manager|Assistant Manager|Front Office Manager|Night Manager|Other',
+  `a manager's titles are one drop down, with Other (${offered.join(', ')})`,
 )
-await form()
-  .getByRole('radiogroup', { name: /title/ })
-  .getByRole('radio', { name: 'Other' })
-  .click()
+await titles(form()).selectOption({ label: 'Other' })
 await form().getByLabel('The title').fill('D')
 await send()
 check(
@@ -90,7 +93,7 @@ check(
   'a one letter title is refused',
 )
 check(count('team_invite_position') === 0, 'nothing is sent for it')
-await form().getByRole('radio', { name: 'Night Manager' }).click()
+await titles(form()).selectOption({ label: 'Night Manager' })
 check(!(await form().getByRole('alert').count()), 'picking a title clears the warning')
 check(!(await form().getByLabel('The title').count()), 'picking a title from the list shuts Other')
 await shot('p1-manager-title')
@@ -109,7 +112,8 @@ check(
 
 // ===== 3. A supervisor's areas ===============================================
 await fill('Sade Test', 'sade@palm.test')
-await job('Supervisor').click()
+await pick('Supervisor')
+await supervises(form()).locator('summary').click()
 check(await pressed('Whole hotel'), 'a supervisor starts as Whole hotel')
 check((await ticked(form())) === 'false,true,true,false', 'Whole hotel sees everything, as before')
 await area('Kitchen').click()
@@ -137,12 +141,12 @@ check(
 )
 await form().getByLabel('Full name').fill('Tobi Test')
 await form().getByLabel('Email').fill('tobi@palm.test')
-await job('Bar').click()
+await pick('Bar')
 check(!(await area('Kitchen').count()), 'another job shows no areas')
 
 // ===== 4. A person's window: the title kept, changed, then dropped ==========
 db.team[1].title = 'General Manager'
-await fresh('')
+await fresh('staff')
 check(
   await team().getByText('manager@palm.test · General Manager').isVisible(),
   'Staff shows the manager by title',
@@ -151,22 +155,18 @@ await team()
   .getByRole('button', { name: /Ngozi Ade/ })
   .click()
 check(
-  (await win.getByRole('radio', { name: 'General Manager' }).getAttribute('aria-checked')) ===
-    'true',
+  (await titles(win).inputValue()) === 'General Manager',
   "the window opens on the manager's title",
 )
-await win.getByRole('radio', { name: 'Assistant Manager' }).click()
+await titles(win).selectOption({ label: 'Assistant Manager' })
 await win.getByRole('button', { name: 'Save' }).click()
 await page.getByText('Saved. Ngozi Ade is Assistant Manager.').waitFor()
 check(db.team[1].title === 'Assistant Manager', 'a new title is saved')
 await team()
   .getByRole('button', { name: /Ngozi Ade/ })
   .click()
-await win.getByRole('radio', { name: 'Supervisor', exact: true }).click()
-check(
-  (await win.getByRole('button', { name: 'Whole hotel' }).getAttribute('aria-pressed')) === 'true',
-  'made supervisor, the window offers the areas',
-)
+await pick('Supervisor', win)
+check(await pressed('Whole hotel', win), 'made supervisor, the window offers the areas')
 await win.getByRole('button', { name: 'Save' }).click()
 await page.getByText('Saved. Ngozi Ade is supervisor, whole hotel.').waitFor()
 check(
@@ -179,7 +179,7 @@ db.team[1] = { ...db.team[1], role: 'manager', ...ticks('manager'), title: null,
 // ===== 5. Up to 3 managers: the fourth is refused, in words =================
 await fresh()
 db.refuseManagers = true
-await job('Manager').click()
+await pick('Manager')
 await fill('Fourth Manager', 'fourth@palm.test')
 await send()
 check(await said('A venue has up to 3 managers.'), 'a fourth manager is refused in plain words')
@@ -187,7 +187,8 @@ db.refuseManagers = false
 
 // ===== 6. A 320 phone ========================================================
 await page.setViewportSize({ width: 320, height: 700 })
-await job('Supervisor').click()
+await pick('Supervisor')
+await supervises(form()).locator('summary').click()
 const wide = await page.evaluate(() => document.documentElement.scrollWidth)
 check(wide <= 320, `no sideways scroll at 320 with the areas open (${wide})`)
 await shot('p4-areas-320')

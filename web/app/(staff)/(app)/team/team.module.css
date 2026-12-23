@@ -116,6 +116,18 @@
   }
 }
 
+/* What a supervisor supervises: the whole width, two across where it fits. */
+.pair > .areas {
+  grid-column: 1 / -1;
+}
+@media (min-width: 560px) {
+  .areaTicks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 16px;
+  }
+}
+
 /* Folded lists: Access, and what a supervisor supervises. */
 .fold {
   margin-top: 16px;
@@ -167,6 +179,17 @@
 .typed {
   margin-top: 8px;
 }
+.seeLog {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--emerald);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .takeOff {
   width: 100%;
   min-height: 44px;
@@ -206,6 +229,14 @@
   margin: 0;
   accent-color: var(--emerald);
   cursor: pointer;
+}
+/* Locked and on: a browser greys it until it looks off, so it is drawn here. */
+.tick input:disabled:checked {
+  appearance: none;
+  border-radius: 3px;
+  background: #5f8577
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='2.5'%3E%3Cpath d='M4.5 10.5l3.6 3.6 7.4-8'/%3E%3C/svg%3E")
+    center / contain no-repeat;
 }
 .tick input:disabled,
 .tick input:disabled + span {
@@ -256,4 +287,62 @@
     width: 100%;
     justify-content: flex-start;
   }
+}
+
+/* The activity log: the time at the left, what was done, who underneath. */
+.logHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.logHead h2 {
+  margin: 0;
+}
+.logHead select {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+@media (min-width: 720px) {
+  .logHead select {
+    max-width: 260px;
+  }
+}
+.logDay {
+  margin: 18px 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #5a5f63;
+}
+.logLine {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.logLine time {
+  flex: none;
+  width: 42px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: #5a5f63;
+}
+/* The room, the amount or the new job is the point of a line: it wraps and is
+   never cut. */
+.logWhat {
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+.logWho {
+  font-size: 13px;
+  color: #5a5f63;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.logHead ~ .act {
+  margin-top: 14px;
 }

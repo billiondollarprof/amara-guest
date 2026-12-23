@@ -4,8 +4,8 @@
  * Services (request 39) and Automations (request 40), in a real browser.
  *
  * Checks: the bottom holds Home, Check-Ins, In house, Rooms, Gold List (a
- * restaurant: Home, Menu, Screens); the menu icon opens a list with who is
- * signed in, the dish Menu (hotels too), Details, Removed (admin access only), Services, Automations,
+ * restaurant: Home, Menu, Screens), and Admin for admin access; the menu icon opens a list with who is
+ * signed in, Requests, History, Private Opinions,
  * Lock screen and Sign out; Escape and a tap outside shut it; each item
  * lands on its screen; Lock screen asks for the PIN. Services: the owner
  * asks, Cancel sends nothing, a double tap sends once, the answer says
@@ -21,6 +21,7 @@ import {
   check,
   chromium,
   finish,
+  fromAdmin,
   fromMenu,
   json,
   serve,
@@ -73,7 +74,7 @@ const bottom = async () =>
 await page.goto(`${site.base}/home/`)
 await page.getByRole('heading', { level: 1, name: HOME_HEADING }).waitFor()
 check(
-  (await bottom()) === 'Home,Check-Ins,In house,Rooms,Gold List',
+  (await bottom()) === 'Home,Check-Ins,In house,Rooms,Gold List,Admin',
   `the bottom holds the places used all day (${await bottom()})`,
 )
 check(
@@ -83,8 +84,7 @@ check(
 await menuButton().click()
 const items = (await menu().getByRole('menuitem').allInnerTexts()).map((t) => t.trim()).join(',')
 check(
-  items ===
-    'Requests,Menu,History,Private Opinions,Details,Team,Removed,Services,Automations,Lock screen,Sign out',
+  items === 'Requests,History,Private Opinions,Lock screen,Sign out',
   `the menu holds the rest, lock and sign out (${items})`,
 )
 check((await menu().innerText()).includes('Admin'), 'the menu says who is signed in')
@@ -97,16 +97,19 @@ await page.mouse.click(10, 500)
 check((await menu().count()) === 0, 'a tap outside shuts the menu')
 
 // Each item lands on its screen.
-for (const [name, heading] of [
-  ['Details', 'Details'],
-  ['Removed', 'Removed'],
-  ['Automations', 'Automations'],
-  ['Services', 'Services'],
+for (const [name, path] of [
+  ['History', '/history/'],
+  ['Private Opinions', '/opinions/'],
 ]) {
   await fromMenu(page, name)
-  await page.getByRole('heading', { level: 1, name: heading }).waitFor()
-  check(page.url().endsWith(`/${name.toLowerCase()}/`), `${name} in the menu opens ${name}`)
+  await page.getByRole('heading', { level: 1, name }).waitFor()
+  check(page.url().endsWith(path), `${name} in the menu opens ${name}`)
   check((await menu().count()) === 0, `the menu shuts after ${name}`)
+}
+// What is set up sits in Admin, one tab each.
+for (const name of ['Details', 'Removed', 'Automations', 'Services']) {
+  await fromAdmin(page, name)
+  check(page.url().endsWith(`?tab=${name.toLowerCase()}`), `${name} opens in Admin`)
 }
 
 // Services: each card offers the email, already written, to the right place.
@@ -198,7 +201,7 @@ const eatsBottom = (
   .map((t) => t.trim())
   .join(',')
 check(
-  eatsBottom === 'Home,Menu,Screens',
+  eatsBottom === 'Home,Menu,Screens,Admin',
   `a restaurant's bottom is Home, Menu, Screens (${eatsBottom})`,
 )
 await eats.close()

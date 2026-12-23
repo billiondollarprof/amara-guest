@@ -102,6 +102,17 @@ export async function fromMenu(page, name) {
     .click()
 }
 
+// Open a tab of Admin the way staff do: the Admin button, then the row of
+// tabs on a computer or the Show drop down on a phone.
+export async function fromAdmin(page, tab) {
+  await page.getByRole('link', { name: 'Admin', exact: true }).filter({ visible: true }).click()
+  await page.getByRole('heading', { level: 1, name: 'Admin' }).waitFor()
+  const button = page.getByRole('tab', { name: tab, exact: true })
+  if (await button.isVisible()) await button.click()
+  else await page.getByLabel('Show', { exact: true }).selectOption({ label: tab })
+  await page.getByRole('tabpanel', { name: tab, exact: true }).waitFor()
+}
+
 // ===== The PIN before a hard to undo action (20261216050000_pin_actions) =====
 // The made up PIN every stand-in accepts.
 export const PIN = '2580'

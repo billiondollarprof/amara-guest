@@ -151,8 +151,8 @@ const places = await page
   .getByRole('link')
   .allInnerTexts()
 check(
-  places.map((p) => p.trim()).join(',') === 'Home,Menu,Screens',
-  `a restaurant's places are Home, Menu, Screens (${places.join(',')})`,
+  places.map((p) => p.trim()).join(',') === 'Home,Menu,Screens,Admin',
+  `a restaurant's places are Home, Menu, Screens, and Admin (${places.join(',')})`,
 )
 for (const away of ['/check-ins/', '/gold-list/']) {
   await page.goto(`${site.base}${away}`)
@@ -298,6 +298,7 @@ check((await menu.innerText()).includes('₦4,800'), 'after a refresh the change
 // ===== 5. Screens ============================================================
 await page.goto(`${site.base}/rooms/`)
 await page.getByRole('heading', { level: 1, name: 'Screens' }).waitFor()
+await page.getByText('Add screens').first().waitFor()
 check(
   (await page.getByRole('radiogroup').count()) === 0,
   'no run of numbers for a restaurant: one screen at a time',

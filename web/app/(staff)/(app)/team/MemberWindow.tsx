@@ -14,11 +14,13 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import {
   JOB_WORDS,
   areaTicks,
   jobTicks,
+  jobsForMe,
   jobsToGive,
   positionLine,
   tidyTitle,
@@ -148,7 +150,14 @@ export function MemberWindow({ db, venueId, venueName, myJob, member, onDone, on
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
-          <RolePick id="member-role" jobs={jobsToGive(myJob, top)} job={job} onJob={pickJob} />
+          <RolePick
+            id="member-role"
+            jobs={
+              member.is_me ? jobsForMe(member.role, top, member.home_role) : jobsToGive(myJob, top)
+            }
+            job={job}
+            onJob={pickJob}
+          />
           {ownAdmin && job !== 'admin' && job !== 'manager' && job !== member.role && (
             <p className={own.tickNote}>
               You get the {JOB_WORDS[job].toLowerCase()} screens and keep Admin. Switch back here
@@ -182,6 +191,9 @@ export function MemberWindow({ db, venueId, venueName, myJob, member, onDone, on
             </button>
           </div>
         </form>
+        <Link className={own.seeLog} href={`/admin/?tab=activity&who=${member.user_id}`}>
+          {member.is_me ? 'See what you did' : 'See what they did'}
+        </Link>
         {!member.is_me && (
           <button type="button" className={own.takeOff} onClick={() => setConfirming(true)}>
             Take off the team

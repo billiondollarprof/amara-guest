@@ -119,6 +119,14 @@ export function jobsToGive(myJob: Job, top: boolean = myJob === 'admin'): Job[] 
   return top ? all : all.filter((j) => !TOP_ONLY.includes(j))
 }
 
+// The jobs a person may take for themselves (20261223140000_admin_place.sql):
+// any they may give, the one they have, and the one they switched away from,
+// so an admin working front desk can always come back.
+export function jobsForMe(myJob: Job, top: boolean, homeJob: Job | null | undefined): Job[] {
+  const give = jobsToGive(myJob, top)
+  return jobsToGive('admin', true).filter((j) => give.includes(j) || j === myJob || j === homeJob)
+}
+
 // May someone with admin access change, or take off, a person with this
 // job? Never themselves removed (the caller checks that), and a manager
 // or an admin only by the top person.

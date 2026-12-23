@@ -30,8 +30,10 @@ Written 2026-12-13 from BUILD step 1.5. Improve it whenever it misses something.
    still can (2026-12-16, test 034 passed here and failed on testing).
 5. **Run** `npm run check:db`: rules, isolation, behaviour, undo all, redo all.
 6. **Attack it**: break the migration in several ways (RLS off, policy
-   `using (true)`, a grant to anon, a missing check) and see a test fail
-   each time. Put the file back and run again.
+   `using (true)`, a grant to anon, a missing check, **and for any function
+   that reads, the venue filter taken out**) and see a test fail each time.
+   The tests pass on the unbroken copy first, or every fault looks caught.
+   Put the file back and run again.
 7. **Supabase testing**: `NODE_USE_ENV_PROXY=1 node scripts/supabase-migrate.mjs testing`.
    Then read the security advisor
    (`GET https://api.supabase.com/v1/projects/nohdmnlvvadxcrfmyomi/advisors/security`).
@@ -48,3 +50,8 @@ Each time this skill is improved, add one dated line: what went wrong, and what 
 - 2026-12-21: log started. Earlier changes are in the git history of this folder.
 - 2026-12-23: a change to the testing seed is tried on a copy that holds the
   old seed, twice, as testing does (new dishes once, nothing doubled).
+- 2026-12-23: with the venue filter taken out of `activity_list`, every test
+  still passed, because the made up hotels had no lines newer than ours. A
+  function that reads now gets that fault, and a row at the other hotel.
+- 2026-12-23: `<>` in a test passes when the value is missing (null). Compare
+  with `is distinct from`, so an empty answer fails too.

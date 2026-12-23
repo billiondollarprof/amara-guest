@@ -31,6 +31,8 @@ export type Member = {
   // A manager's title and a supervisor's areas (OPEN.md 48).
   title: string | null
   areas: Area[]
+  // The job they switched away from for now (20261223140000_admin_place).
+  home_role?: 'admin' | 'manager' | null
 }
 
 export type Invite = {
@@ -96,6 +98,7 @@ function problem(error: { message?: string; code?: string }): string {
   if (m.includes('fetch') || m.includes('network'))
     return 'No connection. Check the internet, then try again.'
   if (m.includes('already_on_team')) return 'That person is already on the team.'
+  if (m.includes('own_admin')) return 'Only another admin can take your admin access off.'
   if (m.includes('last_admin'))
     return 'Someone must always have admin access. Make another person an admin first.'
   if (m.includes('too_many_managers')) return 'A venue has up to 3 managers.'

@@ -24,7 +24,7 @@ import {
   check,
   chromium,
   finish,
-  fromMenu,
+  fromAdmin,
   json,
   serve,
   shotsFolder,
@@ -221,7 +221,8 @@ check(
 )
 
 // ===== 4. Details shows where it is, and the location can change ===========
-await fromMenu(page, 'Details')
+await fromAdmin(page, 'Details')
+await page.getByLabel('City').waitFor()
 check(
   (await page.getByLabel('City').inputValue()) === 'Kigali' &&
     (await page.getByLabel('Country').inputValue()) === 'Rwanda' &&
@@ -248,23 +249,20 @@ const jobsOffered = async () => {
   // Through Home first: a change of the hash alone does not load the page.
   await page.goto(`${site.base}/home/`)
   await page.goto(`${site.base}/team/#invite`)
-  const group = page.getByRole('radiogroup', { name: 'Their job' })
-  await group.waitFor()
-  return group.getByRole('radio').allInnerTexts()
+  const role = page.getByLabel('Role', { exact: true })
+  await role.waitFor()
+  return role.locator('option').allInnerTexts()
 }
 let jobs = await jobsOffered()
 check(
   jobs.includes('Manager') && jobs.includes('Admin') && !jobs.includes('Owner'),
   `the admin who set it up may give Manager and Admin, never Owner (${jobs.join(', ')})`,
 )
-await page.getByRole('radio', { name: 'Admin', exact: true }).click()
-const fixed = await page
-  .getByRole('checkbox')
-  .evaluateAll((boxes) => boxes.every((b) => b.checked && b.disabled))
-check(fixed, 'an admin has every tick, fixed')
+await page.getByLabel('Role', { exact: true }).selectOption({ label: 'Admin' })
+check(!(await page.locator('main').getByRole('checkbox').count()), 'an admin has no ticks to set')
 check(
   (await page.locator('main').innerText()).includes('An admin can do everything'),
-  'the fixed ticks say why',
+  'and the form says an admin can do everything',
 )
 await shot('r3-team')
 

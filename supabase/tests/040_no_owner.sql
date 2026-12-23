@@ -122,24 +122,22 @@ begin
   begin perform public.team_update_position(o, '00000000-0000-0000-0000-0000000000d8', null,
     'front_desk', true, false, false, false, null, '{}');
     raise exception 'FAIL 4: the only admin made themselves front desk';
-  exception when check_violation then null; end;
+  exception when insufficient_privilege or check_violation then null; end;
   begin perform private.team_remove(o, '00000000-0000-0000-0000-0000000000d8');
     raise exception 'FAIL 4: the only admin took themselves off';
   exception when insufficient_privilege then null; end;
-  -- A second admin joins; now the first may step down, and the second may not
-  -- then leave the venue with nobody.
+  -- A second admin joins. Another admin may take the first one's admin access
+  -- off (nobody takes off their own, test 045); the second is then the last.
   perform public.team_invite_person(o, 'admin2-n@test.amara', 'Second Admin', 'admin',
     false, false, false, false);
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000d2"}', true);
   perform public.team_accept();
-  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000d8"}', true);
   perform public.team_update_position(o, '00000000-0000-0000-0000-0000000000d8', null,
     'front_desk', true, false, false, false, null, '{}');
-  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000d2"}', true);
   begin perform public.team_update_position(o, '00000000-0000-0000-0000-0000000000d2', null,
     'front_desk', true, false, false, false, null, '{}');
     raise exception 'FAIL 4: the last admin was demoted';
-  exception when check_violation then null; end;
+  exception when insufficient_privilege or check_violation then null; end;
   begin perform private.team_remove(o, '00000000-0000-0000-0000-0000000000d8');
   exception when others then raise exception 'FAIL 4: the admin could not take a front desk off: %', sqlerrm; end;
 end $$;
@@ -153,7 +151,7 @@ begin
     raise exception 'FAIL 4: the last admin was taken off directly';
   exception when check_violation then null; end;
 end $$;
-\echo 'PASS 4: the last admin cannot be demoted or taken off; others can step down'
+\echo 'PASS 4: the last admin cannot be demoted or taken off; another admin can take admin access off'
 
 -- ===== 5. One venue never reaches another =======================================
 set local role authenticated;

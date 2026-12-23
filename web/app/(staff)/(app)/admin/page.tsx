@@ -1,7 +1,7 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
  * admin/page.tsx: Admin, everything a person with admin access sets up, in
- * one place: Staff, Invite, rooms and prices, the menu, details, services,
+ * one place: Staff, Invite, the activity log, rooms and prices, the menu, details, services,
  * what was removed, and automations.
  *
  * Why: Anthony, 2026-12-23: "there's a section that's supposed to be called
@@ -20,6 +20,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { placeWord } from '@amara/shared'
 import { PageHead } from '@/lib/ui/PageHead'
 import { useVenue } from '@/lib/venues/context'
+import { ActivityPanel } from '../team/ActivityPanel'
 import { AutomationsBody } from '../automations/AutomationsBody'
 import { DetailsBody } from '../details/DetailsBody'
 import { MenuBody } from '../menu/MenuBody'
@@ -34,6 +35,7 @@ import styles from './admin.module.css'
 const TABS = [
   'staff',
   'invite',
+  'activity',
   'rooms',
   'menu',
   'details',
@@ -54,7 +56,8 @@ function tabWords(tab: Tab, kind: 'hotel' | 'restaurant'): string {
 function Admin() {
   const { db, venue, canEdit } = useVenue()
   const router = useRouter()
-  const asked = useSearchParams().get('tab')
+  const address = useSearchParams()
+  const asked = address.get('tab')
   const tab: Tab = TABS.find((t) => t === asked) ?? 'staff'
   const go = (next: string) => router.replace(`/admin/?tab=${next}`, { scroll: false })
   if (!canEdit) return null
@@ -85,21 +88,29 @@ function Admin() {
           </button>
         ))}
       </div>
-      <label className={styles.drop}>
-        <span>Show</span>
-        <select className={panels.field} value={tab} onChange={(e) => go(e.target.value)}>
+      <div className={styles.drop}>
+        <label htmlFor="admin-show">Show</label>
+        <select
+          id="admin-show"
+          className={panels.field}
+          value={tab}
+          onChange={(e) => go(e.target.value)}
+        >
           {TABS.map((t) => (
             <option key={t} value={t}>
               {tabWords(t, venue.kind)}
             </option>
           ))}
         </select>
-      </label>
+      </div>
 
       {/* ===== 3. What the tab holds ===== */}
       <div id="admin-panel" role="tabpanel" aria-label={tabWords(tab, venue.kind)}>
         {(tab === 'staff' || tab === 'invite') && (
           <TeamPanel key={venue.id} db={db} venue={venue} tab={tab} />
+        )}
+        {tab === 'activity' && (
+          <ActivityPanel key={venue.id} db={db} venue={venue} startWith={address.get('who')} />
         )}
         {tab === 'rooms' && (
           <RoomsPanel

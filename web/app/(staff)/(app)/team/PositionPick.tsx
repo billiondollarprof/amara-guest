@@ -79,21 +79,23 @@ export function PositionPick({ job, kind, title, onTitle, areas, onAreas }: Prop
 
   if (job === 'supervisor')
     return (
-      <details className={own.fold}>
+      <details className={`${own.fold} ${own.areas}`}>
         <summary>
           Supervises{' '}
           <span className={own.count}>{areas.map((a) => areaWord(a, kind)).join(', ')}</span>
         </summary>
-        {areasFor(kind).map((a) => (
-          <label key={a} className={own.tick}>
-            <input
-              type="checkbox"
-              checked={areas.includes(a)}
-              onChange={() => onAreas(toggleArea(areas, a))}
-            />
-            <span>{areaWord(a, kind)}</span>
-          </label>
-        ))}
+        <div className={own.areaTicks}>
+          {areasFor(kind).map((a) => (
+            <label key={a} className={own.tick}>
+              <input
+                type="checkbox"
+                checked={areas.includes(a)}
+                onChange={() => onAreas(toggleArea(areas, a))}
+              />
+              <span>{areaWord(a, kind)}</span>
+            </label>
+          ))}
+        </div>
       </details>
     )
 

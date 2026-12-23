@@ -28,7 +28,6 @@ import {
   check,
   chromium,
   finish,
-  fromMenu,
   json,
   serve,
   shotsFolder,
@@ -58,12 +57,22 @@ const form = () => page.locator('section[aria-labelledby="invite-title"]')
 const list = () => page.locator('section[aria-labelledby="invitations-title"]')
 const win = page.getByRole('dialog')
 const calls = (name) => db.calls.filter((c) => c.path.endsWith(name))
-const tick = (where, n) => where.getByRole('checkbox').nth(n)
+// The Access list folds; an admin or a manager gets one line instead of it.
+const access = (where) => where.locator('details').filter({ hasText: 'Access' })
 const ticked = async (where) => {
+  if (!(await access(where).count())) return 'everything'
   const out = []
-  for (let n = 0; n < 4; n++) out.push(await tick(where, n).isChecked())
+  for (let n = 0; n < 4; n++)
+    out.push(await access(where).locator('input[type=checkbox]').nth(n).isChecked())
   return out.join(',')
 }
+const unfold = async (where) => {
+  if (!(await access(where).evaluate((d) => d.open))) await access(where).locator('summary').click()
+}
+const pick = (where, role) =>
+  where.getByLabel('Role', { exact: true }).selectOption({ label: role })
+const roles = (where) => where.getByLabel('Role', { exact: true }).locator('option').allInnerTexts()
+const go = (tab) => page.getByLabel('Show', { exact: true }).selectOption({ label: tab })
 const send = () => form().getByRole('button', { name: 'Send invitation' }).click()
 const said = (words) =>
   form()
@@ -76,12 +85,14 @@ const said = (words) =>
 // ===== 2. The admin: the Staff tab, from the menu ============================
 await page.goto(`${site.base}/home/`)
 await page.getByRole('heading', { level: 1, name: HOME_HEADING }).waitFor()
-await fromMenu(page, 'Team')
-await page.waitForURL('**/team/')
+await page.getByRole('link', { name: 'Admin' }).filter({ visible: true }).click()
+await page.waitForURL('**/admin/')
 await team().getByText('Ngozi Ade').waitFor()
 check(
-  (await page.getByRole('tab').allInnerTexts()).join('|') === 'Staff|Invite',
-  'the admin sees two tabs, Staff and Invite',
+  (await page.getByLabel('Show', { exact: true }).locator('option').allInnerTexts())
+    .join('|')
+    .startsWith('Staff|Invite|Activity|'),
+  'Admin opens on the people: Staff, Invite, Activity, then the rest',
 )
 check(
   (await team().getByRole('heading', { name: 'On the team (3)' }).count()) === 1 &&
@@ -98,9 +109,9 @@ check(
 await shot('t1-staff-390')
 
 // ===== 3. The invite form ====================================================
-await page.getByRole('tab', { name: 'Invite' }).click()
+await go('Invite')
 await form().waitFor()
-check(page.url().endsWith('#invite'), 'the Invite tab is kept in the address')
+check(page.url().endsWith('?tab=invite'), 'the Invite tab is kept in the address')
 await send()
 check(await said('Please type their full name.'), 'no name is caught')
 await form().getByLabel('Full name').fill('C')
@@ -111,37 +122,32 @@ await form().getByLabel('Email').fill('not an email')
 await send()
 check(await said('Please check the email address.'), '"not an email" is caught')
 await form().getByLabel('Email').fill('  Chidi.Okafor@Palm.Test ')
-await send()
-check(await said('Please pick their job.'), 'no job picked is caught')
 check(calls('team_invite_position').length === 0, 'nothing was sent for a wrong invite')
-const jobs = await form().getByRole('radio').allInnerTexts()
+const jobs = await roles(form())
 check(
   jobs.length === 8 &&
     jobs.includes('Manager') &&
     jobs.includes('Admin') &&
     !jobs.includes('Owner'),
-  `an admin may give 8 jobs, manager and admin among them, never owner (${jobs.join(', ')})`,
+  `an admin may give 8 roles, manager and admin among them, never owner (${jobs.join(', ')})`,
 )
-check((await ticked(form())) === 'false,false,false,false', 'no job yet: no ticks')
-check(await tick(form(), 0).isDisabled(), 'no job yet: the ticks wait for a job')
-await form().getByRole('radio', { name: 'Bar' }).click()
 check(
-  !(await form().getByText('Please pick their job.').count()),
-  'picking a job clears the warning',
+  (await ticked(form())) === 'true,true,false,false' &&
+    (await access(form()).getByText('2 of 4 on').isVisible()) &&
+    !(await access(form()).evaluate((d) => d.open)),
+  'the form starts as front desk: desk and guests, the list folded, 2 of 4 on',
 )
-await form().getByRole('radio', { name: 'Front desk' }).click()
-check((await ticked(form())) === 'true,true,false,false', 'front desk ticks desk and guests')
-await form().getByRole('radio', { name: 'Bar' }).click()
+await pick(form(), 'Bar')
 check((await ticked(form())) === 'false,false,false,false', 'bar ticks nothing')
-await form().getByRole('radio', { name: 'Manager' }).click()
+await pick(form(), 'Manager')
 check(
-  (await ticked(form())) === 'true,true,true,true' &&
-    (await tick(form(), 3).isDisabled()) &&
-    (await form().getByText('A manager can do everything').isVisible()),
-  'a manager has every tick, fixed, and the form says why',
+  (await ticked(form())) === 'everything' &&
+    (await form().getByText('A manager can do everything.').isVisible()),
+  'a manager has everything, and the form says so',
 )
-await form().getByRole('radio', { name: 'Supervisor' }).click()
+await pick(form(), 'Supervisor')
 check((await ticked(form())) === 'false,true,true,false', 'a supervisor sees everything')
+await unfold(form())
 await form().getByText('Admin: set up the venue').click()
 await shot('t2-invite-form-390')
 await send()
@@ -178,7 +184,7 @@ await shot('t3-invited-390')
 await page.reload()
 await list().getByText('Chidi Okafor').waitFor()
 check(
-  (await page.getByRole('tab', { name: 'Invite' }).getAttribute('aria-selected')) === 'true',
+  (await page.getByLabel('Show', { exact: true }).inputValue()) === 'invite',
   'after a refresh the Invite tab is still open, and the invitation is there',
 )
 
@@ -206,7 +212,7 @@ await fresh.close()
 // A second invite for the same email.
 await form().getByLabel('Full name').fill('Chidi Okafor')
 await form().getByLabel('Email').fill('chidi.okafor@palm.test')
-await form().getByRole('radio', { name: 'Bar' }).click()
+await pick(form(), 'Bar')
 await send()
 check(
   await said('That email already has an invite waiting.'),
@@ -235,7 +241,7 @@ check(
 // ===== 4. Someone taken off before ===========================================
 await form().getByLabel('Full name').fill('Emeka Obi')
 await form().getByLabel('Email').fill('old@palm.test')
-await form().getByRole('radio', { name: 'Kitchen' }).click()
+await pick(form(), 'Kitchen')
 const count = calls('team_invite_position').length
 await send()
 await win.getByRole('heading', { name: 'This person was taken off before' }).waitFor()
@@ -252,7 +258,7 @@ await page.getByText('old@palm.test is invited.').waitFor()
 check(calls('team_invite_position').at(-1).body.p_role === 'bar', 'Keep bar invites them as bar')
 
 // ===== 5. A person's window: name and ticks, refresh, take off ==============
-await page.getByRole('tab', { name: 'Staff' }).click()
+await go('Staff')
 await team()
   .getByRole('button', { name: /desk@palm.test/ })
   .click()
@@ -296,6 +302,11 @@ const asMe = async (role, extra = {}) => {
   db.me = { role, ...ticks(role), ...extra }
   await page.goto(`${site.base}/team/`)
 }
+const inviteTab = async () => {
+  await page.waitForURL('**/admin/?tab=staff')
+  await go('Invite')
+  await form().waitFor()
+}
 db.team[0].role = 'manager'
 db.team[1].role = 'admin'
 await asMe('manager')
@@ -306,9 +317,9 @@ check(
     .count()),
   "a manager cannot open an admin's row",
 )
-await page.getByRole('tab', { name: 'Invite' }).click()
+await inviteTab()
 check(
-  !(await form().getByRole('radio').allInnerTexts()).some((j) => j === 'Manager' || j === 'Admin'),
+  !(await roles(form())).some((j) => j === 'Manager' || j === 'Admin'),
   'a manager who did not set the venue up cannot give manager or admin',
 )
 db.team[0].role = 'admin'
@@ -317,7 +328,7 @@ db.team[1].role = 'manager'
 await asMe('supervisor')
 await team().getByText('Ngozi Ade').waitFor()
 check(
-  !(await page.getByRole('tab').count()) &&
+  !(await page.getByLabel('Show', { exact: true }).count()) &&
     !(await team().getByRole('button').count()) &&
     !(await list().getByRole('button').count()) &&
     (await list().getByText('Chidi Okafor').isVisible()),
@@ -328,11 +339,11 @@ await shot('t7-supervisor-390')
 await asMe('kitchen', { can_all: true })
 await team().getByText('Ngozi Ade').waitFor()
 check(
-  !(await page.getByRole('tab').count()),
-  'kitchen with "see everything" sees the team, no invite',
+  !(await page.getByLabel('Show', { exact: true }).count()),
+  'kitchen with "see everything" sees the team, no Admin tabs',
 )
 await asMe('front_desk', { admin_access: true })
-await page.getByRole('tab', { name: 'Invite' }).waitFor()
+await inviteTab()
 check(true, 'front desk given admin access can invite')
 await asMe('front_desk')
 await page.waitForURL('**/home/')
@@ -352,22 +363,19 @@ db.gone = false
 db.me = { role: 'admin', ...ticks('admin') }
 for (const width of [320, 768, 1280]) {
   await page.setViewportSize({ width, height: 900 })
-  for (const tab of ['', '#invite']) {
-    // A change of hash alone does not reload the page: go Home first.
-    await page.goto(`${site.base}/home/`)
-    await page.goto(`${site.base}/team/${tab}`)
+  for (const tab of ['staff', 'invite']) {
+    await page.goto(`${site.base}/admin/?tab=${tab}`)
     await page.getByText('Ngozi Ade').or(list().getByText('Chidi Okafor')).first().waitFor()
     const wide = await page.evaluate(() => document.documentElement.scrollWidth)
-    check(wide <= width, `no sideways scroll at ${width}${tab} (${wide})`)
+    check(wide <= width, `no sideways scroll at ${width}, ${tab} (${wide})`)
     {
       const faults = await layoutWordFaults(page)
       check(faults.length === 0, `nothing wraps or spills at ${width} (${faults.join(' | ')})`)
     }
-    await shot(`t8-team${tab ? '-invite' : ''}-${width}`)
+    await shot(`t8-${tab}-${width}`)
   }
 }
 await page.setViewportSize({ width: 320, height: 640 })
-await page.goto(`${site.base}/home/`)
 await page.goto(`${site.base}/team/#invite`)
 await list().getByText('Chidi Okafor').waitFor()
 await shot('t9-invite-320')
