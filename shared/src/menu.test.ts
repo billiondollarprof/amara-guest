@@ -7,6 +7,7 @@ import {
   parsePrice,
   priceForEditing,
   sortSections,
+  withCommas,
 } from './menu'
 
 describe('parsePrice', () => {
@@ -94,5 +95,15 @@ describe('finding a dish as you type', () => {
   it('gives everything for nothing typed, or only spaces and marks', () => {
     expect(names('')).toHaveLength(4)
     expect(names('  ,. ')).toHaveLength(4)
+  })
+})
+
+describe('withCommas', () => {
+  it('groups the naira, and reads back the same', () => {
+    expect(withCommas('695700')).toBe('695,700')
+    expect(withCommas('1234567.05')).toBe('1,234,567.05')
+    expect(withCommas('900')).toBe('900')
+    expect(withCommas('')).toBe('')
+    expect(parsePrice(withCommas('1234567.05'))).toBe(123456705)
   })
 })

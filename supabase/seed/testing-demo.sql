@@ -15,7 +15,8 @@
 --     a menu.
 --
 -- Once only, per venue: a venue that already has the demo guest +2348035550801
--- is left alone, so a second run changes nothing. Nothing is deleted, and a
+-- is left alone, so a second run changes nothing. Part 11, the full menus,
+-- adds only the dishes a testing hotel does not have. Nothing is deleted, and a
 -- room number already in use is skipped.
 --
 -- Never: run on the live project (scripts/testing-seed.mjs refuses), or use a
@@ -244,6 +245,94 @@ begin
 end
 $$;
 
+-- ===== 11. A full kitchen and a full bar, at every testing hotel ===============
+-- Anthony, 2026-12-23: more samples, and the bar with its own, never under
+-- the kitchen. This part also fills hotels that got the demo data before it
+-- was written, so it stands apart from "once only": each dish is added only
+-- where the hotel has none of that name, on the menu or taken off it.
+do $$
+declare
+  v record;
+begin
+  for v in select * from public.venues
+           where kind = 'hotel'
+             and exists (select 1 from public.guests g
+                         where g.venue_id = venues.id and g.phone = '+2348035550801')
+           order by created_at loop
+    -- The first demo drinks went to the kitchen by mistake.
+    update public.dishes
+    set department = 'bar'
+    where venue_id = v.id and department = 'kitchen' and section = 'Drinks'
+      and name in ('Chapman', 'Fresh orange juice', 'Palm wine');
+
+    insert into public.dishes (venue_id, department, section, name, price_minor, note, sort_order)
+    select v.id, d.department, d.section, d.name, d.price, d.note, d.n
+    from (values
+      ('kitchen', 'Breakfast', 'Akara and pap', 300000, 'Hot from the pan', 21),
+      ('kitchen', 'Breakfast', 'Pancakes and honey', 450000, null, 22),
+      ('kitchen', 'Breakfast', 'Fried plantain and eggs', 450000, null, 23),
+      ('kitchen', 'Breakfast', 'Oats and fresh fruit', 350000, null, 24),
+      ('kitchen', 'Breakfast', 'Moi moi and custard', 400000, null, 25),
+      ('kitchen', 'Starters', 'Beef suya', 600000, 'With onions and yaji', 26),
+      ('kitchen', 'Starters', 'Spring rolls and samosa', 400000, 'Six pieces', 27),
+      ('kitchen', 'Starters', 'Peppered snails', 900000, null, 28),
+      ('kitchen', 'Starters', 'Chicken wings', 650000, 'Peppered or barbecue', 29),
+      ('kitchen', 'Starters', 'Garden salad', 400000, null, 30),
+      ('kitchen', 'Mains', 'Fried rice and turkey', 950000, null, 31),
+      ('kitchen', 'Mains', 'Ofada rice and ayamase', 850000, 'With assorted meat', 32),
+      ('kitchen', 'Mains', 'Amala and ewedu', 750000, 'With gbegiri and beef', 33),
+      ('kitchen', 'Mains', 'Spaghetti bolognese', 800000, null, 34),
+      ('kitchen', 'Mains', 'Beef burger and chips', 850000, null, 35),
+      ('kitchen', 'Mains', 'Grilled chicken and chips', 900000, null, 36),
+      ('kitchen', 'Mains', 'Yam porridge', 600000, null, 37),
+      ('kitchen', 'Mains', 'Seafood okra and eba', 1200000, null, 38),
+      ('kitchen', 'Mains', 'Vegetable stir fry and rice', 700000, 'No meat', 39),
+      ('kitchen', 'Soups', 'Catfish pepper soup', 800000, null, 40),
+      ('kitchen', 'Soups', 'Chicken pepper soup', 650000, null, 41),
+      ('kitchen', 'Soups', 'Banga soup and starch', 950000, null, 42),
+      ('kitchen', 'Desserts', 'Fresh fruit platter', 400000, null, 43),
+      ('kitchen', 'Desserts', 'Chocolate cake', 350000, 'One slice', 44),
+      ('kitchen', 'Desserts', 'Ice cream', 300000, 'Vanilla, chocolate or strawberry', 45),
+      ('bar', 'Soft drinks', 'Bottled water', 50000, '75cl', 46),
+      ('bar', 'Soft drinks', 'Coca-Cola', 80000, null, 47),
+      ('bar', 'Soft drinks', 'Malt drink', 100000, null, 48),
+      ('bar', 'Soft drinks', 'Tonic water', 100000, null, 49),
+      ('bar', 'Juices and mocktails', 'Zobo', 150000, 'Chilled', 50),
+      ('bar', 'Juices and mocktails', 'Watermelon juice', 250000, null, 51),
+      ('bar', 'Juices and mocktails', 'Pineapple and ginger', 250000, null, 52),
+      ('bar', 'Juices and mocktails', 'Virgin mojito', 350000, null, 53),
+      ('bar', 'Hot drinks', 'Tea', 150000, 'With milk or lemon', 54),
+      ('bar', 'Hot drinks', 'Coffee', 200000, null, 55),
+      ('bar', 'Hot drinks', 'Hot chocolate', 250000, null, 56),
+      ('bar', 'Beer and cider', 'Lager beer', 200000, '60cl', 57),
+      ('bar', 'Beer and cider', 'Stout', 250000, '60cl', 58),
+      ('bar', 'Beer and cider', 'Apple cider', 250000, null, 59),
+      ('bar', 'Wine', 'Red wine, glass', 500000, null, 60),
+      ('bar', 'Wine', 'White wine, glass', 500000, null, 61),
+      ('bar', 'Wine', 'Red wine, bottle', 2500000, null, 62),
+      ('bar', 'Wine', 'Sparkling wine, bottle', 4000000, null, 63),
+      ('bar', 'Spirits and cocktails', 'Whisky, single', 400000, null, 64),
+      ('bar', 'Spirits and cocktails', 'Gin and tonic', 450000, null, 65),
+      ('bar', 'Spirits and cocktails', 'Long Island iced tea', 700000, null, 66),
+      ('bar', 'Spirits and cocktails', 'Brandy, single', 450000, null, 67)
+    ) as d(department, section, name, price, note, n)
+    where not exists (select 1 from public.dishes o
+                      where o.venue_id = v.id and lower(o.name) = lower(d.name));
+
+    -- The demo guest's order holds what they ordered, as a real one does.
+    update public.concierge_requests q
+    set items = (select jsonb_agg(jsonb_build_object('dish', d.id, 'qty', w.qty, 'name', d.name)
+                                  order by w.n)
+                 from (values ('English breakfast', 2, 1), ('Akara and pap', 1, 2)) as w(name, qty, n)
+                 join public.dishes d on d.venue_id = v.id and d.name = w.name
+                                     and d.department = 'kitchen' and d.archived_at is null)
+    from public.stays s join public.guests g on g.id = s.guest_id
+    where q.stay_id = s.id and q.venue_id = v.id and g.phone = '+2348035550803'
+      and q.kind = 'room_service' and q.items is null and q.done_at is null;
+  end loop;
+end
+$$;
+
 -- What each venue now holds, for the run's log. Counts only, never names.
 select v.kind,
        (select count(*) from public.rooms r where r.venue_id = v.id and r.archived_at is null) as rooms,
@@ -251,6 +340,7 @@ select v.kind,
        (select count(*) from public.stays s where s.venue_id = v.id and s.checked_out_at is null) as in_house,
        (select count(*) from public.bookings b where b.venue_id = v.id and b.status = 'booked') as bookings,
        (select count(*) from public.opinions o where o.venue_id = v.id) as opinions,
-       (select count(*) from public.dishes d where d.venue_id = v.id) as dishes
+       (select count(*) from public.dishes d where d.venue_id = v.id and d.department = 'kitchen') as dishes,
+       (select count(*) from public.dishes d where d.venue_id = v.id and d.department = 'bar') as drinks
 from public.venues v
 order by v.created_at;

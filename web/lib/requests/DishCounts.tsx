@@ -1,8 +1,7 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
  * DishCounts.tsx: the dishes on offer, each with − and + and how many. Used
- * by the window that sends room service (ServeWindow) and by an order taken
- * on the phone (lib/orders/PhoneOrder.tsx), so both look and work the same.
+ * by an order taken on the phone (lib/orders/PhoneOrder.tsx).
  * useOffered loads the dishes one department can sell now.
  *
  * Never: offer a dish that is sold out, off the menu or without a price;

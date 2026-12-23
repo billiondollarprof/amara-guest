@@ -31,7 +31,7 @@ export default function RequestsPage() {
         picture="reception"
         eyebrow={venue.name}
         title="Requests"
-        line="What guests asked for, on their TV or by phone. Mark each one done when it is."
+        line="What guests asked for, on their TV or by phone. Mark each one when done."
       />
       <RequestsPanel
         key={venue.id}

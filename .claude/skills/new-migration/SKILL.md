@@ -46,3 +46,5 @@ A migration already on testing is never edited. Change it with a new one.
 Each time this skill is improved, add one dated line: what went wrong, and what changed.
 
 - 2026-12-21: log started. Earlier changes are in the git history of this folder.
+- 2026-12-23: a change to the testing seed is tried on a copy that holds the
+  old seed, twice, as testing does (new dishes once, nothing doubled).

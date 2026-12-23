@@ -225,7 +225,7 @@ export function mayServe(role: string, desk: boolean, kind: string): boolean {
   return desk || role === requestJob(kind)
 }
 
-// An order of dishes or drinks, served by ticking what went up (the
+// An order of dishes or drinks, opened as an order (the
 // kitchen's room service, or the bar's drinks, 20261216190000_departments).
 export function isOrder(kind: string): boolean {
   return kind === 'room_service' || kind === 'bar_service'

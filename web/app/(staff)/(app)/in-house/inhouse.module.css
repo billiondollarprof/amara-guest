@@ -332,7 +332,12 @@
 .foot > p {
   margin: 0 0 10px;
 }
-.mainActions {
+/* Scrolled to, it stops above the foot, not under it. */
+.inSight {
+  scroll-margin-bottom: 110px;
+}
+.foot > .mainActions,
+.foot > div {
   margin-top: 0;
 }
 /* What a guest asked for, in full, with when it was asked under it. */
@@ -443,4 +448,9 @@
   border-top: 1px solid var(--line);
   color: var(--ink);
   font-weight: 700;
+}
+
+/* Add to the bill: a one line name sits level with its price. */
+.payments li:has(.remove) .ask {
+  align-self: center;
 }

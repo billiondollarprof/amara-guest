@@ -97,3 +97,6 @@ The one full copy. Other skills and CLAUDE.md point here.
   cut its main buttons in half (keep them at the foot of the window, with
   the saved line beside them), money taken off a bill shown without a
   minus, a dish name cut where staff pick it, and a lone half width tile.
+- 2026-12-23: a window's breakdown carries two or three buttons, no more.
+  Receipt, discount and print moved to the moment they are used (Anthony,
+  on the bill).

@@ -94,7 +94,9 @@ export function ChargeForm({ db, stayId, guestName, currency, onDone, onCancel }
             <li key={i}>
               <span className={own.ask}>
                 <Cut className={own.one}>{c.what}</Cut>
-                <span className={own.from}>{areaWord.get(c.area)}</span>
+                {areaWord.get(c.area) !== c.what && (
+                  <span className={own.from}>{areaWord.get(c.area)}</span>
+                )}
               </span>
               <span className={own.amount}>
                 {money(c.amountMinor)}

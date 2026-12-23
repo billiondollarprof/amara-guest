@@ -45,3 +45,7 @@ Each time this skill is improved, add one dated line: what went wrong, and what 
   check that fails only sometimes (sign-in, pictures and bill read the
   screen before it had settled). Step 7 added: a scripted edit cut 60 lines
   of sign-in tests by mistake, seen only by reading the diff.
+- 2026-12-23: sample data must look like real use. A demo order with no
+  dishes was what Anthony saw first, and it read as a broken order window.
+  Open testing's own sample data, not only the checks' made up data, before
+  asking him to look; every department has samples of its own.

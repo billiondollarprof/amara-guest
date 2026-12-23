@@ -1,6 +1,6 @@
 /* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
 /*
- * serve.module.css: the room service window (ServeWindow.tsx). Each dish is
+ * serve.module.css: the menu to pick from and the order window. Each dish is
  * one row: its name in full and its price on the left, and the count
  * with − and + on the right. The price is never cut (OPEN 60, 64).
  */
@@ -70,21 +70,6 @@
 .step:disabled {
   opacity: 0.35;
   cursor: default;
-}
-.total {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  margin: 14px 0 0;
-  padding-top: 12px;
-  border-top: 1px solid rgba(30, 33, 36, 0.12);
-}
-.total b {
-  font-size: 18px;
-  color: var(--emerald);
-  white-space: nowrap;
-  font-variant-numeric: lining-nums tabular-nums;
 }
 
 /* An order from the guest: one quiet line per dish, the count beside the name,
@@ -166,4 +151,10 @@
   color: var(--emerald);
   white-space: nowrap;
   font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* An order with no dishes: the quiet way to close it. */
+.nothing {
+  margin: 6px 0 0;
+  text-align: center;
 }

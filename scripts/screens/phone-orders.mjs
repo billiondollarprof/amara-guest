@@ -304,7 +304,7 @@ await page
   .getByRole('navigation', { name: 'Screens' })
   .getByRole('link', { name: 'Requests' })
   .click()
-await page.getByRole('button', { name: /^Done: Room 101/ }).click()
+await page.getByRole('button', { name: /^Open: Room 101/ }).click()
 await asking(page).getByRole('button', { name: 'Served, put on the bill' }).click()
 await page.getByText('Nothing is waiting. Well done.').waitFor()
 await page
@@ -365,7 +365,7 @@ await win(page).getByRole('button', { name: 'Take a payment' }).click()
 check(
   (await win(page)
     .getByLabel(/Amount/)
-    .inputValue()) === '9000' &&
+    .inputValue()) === '9,000' &&
     (await win(page).getByRole('button', { name: 'The bill' }).count()) === 0,
   'it starts at what the kitchen is owed, and offers nothing else to pay for',
 )
@@ -431,21 +431,21 @@ db.charges.push({
 await page.reload()
 await win(page).getByRole('button', { name: 'Take a payment' }).click()
 check(
-  (await win(page).getByRole('button', { name: 'Kitchen only' }).count()) === 0,
-  'the kitchen, already paid, is not offered',
+  (await win(page).getByRole('button', { name: /only$/ }).count()) === 0,
+  'the desk takes the whole bill: no Kitchen only or Bar only to choose',
 )
-await win(page).getByRole('button', { name: 'Bar only' }).click()
 await win(page).getByRole('button', { name: 'Cash' }).click()
 await win(page).getByRole('button', { name: 'Record payment' }).click()
-check((await asking(page).innerText()).includes('paid to the Bar'), 'it says who it is for')
-await asking(page).getByRole('button', { name: 'Take it', exact: true }).click()
-await win(page).getByText('₦2,500 by cash recorded.').waitFor()
 check(
-  db.payments.at(-1).area === 'bar' && db.payments.at(-1).amount_minor === 250000,
-  'the bar’s money is taken for the bar',
+  (await asking(page).innerText()).includes('Take ₦242,500 by cash?'),
+  'the room and the drink together, the kitchen’s food already paid',
 )
-await win(page).getByText('₦240,000', { exact: true }).nth(1).waitFor()
-check(true, 'and the whole bill is back to the room alone')
+await asking(page).getByRole('button', { name: 'Take it', exact: true }).click()
+await asking(page).getByText('Paid in full. Thank you.').first().waitFor()
+check(
+  !db.payments.at(-1).area && db.payments.at(-1).amount_minor === 24250000,
+  'one payment covers the bar’s money and the room',
+)
 await context.close()
 
 // ===== 8. Widths =============================================================

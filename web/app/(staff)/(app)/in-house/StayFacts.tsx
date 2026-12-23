@@ -107,13 +107,13 @@ export function StayFacts({ venue, guest, canChange, busy, onDay }: Props) {
                 className={own.change}
                 disabled={busy}
                 aria-expanded={changing}
-                aria-label="Change the day they leave"
+                aria-label={`${out ? 'Change' : 'Set'} the day they leave`}
                 onClick={() => {
                   setChanging((now) => !now)
                   setOther(false)
                 }}
               >
-                {changing ? 'Cancel' : 'Change'}
+                {changing ? 'Cancel' : out ? 'Change' : 'Set'}
               </button>
             )}
           </dd>
@@ -122,7 +122,7 @@ export function StayFacts({ venue, guest, canChange, busy, onDay }: Props) {
       {canChange && changing && (
         <>
           <label className={styles.label} htmlFor="leaving-on">
-            They now leave on
+            {out ? 'They now leave on' : 'They leave on'}
           </label>
           <select
             id="leaving-on"

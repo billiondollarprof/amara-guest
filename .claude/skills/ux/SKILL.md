@@ -71,3 +71,8 @@ with a guest at the desk. Every rule below serves that person.
   works and a refresh stays put.
 - 2026-12-22: rule 11 added. The kitchen's Home had "See rooms", which sent
   them straight back Home. Rules 2 and 4 brought up to date.
+- 2026-12-23: from Anthony's notes on the order flow. An order arrives
+  complete, and staff never build it again from a list of dishes at 0. After
+  adding one thing, stay and offer another. Show and print the bill before
+  asking for the money. A window that can finish something for good always has
+  a plain Cancel beside it (found by looking: "Nothing wanted" had none).

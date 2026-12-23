@@ -14,14 +14,15 @@
  */
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { currencySymbol, formatPrice, parsePrice, priceForEditing } from '@amara/shared'
+import { currencySymbol, formatPrice, parsePrice, priceForEditing, withCommas } from '@amara/shared'
 import type { Job } from '@/lib/menu/departments'
 import { payDepartment } from '@/lib/orders/data'
 import { METHODS, recordPayment, type Method } from '@/lib/stays/payments'
 import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
 import styles from '@/lib/ui/panels.module.css'
+import own from './inhouse.module.css'
 
 type Props = {
   db: SupabaseClient
@@ -31,14 +32,32 @@ type Props = {
   suggestMinor: number | null
   // A department taking its own money. Without it, the payment is the bill's.
   only?: { job: Job; name: string }
+  // Something to settle first (a discount typed, not applied), in words.
+  waitFor?: string | null
   onDone: (line: string) => void
   onCancel: () => void
 }
 
-export function PaymentForm({ db, stayId, currency, suggestMinor, only, onDone, onCancel }: Props) {
-  const [amount, setAmount] = useState(suggestMinor ? priceForEditing(suggestMinor) : '')
+export function PaymentForm({
+  db,
+  stayId,
+  currency,
+  suggestMinor,
+  only,
+  waitFor = null,
+  onDone,
+  onCancel,
+}: Props) {
+  const [amount, setAmount] = useState(
+    suggestMinor ? withCommas(priceForEditing(suggestMinor)) : '',
+  )
   const [method, setMethod] = useState<Method | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
+  // The buttons stay in sight, so what is missing comes into sight too.
+  const said = useRef<HTMLParagraphElement | null>(null)
+  useEffect(() => {
+    if (problem) said.current?.scrollIntoView({ block: 'nearest' })
+  }, [problem])
 
   // ===== 1. Check what was typed, then ask "Take it?" (HOTEL-OPS.md item 1) ====
   type Ready = { minor: number; method: Method; line: string }
@@ -46,6 +65,7 @@ export function PaymentForm({ db, stayId, currency, suggestMinor, only, onDone, 
 
   function save(event: React.FormEvent) {
     event.preventDefault()
+    if (waitFor) return setProblem(waitFor)
     const minor = parsePrice(amount)
     if (typeof minor === 'string') return setProblem(minor)
     if (!minor) return setProblem('Please type how much was paid.')
@@ -71,68 +91,72 @@ export function PaymentForm({ db, stayId, currency, suggestMinor, only, onDone, 
   const chip = (on: boolean) => `${styles.choice} ${on ? styles.choiceOn : ''}`
 
   return (
-    <form onSubmit={save} noValidate aria-label="Take a payment">
-      <h3 className={styles.subTitle}>{only ? 'Take a payment' : 'Payment'}</h3>
-      <label className={styles.label} htmlFor="pay-amount">
-        Amount ({currencySymbol(currency).trim()})
-      </label>
-      <input
-        id="pay-amount"
-        className={styles.field}
-        inputMode="decimal"
-        value={amount}
-        maxLength={14}
-        placeholder="45000"
-        onChange={(e) => setAmount(e.target.value)}
-      />
-      <span className={styles.label} id="pay-how">
-        Paid with
-      </span>
-      <div className={styles.choices} role="group" aria-labelledby="pay-how">
-        {METHODS.map((m) => (
-          <button
-            key={m.key}
-            type="button"
-            aria-pressed={method === m.key}
-            className={chip(method === m.key)}
-            onClick={() => setMethod(m.key)}
-          >
-            {m.label}
-          </button>
-        ))}
-      </div>
-      {problem && (
-        <p className={styles.problem} role="alert">
-          {problem}
-        </p>
-      )}
-      <div className={styles.windowActions}>
-        <button type="button" className={styles.link} onClick={onCancel}>
-          Cancel
-        </button>
-        <button type="submit" className={styles.primary}>
-          Record payment
-        </button>
-      </div>
-      {ready && (
-        <ConfirmWindow
-          title={`Take ${ready.line}?`}
-          why={
-            only
-              ? `It goes on the guest’s bill as paid to the ${only.name}, in your name.`
-              : 'It goes on the guest’s bill as paid, in your name.'
-          }
-          action="Take it"
-          doing="Taking…"
-          run={() => take(ready)}
-          onDone={() => {
-            const r = ready
-            setReady(null)
-            onDone(`${r.line} recorded.`)
-          }}
-          onCancel={() => setReady(null)}
+    <>
+      <form id="pay-form" onSubmit={save} noValidate aria-label="Take a payment">
+        <h3 className={styles.subTitle}>{only ? 'Take a payment' : 'Payment'}</h3>
+        <label className={styles.label} htmlFor="pay-amount">
+          Amount ({currencySymbol(currency).trim()})
+        </label>
+        <input
+          id="pay-amount"
+          className={styles.field}
+          inputMode="decimal"
+          value={amount}
+          maxLength={14}
+          placeholder="45000"
+          onChange={(e) => setAmount(e.target.value)}
         />
-      )}
-    </form>
+        <span className={styles.label} id="pay-how">
+          Paid with
+        </span>
+        <div className={styles.choices} role="group" aria-labelledby="pay-how">
+          {METHODS.map((m) => (
+            <button
+              key={m.key}
+              type="button"
+              aria-pressed={method === m.key}
+              className={chip(method === m.key)}
+              onClick={() => setMethod(m.key)}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+        {problem && (
+          <p ref={said} className={`${styles.problem} ${own.inSight}`} role="alert">
+            {problem}
+          </p>
+        )}
+        {ready && (
+          <ConfirmWindow
+            title={`Take ${ready.line}?`}
+            why={
+              only
+                ? `It goes on the guest’s bill as paid to the ${only.name}, in your name.`
+                : 'It goes on the guest’s bill as paid, in your name.'
+            }
+            action="Take it"
+            doing="Taking…"
+            run={() => take(ready)}
+            onDone={() => {
+              const r = ready
+              setReady(null)
+              onDone(`${r.line} recorded.`)
+            }}
+            onCancel={() => setReady(null)}
+          />
+        )}
+      </form>
+      <div className={own.foot}>
+        <div className={styles.windowActions}>
+          <button type="button" className={styles.link} onClick={onCancel}>
+            Cancel
+          </button>
+          <button type="submit" form="pay-form" className={styles.primary}>
+            Record payment
+          </button>
+        </div>
+      </div>
+    </>
   )
 }

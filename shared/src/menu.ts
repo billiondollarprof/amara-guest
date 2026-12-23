@@ -48,6 +48,14 @@ export function priceForEditing(minor: number | null): string {
   return `${Math.floor(minor / 100)}${part ? `.${String(part).padStart(2, '0')}` : ''}`
 }
 
+// "695700" as "695,700": a missing nought is easier to see. parsePrice reads
+// it back with the commas in.
+export function withCommas(typed: string): string {
+  const [whole = '', part] = typed.split('.')
+  const grouped = whole.replace(/\B(?=(\d{3})+$)/g, ',')
+  return part === undefined ? grouped : `${grouped}.${part}`
+}
+
 // ===== 4. How often the TV says thank you =====================================
 export const THANK_YOU_CHOICES = [30, 60, 120, 180]
 export const THANK_YOU_MIN = 15

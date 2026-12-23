@@ -114,9 +114,19 @@ check(
   'with no checkout day, the nights so far, and the price a night whole',
 )
 // Change the checkout to 3 nights.
-await win().getByLabel('Extend or shorten the stay').selectOption({ index: 3 })
+check(
+  (await win().getByLabel('They leave on').count()) === 0,
+  'the days stay away until Set is pressed',
+)
+await win().getByRole('button', { name: 'Set the day they leave' }).click()
+const leaveOn = win().getByLabel('They leave on')
+const three = (await leaveOn.locator('option').allInnerTexts()).find((t) =>
+  t.endsWith(', 3 nights'),
+)
+check(!!three, 'each day says how many nights it makes')
+await leaveOn.selectOption({ label: three })
 await win()
-  .getByText(/^Due out /)
+  .getByText(/^Leaving .+\.$/)
   .waitFor()
 check(db.stays[0].expected_checkout !== null, 'the checkout is changed from the drop down')
 await win().locator('dt').getByText('3 nights', { exact: true }).waitFor()
@@ -127,7 +137,8 @@ await win().getByRole('button', { name: 'Take a payment' }).click()
 check(
   (await win()
     .getByLabel(/Amount/)
-    .inputValue()) === '360000',
+    .last()
+    .inputValue()) === '360,000',
   'the amount starts at what is still to pay',
 )
 await win().getByRole('button', { name: 'Record payment' }).click()
@@ -137,6 +148,7 @@ check(
 )
 await win()
   .getByLabel(/Amount/)
+  .last()
   .fill('')
 await win().getByRole('button', { name: 'Cash' }).click()
 await win().getByRole('button', { name: 'Record payment' }).click()
@@ -148,6 +160,7 @@ check(db.calls === 0, 'Cancel and refusals send nothing')
 await win().getByRole('button', { name: 'Take a payment' }).click()
 await win()
   .getByLabel(/Amount/)
+  .last()
   .fill('120,000')
 await win().getByRole('button', { name: 'Transfer' }).click()
 db.slow = 400
@@ -164,8 +177,11 @@ await win().getByRole('button', { name: 'Record payment' }).click()
 const pay = asking(page).getByRole('button', { name: 'Take it', exact: true })
 await pay.click()
 await pay.click({ force: true, timeout: 300 }).catch(() => {})
-await win().getByText('₦120,000 by transfer recorded.').waitFor()
+await asking(page).getByText('₦120,000 by transfer recorded.').waitFor()
 db.slow = 0
+check(true, 'the receipt opens by itself, saying the payment is recorded')
+await asking(page).getByRole('button', { name: 'Close' }).click()
+await win().getByText('₦120,000 by transfer recorded.').waitFor()
 check(
   db.payments.length === 1 && db.calls === 1,
   `a double tap takes one payment (${db.calls} calls)`,
@@ -177,6 +193,7 @@ check(true, 'still to pay drops by the payment')
 await win().getByRole('button', { name: 'Take a payment' }).click()
 await win()
   .getByLabel(/Amount/)
+  .last()
   .fill('120000')
 await win().getByRole('button', { name: 'Cash' }).click()
 await win().getByRole('button', { name: 'Record payment' }).click()
@@ -188,52 +205,43 @@ check(
 await asking(page).getByRole('button', { name: 'Cancel' }).click()
 await win().getByRole('button', { name: 'Cancel' }).click()
 
-// An extra: what it was for is needed, and it does not reduce the room.
+// An extra paid on the spot before 2026-12-23 still shows, and does not
+// reduce the room. New ones go on the bill first (Anthony, 2026-12-23).
 await win().getByRole('button', { name: 'Take a payment' }).click()
-await win().getByRole('button', { name: 'An extra' }).click()
 check(
-  (await win()
-    .getByLabel(/Amount/)
-    .inputValue()) === '',
-  'an extra starts with no amount',
+  (await win().getByRole('button', { name: 'An extra' }).count()) === 0,
+  'a payment is for the bill: no extra on the side',
 )
-await win()
-  .getByLabel(/Amount/)
-  .fill('5000')
-await win().getByRole('button', { name: 'POS' }).click()
-await win().getByRole('button', { name: 'Record payment' }).click()
-check(
-  (await win().getByRole('alert').innerText()).includes('what the extra was for'),
-  'an extra with no reason is refused',
-)
-await win().getByLabel('What the extra was for').selectOption('Laundry')
-await win().getByRole('button', { name: 'Record payment' }).click()
-check(
-  (await asking(page).innerText()).includes('paid for Laundry'),
-  'an extra asks first and names what it was for',
-)
-await asking(page).getByRole('button', { name: 'Take it', exact: true }).click()
-await win().getByText('₦5,000 by POS recorded for Laundry.').waitFor()
+await win().getByRole('button', { name: 'Cancel' }).click()
+db.payments.push({
+  id: 'p-extra',
+  stay_id: db.stays[0].id,
+  amount_minor: 500000,
+  method: 'pos',
+  purpose: 'extra',
+  note: 'Laundry',
+  taken_at: new Date().toISOString(),
+  archived_at: null,
+})
+await page.reload()
+await list().waitFor()
+await row('Ada Test').click()
 await win().getByText('Extras paid on the spot').waitFor()
 const bill = await win().innerText()
 check(
   bill.includes('Extras paid') && bill.includes('₦125,000') && bill.includes('₦240,000'),
   'an extra is collected but does not reduce the room',
 )
-check(
-  db.payments[1].purpose === 'extra' && db.payments[1].note === 'Laundry',
-  'the extra is saved with what it was for',
-)
-
 // Put what Ada took on the bill: picked, priced, asked first, once.
+const putOn = win().getByRole('button', { name: 'Put on the bill' })
 await win().getByRole('button', { name: 'Add to the bill' }).click()
-await win().getByRole('button', { name: 'Add to the bill' }).last().click()
+await putOn.click()
 check(
   (await win().getByRole('alert').innerText()).includes('what it was'),
   'nothing picked is refused',
 )
 await win().getByLabel('What it was').selectOption('Dinner')
-await win().getByRole('button', { name: 'Add to the bill' }).last().click()
+await putOn.click()
 check((await win().getByRole('alert').innerText()).includes('price'), 'no price is refused')
 await win().getByRole('button', { name: 'Cancel' }).click()
 check(!db.chargeCalls, 'Cancel and refusals put nothing on the bill')
@@ -248,7 +256,7 @@ await win().getByLabel('From').selectOption('kitchen')
 await win().getByLabel('What it was', { exact: true }).selectOption('other')
 await win().getByLabel('Type what it was').fill('  Pepper   soup ')
 await win().getByLabel(/Price/).fill('15,000')
-await win().getByRole('button', { name: 'Add to the bill' }).last().click()
+await putOn.click()
 check(
   (await asking(page).innerText()).includes('Add Pepper soup, ₦15,000?'),
   'it asks "Add Pepper soup, ₦15,000?" first, tidied',
@@ -256,7 +264,7 @@ check(
 await shot('h2b-add-to-bill-ask')
 await asking(page).getByRole('button', { name: 'Cancel' }).click()
 check(!db.chargeCalls, 'Cancel on "Add it?" puts nothing on')
-await win().getByRole('button', { name: 'Add to the bill' }).last().click()
+await putOn.click()
 db.slow = 400
 const addIt = asking(page).getByRole('button', { name: 'Add it', exact: true })
 await addIt.click()
@@ -277,6 +285,40 @@ check(
   'front desk cannot take a charge off',
 )
 await shot('h2-guest-window')
+
+// Two things in one go: Add another keeps the form open; one can be dropped.
+await win().getByRole('button', { name: 'Add to the bill' }).click()
+for (const [what, price] of [
+  ['Laundry', '8000'],
+  ['Pressing', '2000'],
+  ['Laundry', '8000'],
+]) {
+  await win().getByLabel('From').selectOption('laundry')
+  await win().getByLabel('What it was').selectOption(what)
+  await win().getByLabel(/Price/).fill(price)
+  await win().getByRole('button', { name: 'Add another' }).click()
+}
+const toGo = win().getByRole('list', { name: 'To go on the bill' })
+check(
+  (await toGo.innerText()).includes('₦18,000') &&
+    (await win().getByLabel(/Price/).inputValue()) === '',
+  'each joins the list with its total, and the boxes are ready for the next',
+)
+await win().getByRole('button', { name: 'Take Pressing off this list' }).click()
+check((await toGo.innerText()).includes('₦16,000'), 'one can be dropped before it goes on')
+await putOn.click()
+check(
+  (await asking(page).innerText()).includes('Add 2 things, ₦16,000?'),
+  'it asks once for the whole list',
+)
+await asking(page).getByRole('button', { name: 'Add them', exact: true }).click()
+await win().getByText('2 things, ₦16,000 added to the bill.').waitFor()
+check(
+  db.chargeCalls === 2 && db.charges.filter((c) => c.what === 'Laundry').length === 2,
+  'both go on in one go, the same thing twice included',
+)
+// Off again, so the sums below stay as they were.
+db.charges.splice(1)
 await win().getByRole('button', { name: 'Close' }).click()
 
 // A refresh keeps it; the totals add up.

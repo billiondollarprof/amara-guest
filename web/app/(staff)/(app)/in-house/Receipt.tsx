@@ -49,10 +49,12 @@ type Props = {
   sale: Sale
   // The one to show first: 'whole', or 'pay:<id>' straight after a payment.
   initial?: string
+  // Straight after a payment: that it was recorded.
+  said?: string
   onClose: () => void
 }
 
-export function ReceiptWindow({ venue, sale, initial = 'whole', onClose }: Props) {
+export function ReceiptWindow({ venue, sale, initial = 'whole', said, onClose }: Props) {
   const [scope, setScope] = useState(initial)
   const { charges, payments, bill } = sale.input
   const money = (minor: number) => formatPrice(minor, venue.currency) || '0'
@@ -75,7 +77,7 @@ export function ReceiptWindow({ venue, sale, initial = 'whole', onClose }: Props
 
   return (
     <>
-      <FloatingWindow title="Receipt" onClose={onClose}>
+      <FloatingWindow title="Receipt" why={said} onClose={onClose}>
         <label className={`${styles.label} ${own.forLabel}`} htmlFor="receipt-for">
           Receipt for
         </label>

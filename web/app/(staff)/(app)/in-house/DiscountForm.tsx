@@ -14,7 +14,7 @@
  */
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import {
   amountToPercent,
@@ -23,6 +23,7 @@ import {
   parsePrice,
   percentToAmount,
   priceForEditing,
+  withCommas,
 } from '@amara/shared'
 import { clearDiscount, setDiscount } from '@/lib/stays/discount'
 import { PinWindow } from '@/lib/ui/PinWindow'
@@ -37,6 +38,8 @@ type Props = {
   subtotalMinor: number
   currency: string
   // Saved or taken off: the bill loads again.
+  // Something is typed and not applied yet, so a payment waits for it.
+  onTyping: (typing: boolean) => void
   onDone: () => Promise<void> | void
 }
 
@@ -48,18 +51,20 @@ function readPercent(typed: string): number | null {
   return /^\d{1,3}(\.\d)?$/.test(tidy) ? Number(tidy) : null
 }
 
-export function DiscountForm({ db, stay, subtotalMinor, currency, onDone }: Props) {
+export function DiscountForm({ db, stay, subtotalMinor, currency, onTyping, onDone }: Props) {
   const given = stay.discount_kind !== null && stay.discount_value !== null
   const start = !given
     ? { percent: '', amount: '' }
     : stay.discount_kind === 'percent'
       ? {
           percent: String(stay.discount_value),
-          amount: priceForEditing(percentToAmount(subtotalMinor, stay.discount_value ?? 0)),
+          amount: withCommas(
+            priceForEditing(percentToAmount(subtotalMinor, stay.discount_value ?? 0)),
+          ),
         }
       : {
           percent: String(amountToPercent(subtotalMinor, stay.discount_value ?? 0)),
-          amount: priceForEditing(stay.discount_value),
+          amount: withCommas(priceForEditing(stay.discount_value)),
         }
   const [percent, setPercent] = useState(start.percent)
   const [amount, setAmount] = useState(start.amount)
@@ -69,18 +74,27 @@ export function DiscountForm({ db, stay, subtotalMinor, currency, onDone }: Prop
   const [ready, setReady] = useState<Ready | null>(null)
   const [removing, setRemoving] = useState(false)
 
+  // Apply appears once something is typed, and comes into sight with it.
+  const waiting = typed !== null && (percent !== '' || amount !== '')
+  const apply = useRef<HTMLButtonElement | null>(null)
+  useEffect(() => {
+    if (waiting) apply.current?.scrollIntoView({ block: 'nearest' })
+  }, [waiting])
+
   // ===== 1. One box fills the other ============================================
   function typePercent(next: string) {
     setTyped('percent')
     setProblem(null)
     setPercent(next)
+    onTyping(next.trim() !== '')
     const n = readPercent(next)
-    setAmount(n === null ? '' : priceForEditing(percentToAmount(subtotalMinor, n)))
+    setAmount(n === null ? '' : withCommas(priceForEditing(percentToAmount(subtotalMinor, n))))
   }
   function typeAmount(next: string) {
     setTyped('amount')
     setProblem(null)
     setAmount(next)
+    onTyping(next.trim() !== '')
     const minor = parsePrice(next)
     setPercent(typeof minor === 'number' ? String(amountToPercent(subtotalMinor, minor)) : '')
   }
@@ -148,8 +162,8 @@ export function DiscountForm({ db, stay, subtotalMinor, currency, onDone }: Prop
         </p>
       )}
       <div className={own.lineActions}>
-        {typed && (percent || amount) && (
-          <button type="submit" className={styles.link}>
+        {waiting && (
+          <button ref={apply} type="submit" className={`${styles.link} ${own.inSight}`}>
             Apply the discount
           </button>
         )}

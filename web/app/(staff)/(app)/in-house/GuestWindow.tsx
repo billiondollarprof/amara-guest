@@ -215,7 +215,7 @@ export function GuestWindow({
               setSaved(line)
               // The receipt, once the payment is on it; or back to check out.
               void Promise.resolve(onChanged()).then(() => {
-                setAsk({ kind: leaving ? 'leave' : 'receipt' })
+                setAsk(leaving ? { kind: 'leave' } : { kind: 'receipt', said: line })
                 setLeaving(false)
               })
             }}

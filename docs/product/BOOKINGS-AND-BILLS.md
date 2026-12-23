@@ -269,16 +269,17 @@ one, it's code."
 
 ## 13. Built 2026-12-22: the discount and the receipt
 
-- **Discount (coupon).** On a guest's bill: a coupon name and a percent or an
-  amount, one per stay, front desk or admin access, with the PIN, logged. It
-  comes off the nights and charges and never below nothing. The database
-  (`private.bill_owed`) and `shared/src/bill.ts` do the same sum.
+- **Discount.** On a guest's bill: a percent or an amount, one per stay, front
+  desk or admin access, with the PIN, logged. It comes off the nights and
+  charges and never below nothing. The database (`private.bill_owed`) and
+  `shared/src/bill.ts` do the same sum. No coupon name since 2026-12-23
+  (REVIEW-2026-12-23.md 10.3: coupons are out unless a hotel asks).
 - **Receipt.** `in-house/Receipt.tsx`, `shared/src/receipt.ts`: the room and
   each thing by its full name with the amount, the discount, the total, the
   payments and what is left. A drop down picks the whole stay, the room, one
   department's sales or one payment. Print sends the sheet alone.
 - **Still to do:** emailing the receipt (waits for the Resend key and
-  amaraguest.com), and a list of the hotel's own coupons under Details.
+  amaraguest.com).
 
 ## 14. Built 2026-12-22: orders by phone, department payments, check out
 

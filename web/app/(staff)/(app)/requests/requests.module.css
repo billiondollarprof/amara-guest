@@ -68,3 +68,8 @@
   opacity: 0.6;
   cursor: default;
 }
+
+/* "4 minutes ago" moves down whole, never split. */
+.ago {
+  white-space: nowrap;
+}

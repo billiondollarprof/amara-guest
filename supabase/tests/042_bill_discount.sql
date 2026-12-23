@@ -130,8 +130,8 @@ begin
   begin perform public.set_discount(current_setting('test.s')::uuid, 'amount', 0, 'x', '1470');
     raise exception 'FAIL 3: a zero discount was accepted';
   exception when invalid_parameter_value then null; end;
-  begin perform public.set_discount(current_setting('test.s')::uuid, 'amount', 100, '   ', '1470');
-    raise exception 'FAIL 3: a discount with no coupon name was accepted';
+  begin perform public.set_discount(current_setting('test.s')::uuid, 'amount', 100, repeat('x', 41), '1470');
+    raise exception 'FAIL 3: a name of 41 letters was accepted';
   exception when invalid_parameter_value then null; end;
 end $$;
 reset role;
@@ -140,7 +140,7 @@ do $$ begin
     raise exception 'FAIL 3: a refused try changed a bill';
   end if;
 end $$;
-\echo 'PASS 3: the kitchen, another hotel, a bad kind or value, or no coupon name change nothing'
+\echo 'PASS 3: the kitchen, another hotel, a bad kind or value, or a name too long change nothing'
 
 -- ===== 4. A guest who has left ================================================
 update public.stays set checked_out_at = now() where id = current_setting('test.t')::uuid;

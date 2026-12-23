@@ -12,6 +12,7 @@
  */
 'use client'
 
+import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Venue } from '@/lib/venues/data'
 import { DiscountForm } from './DiscountForm'
@@ -35,6 +36,8 @@ type Props = {
 export function PayPage({ db, venue, guest, onChanged, onPaid, onCancel }: Props) {
   const { stay, bill } = guest
   const sale = staySale(guest)
+  // A discount typed but not applied: the guest would pay too much.
+  const [typing, setTyping] = useState(false)
   return (
     <>
       <div className={own.billSheet}>
@@ -53,7 +56,11 @@ export function PayPage({ db, venue, guest, onChanged, onPaid, onCancel }: Props
           stay={stay}
           subtotalMinor={bill.subtotalMinor}
           currency={venue.currency}
-          onDone={onChanged}
+          onTyping={setTyping}
+          onDone={() => {
+            setTyping(false)
+            return onChanged()
+          }}
         />
       )}
       <PaymentForm
@@ -63,6 +70,7 @@ export function PayPage({ db, venue, guest, onChanged, onPaid, onCancel }: Props
         stayId={stay.id}
         currency={venue.currency}
         suggestMinor={bill.owedMinor}
+        waitFor={typing ? 'Please apply the discount first, or clear it.' : null}
         onDone={onPaid}
         onCancel={onCancel}
       />

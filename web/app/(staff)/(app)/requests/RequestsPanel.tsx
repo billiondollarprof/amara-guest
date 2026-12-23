@@ -8,8 +8,8 @@
  * (_shell/RequestBanner.tsx); this is the list. Whoever brings the towels
  * marks it done. Each job ticks its own (food the kitchen, towels and
  * cleaning housekeeping, the rest the front desk); the desk ticks anything
- * (20261216130000_request_jobs.sql). Room service opens ServeWindow, so
- * what went up lands on the guest's bill.
+ * (20261216130000_request_jobs.sql). An order opens ServeWindow: what the
+ * guest chose, or, when it came with no dishes, call the room and take it.
  *
  * It opens at once with what the frame already knows is waiting; the rest
  * follows. Kitchen, bar and housekeeping see only their own (REVIEW B9).
@@ -172,20 +172,25 @@ export function RequestsPanel({ db, venueId, timezone, currency, role, desk }: P
                   <span className={own.what}>{requestLine(r.kind, r.choice, r.items)}</span>
                 </p>
                 <p className={own.meta}>
-                  {!r.done_at && r.items?.length ? `${STAGE_WORDS[r.stage ?? 'new']} · ` : ''}
+                  {r.done_at || !isOrder(r.kind)
+                    ? ''
+                    : r.items?.length
+                      ? `${STAGE_WORDS[r.stage ?? 'new']} · `
+                      : 'Call the room · '}
                   {r.done_at
                     ? `Asked ${day(r.asked_at, timezone)} ${clock(r.asked_at, timezone)} · Done ${clock(r.done_at, timezone)}`
-                    : `Asked ${clock(r.asked_at, timezone)} · ${ago(r.asked_at, now)}`}
+                    : `Asked ${clock(r.asked_at, timezone)} · `}
+                  {!r.done_at && <span className={own.ago}>{ago(r.asked_at, now)}</span>}
                 </p>
               </div>
               {!r.done_at && mayServe(role, desk, r.kind) && (
                 <button
                   type="button"
                   className={own.done}
-                  aria-label={`Done: ${roomWords(r.room)}, ${requestLine(r.kind, r.choice, r.items)}`}
+                  aria-label={`${isOrder(r.kind) ? 'Open' : 'Done'}: ${roomWords(r.room)}, ${requestLine(r.kind, r.choice, r.items)}`}
                   onClick={() => setAsking(r)}
                 >
-                  {isOrder(r.kind) ? (r.items?.length ? 'Open' : 'Sent') : 'Done'}
+                  {isOrder(r.kind) ? 'Open' : 'Done'}
                 </button>
               )}
             </li>
@@ -198,7 +203,10 @@ export function RequestsPanel({ db, venueId, timezone, currency, role, desk }: P
           venueId={venueId}
           currency={currency}
           request={asking}
-          onChanged={() => void load()}
+          onChanged={() => {
+            void load()
+            void frame.reload()
+          }}
           onDone={(at) => {
             ticked(asking.id, at)
             setAsking(null)

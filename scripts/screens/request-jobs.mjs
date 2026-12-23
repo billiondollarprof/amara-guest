@@ -3,12 +3,13 @@
  * screens/request-jobs.mjs: each request lands with the job that does it, and the kitchen's room service goes on the bill (HOTEL-OPS.md
  * item 3, 20261216130000_request_jobs.sql), as the people who use it.
  *
- * Checks: an order from the TV's menu reads as its dishes and comes
- * ticked in the window; the kitchen sees room service only, housekeeping towels only, the
- * front desk everything, the bar nothing; Sent opens the
- * kitchen's window with the menu (no sold out dish, no dish without a
- * price); the count and the total add up; Cancel sends nothing; Done sends
- * the dishes once on a double tap, and nothing is left waiting;
+ * Checks: the kitchen sees room service only, housekeeping towels only, the
+ * front desk everything, the bar nothing. An order that came with no dishes
+ * says to call the room, and never shows the menu with everything at 0; the
+ * order taken joins the list with its dishes, once on a double tap, and the
+ * empty request is finished with nothing on the bill; They want nothing
+ * closes it. An order from the TV's menu opens as its dishes, whose counts nobody
+ * changes;
  * the window fits a 320 phone; the guest's window in In house lists their
  * requests. Made up rooms and dishes only.
  *
@@ -105,7 +106,7 @@ const dishes = [
   },
 ]
 const hotel = newHotel()
-const db = { requests: fresh(), served: [], staged: [], slow: 0 }
+const db = { requests: fresh(), served: [], staged: [], phoned: [], slow: 0 }
 async function supabase(route) {
   const request = route.request()
   const url = new URL(request.url())
@@ -127,11 +128,30 @@ async function supabase(route) {
   if (url.pathname === '/rest/v1/dishes') return json(route, dishes)
   if (url.pathname === '/rest/v1/rpc/request_served') {
     if (db.slow) await new Promise((r) => setTimeout(r, db.slow))
+    if (db.lost) return json(route, { message: 'x' }, 500)
     const body = request.postDataJSON()
     db.served.push(body)
     const r = db.requests.find((x) => x.id === body.p_request_id)
     if (r && !r.done_at) r.done_at = new Date().toISOString()
     return json(route, r?.done_at)
+  }
+  if (url.pathname === '/rest/v1/rpc/phone_order') {
+    if (db.slow) await new Promise((r) => setTimeout(r, db.slow))
+    const body = request.postDataJSON()
+    db.phoned.push(body)
+    db.requests.unshift({
+      id: `r-phone-${db.phoned.length}`,
+      stay_id: body.p_stay_id,
+      kind: 'room_service',
+      choice: null,
+      items: body.p_items.map((i) => ({ ...i, name: dishes.find((d) => d.id === i.dish).name })),
+      stage: 'new',
+      cant: [],
+      asked_at: new Date().toISOString(),
+      done_at: null,
+      room: room(0),
+    })
+    return json(route, `r-phone-${db.phoned.length}`)
   }
   if (url.pathname === '/rest/v1/rpc/request_stage') {
     const body = request.postDataJSON()
@@ -195,23 +215,35 @@ for (const [role, want] of [
   await context.close()
 }
 
-// ===== 2. The kitchen sends room service onto the bill ========================
+// ===== 2. An order with no dishes: call the room, then take it ================
 let { context, page } = await open('kitchen', 320)
-await card(page)
-  .getByRole('button', { name: /^Done: .*Room service/ })
-  .click()
+const openIt = () =>
+  card(page)
+    .getByRole('button', { name: /^Open: .*Room service/ })
+    .click()
+check((await card(page).innerText()).includes('Call the room'), 'the list says to call the room')
+await openIt()
 const win = asking(page)
+await win.getByText('Call the room, then take the order.').waitFor()
+check(
+  (await win.innerText()).includes(`Room ${rooms[0].number} wants to order`) &&
+    (await win.getByRole('button', { name: /^One more/ }).count()) === 0,
+  'it says who wants to order, with no menu of dishes at 0',
+)
+const box = await win.boundingBox()
+check(box && box.x >= 0 && box.x + box.width <= 320, 'the window fits a 320 phone')
+await page.screenshot({ path: `${SHOTS}/rj-1-call-320.png` })
+await win.getByRole('button', { name: 'Cancel' }).click()
+check((await win.count()) === 0 && db.served.length === 0, 'Cancel leaves the request waiting')
+await openIt()
+await win.getByRole('button', { name: 'Take the order' }).click()
 await win.getByText('Jollof rice').waitFor()
-const offered = await win.locator('ul[aria-label="Dishes sent"] li').allInnerTexts()
+const offered = await win.locator('ul[aria-label="The menu"] li').allInnerTexts()
 check(
   offered.length === 2 &&
     !offered.join().includes('Pepper soup') &&
     !offered.join().includes('Chef'),
   'only dishes with a price, not sold out, are offered',
-)
-check(
-  (await win.innerText()).includes('Done, nothing to charge'),
-  'nothing ticked: nothing to charge',
 )
 await win.getByRole('button', { name: 'One more Jollof rice' }).click()
 await win.getByRole('button', { name: 'One more Jollof rice' }).click()
@@ -220,36 +252,65 @@ check(
   (await win.innerText()).includes('₦11,500'),
   'the app adds it up: 2 Jollof and a Chapman, ₦11,500',
 )
-const box = await win.boundingBox()
-check(box && box.x >= 0 && box.x + box.width <= 320, 'the window fits a 320 phone')
-await page.screenshot({ path: `${SHOTS}/rj-1-serve-320.png` })
 await win.getByRole('button', { name: 'Cancel' }).click()
-check(db.served.length === 0, 'Cancel sends nothing')
-
-await card(page)
-  .getByRole('button', { name: /^Done: .*Room service/ })
-  .click()
+await win.getByText('Call the room, then take the order.').waitFor()
+check(
+  db.phoned.length === 0 && db.served.length === 0,
+  'Cancel sends nothing, and goes back a step',
+)
+await win.getByRole('button', { name: 'Take the order' }).click()
 await win.getByRole('button', { name: 'One more Jollof rice' }).click()
 await win.getByRole('button', { name: 'One more Jollof rice' }).click()
 await win.getByRole('button', { name: 'One more Chapman' }).click()
 db.slow = 400
-const go = win.getByRole('button', { name: 'Done, put on the bill' })
+db.lost = true
+const go = win.getByRole('button', { name: 'Send the order' })
 await go.click()
 await go.click({ force: true, timeout: 300 }).catch(() => {})
-await page.waitForTimeout(800)
-db.slow = 0
-check(db.served.length === 1, `a double tap sends once (${db.served.length})`)
+// The order went but the empty request did not close: said, and closed again.
+await win.getByRole('alert').waitFor()
 check(
-  JSON.stringify(db.served[0]?.p_items) ===
-    JSON.stringify([
-      { dish: 'd1', qty: 2 },
-      { dish: 'd2', qty: 1 },
-    ]),
-  'the dishes and counts are sent, never a price',
+  db.phoned.length === 1 && (await win.innerText()).includes('Order sent'),
+  `a double tap sends once (${db.phoned.length}), and it says the order is sent`,
 )
+db.slow = 0
+db.lost = false
+await win.getByRole('button', { name: 'Close the request' }).click()
+await win.waitFor({ state: 'detached' })
 check(
-  (await card(page).innerText()).includes('Nothing is waiting'),
-  'nothing left for the kitchen, and it says so',
+  JSON.stringify(db.phoned[0]) ===
+    JSON.stringify({
+      p_stay_id: stayIn(0),
+      p_job: 'kitchen',
+      p_items: [
+        { dish: 'd1', qty: 2 },
+        { dish: 'd2', qty: 1 },
+      ],
+    }),
+  'the dishes and counts are sent for that guest, never a price',
+)
+await card(page).getByText('Room service: 2 × Jollof rice, Chapman').waitFor()
+check(
+  (await card(page).innerText()).includes('Waiting (1)') &&
+    db.served.length === 1 &&
+    db.served[0].p_request_id === 'r-food' &&
+    db.served[0].p_items.length === 0,
+  'the order is on the list with its dishes, and the empty request is gone, nothing charged twice',
+)
+await context.close()
+
+// They want nothing closes it, with nothing on the bill.
+db.requests = fresh()
+db.served = []
+;({ context, page } = await open('kitchen'))
+await card(page)
+  .getByRole('button', { name: /^Open: .*Room service/ })
+  .click()
+await asking(page).getByRole('button', { name: 'They want nothing, close it' }).click()
+await card(page).getByText('Nothing is waiting').waitFor()
+check(
+  db.served.length === 1 && db.served[0].p_items.length === 0 && db.phoned.length === 1,
+  'They want nothing finishes the request with no order and no charge',
 )
 await context.close()
 
@@ -295,7 +356,7 @@ check(
   'the list says what was ordered on the TV, and its stage',
 )
 await card(page)
-  .getByRole('button', { name: /^Done: .*Room service/ })
+  .getByRole('button', { name: /^Open: .*Room service/ })
   .click()
 await asking(page).getByText('Jollof rice').waitFor()
 const orderText = await asking(page).innerText()

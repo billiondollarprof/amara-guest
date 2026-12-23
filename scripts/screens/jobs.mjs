@@ -169,7 +169,7 @@ await win.getByRole('heading', { name: 'Ada Test' }).waitFor()
 check(
   !(await win.getByRole('button', { name: 'Check out' }).count()) &&
     !(await win.getByRole('button', { name: 'Take a payment' }).count()) &&
-    !(await win.getByText('Extend or shorten the stay').count()),
+    !(await win.getByRole('button', { name: /the day they leave$/ }).count()),
   "a guest's window has no Check out, no Take a payment and no extend",
 )
 check(

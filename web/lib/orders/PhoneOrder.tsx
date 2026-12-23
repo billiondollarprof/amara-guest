@@ -30,7 +30,8 @@ type Props = {
   venueId: string
   currency: string
   stayId: string
-  guest: string
+  // No name when it is taken from Requests, which name the room only.
+  guest: string | null
   room: string
   // The departments this person may order from; two show a choice.
   jobs: { job: Job; name: string }[]
@@ -92,8 +93,8 @@ function Picker({
 
   return (
     <FloatingWindow
-      title={`Order for ${guest}`}
-      why={`Room ${room}, from the ${name} menu.`}
+      title={`Order for ${guest ?? room}`}
+      why={guest ? `Room ${room}, from the ${name} menu.` : `From the ${name} menu.`}
       busy={busy}
       onClose={onCancel}
     >

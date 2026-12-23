@@ -23,7 +23,8 @@ import { ReceiptWindow, staySale } from './Receipt'
 import type { GuestInHouse } from './useInHouse'
 
 export type Ask =
-  | { kind: 'receipt' }
+  // The receipt, saying the payment just recorded.
+  | { kind: 'receipt'; said: string }
   // Check out: the bill first, then the PIN; or leaving without paying.
   | { kind: 'leave' }
   | { kind: 'leave-pin' }
@@ -65,7 +66,7 @@ export function GuestAsks({
 
   switch (ask.kind) {
     case 'receipt':
-      return <ReceiptWindow venue={venue} sale={staySale(guest)} onClose={close} />
+      return <ReceiptWindow venue={venue} sale={staySale(guest)} said={ask.said} onClose={close} />
     case 'leave':
       return (
         <CheckOutWindow
