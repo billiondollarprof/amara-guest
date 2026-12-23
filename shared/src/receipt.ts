@@ -30,7 +30,7 @@ export type ReceiptInput = {
   charges: ReceiptCharge[]
   payments: ReceiptPayment[]
   bill: Bill
-  // The coupon's name, when a discount was given.
+  // What to say beside Discount: "10%", or null for a plain amount.
   discountNote: string | null
 }
 
@@ -40,7 +40,7 @@ export type ReceiptScope = string
 export type ReceiptLine = { what: string; amountMinor: number }
 export type Receipt = {
   lines: ReceiptLine[]
-  discount: { note: string; amountMinor: number } | null
+  discount: { note: string | null; amountMinor: number } | null
   // null for a receipt of one payment: it has no bill total of its own.
   totalMinor: number | null
   payments: ReceiptPayment[]
@@ -104,9 +104,7 @@ export function receiptFor(input: ReceiptInput, scope: ReceiptScope): Receipt {
   return {
     lines,
     discount:
-      bill.discountMinor > 0
-        ? { note: input.discountNote ?? 'Discount', amountMinor: bill.discountMinor }
-        : null,
+      bill.discountMinor > 0 ? { note: input.discountNote, amountMinor: bill.discountMinor } : null,
     totalMinor: sum(lines) - bill.discountMinor,
     payments: input.payments,
     paidMinor: bill.paidRoomMinor,
@@ -115,7 +113,7 @@ export function receiptFor(input: ReceiptInput, scope: ReceiptScope): Receipt {
 }
 
 // What a department sold one guest, as a receipt's input: no room, no
-// coupon, nothing of another department.
+// discount, nothing of another department.
 export function departmentReceipt(
   charges: ReceiptCharge[],
   payments: ReceiptPayment[],

@@ -7,8 +7,7 @@
  * printer on its own, without the app around it.
  *
  * Why: Anthony, 2026-12-22 (BOOKINGS-AND-BILLS.md section 8): when they pay,
- * they get their receipt, with each item's name and amount, and a place for a
- * discount coupon. A receipt for one thing hides nothing: the full record
+ * they get their receipt, with each item's name and amount. A receipt for one thing hides nothing: the full record
  * stays.
  *
  * Never: draw the sheet here (Sheet.tsx does); offer a receipt for nothing.
@@ -25,6 +24,10 @@ import { PrintCopy, Sheet, type Sale } from './Sheet'
 import type { GuestInHouse } from './useInHouse'
 import own from './receipt.module.css'
 
+// What to say beside a discount: its percent, or nothing for an amount.
+export const discountWords = (stay: GuestInHouse['stay']): string | null =>
+  stay.discount_kind === 'percent' ? `${stay.discount_value}%` : null
+
 // A guest's whole stay, as a sheet reads it.
 export function staySale(guest: GuestInHouse): Sale {
   return {
@@ -36,7 +39,7 @@ export function staySale(guest: GuestInHouse): Sale {
       charges: guest.charges,
       payments: guest.payments,
       bill: guest.bill,
-      discountNote: guest.stay.discount_note,
+      discountNote: discountWords(guest.stay),
     },
   }
 }

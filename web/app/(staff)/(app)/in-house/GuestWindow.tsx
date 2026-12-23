@@ -1,11 +1,14 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
  * in-house/GuestWindow.tsx: one guest's stay in a floating window: their
- * phone, when they came, when they are due out (and changing it), the bill
- * (BillLines), putting something they took on it, and taking a payment.
+ * phone, when they came, the day they leave (and changing it), what they
+ * asked for, the bill (BillLines), and two buttons: Take an order and Add to
+ * the bill. Adding and paying (PayPage.tsx) each take the window over.
  *
  * Why: Anthony, 2026-12-14 (request 31), as Rhema shows a patient's bill:
  * what it costs, what was paid, what is left, and who took each payment.
+ * 2026-12-23: fewer buttons; the discount belongs to Take a payment, and the
+ * receipt comes after a payment, by itself.
  *
  * Admin access may also take a wrong payment or charge off the bill, with
  * the PIN; it goes to the Removed list and can be put back (request 29).
@@ -21,9 +24,8 @@
  */
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { departmentOwed } from '@amara/shared'
 import { PhoneOrder } from '@/lib/orders/PhoneOrder'
 import { AREAS } from '@/lib/stays/charges'
 import { setCheckout } from '@/lib/stays/payments'
@@ -31,16 +33,15 @@ import { useWaiting } from '@/lib/requests/waiting'
 import type { Venue } from '@/lib/venues/data'
 import { BillLines } from './BillLines'
 import { ChargeForm } from './ChargeForm'
-import { DiscountForm } from './DiscountForm'
 import { GuestAsks, type Ask } from './GuestAsks'
-import { PaymentForm } from './PaymentForm'
+import { PayPage } from './PayPage'
 import { StayFacts } from './StayFacts'
 import { StayRequests } from './StayRequests'
 import { dayWords, type GuestInHouse } from './useInHouse'
 import styles from '@/lib/ui/panels.module.css'
 import own from './inhouse.module.css'
 
-// The two that sell from a menu, for an order by phone and for payments.
+// The two that sell from a menu, for an order by phone.
 const SELLERS = AREAS.flatMap((a) =>
   a.key === 'kitchen' || a.key === 'bar' ? [{ job: a.key, name: a.label }] : [],
 )
@@ -74,18 +75,22 @@ export function GuestWindow({
 }: Props) {
   const { stay, bill } = guest
   // What is open in place of the buttons: a form, or nothing.
-  const [form, setForm] = useState<'pay' | 'charge' | 'discount' | null>(null)
+  const [form, setForm] = useState<'pay' | 'charge' | null>(null)
   // What is asked in the middle: the receipt, check out, or a PIN.
   const [ask, setAsk] = useState<Ask | null>(null)
   const [ordering, setOrdering] = useState(false)
   const [ordered, setOrdered] = useState(0)
   // Paying was a step of checking out: go back to it after.
   const [leaving, setLeaving] = useState(false)
-  const [offerReceipt, setOfferReceipt] = useState(false)
   const waiting = useWaiting()
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const [saved, setSaved] = useState<string | null>(null)
+  // A form takes the window over: start at its top.
+  const box = useRef<HTMLDivElement | null>(null)
+  useEffect(() => {
+    box.current?.scrollTo({ top: 0 })
+  }, [form])
   // Escape closes the window, as people expect.
   useEffect(() => {
     const key = (e: KeyboardEvent) => e.key === 'Escape' && !busy && onClose()
@@ -101,7 +106,7 @@ export function GuestWindow({
     const answer = await setCheckout(db, stay.id, day)
     setBusy(false)
     if (answer.problem !== null) return setProblem(answer.problem)
-    setSaved(`Due out ${dayWords(day)}.`)
+    setSaved(`Leaving ${dayWords(day)}.`)
     void onChanged()
   }
 
@@ -109,9 +114,8 @@ export function GuestWindow({
   function clear() {
     setSaved(null)
     setProblem(null)
-    setOfferReceipt(false)
   }
-  function open(next: 'pay' | 'charge' | 'discount') {
+  function open(next: 'pay' | 'charge') {
     clear()
     setForm(next)
   }
@@ -125,7 +129,6 @@ export function GuestWindow({
   function done(line: string) {
     setForm(null)
     setAsk(null)
-    setOfferReceipt(false)
     setSaved(line)
     void onChanged()
   }
@@ -133,6 +136,7 @@ export function GuestWindow({
   return (
     <div className={styles.backdrop} onClick={() => !busy && onClose()}>
       <div
+        ref={box}
         className={styles.window}
         role="dialog"
         aria-modal="true"
@@ -142,32 +146,34 @@ export function GuestWindow({
         <h2 id="guest-window-title" className={styles.panelTitle}>
           {stay.guest.name}
         </h2>
-        <StayFacts
-          venue={venue}
-          guest={guest}
-          canChange={canDesk && !form}
-          busy={busy}
-          onDay={(day) => void changeCheckout(day)}
-        />
-
-        <BillLines
-          venue={venue}
-          guest={guest}
-          canEdit={canEdit}
-          canDesk={canDesk}
-          busy={busy}
-          onRemoveDiscount={() => askFor({ kind: 'discount' })}
-          onRemoveCharge={(charge) => askFor({ kind: 'charge', charge })}
-          onRemovePayment={(payment) => askFor({ kind: 'payment', payment })}
-        />
-        <StayRequests key={ordered} db={db} stayId={stay.id} timezone={venue.timezone} />
-        {!form && (
-          <div className={own.lineActions}>
+        {form ? (
+          <p className={own.under}>
+            {form === 'pay' ? 'Take a payment' : 'Add to the bill'}, room{' '}
+            {guest.room?.number ?? '?'}
+          </p>
+        ) : (
+          <>
+            <StayFacts
+              venue={venue}
+              guest={guest}
+              canChange={canDesk}
+              busy={busy}
+              onDay={(day) => void changeCheckout(day)}
+            />
+            <StayRequests key={ordered} db={db} stayId={stay.id} timezone={venue.timezone} />
+            <BillLines
+              venue={venue}
+              guest={guest}
+              canEdit={canEdit}
+              busy={busy}
+              onRemoveCharge={(charge) => askFor({ kind: 'charge', charge })}
+              onRemovePayment={(payment) => askFor({ kind: 'payment', payment })}
+            />
             {canDesk && (
-              <>
+              <div className={own.two}>
                 <button
                   type="button"
-                  className={styles.link}
+                  className={own.secondary}
                   disabled={busy}
                   onClick={() => {
                     clear()
@@ -178,31 +184,15 @@ export function GuestWindow({
                 </button>
                 <button
                   type="button"
-                  className={styles.link}
+                  className={own.secondary}
                   disabled={busy}
                   onClick={() => open('charge')}
                 >
                   Add to the bill
                 </button>
-                <button
-                  type="button"
-                  className={styles.link}
-                  disabled={busy}
-                  onClick={() => open('discount')}
-                >
-                  {bill.discountMinor > 0 ? 'Change the discount' : 'Give a discount'}
-                </button>
-                <button
-                  type="button"
-                  className={styles.link}
-                  disabled={busy}
-                  onClick={() => setAsk({ kind: 'receipt' })}
-                >
-                  Receipt
-                </button>
-              </>
+              </div>
             )}
-          </div>
+          </>
         )}
 
         {form === 'charge' ? (
@@ -214,31 +204,18 @@ export function GuestWindow({
             onDone={done}
             onCancel={() => setForm(null)}
           />
-        ) : form === 'discount' ? (
-          <DiscountForm
-            db={db}
-            stayId={stay.id}
-            guestName={stay.guest.name}
-            currency={venue.currency}
-            onDone={done}
-            onCancel={() => setForm(null)}
-          />
         ) : form === 'pay' ? (
-          <PaymentForm
+          <PayPage
             db={db}
-            stayId={stay.id}
-            currency={venue.currency}
-            suggestMinor={bill.owedMinor}
-            departments={SELLERS.map((s) => ({
-              ...s,
-              owedMinor: departmentOwed(s.job, guest.charges, guest.payments, bill.owedMinor ?? 0),
-            })).filter((s) => s.owedMinor > 0)}
-            onDone={(line) => {
+            venue={venue}
+            guest={guest}
+            onChanged={onChanged}
+            onPaid={(line) => {
               setForm(null)
               setSaved(line)
-              setOfferReceipt(true)
-              void onChanged().then(() => {
-                if (leaving) setAsk({ kind: 'leave' })
+              // The receipt, once the payment is on it; or back to check out.
+              void Promise.resolve(onChanged()).then(() => {
+                setAsk({ kind: leaving ? 'leave' : 'receipt' })
                 setLeaving(false)
               })
             }}
@@ -257,18 +234,6 @@ export function GuestWindow({
             {saved && (
               <p className={styles.saved} role="status">
                 {saved}
-                {offerReceipt && (
-                  <>
-                    {' '}
-                    <button
-                      type="button"
-                      className={styles.link}
-                      onClick={() => setAsk({ kind: 'receipt' })}
-                    >
-                      Receipt
-                    </button>
-                  </>
-                )}
               </p>
             )}
             <div className={`${styles.windowActions} ${own.mainActions}`}>

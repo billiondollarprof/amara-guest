@@ -35,9 +35,6 @@ export const METHODS: { key: Method; label: string }[] = [
   { key: 'card', label: 'Card' },
 ]
 
-// What an extra was for, offered with one tap; Other types any.
-export const USUAL_EXTRAS = ['Laundry', 'Food and drinks', 'Late checkout', 'Extra night']
-
 type Answer<T> = { data: T; problem: null } | { data: null; problem: string }
 
 function problem(error: { message?: string; code?: string }): string {

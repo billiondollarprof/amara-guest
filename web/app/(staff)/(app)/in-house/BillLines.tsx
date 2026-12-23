@@ -15,6 +15,7 @@ import { formatPrice, nightWords } from '@amara/shared'
 import { AREAS, type Charge } from '@/lib/stays/charges'
 import { METHODS, type Payment } from '@/lib/stays/payments'
 import type { Venue } from '@/lib/venues/data'
+import { discountWords } from './Receipt'
 import type { GuestInHouse } from './useInHouse'
 import styles from '@/lib/ui/panels.module.css'
 import own from './inhouse.module.css'
@@ -28,21 +29,9 @@ type Props = {
   busy: boolean
   onRemoveCharge: (c: Charge) => void
   onRemovePayment: (p: Payment) => void
-  // Front desk or admin access: may take the coupon off (with the PIN).
-  canDesk?: boolean
-  onRemoveDiscount?: () => void
 }
 
-export function BillLines({
-  venue,
-  guest,
-  canEdit,
-  busy,
-  onRemoveCharge,
-  onRemovePayment,
-  canDesk = false,
-  onRemoveDiscount,
-}: Props) {
+export function BillLines({ venue, guest, canEdit, busy, onRemoveCharge, onRemovePayment }: Props) {
   const { bill, nights } = guest
   const money = (minor: number | null) => formatPrice(minor ?? 0, venue.currency) || '0'
   const areaWord = new Map(AREAS.map((a) => [a.key, a.label]))
@@ -109,23 +98,11 @@ export function BillLines({
         {bill.discountMinor > 0 && (
           <div>
             <dt>
-              <Cut className={own.one}>Discount</Cut>
-              <Cut className={`${own.one} ${own.from}`}>{guest.stay.discount_note}</Cut>
+              <Cut className={own.one}>
+                {discountWords(guest.stay) ? `Discount, ${discountWords(guest.stay)}` : 'Discount'}
+              </Cut>
             </dt>
-            <dd className={own.amount}>
-              {`− ${money(bill.discountMinor)}`}
-              {canDesk && onRemoveDiscount && (
-                <button
-                  type="button"
-                  className={own.remove}
-                  disabled={busy}
-                  aria-label="Take the discount off the bill"
-                  onClick={onRemoveDiscount}
-                >
-                  Remove
-                </button>
-              )}
-            </dd>
+            <dd className={own.amount}>{`− ${money(bill.discountMinor)}`}</dd>
           </div>
         )}
         {bill.owedMinor !== null && (

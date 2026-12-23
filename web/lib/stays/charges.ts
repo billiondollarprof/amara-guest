@@ -90,21 +90,20 @@ export async function removedCharges(
 }
 
 // ===== 3. Write ==============================================================
-export async function addCharge(
+export type NewCharge = { what: string; area: Area; amountMinor: number }
+
+// Everything on the list at once: all of it goes on the bill, or none.
+export async function addCharges(
   db: SupabaseClient,
   stayId: string,
-  what: string,
-  area: Area,
-  amountMinor: number,
-): Promise<Answer<string>> {
-  const { data, error } = await db.rpc('add_charge', {
+  items: NewCharge[],
+): Promise<Answer<true>> {
+  const { error } = await db.rpc('add_charges', {
     p_stay_id: stayId,
-    p_what: what,
-    p_area: area,
-    p_amount_minor: amountMinor,
+    p_items: items.map((c) => ({ what: c.what, area: c.area, amount_minor: c.amountMinor })),
   })
   if (error) return { data: null, problem: problem(error) }
-  return { data: data as string, problem: null }
+  return { data: true, problem: null }
 }
 
 // Admin access and the PIN. The charge is kept, marked removed, and can be

@@ -373,3 +373,74 @@
 .firstLabel {
   margin-top: 0;
 }
+
+/* The day they leave, with Change beside it on the same line. */
+.facts .leaving {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  overflow: visible;
+}
+.change {
+  padding: 12px 0;
+  margin: -12px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--emerald);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+/* The guest window's two buttons, side by side and the same size. */
+.two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+.two > .secondary {
+  margin-top: 0;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+/* Percent and amount, side by side, each filling the other. */
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 12px;
+}
+/* The bill as it prints, whole, at the top of Take a payment. */
+.billSheet {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+.printRow {
+  display: flex;
+  justify-content: flex-end;
+}
+.printRow + form > h3 {
+  margin-top: 8px;
+}
+/* Add to the bill: the next thing, and the list's total. */
+.addMore {
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--emerald);
+  cursor: pointer;
+}
+.payments .listTotal {
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 700;
+}

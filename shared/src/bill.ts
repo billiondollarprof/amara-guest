@@ -12,7 +12,7 @@
  *   - Payments are for the bill or for an extra paid on the spot. Only bill
  *     payments reduce what is still to pay; an extra settles itself.
  *     Collected is everything taken.
- *   - A coupon takes a percent or an amount off the nights and charges, never
+ *   - A discount takes a percent or an amount off the nights and charges, never
  *     more than they come to (Anthony, 2026-12-22).
  *   - The same sum is private.bill_owed in the database, which refuses a
  *     check out while anything is owed. Change both together.
@@ -60,14 +60,14 @@ export function nightsFor(
 export type PaymentLine = { amount_minor: number; purpose: 'room' | 'extra' }
 export type ChargeLine = { amount_minor: number }
 
-// One coupon on a stay (20261222090000_bill_discount): a percent of the
+// One discount on a stay (20261222090000_bill_discount): a percent of the
 // nights and charges, or an amount, never more than they come to.
 export type Discount = { kind: 'percent' | 'amount'; value: number; note?: string | null }
 
 export type Bill = {
   // The nights and the charges, before any discount.
   subtotalMinor: number
-  // What the coupon takes off; 0 with none.
+  // What the discount takes off; 0 with none.
   discountMinor: number
   // Nights times the price a night; null when the stay has no price.
   roomMinor: number | null
@@ -132,3 +132,12 @@ export function departmentOwed(
     rows.filter((r) => r.area === job).reduce((n, r) => n + r.amount_minor, 0)
   return Math.max(0, Math.min(sum(charges) - sum(payments), stayOwedMinor))
 }
+
+// ===== 4. A discount, worked out both ways ===================================
+// What a percent of the bill comes to, in the smallest unit.
+export const percentToAmount = (subtotalMinor: number, percent: number): number =>
+  Math.round((subtotalMinor * percent) / 100)
+
+// What percent of the bill an amount is, to one place: 4.2, never 4.1666.
+export const amountToPercent = (subtotalMinor: number, amountMinor: number): number =>
+  subtotalMinor > 0 ? Math.round((amountMinor * 1000) / subtotalMinor) / 10 : 0

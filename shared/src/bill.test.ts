@@ -1,6 +1,14 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 import { describe, expect, it } from 'vitest'
-import { billFor, dayIn, daysBetween, nightsFor, nightWords } from './bill'
+import {
+  amountToPercent,
+  billFor,
+  dayIn,
+  daysBetween,
+  nightsFor,
+  nightWords,
+  percentToAmount,
+} from './bill'
 
 describe('dayIn', () => {
   it('reads the day on the venue clock, not the server clock', () => {
@@ -97,5 +105,17 @@ describe('billFor', () => {
   it('words the nights', () => {
     expect(nightWords(1)).toBe('1 night')
     expect(nightWords(4)).toBe('4 nights')
+  })
+})
+
+describe('a discount worked out both ways', () => {
+  it('a percent becomes an amount, and an amount a percent', () => {
+    expect(percentToAmount(26000000, 10)).toBe(2600000)
+    expect(amountToPercent(26000000, 2600000)).toBe(10)
+    expect(percentToAmount(12000000, 7.5)).toBe(900000)
+  })
+  it('the percent shown has one place at most, and nothing is divided by an empty bill', () => {
+    expect(amountToPercent(12000000, 500000)).toBe(4.2)
+    expect(amountToPercent(0, 500000)).toBe(0)
   })
 })

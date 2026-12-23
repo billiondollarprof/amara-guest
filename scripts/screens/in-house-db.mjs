@@ -128,20 +128,18 @@ export async function supabase(route) {
       db.charges.filter((c) => ids.includes(c.stay_id) && !c.archived_at),
     )
   }
-  if (path === '/rest/v1/rpc/add_charge') {
+  if (path === '/rest/v1/rpc/add_charges') {
     db.chargeCalls = (db.chargeCalls ?? 0) + 1
     if (db.slow) await wait(db.slow)
-    const made = {
-      id: `c-${nextId++}`,
-      stay_id: body.p_stay_id,
-      what: body.p_what,
-      area: body.p_area,
-      amount_minor: body.p_amount_minor,
-      added_at: new Date().toISOString(),
-      archived_at: null,
-    }
-    db.charges.push(made)
-    return json(route, made.id)
+    for (const item of body.p_items)
+      db.charges.push({
+        id: `c-${nextId++}`,
+        stay_id: body.p_stay_id,
+        ...item,
+        added_at: new Date().toISOString(),
+        archived_at: null,
+      })
+    return json(route, body.p_items.length)
   }
   if (path === '/rest/v1/rpc/remove_charge') {
     if (db.role === 'front_desk') return json(route, { code: '42501', message: 'admin' }, 403)

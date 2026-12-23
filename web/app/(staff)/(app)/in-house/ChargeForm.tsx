@@ -1,27 +1,32 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * in-house/ChargeForm.tsx: put something the guest took on their bill:
- * where it came from (kitchen, bar, laundry, services), what it was, and the
- * price.
+ * in-house/ChargeForm.tsx: put what the guest took on their bill, as many
+ * things as they took: where each came from (kitchen, bar, laundry,
+ * services), what it was, and the price. Each is added to a list with its
+ * total; one tap puts the whole list on the bill.
  *
  * Why: Anthony, 2026-12-16 (HOTEL-OPS.md item 2): whatever a guest takes
- * is recorded against them, and check out waits until it is paid. Pick,
- * never type, except the price: each area offers what it usually sells,
- * and Other types anything else.
+ * is recorded against them, and check out waits until it is paid. And
+ * 2026-12-23: "when you add one thing to the bill, it should not take you
+ * back to the breakdown. It should still show you to add more." Pick, never
+ * type, except the price.
  *
- * Never: put one thing on twice for one tap (the window waits; the database
- * refuses the same thing at the same price by the same person within 30
- * seconds). It asks "Add it?" first, in the window in the middle.
+ * Never: put a list on twice for one tap, or half of it (the database takes
+ * all of it or none); drop what is typed but not yet added to the list.
  */
 'use client'
 
 import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { currencySymbol, formatPrice, parsePrice } from '@amara/shared'
-import { addCharge, AREAS, USUAL, type Area } from '@/lib/stays/charges'
+import { addCharges, AREAS, USUAL, type Area, type NewCharge } from '@/lib/stays/charges'
 import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
+import { Cut } from '@/lib/ui/Cut'
 import styles from '@/lib/ui/panels.module.css'
 import own from './inhouse.module.css'
+
+// One go takes this many; the database says the same.
+const MOST = 20
 
 type Props = {
   db: SupabaseClient
@@ -33,35 +38,83 @@ type Props = {
 }
 
 export function ChargeForm({ db, stayId, guestName, currency, onDone, onCancel }: Props) {
+  const [list, setList] = useState<NewCharge[]>([])
   const [area, setArea] = useState<Area>('kitchen')
   const [what, setWhat] = useState('')
   const [other, setOther] = useState(false)
   const [amount, setAmount] = useState('')
   const [problem, setProblem] = useState<string | null>(null)
+  const [ready, setReady] = useState<NewCharge[] | null>(null)
+  const money = (minor: number) => formatPrice(minor, currency)
+  const sum = (rows: NewCharge[]) => rows.reduce((n, c) => n + c.amountMinor, 0)
+  const areaWord = new Map(AREAS.map((a) => [a.key, a.label]))
+  const empty = !what.trim() && !amount.trim()
 
-  // ===== 1. Check what was typed, then ask "Add it?" ===========================
-  type Ready = { what: string; minor: number; line: string }
-  const [ready, setReady] = useState<Ready | null>(null)
-
-  function save(event: React.FormEvent) {
-    event.preventDefault()
+  // ===== 1. What is in the boxes, checked ======================================
+  function read(): NewCharge | null {
     const name = what.replace(/\s+/g, ' ').trim()
-    if (!name) return setProblem('Please pick what it was.')
     const minor = parsePrice(amount)
-    if (typeof minor === 'string') return setProblem(minor)
-    if (!minor) return setProblem('Please type the price.')
-    setProblem(null)
-    setReady({ what: name, minor, line: `${name}, ${formatPrice(minor, currency)}` })
+    if (!name) setProblem('Please pick what it was.')
+    else if (typeof minor === 'string') setProblem(minor)
+    else if (!minor) setProblem('Please type the price.')
+    else return { what: name, area, amountMinor: minor }
+    return null
   }
 
-  // ===== 2. Add it, once =======================================================
-  async function add(r: Ready): Promise<string | null> {
-    return (await addCharge(db, stayId, r.what, area, r.minor)).problem
+  function addToList() {
+    const one = read()
+    if (!one) return
+    if (list.length >= MOST) return setProblem(`That is ${MOST} things. Put these on first.`)
+    setList([...list, one])
+    setWhat('')
+    setOther(false)
+    setAmount('')
+    setProblem(null)
+  }
+
+  // ===== 2. The whole list, with what is still in the boxes ====================
+  function save(event: React.FormEvent) {
+    event.preventDefault()
+    let all = list
+    if (!empty || list.length === 0) {
+      const one = read()
+      if (!one) return
+      all = [...list, one]
+    }
+    if (all.length > MOST) return setProblem(`Please put on ${MOST} things at most at once.`)
+    setProblem(null)
+    setReady(all)
   }
 
   return (
     <form onSubmit={save} noValidate aria-label="Add to the bill">
-      <h3 className={styles.subTitle}>Add to the bill</h3>
+      {list.length > 0 && (
+        <ul className={own.payments} aria-label="To go on the bill">
+          {list.map((c, i) => (
+            <li key={i}>
+              <span className={own.ask}>
+                <Cut className={own.one}>{c.what}</Cut>
+                <span className={own.from}>{areaWord.get(c.area)}</span>
+              </span>
+              <span className={own.amount}>
+                {money(c.amountMinor)}
+                <button
+                  type="button"
+                  className={own.remove}
+                  aria-label={`Take ${c.what} off this list`}
+                  onClick={() => setList(list.filter((_, at) => at !== i))}
+                >
+                  Remove
+                </button>
+              </span>
+            </li>
+          ))}
+          <li className={own.listTotal}>
+            <span>Total</span>
+            <span className={own.amount}>{money(sum(list))}</span>
+          </li>
+        </ul>
+      )}
       <label className={styles.label} htmlFor="charge-from">
         From
       </label>
@@ -125,6 +178,9 @@ export function ChargeForm({ db, stayId, guestName, currency, onDone, onCancel }
         placeholder="12000"
         onChange={(e) => setAmount(e.target.value)}
       />
+      <button type="button" className={own.addMore} onClick={addToList}>
+        <span aria-hidden="true">+</span> Add another
+      </button>
       {problem && (
         <p className={styles.problem} role="alert">
           {problem}
@@ -135,20 +191,30 @@ export function ChargeForm({ db, stayId, guestName, currency, onDone, onCancel }
           Cancel
         </button>
         <button type="submit" className={styles.primary}>
-          Add to the bill
+          Put on the bill
         </button>
       </div>
       {ready && (
         <ConfirmWindow
-          title={`Add ${ready.line}?`}
-          why={`It goes on ${guestName}’s bill, in your name, and is paid before check out.`}
-          action="Add it"
+          title={
+            ready.length === 1
+              ? `Add ${ready[0]!.what}, ${money(ready[0]!.amountMinor)}?`
+              : `Add ${ready.length} things, ${money(sum(ready))}?`
+          }
+          why={`${ready.length === 1 ? 'It goes' : 'They go'} on ${guestName}’s bill, in your name.`}
+          action={ready.length === 1 ? 'Add it' : 'Add them'}
           doing="Adding…"
-          run={() => add(ready)}
+          run={async () => (await addCharges(db, stayId, ready)).problem}
           onDone={() => {
-            const r = ready
+            const n = ready.length
+            const first = ready[0]!
+            const total = money(sum(ready))
             setReady(null)
-            onDone(`${r.line} added to the bill.`)
+            onDone(
+              n === 1
+                ? `${first.what}, ${total} added to the bill.`
+                : `${n} things, ${total} added to the bill.`,
+            )
           }}
           onCancel={() => setReady(null)}
         />

@@ -39,7 +39,7 @@ export function Sheet({ venue, sale, scope }: { venue: Venue; sale: Sale; scope:
   const title = r.owedMinor ? 'Bill' : 'Receipt'
   const place = [venue.address, venue.city].filter(Boolean).join(', ')
   return (
-    <article className={own.sheet} aria-label="Receipt">
+    <article className={own.sheet} aria-label={title}>
       <header className={own.head}>
         <span className={own.mark} aria-hidden="true">
           {venue.name.trim().charAt(0).toUpperCase()}
@@ -73,7 +73,7 @@ export function Sheet({ venue, sale, scope }: { venue: Venue; sale: Sale; scope:
           ))}
           {r.discount && (
             <div>
-              <dt>Discount: {r.discount.note}</dt>
+              <dt>{r.discount.note ? `Discount, ${r.discount.note}` : 'Discount'}</dt>
               <dd>{`− ${money(r.discount.amountMinor)}`}</dd>
             </div>
           )}

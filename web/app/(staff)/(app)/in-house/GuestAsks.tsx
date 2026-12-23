@@ -14,7 +14,6 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { formatPrice } from '@amara/shared'
 import { checkOutOwing, removeCharge, type Charge } from '@/lib/stays/charges'
 import { checkOut } from '@/lib/stays/data'
-import { clearDiscount } from '@/lib/stays/discount'
 import { nudgeTvs } from '@/lib/stays/nudge'
 import { removePayment, type Payment } from '@/lib/stays/payments'
 import { PinWindow } from '@/lib/ui/PinWindow'
@@ -29,7 +28,6 @@ export type Ask =
   | { kind: 'leave' }
   | { kind: 'leave-pin' }
   | { kind: 'leave-owing' }
-  | { kind: 'discount' }
   | { kind: 'charge'; charge: Charge }
   | { kind: 'payment'; payment: Payment }
 
@@ -102,19 +100,6 @@ export function GuestAsks({
           danger
           run={async (pin) => (await checkOutOwing(db, stay.id, pin)).problem}
           onDone={left}
-          onCancel={close}
-        />
-      )
-    case 'discount':
-      return (
-        <PinWindow
-          title="Take the discount off the bill?"
-          why={`${stay.discount_note ?? 'The coupon'} no longer counts. What is owed goes back up.`}
-          action="Take it off"
-          doing="Removing…"
-          danger
-          run={async (pin) => (await clearDiscount(db, stay.id, pin)).problem}
-          onDone={() => onSaved('The discount is off the bill.')}
           onCancel={close}
         />
       )

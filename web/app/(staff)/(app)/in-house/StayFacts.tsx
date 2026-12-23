@@ -1,17 +1,19 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
  * in-house/StayFacts.tsx: the top of a guest's window: room, phone, when they
- * came, when they are due out, and changing that from a drop down.
+ * came, the day they leave, and Change beside it, which opens a drop down of
+ * days.
  *
- * Why: split from GuestWindow.tsx (2026-12-22). The row of nights became a
- * drop down by Anthony's look rule: more than 3 or 4 choices is a list.
+ * Why: Anthony, 2026-12-23, of "Extend or shorten the stay" and a number of
+ * nights: "does it mean that you're adding extra days to the guest?" So each
+ * choice is a day, and says how many nights more or less it is.
  *
  * Never: save the day already set again; offer a day before they came.
  */
 'use client'
 
 import { useState } from 'react'
-import { dayIn, nightWords } from '@amara/shared'
+import { dayIn, daysBetween, nightWords } from '@amara/shared'
 import type { Venue } from '@/lib/venues/data'
 import { dayWords, type GuestInHouse } from './useInHouse'
 import styles from '@/lib/ui/panels.module.css'
@@ -26,7 +28,8 @@ type Props = {
   onDay: (day: string) => void
 }
 
-const NIGHTS = [1, 2, 3, 4, 5, 6, 7, 14]
+// How far past the day they leave now the drop down goes; then Another day.
+const AHEAD = 7
 
 // The day a number of nights after the day given (YYYY-MM-DD).
 function plusNights(day: string, nights: number): string {
@@ -37,12 +40,30 @@ function plusNights(day: string, nights: number): string {
 
 export function StayFacts({ venue, guest, canChange, busy, onDay }: Props) {
   const { stay } = guest
+  // Changing the day they leave: closed until asked for.
+  const [changing, setChanging] = useState(false)
   const [other, setOther] = useState(false)
-  const came = dayIn(new Date(stay.checked_in_at), venue.timezone)
-  const usual = NIGHTS.map((n) => ({ n, day: plusNights(came, n) }))
   const out = stay.expected_checkout
-  const isUsual = !!out && usual.some((u) => u.day === out)
-  const showDay = other || (!!out && !isUsual)
+  const came = dayIn(new Date(stay.checked_in_at), venue.timezone)
+  const today = dayIn(new Date(), venue.timezone)
+  // The soonest is today, or the day after they came.
+  const soonest = today > came ? today : plusNights(came, 1)
+  const base = out && out > soonest ? out : soonest
+  const days: string[] = []
+  for (let d = soonest; d <= plusNights(base, AHEAD) && days.length < 21; d = plusNights(d, 1))
+    days.push(d)
+  // "2 nights more", "1 night less", beside each day.
+  const against = (day: string) => {
+    if (!out) return nightWords(daysBetween(came, day))
+    const n = daysBetween(out, day)
+    if (n === 0) return 'as it is now'
+    return `${nightWords(Math.abs(n))} ${n > 0 ? 'more' : 'less'}`
+  }
+  const pick = (day: string) => {
+    setOther(false)
+    setChanging(false)
+    onDay(day)
+  }
   const cameAt = new Date(stay.checked_in_at).toLocaleString('en-GB', {
     timeZone: venue.timezone,
     weekday: 'short',
@@ -77,48 +98,60 @@ export function StayFacts({ venue, guest, canChange, busy, onDay }: Props) {
           <dd>{cameAt}</dd>
         </div>
         <div>
-          <dt>Due out</dt>
-          <dd>{out ? dayWords(out) : 'Not set yet'}</dd>
+          <dt>Leaving</dt>
+          <dd className={own.leaving}>
+            {out ? dayWords(out) : 'Not set yet'}
+            {canChange && (
+              <button
+                type="button"
+                className={own.change}
+                disabled={busy}
+                aria-expanded={changing}
+                aria-label="Change the day they leave"
+                onClick={() => {
+                  setChanging((now) => !now)
+                  setOther(false)
+                }}
+              >
+                {changing ? 'Cancel' : 'Change'}
+              </button>
+            )}
+          </dd>
         </div>
       </dl>
-      {canChange && (
+      {canChange && changing && (
         <>
-          <label className={styles.label} htmlFor="due-out-pick">
-            Extend or shorten the stay
+          <label className={styles.label} htmlFor="leaving-on">
+            They now leave on
           </label>
           <select
-            id="due-out-pick"
+            id="leaving-on"
             className={styles.field}
-            value={showDay ? 'other' : (out ?? '')}
+            value={other ? 'other' : out && days.includes(out) ? out : ''}
             disabled={busy}
-            onChange={(e) => {
-              if (e.target.value === 'other') return setOther(true)
-              setOther(false)
-              onDay(e.target.value)
-            }}
+            onChange={(e) => (e.target.value === 'other' ? setOther(true) : pick(e.target.value))}
           >
-            {!out && (
-              <option value="" disabled>
-                Pick how long
-              </option>
-            )}
-            {usual.map((u) => (
-              <option key={u.n} value={u.day}>
-                {nightWords(u.n)}, out {dayWords(u.day)}
+            <option value="" disabled>
+              Pick a day
+            </option>
+            {days.map((d) => (
+              <option key={d} value={d}>
+                {dayWords(d)}, {against(d)}
               </option>
             ))}
             <option value="other">Another day</option>
           </select>
-          {showDay && (
+          {other && (
             <input
               type="date"
-              aria-label="Another checkout day"
+              aria-label="Another day to leave"
               className={`${styles.field} ${own.otherDay}`}
-              min={plusNights(came, 1)}
+              min={soonest}
               max={plusNights(came, 366)}
-              value={out ?? ''}
               disabled={busy}
-              onChange={(e) => onDay(e.target.value)}
+              // A day typed by hand is saved when the box is left, so half a
+              // date is never sent.
+              onBlur={(e) => e.target.value && e.target.validity.valid && pick(e.target.value)}
             />
           )}
         </>

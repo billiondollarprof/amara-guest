@@ -144,8 +144,7 @@ export function DepartmentWindow({ db, venue, job, name, guest, onChanged, onClo
             stayId={guest.stay_id}
             currency={venue.currency}
             suggestMinor={bill.owed_minor}
-            departments={[{ job, name, owedMinor: bill.owed_minor }]}
-            only={job}
+            only={{ job, name }}
             onDone={(line) => {
               setShow(null)
               setSaved({ line, paid: true })

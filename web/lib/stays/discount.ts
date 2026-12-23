@@ -1,10 +1,10 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * lib/stays/discount.ts: a coupon on a guest's bill, given or taken off.
+ * lib/stays/discount.ts: a discount on a guest's bill, given or taken off.
  *
- * Why: Anthony, 2026-12-22: a place for a discount in case the hotel offers a
- * coupon. Money, so the PIN, as every action that moves a bill
- * (20261222090000_bill_discount.sql). Front desk or admin access.
+ * Why: Anthony, 2026-12-23: staff type a percent or an amount; no coupon
+ * names or codes in the system. Money, so the PIN, as every action that
+ * moves a bill (20261222090000_bill_discount.sql). Front desk or admin access.
  *
  * Never: work the discount out here (shared/src/bill.ts does, and the
  * database does the same sum); keep or log the PIN.
@@ -16,7 +16,7 @@ type Answer = { data: true; problem: null } | { data: null; problem: string }
 
 function words(error: { message?: string; code?: string }): string {
   const m = error.message ?? ''
-  if (m.includes('bad_discount')) return 'Please check the coupon name and the amount.'
+  if (m.includes('bad_discount')) return 'Please check the discount.'
   if (m.includes('not open')) return 'That guest has already checked out.'
   if (error.code === '42501') return 'Only front desk or admin access can give a discount.'
   if (m.toLowerCase().includes('fetch') || m.toLowerCase().includes('network'))
@@ -29,13 +29,12 @@ export async function setDiscount(
   stayId: string,
   kind: 'percent' | 'amount',
   value: number,
-  note: string,
   pin: string,
 ): Promise<Answer> {
   const door = await pinDoor(
     db,
     'set_discount',
-    { p_stay_id: stayId, p_kind: kind, p_value: value, p_note: note },
+    { p_stay_id: stayId, p_kind: kind, p_value: value, p_note: null },
     pin,
     words,
   )
