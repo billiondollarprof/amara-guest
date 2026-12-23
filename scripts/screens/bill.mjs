@@ -266,6 +266,15 @@ db.stays[0].discount_value = 10
 db.stays[0].discount_note = null
 await page.goto(`${site.base}/in-house/?stay=s-ada`)
 await win(page).getByRole('heading', { name: 'Ada Test' }).waitFor()
+// A day set, with Change beside it: nothing cut on the smallest phone.
+await win(page).getByRole('button', { name: 'Set the day they leave' }).click()
+await win(page).getByLabel('They leave on').selectOption({ index: 3 })
+const change = win(page).getByRole('button', { name: 'Change the day they leave' })
+await change.waitFor()
+check(
+  await change.evaluate((b) => b.parentElement.scrollWidth <= b.parentElement.clientWidth),
+  'the day they leave and Change fit at 320',
+)
 await win(page).getByRole('button', { name: 'Take a payment' }).click()
 await win(page).getByText('Powered by AmaraGuest').first().waitFor()
 const wide = await page.evaluate(() => document.documentElement.scrollWidth)

@@ -386,6 +386,12 @@
   gap: 10px;
   overflow: visible;
 }
+/* On the smallest phones the day and Change need a row of their own. */
+@media (max-width: 359px) {
+  .facts > div:has(.leaving) {
+    grid-column: 1 / -1;
+  }
+}
 .change {
   padding: 12px 0;
   margin: -12px 0;
