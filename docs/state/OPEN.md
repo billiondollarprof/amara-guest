@@ -422,7 +422,7 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 67. **2026-12-21. Anthony's review of the app, and how we work now.** He
     reads and directs as we go: no scheduled tasks, nothing built ahead of
     his yes. His notes and answers:
-    `docs/product/REVIEW-2026-12-21.md`. Plan: roles first.
+    `docs/product/REVIEW-2026-12-21.md`; newest notes and build order: `REVIEW-2026-12-23.md`.
 68. **2026-12-21. No owner job: only admin** (REVIEW J). On testing
     (migration 20261221100000, test 040); last admin guard, 3 managers.
 69. **2026-12-21. Role scoped places** (REVIEW J6): on testing.
