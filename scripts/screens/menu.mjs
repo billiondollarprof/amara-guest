@@ -74,7 +74,7 @@ const bottom = async () =>
 await page.goto(`${site.base}/home/`)
 await page.getByRole('heading', { level: 1, name: HOME_HEADING }).waitFor()
 check(
-  (await bottom()) === 'Home,Check-Ins,In house,Rooms,Gold List,Admin',
+  (await bottom()) === 'Home,Requests,Rooms,Insights,Admin',
   `the bottom holds the places used all day (${await bottom()})`,
 )
 check(
@@ -84,7 +84,7 @@ check(
 await menuButton().click()
 const items = (await menu().getByRole('menuitem').allInnerTexts()).map((t) => t.trim()).join(',')
 check(
-  items === 'Requests,History,Private Opinions,Lock screen,Sign out',
+  items === 'History,Private Opinions,Lock screen,Sign out',
   `the menu holds the rest, lock and sign out (${items})`,
 )
 check((await menu().innerText()).includes('Admin'), 'the menu says who is signed in')
@@ -200,10 +200,7 @@ const eatsBottom = (
 )
   .map((t) => t.trim())
   .join(',')
-check(
-  eatsBottom === 'Home,Menu,Screens,Admin',
-  `a restaurant's bottom is Home, Menu, Screens (${eatsBottom})`,
-)
+check(eatsBottom === 'Home,Admin', `a restaurant's bottom is Home and Admin (${eatsBottom})`)
 await eats.close()
 
 // ===== 5. Back (OPEN 59): to the page you came from ===========================
@@ -224,12 +221,12 @@ await nav.waitForURL(/\/rooms\/$/)
 await nav
   .getByRole('navigation', { name: 'Screens' })
   .first()
-  .getByRole('link', { name: 'In house' })
+  .getByRole('link', { name: 'Insights' })
   .click()
-await nav.waitForURL(/\/in-house\/$/)
+await nav.waitForURL(/\/insights\/$/)
 await back().click()
 await nav.waitForURL(/\/rooms\/$/)
-check(true, 'Back from In house returns to Rooms, where it came from (not Home)')
+check(true, 'Back from Insights returns to Rooms, where it came from (not Home)')
 await back().click()
 await nav.waitForURL(/\/home\/$/)
 check(true, 'Back again returns to Home')

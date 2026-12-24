@@ -300,16 +300,18 @@ check((await orders.innerText()).includes('Waiting'), 'the order shows as waitin
 
 // ===== 4. Served, on the bill, and who collects ==============================
 await win(page).getByRole('button', { name: 'Close' }).click()
+await page.goto(`${site.base}/home/`)
 await page
-  .getByRole('navigation', { name: 'Screens' })
-  .getByRole('link', { name: 'Requests' })
+  .getByRole('navigation', { name: 'Quick actions' })
+  .getByRole('link', { name: /^Requests/ })
   .click()
 await page.getByRole('button', { name: /^Open: Room 101/ }).click()
 await asking(page).getByRole('button', { name: 'Served, put on the bill' }).click()
 await page.getByText('Nothing is waiting. Well done.').waitFor()
+await page.goto(`${site.base}/home/`)
 await page
-  .getByRole('navigation', { name: 'Screens' })
-  .getByRole('link', { name: 'In house' })
+  .getByRole('navigation', { name: 'Quick actions' })
+  .getByRole('link', { name: 'Take an order' })
   .click()
 await row(page, 'Ada Test').getByText('₦9,000 to pay').first().waitFor({ state: 'attached' })
 await row(page, 'Ada Test').click()

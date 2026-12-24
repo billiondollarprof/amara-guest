@@ -16,9 +16,11 @@
   flex: 1;
   display: flex;
 }
-.main {
+.column {
   flex: 1;
   min-width: 0;
+}
+.main {
   width: 100%;
   max-width: 1240px;
   margin: 0 auto;

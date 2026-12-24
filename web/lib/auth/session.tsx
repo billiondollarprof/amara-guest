@@ -16,7 +16,7 @@
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
-import type { SupabaseClient } from '@supabase/supabase-js'
+import type { SupabaseClient, User } from '@supabase/supabase-js'
 import { signInStatus, type PinState, type SignInStatus } from '@amara/shared'
 import { supabase } from './client'
 import { EXPIRE_AFTER_MS, LOCK_AFTER_MS } from './config'
@@ -32,6 +32,7 @@ import {
   setUnlocked,
 } from './use-times'
 import { forgetKept } from '@/lib/early/kept'
+import { markLeft } from '@/lib/home/greeting'
 
 // ===== 1. Shapes =============================================================
 export type AuthStatus = 'loading' | 'not-configured' | Exclude<SignInStatus, 'expired'>
@@ -42,6 +43,10 @@ type AuthState = {
   email: string
   // The signed in person's id, or '' when nobody is.
   userId: string
+  // The account was made today and has not been told Nice to meet you yet.
+  newAccount: boolean
+  // It has now: kept with the account, so no other device says it again.
+  welcomed: () => void
   // A short line for the sign in page, such as why somebody was signed out.
   notice: string | null
   client: SupabaseClient | null
@@ -97,12 +102,19 @@ function signedInAt(accessToken: string): number {
 }
 const FRESH_MS = 15 * 60 * 1000
 
+// Made in the last day, and never greeted on any device.
+function isNewAccount(user: User): boolean {
+  const age = Date.now() - Date.parse(user.created_at ?? '')
+  return age < 24 * 60 * 60 * 1000 && user.user_metadata?.welcomed !== true
+}
+
 // ===== 3. The provider =======================================================
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const client = supabase()
   const [status, setStatus] = useState<AuthStatus>(client ? 'loading' : 'not-configured')
   const [email, setEmail] = useState('')
   const [userId, setUserId] = useState('')
+  const [newAccount, setNewAccount] = useState(false)
   const [notice, setNoticeNow] = useState<string | null>(savedNotice)
   const setNotice = useCallback((line: string | null) => {
     saveNotice(line)
@@ -119,6 +131,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const session = data.session
     setEmail(session?.user.email ?? rememberedEmail())
     setUserId(session?.user.id ?? '')
+    setNewAccount(session ? isNewAccount(session.user) : false)
     let pin: PinState = 'none'
     let fresh = false
     if (session) {
@@ -275,7 +288,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     void refresh()
   }, [refresh])
 
+  const welcomed = useCallback(() => {
+    // If it cannot be kept, the worst is a second Nice to meet you today.
+    void client?.auth.updateUser({ data: { welcomed: true } }).catch(() => {})
+  }, [client])
+
   const signOut = useCallback(async () => {
+    if (userId) markLeft(userId)
     if (client) await client.auth.signOut({ scope: 'local' })
     forgetDevice()
     forgetKept()
@@ -283,7 +302,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setForgot(false)
     setNotice(null)
     setStatus('signed-out')
-  }, [client, setNotice])
+  }, [client, setNotice, userId])
 
   return (
     <AuthContext.Provider
@@ -291,6 +310,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         status,
         email,
         userId,
+        newAccount,
+        welcomed,
         notice,
         client,
         requestCode,

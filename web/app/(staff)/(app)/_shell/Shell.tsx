@@ -22,6 +22,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useAuth } from '@/lib/auth/session'
 import { JOB_WORDS } from '@amara/shared'
 import { useVenue } from '@/lib/venues/context'
+import { markHere } from '@/lib/home/greeting'
 import { warm } from '@/lib/early/warm'
 import { LogoMark } from '@/lib/brand/Logo'
 import { Icon } from '@/lib/ui/Icon'
@@ -40,7 +41,7 @@ let lastSeenPath: string | null = null
 let movedInApp = false
 
 export function Shell({ children }: { children: React.ReactNode }) {
-  const { lock, signOut, email } = useAuth()
+  const { lock, signOut, email, userId } = useAuth()
   const { db, venue, venues, role, myName, canEdit, canDesk, seesGuests, seesAll, choose } =
     useVenue()
   const path = usePathname()
@@ -57,6 +58,19 @@ export function Shell({ children }: { children: React.ReactNode }) {
     if (movedInApp) router.back()
     else router.push('/home/')
   }
+
+  // In use, on any screen: the greeting on Home changes only after a while
+  // away (lib/home/greeting.ts).
+  useEffect(() => {
+    const here = () => markHere(userId)
+    here()
+    window.addEventListener('pointerdown', here)
+    window.addEventListener('keydown', here)
+    return () => {
+      window.removeEventListener('pointerdown', here)
+      window.removeEventListener('keydown', here)
+    }
+  }, [userId])
 
   // Load what staff need once they are in a venue (request 30).
   useEffect(() => {
@@ -162,14 +176,15 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        {/* Requests waiting for this person, on every screen, above every
-          other banner (REVIEW B1). */}
-        {hotel && <RequestBanner role={role} here={path.startsWith('/requests')} />}
-
         {/* ===== 2. The places, and the screen ===== */}
         <div className={styles.body}>
           {nav('rail')}
-          <main className={styles.main}>{allowed ? children : null}</main>
+          <div className={styles.column}>
+            {/* Requests waiting for this person, on every screen, above every
+              other banner (REVIEW B1), beside the rail and never over it. */}
+            {hotel && <RequestBanner role={role} here={path.startsWith('/requests')} />}
+            <main className={styles.main}>{allowed ? children : null}</main>
+          </div>
         </div>
         {nav('tabs')}
       </div>

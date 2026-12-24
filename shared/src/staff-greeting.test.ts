@@ -1,6 +1,6 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 import { describe, expect, it } from 'vitest'
-import { dayPart, firstName, staffGreeting } from './staff-greeting'
+import { dayPart, firstName, staffGreeting, workingDay } from './staff-greeting'
 
 describe('dayPart', () => {
   it('splits the day at 5, 12, 17 and 22', () => {
@@ -26,47 +26,74 @@ describe('firstName', () => {
   })
 })
 
+describe('workingDay', () => {
+  it('turns at 5 in the morning at the venue, not at midnight', () => {
+    const at = (iso: string) => workingDay(Date.parse(iso), 'Africa/Lagos')
+    expect(at('2026-12-24T21:00:00Z')).toBe('2026-12-24') // 22:00
+    expect(at('2026-12-25T01:00:00Z')).toBe('2026-12-24') // 02:00
+    expect(at('2026-12-25T04:30:00Z')).toBe('2026-12-25') // 05:30
+  })
+})
+
 describe('staffGreeting', () => {
+  const HOUR = 3_600_000
+  const PICKS = [0, 0.3, 0.6, 0.99, 1]
   const base = { hour: 9, name: 'Amarachi', first: false, last: null, pick: 0 }
+  const title = (over: object) => staffGreeting({ ...base, ...over }).title
 
-  it('says nice to meet you the first time', () => {
-    expect(staffGreeting({ ...base, first: true })).toBe('Nice to meet you, Amarachi')
+  it('says nice to meet you to a new account only', () => {
+    expect(title({ first: true })).toBe('Nice to meet you, Amarachi')
+    for (const hour of [2, 9, 14, 19])
+      for (const awayMs of [null, 0, HOUR, 5 * HOUR, 200 * HOUR])
+        for (const goodDone of [false, true])
+          for (const pick of PICKS)
+            expect(title({ hour, awayMs, goodDone, pick })).not.toMatch(/meet/)
   })
 
-  it('greets by the hour and by name', () => {
-    expect(staffGreeting(base)).toBe('Good morning, Amarachi')
-    expect(staffGreeting({ ...base, hour: 14 })).toBe('Good afternoon, Amarachi')
-    expect(staffGreeting({ ...base, hour: 19 })).toBe('Good evening, Amarachi')
-    expect(staffGreeting({ ...base, hour: 2 })).toBe('Night owl, Amarachi')
-  })
-
-  it('says Good morning once a day; later unlocks get the other lines', () => {
-    const later = { ...base, goodDone: true }
-    for (const pick of [0, 0.5, 0.99]) {
-      expect(staffGreeting({ ...later, pick })).not.toMatch(/^Good /)
-      expect(staffGreeting({ ...later, hour: 14, pick })).not.toMatch(/^Good /)
-      expect(staffGreeting({ ...later, hour: 19, pick })).not.toMatch(/^Good /)
+  it('the first time that day: Good morning, afternoon or evening', () => {
+    for (const awayMs of [null, HOUR, 20 * HOUR]) {
+      expect(title({ awayMs })).toBe('Good morning, Amarachi')
+      expect(title({ awayMs, hour: 14 })).toBe('Good afternoon, Amarachi')
+      expect(title({ awayMs, hour: 19 })).toBe('Good evening, Amarachi')
     }
   })
 
-  it('never repeats the last greeting', () => {
-    for (const pick of [0, 0.3, 0.6, 0.99, 1]) {
-      const later = { ...base, goodDone: true, last: 'Welcome back, Amarachi', pick }
-      expect(staffGreeting(later)).not.toBe('Welcome back, Amarachi')
-      expect(staffGreeting({ ...later, hour: 2, last: 'Night owl, Amarachi' })).not.toBe(
-        'Night owl, Amarachi',
+  it('back the same day: other words, and different ones after a break and after hours', () => {
+    const said = (awayMs: number) =>
+      new Set(
+        PICKS.map((pick) => {
+          const g = staffGreeting({ ...base, goodDone: true, awayMs, pick })
+          return `${g.title} / ${g.line}`
+        }),
       )
-    }
+    const soon = said(HOUR)
+    const later = said(5 * HOUR)
+    expect(soon.size).toBeGreaterThan(2)
+    expect(later.size).toBeGreaterThan(2)
+    for (const words of [...soon, ...later]) expect(words).not.toMatch(/^Good (morning|aft|eve)/)
+    for (const words of soon) expect(later).not.toContain(words)
   })
 
-  it('varies with the pick', () => {
-    const seen = new Set([0, 0.5, 0.9].map((pick) => staffGreeting({ ...base, hour: 2, pick })))
-    expect(seen.size).toBe(3)
+  it('back after days: it says so, day or night', () => {
+    for (const hour of [9, 2])
+      expect(staffGreeting({ ...base, hour, awayMs: 100 * HOUR }).line).toMatch(/a few days/)
+  })
+
+  it('never says the last title again', () => {
+    for (const hour of [2, 9, 14, 19])
+      for (const awayMs of [0, HOUR, 5 * HOUR, 100 * HOUR]) {
+        let last = staffGreeting({ ...base, hour, awayMs, goodDone: true })
+        for (const pick of [...PICKS, ...PICKS]) {
+          const next = staffGreeting({ ...base, hour, awayMs, goodDone: true, last, pick })
+          expect(next.title).not.toBe(last.title)
+          last = next
+        }
+      }
   })
 
   it('reads cleanly with no name', () => {
-    expect(staffGreeting({ ...base, name: '' })).toBe('Good morning')
-    expect(staffGreeting({ ...base, name: '', first: true })).toBe('Nice to meet you')
-    expect(staffGreeting({ ...base, name: '', hour: 2 })).toBe('Night owl')
+    expect(title({ name: '' })).toBe('Good morning')
+    expect(title({ name: '', first: true })).toBe('Nice to meet you')
+    expect(title({ name: '', hour: 2 })).toBe('Night owl')
   })
 })

@@ -46,7 +46,23 @@ const shown = async (where, locator) => {
   const loading = await page.getByText(/^Loading/).count()
   check(ok && loading === 0, `${where} opens with its rows already there`)
 }
-const tab = (label) => page.getByRole('link', { name: label, exact: true }).first().click()
+// By the bar, or by Home's big buttons for the places that live there. Never
+// a reload: that would load the rows afresh.
+const BIG = {
+  'Check-Ins': 'Check a guest in',
+  'Gold List': 'Gold List',
+  Menu: 'The menu',
+  Screens: 'Pair a screen',
+}
+const tab = async (label) => {
+  const bar = page.locator('nav[aria-label="Screens"]:visible')
+  if (!BIG[label]) return bar.getByRole('link', { name: label, exact: true }).click()
+  await bar.getByRole('link', { name: 'Home', exact: true }).click()
+  await page
+    .getByRole('navigation', { name: 'Quick actions' })
+    .getByRole('link', { name: BIG[label] })
+    .click()
+}
 
 await tab('Check-Ins')
 await shown('Check-Ins', page.getByText(stays[0].guest.name))

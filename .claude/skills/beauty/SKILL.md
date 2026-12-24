@@ -41,7 +41,7 @@ The one full copy. Other skills and CLAUDE.md point here.
   (2026-12-22).
 - **A count sits beside the name it counts**, on the same line (2026-12-22).
 - **On a phone, the bottom bar has 5 buttons at most**, Admin counted
-  (2026-12-23; the bar is brought down to 5 in step 3).
+  (2026-12-23). A place on one of Home's big buttons is not on the bar too.
 - **Few buttons, clean lines, calm sections.** Calmer than Rhema.
 - **Nothing wraps or spills that should not** (2026-12-16; skill `align`
   checks it).
@@ -106,3 +106,7 @@ The one full copy. Other skills and CLAUDE.md point here.
   new job) wraps; it is never cut with "…". A tick that is on and locked still
   looks on. An odd last card fills its row. Ticks show what a person can really
   do: Admin brings the rest with it.
+- 2026-12-24: pictures shown to Anthony must be true to a normal day. The step
+  3 pictures greeted a signed up admin with "Nice to meet you", because every
+  test device was new, and he had to point it out. The same fault was real for
+  anybody on a new phone (`scripts/screens/greeting.mjs` checks it now).

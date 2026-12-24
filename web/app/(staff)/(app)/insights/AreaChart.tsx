@@ -76,8 +76,9 @@ export function AreaChart({
   const last = now[now.length - 1]
   const area = line && last ? `${line}L${last[0]} ${y(0)}L${x(0)} ${y(0)}Z` : ''
 
-  // Show at most 7 labels, spread evenly, always the first.
-  const step = Math.max(1, Math.ceil(count / (width < 420 ? 4 : 7)))
+  // A week names every day. Otherwise at most 7 labels, 4 on a phone, spread
+  // evenly, always the first.
+  const step = count <= 7 ? 1 : Math.max(1, Math.ceil(count / (width < 420 ? 4 : 7)))
 
   // ===== 3. Picking a slot ===================================================
   function pickAt(clientX: number) {

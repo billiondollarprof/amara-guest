@@ -1,5 +1,10 @@
 # The hotel's Home screen (Anthony, 2026-12-18)
 
+**Changed since (2026-12-24):** the chart is on Insights, the numbers are one
+small row, the greeting is a slim band under the top bar and changes by how
+long somebody was away (REVIEW-2026-12-23.md, step 3). What follows is the
+first plan.
+
 Recorded from Anthony's words for next week's work. Built on testing
 2026-12-19 (OPEN 66); how it was built is at the end.
 

@@ -41,6 +41,7 @@ const site = serve()
 // ===== 1. The screens, and what to press first ===============================
 const SCREENS = [
   { path: '/home/', ready: 'rooms in use today' },
+  { path: '/insights/', ready: 'guests arrived in the last 7 days' },
   { path: '/check-ins/', ready: 'rooms in use' },
   { path: '/check-ins/', ready: 'rooms in use', press: '102', as: 'check in window' },
   { path: '/check-ins/', ready: 'rooms in use', press: '101', as: 'check out window' },

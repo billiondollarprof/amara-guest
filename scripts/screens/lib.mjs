@@ -249,4 +249,4 @@ export function cutFaults() {
 // Home's heading: any of the greetings (shared/src/staff-greeting.ts), with
 // or without a name. Checks wait on it to know Home is on screen.
 export const HOME_HEADING =
-  /^(Good (morning|afternoon|evening)|Welcome back|Nice to see you|Hope the day|Quiet night|Nice to meet you|Night owl|Working late)\b/
+  /^(Good (morning|afternoon|evening)|Good to (see|have) you|Welcome back|Nice to (see|meet) you|Hello|There you are|Night owl|Working late)\b/

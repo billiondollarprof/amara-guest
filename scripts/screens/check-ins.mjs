@@ -377,7 +377,11 @@ await page.getByRole('heading', { name: '2 of 4 rooms in use' }).waitFor()
 check(true, 'a refresh shows 2 rooms in use')
 
 // The Gold List.
-await page.getByRole('link', { name: 'Gold List', exact: true }).click()
+await page.goto(`${site.base}/home/`)
+await page
+  .getByRole('navigation', { name: 'Quick actions' })
+  .getByRole('link', { name: 'Gold List' })
+  .click()
 await page.getByRole('heading', { name: '1 guest', exact: true }).waitFor()
 check((await page.locator('main li').innerText()).includes('3 visits'), 'the Gold List shows Ada')
 await shot('c4-gold-list')
@@ -395,7 +399,7 @@ for (const width of [320, 360, 390, 768, 1280, 1920]) {
     check(faults.length === 0, `nothing wraps or spills at ${width} (${faults.join(' | ')})`)
   }
   const tabs = await page.locator('nav[aria-label="Screens"] a:visible').count()
-  check(tabs === 5, `5 places along the bottom at ${width} (${tabs})`)
+  check(tabs === 3, `the front desk's 3 places along the bottom at ${width} (${tabs})`)
   const last = await page.locator('nav[aria-label="Screens"] a:visible').last().boundingBox()
   check(last && last.x + last.width <= width, `every tab shows whole at ${width}`)
   const tops = await page

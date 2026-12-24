@@ -29,7 +29,7 @@ export function RestaurantActions({ canEdit }: { canEdit: boolean }) {
         },
         {
           href: '/services/',
-          label: 'Your ordering website',
+          label: 'Ordering website',
           icon: 'briefcase',
           tone: styles.toneIvory,
         },
@@ -63,7 +63,7 @@ export function RestaurantCounts({ today }: { today: Today | null }) {
       href: '/menu/',
     },
     { label: 'Screens', value: n(today?.rooms.length), href: '/rooms/' },
-    { label: 'Paired', value: n(today?.tvs.length), href: '/rooms/' },
+    { label: 'TVs paired', value: n(today?.tvs.length), href: '/rooms/' },
   ]
   return (
     <section className={styles.counts} aria-label="Today">

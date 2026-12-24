@@ -191,15 +191,15 @@ check(
   'with admin access the rooms open again',
 )
 
-// ===== 4. Kitchen: its four places, never a guest's record ==============================
+// ===== 4. Kitchen: its own places, never a guest's record ==============================
 who.role = 'kitchen'
 who.admin = false
 await page.goto(`${site.base}/home/`)
 await page.getByRole('heading', { level: 1, name: HOME_HEADING }).waitFor()
 const kitchenBar = await bottom()
 check(
-  kitchenBar.join(',') === 'Home,Requests,In house,Menu',
-  `kitchen has Home, Requests, In house and Menu at the bottom (${kitchenBar.join(', ')})`,
+  kitchenBar.join(',') === 'Home,Menu',
+  `kitchen has Home and Menu at the bottom, the rest on Home's big buttons (${kitchenBar.join(', ')})`,
 )
 check(
   !(await page
@@ -236,19 +236,47 @@ const menuListed = async () => {
   return words.filter((w) => w !== 'Lock screen' && w !== 'Sign out').join(',')
 }
 const SCOPES = [
-  // role, menu behind the icon, an address that is not theirs
-  ['admin', 'Requests,History,Private Opinions', null],
-  ['front_desk', 'Menu,History,Private Opinions,Details,Services', '/team/'],
-  ['housekeeping', '', '/details/'],
-  ['kitchen', '', '/team/'],
-  ['bar', '', '/history/'],
-  ['storekeeper', '', '/menu/'],
+  // role, behind the menu icon, an address not theirs, the bar, the big buttons
+  [
+    'admin',
+    'History,Private Opinions',
+    null,
+    'Home,Requests,Rooms,Insights,Admin',
+    'Check a guest in,Guests in house,Gold List,Pair a TV',
+  ],
+  [
+    'front_desk',
+    'Menu,History,Private Opinions,Details,Services',
+    '/team/',
+    'Home,Rooms,Insights',
+    'Requests,Check a guest in,Guests in house,Gold List',
+  ],
+  ['housekeeping', '', '/insights/', 'Home,Rooms', 'Requests'],
+  ['kitchen', '', '/team/', 'Home,Menu', 'Requests,Take an order'],
+  ['bar', '', '/history/', 'Home,Menu', 'Requests,Take an order'],
+  ['storekeeper', '', '/menu/', '', 'See rooms'],
+  [
+    'supervisor',
+    'Private Opinions,Details,Team',
+    '/history/',
+    'Home,Requests,Insights',
+    'Check-Ins,Guests in house,Gold List,See rooms',
+  ],
 ]
-for (const [role, expected, stray] of SCOPES) {
+for (const [role, expected, stray, bar, big] of SCOPES) {
   who.role = role
   who.admin = false
   await page.goto(`${site.base}/home/`)
   await page.getByRole('heading', { level: 1, name: HOME_HEADING }).waitFor()
+  const has = (await bottom()).join(',')
+  check(has === bar, `${role} has on the bar: ${bar || 'nothing, so no bar'} (${has})`)
+  const keys = (
+    await page
+      .getByRole('navigation', { name: 'Quick actions' })
+      .locator('a > span:nth-child(2)')
+      .allInnerTexts()
+  ).join(',')
+  check(keys === big, `${role} has the big buttons: ${big} (${keys})`)
   const words = await menuListed()
   check(words === expected, `${role} has behind the menu: ${expected || 'nothing'} (${words})`)
   if (stray) {

@@ -53,7 +53,7 @@
   box-shadow: 0 6px 16px rgba(8, 42, 32, 0.12);
 }
 /* Under the red banner it is a card again, with the page's own gap. */
-[role='status'] + div .home > .hero {
+[role='status'] + main .home > .hero {
   margin: -8px 0 0;
   border-radius: 20px;
 }
@@ -70,6 +70,12 @@
   line-height: 1.2;
   color: #fff;
   overflow-wrap: break-word;
+}
+.heroLine {
+  margin: 2px 0 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: rgba(247, 243, 234, 0.9);
 }
 .heroStat {
   margin: 6px 0 0;
@@ -443,7 +449,33 @@
     font-size: 11px;
   }
 }
-[role='status'] + div .home > .hero {
+[role='status'] + main .home > .hero {
   box-shadow: 0 6px 16px rgba(8, 42, 32, 0.12);
   clip-path: none;
+}
+/* A desktop with a tall screen: the greeting grows with the height, about a
+   quarter of it, and its words with it. Laptops and phones keep the slim band
+   (Anthony, 2026-12-24). */
+@media (min-width: 900px) and (min-height: 850px) {
+  .home > .hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: clamp(210px, 25vh, 340px);
+  }
+  .heroDate {
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+  .heroTitle {
+    font-size: 42px;
+  }
+  .heroLine {
+    margin-top: 6px;
+    font-size: 18px;
+  }
+  .heroStat {
+    margin-top: 12px;
+    font-size: 15px;
+  }
 }

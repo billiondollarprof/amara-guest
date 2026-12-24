@@ -22,7 +22,7 @@
  */
 'use client'
 
-import { placeWord } from '@amara/shared'
+import { placeWord, servesRequests } from '@amara/shared'
 import { useAuth } from '@/lib/auth/session'
 import { useVenue } from '@/lib/venues/context'
 import { Actions } from './Actions'
@@ -52,6 +52,7 @@ export default function HomePage() {
         inUse={restaurant ? (today?.tvs.length ?? 0) : (today?.stays.length ?? 0)}
         total={today?.rooms.length ?? 0}
         showUse={restaurant || seesGuests}
+        waiting={!restaurant && !seesGuests && servesRequests(role) ? waiting : null}
         userId={userId}
         fullName={myName}
       />

@@ -151,8 +151,8 @@ const places = await page
   .getByRole('link')
   .allInnerTexts()
 check(
-  places.map((p) => p.trim()).join(',') === 'Home,Menu,Screens,Admin',
-  `a restaurant's places are Home, Menu, Screens, and Admin (${places.join(',')})`,
+  places.map((p) => p.trim()).join(',') === 'Home,Admin',
+  `a restaurant's bar is Home and Admin, the rest on Home's big buttons (${places.join(',')})`,
 )
 for (const away of ['/check-ins/', '/gold-list/']) {
   await page.goto(`${site.base}${away}`)
@@ -167,11 +167,11 @@ const value = (label) =>
   page
     .locator('section[aria-label="Today"] a', { hasText: label })
     .locator('span')
-    .nth(1)
+    .first()
     .innerText()
-check((await value('Dishes on the menu')) === '4', 'Dishes on the menu: 4')
-check((await value('Sold out now')) === '1', 'Sold out now: 1')
-check((await value('Screens paired')) === '1', 'Screens paired: 1')
+check((await value('Dishes')) === '4', 'Dishes on the menu: 4')
+check((await value('Sold out')) === '1', 'Sold out now: 1')
+check((await value('TVs paired')) === '1', 'Screens paired: 1')
 const main = await page.locator('main').innerText()
 check(
   !/check a guest|gold list|in house/i.test(main),
@@ -182,7 +182,7 @@ for (const [label, where] of [
   ['The menu', '/menu/'],
   ['Pair a screen', '/rooms/'],
   ['Thank-you timing', '/details/'],
-  ['Your ordering website', '/services/'],
+  ['Ordering website', '/services/'],
 ]) {
   await page.goto(`${site.base}/home/`)
   await page

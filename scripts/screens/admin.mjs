@@ -82,7 +82,7 @@ await win.getByRole('button', { name: 'Save' }).click()
 await page.getByText('Saved. Amaka Nwosu is kitchen, admin access.').waitFor()
 const kitchen = await bar()
 check(
-  kitchen.includes('Admin') && kitchen.includes('Requests') && !kitchen.includes('Check-Ins'),
+  kitchen.join(',') === 'Home,Menu,Admin',
   `the bar is the kitchen's, with Admin (${kitchen.join(', ')})`,
 )
 await page.reload()
@@ -97,7 +97,7 @@ await win.getByLabel('Role', { exact: true }).selectOption({ label: 'Admin' })
 await win.getByRole('button', { name: 'Save' }).click()
 await page.getByText('Saved. Amaka Nwosu is admin.').waitFor()
 check(
-  db.team[0].role === 'admin' && (await bar()).includes('Check-Ins'),
+  db.team[0].role === 'admin' && (await bar()).join(',') === 'Home,Requests,Rooms,Insights,Admin',
   'switched back: admin, with the admin screens',
 )
 

@@ -3,15 +3,14 @@
  * screens/home.mjs: use Home and the frame around every staff screen, as an
  * owner and as front desk, with made up guests.
  *
- * Checks: the greeting by name (nice to meet you the first time, then
- * never the same words twice running) and how full the venue is, the four
+ * Checks: how full the venue is (the greeting has its own check,
+ * greeting.mjs), the four
  * big buttons each land on the right screen, the four numbers match the
- * data, Home's order (HOME-SCREEN.md), the Arrivals chart, its periods,
- * its reading of one slot and its note, the banner and the bell for
- * requests waiting, In house now shows three guests and no phone numbers,
+ * data, Home's order (the chart is on Insights, insights.mjs), the banner and the bell for
+ * requests waiting, In house now shows the latest three guests and no phone numbers,
  * no Gold List card,
  * Getting ready shows until the venue is set up, the menu reaches every
- * screen without a reload, front desk sees See rooms in place of Pair a TV,
+ * screen without a reload, front desk has its own four buttons,
  * and nothing is wider than the screen from 320 to 1920.
  *
  * Usage: build web/ with NEXT_PUBLIC_SUPABASE_URL set to the testing
@@ -19,9 +18,6 @@
  */
 import { check, chromium, finish, serve, shotsFolder, signedIn, SUPA } from './lib.mjs'
 import { ago, gold, newHotel, rooms, stays } from './hotel.mjs'
-
-const GREETING =
-  /^(Good (morning|afternoon|evening)|Welcome back|Nice to see you (again|this evening)|Hope the day is going well|Night owl|Working late|Quiet night|Nice to meet you), Amarachi\.$/
 
 const SHOTS = shotsFolder()
 const site = serve()
@@ -41,27 +37,6 @@ const shot = (name, full = true) =>
   page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: full })
 
 await page.goto(`${site.base}/home/`)
-await page.getByRole('heading', { level: 1, name: 'Nice to meet you, Amarachi.' }).waitFor()
-check(true, 'the first sign in says Nice to meet you, by first name')
-const heading = () => page.getByRole('heading', { level: 1 }).innerText()
-await page.reload()
-await page.getByText('3 of 8 rooms in use today').waitFor()
-check((await heading()) === 'Nice to meet you, Amarachi.', 'the greeting stays put in the same tab')
-// A new sign in (a new tab) greets afresh, never with the last words.
-let last = await heading()
-let fresh = true
-let goods = 0
-for (let i = 0; i < 6; i++) {
-  await page.evaluate(() => sessionStorage.clear())
-  await page.reload()
-  await page.getByText('3 of 8 rooms in use today').waitFor()
-  const now = await heading()
-  if (now === last || !GREETING.test(now) || now.startsWith('Nice to meet')) fresh = false
-  if (now.startsWith('Good ')) goods += 1
-  last = now
-}
-check(goods <= 1, `Good morning, afternoon or evening is said once in 24 hours (${goods})`)
-check(fresh, `each new sign in greets by name, never twice the same (last: ${last})`)
 await page.getByText('3 of 8 rooms in use today').waitFor()
 check(true, 'the banner says 3 of 8 rooms in use')
 
@@ -69,20 +44,20 @@ const value = (label) =>
   page
     .locator('section[aria-label="Today"] a', { hasText: label })
     .locator('span')
-    .nth(1)
+    .first()
     .innerText()
-check((await value('Guests in house')) === '3', 'Guests in house: 3')
+check((await value('In house')) === '3', 'In house: 3')
 check((await value('Rooms free')) === '5', 'Rooms free: 5')
-check((await value('On the Gold List')) === '2', 'On the Gold List: 2')
+check((await value('Gold List')) === '2', 'Gold List: 2')
 check((await value('TVs paired')) === '1', 'TVs paired: 1')
 
 const inHouse = await page.locator('section[aria-labelledby="in-house"] li').allInnerTexts()
 check(
-  inHouse.length === 3 && inHouse[0].startsWith('101') && inHouse[2].startsWith('201'),
-  `In house now, in room order (${inHouse.map((t) => t.split('\n')[0]).join(',')})`,
+  inHouse.length === 3 && inHouse[0].startsWith('201') && inHouse[2].startsWith('101'),
+  `In house now, the latest first (${inHouse.map((t) => t.split('\n')[0]).join(',')})`,
 )
 check(
-  inHouse[0].toLowerCase().includes('gold list') && inHouse[1].includes('First visit'),
+  inHouse[2].toLowerCase().includes('gold list') && inHouse[1].includes('First visit'),
   'each guest shows their visit or Gold List',
 )
 check(!(await page.locator('main').innerText()).includes('+234'), 'no phone number on Home')
@@ -90,61 +65,17 @@ check(
   (await page.locator('section[aria-labelledby="gold"]').count()) === 0,
   'no Gold List card on Home',
 )
-// Anthony's order: buttons, numbers, Arrivals, then In house.
+// Anthony's order: buttons, numbers, then In house. Arrivals is on Insights.
 const order = await page
   .locator('main nav[aria-label="Quick actions"], main section')
   .evaluateAll((els) =>
     els.map((e) => e.getAttribute('aria-label') ?? e.getAttribute('aria-labelledby')),
   )
 check(
-  order.join(',') === 'Quick actions,Today,arrivals,in-house',
-  `Home's order: buttons, numbers, Arrivals, In house (${order.join(',')})`,
+  order.join(',') === 'Quick actions,Today,in-house',
+  `Home's order: buttons, numbers, In house, and no chart (${order.join(',')})`,
 )
 
-// ===== 1b. Arrivals ==========================================================
-const arrivals = page.locator('section[aria-labelledby="arrivals"]')
-await arrivals.locator('svg').waitFor()
-const total = () => arrivals.locator('span').filter({ hasText: /^\d+$/ }).first().innerText()
-check((await total()) === '18', 'Arrivals: 18 in the last 7 days')
-check((await arrivals.innerText()).includes('▲ 13%'), 'up 13 per cent on the 7 days before')
-const note = await arrivals.locator('p').last().innerText()
-check(
-  /^18 guests arrived in the last 7 days, up 13 per cent on the 7 days before\. Busiest on \w+day, with 6\.$/.test(
-    note,
-  ),
-  `the note reads true (${note})`,
-)
-check(
-  (await arrivals.getByRole('img').getAttribute('aria-label')) === note,
-  'the chart tells a screen reader the same as the note',
-)
-for (const [label, sum, words] of [
-  ['Year', '691', 'last 12 months'],
-  ['Month', '60', 'last 30 days'],
-  ['Week', '18', 'last 7 days'],
-]) {
-  await arrivals.getByRole('button', { name: label, exact: true }).click()
-  await arrivals.getByText(`Guests who checked in, ${words}`).waitFor()
-  const pressed = await arrivals
-    .getByRole('button', { name: label, exact: true })
-    .getAttribute('aria-pressed')
-  if (sum) await arrivals.getByText(sum, { exact: true }).waitFor()
-  check(pressed === 'true', `${label} shows ${words}${sum ? `, ${sum} guests` : ''}`)
-}
-// Hover or touch reads one slot; the arrow keys move along.
-const plot = arrivals.getByRole('img')
-const box = await plot.boundingBox()
-await page.mouse.move(box.x + box.width - 12, box.y + box.height / 2)
-const read = await arrivals.locator('p[aria-live]').innerText()
-check(/: 1 guest, 3 the 7 days before$/.test(read), `hovering the last day reads it (${read})`)
-await plot.focus()
-await page.keyboard.press('ArrowLeft')
-check(
-  /: 6 guests, 3 the 7 days before$/.test(await arrivals.locator('p[aria-live]').innerText()),
-  'the left arrow moves to the day before',
-)
-await page.keyboard.press('Tab')
-await shot('h1b-arrivals', false)
 check(
   !(await page.getByRole('heading', { name: 'Getting ready' }).isVisible()),
   'Getting ready is gone once rooms, a TV and a guest exist',
@@ -187,10 +118,10 @@ check(
 // The menu reaches every screen with no page reload.
 await page.evaluate(() => (window.__noReload = true))
 for (const [label, heading] of [
-  ['Check-Ins', 'Check-Ins'],
+  ['Requests', 'Requests'],
   ['Rooms', 'Rooms'],
-  ['In house', 'In house'],
-  ['Gold List', 'Gold List'],
+  ['Insights', 'Insights'],
+  ['Admin', 'Admin'],
   ['Home', /Amarachi\.$/],
 ]) {
   await page
@@ -330,28 +261,16 @@ check(
 db.role = 'admin'
 db.requests = []
 
-// The chart cannot load: it says so, and Try again works.
-db.arrivalsFail = true
-await page.evaluate(() => sessionStorage.clear())
-await page.goto(`${site.base}/home/`)
-await page.getByText('3 of 8 rooms in use today').waitFor()
-await arrivals.getByRole('button', { name: 'Month', exact: true }).click()
-await arrivals.getByText('The chart did not load. Please try again.').waitFor()
-check(true, 'a chart that cannot load says so')
-db.arrivalsFail = false
-await arrivals.getByRole('button', { name: 'Try again' }).click()
-await arrivals.getByText('60', { exact: true }).waitFor()
-check(true, 'Try again loads it')
-
 // ===== 2. As front desk ======================================================
 db.role = 'front_desk'
 // The role word shows from 600px up; a phone keeps only what fits.
 await page.setViewportSize({ width: 1280, height: 900 })
 await page.goto(`${site.base}/home/`)
-await page.getByRole('link', { name: 'See rooms' }).waitFor()
+await quick.getByRole('link', { name: 'Check a guest in' }).waitFor()
+const deskKeys = (await quick.getByRole('link').allInnerTexts()).map((t) => t.trim())
 check(
-  !(await page.getByRole('link', { name: 'Pair a TV' }).isVisible()),
-  'front desk gets See rooms in place of Pair a TV',
+  deskKeys.join(',') === 'Requests,Check a guest in,Guests in house,Gold List',
+  `front desk's four big buttons, and no Pair a TV (${deskKeys.join(', ')})`,
 )
 await page.getByRole('button', { name: 'Menu', exact: true }).click()
 const deskMenu = await page.getByRole('menu', { name: 'Menu' }).innerText()
@@ -383,23 +302,41 @@ for (const width of [320, 360, 390, 768, 1024, 1280, 1920]) {
     [...rows.values()].every((hs) => new Set(hs).size === 1),
     `the big buttons line up at ${width}`,
   )
-  const fits = await page.locator('section[aria-labelledby="arrivals"]').evaluate((card) => {
-    const svg = card.querySelector('svg')
-    return !!svg && svg.getBoundingClientRect().right <= card.getBoundingClientRect().right
-  })
-  check(fits, `the chart fits its card at ${width}`)
-  // Every period button whole inside the card, its word not cut.
-  const whole = await page.locator('section[aria-labelledby="arrivals"]').evaluate((card) => {
-    const edge = card.getBoundingClientRect()
-    return [...card.querySelectorAll('[aria-label="Period"] button')].every((b) => {
-      const r = b.getBoundingClientRect()
-      return r.left >= edge.left && r.right <= edge.right && b.scrollWidth <= b.clientWidth
-    })
-  })
-  check(whole, `Week, Month and Year all show whole at ${width}`)
+  // The four numbers: one row, no label cut or on two lines.
+  const numbers = await page.locator('section[aria-label="Today"] a').evaluateAll((els) =>
+    els.map((e) => ({
+      top: Math.round(e.getBoundingClientRect().top),
+      whole: [...e.children].every((c) => c.scrollWidth <= e.clientWidth && c.offsetHeight < 24),
+    })),
+  )
+  check(
+    numbers.length === 4 && new Set(numbers.map((n) => n.top)).size === 1,
+    `the numbers sit in one row at ${width}`,
+  )
+  check(
+    numbers.every((n) => n.whole),
+    `every number and its word shows whole at ${width}`,
+  )
   if (width === 1280) await shot('h3-home-desktop')
   if (width === 320) await shot('h4-home-320')
 }
+
+// ===== 4. The greeting is taller on a tall desktop only (2026-12-24) =========
+const bannerAt = async (width, height) => {
+  await page.setViewportSize({ width, height })
+  await page.goto(`${site.base}/home/`)
+  await page.getByText('3 of 8 rooms in use today').waitFor()
+  if (height === 1200) await shot('h5-home-tall', false)
+  return Math.round((await page.locator('main header').boundingBox()).height)
+}
+const laptop = await bannerAt(1366, 700)
+const monitor = await bannerAt(1920, 950)
+const tall = await bannerAt(1920, 1200)
+const phone = await bannerAt(390, 900)
+check(
+  laptop < 160 && phone < 160 && monitor >= 230 && tall >= 295,
+  `the greeting: laptop ${laptop}, monitor ${monitor}, tall monitor ${tall}, phone ${phone}`,
+)
 
 check(errors.length === 0, `no page errors (${errors.join(' | ')})`)
 await browser.close()

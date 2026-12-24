@@ -104,7 +104,7 @@ export function TrendCard({
           <h2 id="arrivals" className={styles.title}>
             Arrivals
           </h2>
-          <p className={styles.sub}>Check ins, {words.now.toLowerCase()}</p>
+          <p className={styles.sub}>Check-Ins, {words.now.toLowerCase()}</p>
         </div>
         <div className={styles.figure}>
           <span className={styles.total}>{total ?? '…'}</span>

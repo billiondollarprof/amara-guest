@@ -110,14 +110,21 @@ const menuItems = async (page) => {
 }
 
 // ===== 1. Who finds Requests =================================================
-// Admins and managers watch: Requests is first behind the menu. Those who do
+// Admins and managers watch: Requests is on their bar (2026-12-23). Those who do
 // the requests have it as a main button instead (Home, or along the bottom),
 // and not behind the menu (Anthony, 2026-12-21).
 for (const role of ['admin', 'manager']) {
   const { context, page } = await open(role)
   await page.goto(`${site.base}/home/`)
   await page.getByRole('button', { name: 'Menu', exact: true }).waitFor()
-  check((await menuItems(page))[0] === 'Requests', `${role} finds Requests first behind the menu`)
+  check(
+    (await page
+      .locator('nav[aria-label="Screens"]:visible')
+      .getByRole('link', { name: 'Requests' })
+      .count()) === 1,
+    `${role} finds Requests on the bar`,
+  )
+  check(!(await menuItems(page)).includes('Requests'), `${role} has it in one place only`)
   await context.close()
 }
 for (const role of ['front_desk', 'housekeeping', 'kitchen', 'bar']) {
