@@ -323,6 +323,7 @@
     display: none;
   }
   .rail {
+    z-index: 1;
     position: sticky;
     top: 64px;
     display: flex;

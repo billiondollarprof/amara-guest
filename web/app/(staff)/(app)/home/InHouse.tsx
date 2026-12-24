@@ -1,7 +1,7 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * home/InHouse.tsx: who is in house now, at most three guests in room
- * order, with See all opening In house.
+ * home/InHouse.tsx: who is in house now, the latest three guests,
+ * newest first, with See all opening In house.
  *
  * Why: Anthony, 2026-12-18 (HOME-SCREEN.md section 6): three guests and
  * See all. The Gold List is off Home: it has its own quick button, and its
@@ -13,7 +13,7 @@
  * Each guest opens their stay on In house (Anthony, 2026-12-14).
  */
 import Link from 'next/link'
-import { compareRooms, visitWords } from '@amara/shared'
+import { visitWords } from '@amara/shared'
 import { Icon } from '@/lib/ui/Icon'
 import type { Today } from './useToday'
 import styles from './home.module.css'
@@ -31,9 +31,7 @@ function since(iso: string): string {
 
 export function InHouse({ today }: { today: Today }) {
   const number = new Map(today.rooms.map((r) => [r.id, r.number]))
-  const inHouse = [...today.stays].sort((a, b) =>
-    compareRooms(number.get(a.room_id) ?? '', number.get(b.room_id) ?? ''),
-  )
+  const inHouse = [...today.stays].sort((a, b) => b.checked_in_at.localeCompare(a.checked_in_at))
   return (
     <section className={styles.card} aria-labelledby="in-house">
       <div className={styles.cardHead}>

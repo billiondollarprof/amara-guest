@@ -56,23 +56,19 @@ export function RestaurantActions({ canEdit }: { canEdit: boolean }) {
 export function RestaurantCounts({ today }: { today: Today | null }) {
   const n = (value: number | undefined) => (today ? String(value ?? 0) : '…')
   const tiles = [
-    { label: 'Dishes on the menu', value: n(today?.dishes.length), icon: 'dish', href: '/menu/' },
+    { label: 'Dishes', value: n(today?.dishes.length), href: '/menu/' },
     {
-      label: 'Sold out now',
+      label: 'Sold out',
       value: n(today?.dishes.filter((d) => d.sold_out).length),
-      icon: 'ban',
       href: '/menu/',
     },
-    { label: 'Screens', value: n(today?.rooms.length), icon: 'tv', href: '/rooms/' },
-    { label: 'Screens paired', value: n(today?.tvs.length), icon: 'sparkle', href: '/rooms/' },
+    { label: 'Screens', value: n(today?.rooms.length), href: '/rooms/' },
+    { label: 'Paired', value: n(today?.tvs.length), href: '/rooms/' },
   ]
   return (
     <section className={styles.counts} aria-label="Today">
       {tiles.map((t) => (
         <Link key={t.label} href={t.href} className={styles.count}>
-          <span className={styles.countIcon}>
-            <Icon name={t.icon} size={18} />
-          </span>
           <span className={styles.countValue}>{t.value}</span>
           <span className={styles.countLabel}>{t.label}</span>
         </Link>

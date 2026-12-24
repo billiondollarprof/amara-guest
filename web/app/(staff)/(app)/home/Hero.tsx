@@ -1,13 +1,16 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * home/Hero.tsx: the top of Home. A photograph of the venue's kind of
- * place, a greeting by name for the time of day at the venue, today's
- * date, and one line on how full it is.
+ * home/Hero.tsx: the top of Home, joined to the top bar: a slim band with a
+ * photograph under its emerald, a greeting by name for the time of day at
+ * the venue, today's date, and how full it is.
  *
  * Why: the first thing staff see each shift should feel like the hotel,
  * and say the one number that matters most. The greeting is personal and
  * varies at each sign in, never the same words twice running (Anthony,
  * 2026-12-18, HOME-SCREEN.md; the words are in shared/staff-greeting.ts).
+ *
+ * Slim and part of the bar (Anthony, 2026-12-21, REVIEW C1: "The big
+ * greeting card takes the whole top"), so what matters rises into view.
  *
  * Never: greet by the wrong time of day: the venue's own clock is used,
  * not the device's.
@@ -17,7 +20,6 @@
 import { useState } from 'react'
 import { dayPart, firstName, staffGreeting } from '@amara/shared'
 import type { Venue } from '@/lib/venues/data'
-import { PageHead } from '@/lib/ui/PageHead'
 import styles from './home.module.css'
 
 function hourAt(timezone: string): number {
@@ -103,20 +105,21 @@ export function Hero({
   // A hotel: rooms with a guest in. A restaurant: screens paired and on.
   const restaurant = venue.kind === 'restaurant'
   return (
-    <PageHead
-      picture={venue.kind === 'restaurant' ? 'dining' : 'lamp'}
-      eyebrow={dateLine(venue.timezone)}
-      title={`${greeting}.`}
-      line={`Welcome to ${venue.name}.`}
+    <header
+      className={styles.hero}
+      style={
+        {
+          '--picture': `url('/img/${restaurant ? 'dining' : 'lamp'}.webp')`,
+        } as React.CSSProperties
+      }
     >
+      <p className={styles.heroDate}>{dateLine(venue.timezone)}</p>
+      <h1 className={styles.heroTitle}>{greeting}.</h1>
       {showUse && total > 0 && (
         <p className={styles.heroStat}>
           <strong>{inUse}</strong> of {total} {restaurant ? 'screens paired' : 'rooms in use today'}
-          <span className={styles.heroBar} aria-hidden="true">
-            <span style={{ width: `${Math.round((inUse / total) * 100)}%` }} />
-          </span>
         </p>
       )}
-    </PageHead>
+    </header>
   )
 }

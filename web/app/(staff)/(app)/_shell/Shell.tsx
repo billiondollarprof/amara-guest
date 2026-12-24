@@ -73,28 +73,31 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const jobWords = role === 'supervisor' && canEdit ? 'Supervisor, admin access' : JOB_WORDS[role]
   const initial = (email || venue.name).trim().charAt(0).toUpperCase()
 
-  const nav = (where: 'rail' | 'tabs') => (
-    <nav
-      className={styles[where]}
-      aria-label="Screens"
-      style={{ '--places': items.length } as React.CSSProperties}
-    >
-      {items.map((item) => {
-        const here = path === item.href || path === item.href.slice(0, -1)
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            className={`${styles.navItem} ${here ? styles.navOn : ''}`}
-            aria-current={here ? 'page' : undefined}
-          >
-            <Icon name={item.icon} size={where === 'rail' ? 22 : 21} />
-            <span>{item.label}</span>
-          </Link>
-        )
-      })}
-    </nav>
-  )
+  // Home alone is no menu: a job with everything on Home's big buttons gets
+  // no bar, and Back in the top bar goes Home.
+  const nav = (where: 'rail' | 'tabs') =>
+    items.length > 1 && (
+      <nav
+        className={styles[where]}
+        aria-label="Screens"
+        style={{ '--places': items.length } as React.CSSProperties}
+      >
+        {items.map((item) => {
+          const here = path === item.href || path === item.href.slice(0, -1)
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`${styles.navItem} ${here ? styles.navOn : ''}`}
+              aria-current={here ? 'page' : undefined}
+            >
+              <Icon name={item.icon} size={where === 'rail' ? 22 : 21} />
+              <span>{item.label}</span>
+            </Link>
+          )
+        })}
+      </nav>
+    )
 
   const hotel = venue.kind === 'hotel'
   return (

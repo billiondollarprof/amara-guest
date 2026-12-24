@@ -1,6 +1,6 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * home/AreaChart.tsx: the drawing of the arrivals chart on Home. A smooth
+ * insights/AreaChart.tsx: the drawing of the arrivals chart on Insights. A smooth
  * emerald line over a soft fill for this period, a thin dashed line for
  * the period before, three hairlines with their numbers, and the labels
  * under it. Touch, hover or the arrow keys pick a slot and say its number.

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * lib/home/arrivals.ts: how many guests checked in, slot by slot, for the
- * chart on Home (the database function guest_arrivals,
+ * lib/insights/arrivals.ts: how many guests checked in, slot by slot, for the
+ * chart on Insights (the database function guest_arrivals,
  * 20261219090000_arrivals.sql).
  *
  * Why: the database counts, so a year of a busy hotel is 24 numbers on the

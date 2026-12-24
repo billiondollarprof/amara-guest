@@ -1,6 +1,6 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * home/TrendCard.tsx: "Arrivals" on Home: how many guests checked in this
+ * insights/TrendCard.tsx: "Arrivals" on Insights: how many guests checked in this
  * week, this month or this year (no Day: Anthony, 2026-12-21), the change on the period before,
  * the chart (AreaChart.tsx), and a short note beneath it that reads as if
  * an analyst wrote it (shared/trend.ts).
@@ -17,7 +17,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { slotLabel, trendNote, type TrendPeriod } from '@amara/shared'
-import { loadArrivals, type Arrivals } from '@/lib/home/arrivals'
+import { loadArrivals, type Arrivals } from '@/lib/insights/arrivals'
 import { AreaChart } from './AreaChart'
 import styles from './trend.module.css'
 
@@ -27,7 +27,7 @@ const PERIODS: { key: TrendPeriod; label: string; now: string; before: string }[
   { key: 'year', label: 'Year', now: 'Last 12 months', before: '12 months before' },
 ]
 
-// The last chart shown for each venue and period, so coming back to Home
+// The last chart shown for each venue and period, so coming back to Insights
 // draws it at once while a fresh one loads (Rhema's request 145).
 const kept = new Map<string, Arrivals>()
 
@@ -104,7 +104,7 @@ export function TrendCard({
           <h2 id="arrivals" className={styles.title}>
             Arrivals
           </h2>
-          <p className={styles.sub}>Guests who checked in, {words.now.toLowerCase()}</p>
+          <p className={styles.sub}>Check ins, {words.now.toLowerCase()}</p>
         </div>
         <div className={styles.figure}>
           <span className={styles.total}>{total ?? '…'}</span>

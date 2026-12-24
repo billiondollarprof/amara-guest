@@ -2,12 +2,12 @@
 /*
  * home/page.tsx: Home, the first screen after sign in. Top to bottom, in
  * Anthony's order (2026-12-18, docs/product/HOME-SCREEN.md):
- *   1. the greeting by name, on a photograph, with how full the venue is;
+ *   1. the greeting by name, part of the top bar, with how full the venue is;
  *   2. four big buttons for what staff do most;
- *   3. four numbers for today;
- *   4. Arrivals: the chart and its note (TrendCard.tsx);
- *   5. Getting ready, until the venue is set up;
- *   6. In house now: three guests and See all (InHouse.tsx).
+ *   3. four numbers for today, in one small row;
+ *   4. Getting ready, until the venue is set up;
+ *   5. In house now: the latest three guests and See all (InHouse.tsx).
+ * The Arrivals chart is on Insights (Anthony, 2026-12-23).
  * Requests are not listed here (Anthony, 2026-12-21, REVIEW B3): the frame's
  * red banner and bell, and the Requests page, do that.
  * No Gold List on Home: it has its own big button.
@@ -22,7 +22,7 @@
  */
 'use client'
 
-import { placeWord, servesRequests } from '@amara/shared'
+import { placeWord } from '@amara/shared'
 import { useAuth } from '@/lib/auth/session'
 import { useVenue } from '@/lib/venues/context'
 import { Actions } from './Actions'
@@ -31,18 +31,19 @@ import { Hero } from './Hero'
 import { InHouse } from './InHouse'
 import { RestaurantActions, RestaurantCounts } from './Restaurant'
 import { Steps } from './Steps'
-import { TrendCard } from './TrendCard'
 import { useWaiting } from '@/lib/requests/waiting'
+import { navFor } from '../_shell/nav'
 import { useToday } from './useToday'
 import styles from './home.module.css'
 
 export default function HomePage() {
-  const { db, venue, canEdit, canDesk, seesGuests, role, myName } = useVenue()
+  const { db, venue, canEdit, canDesk, seesGuests, seesAll, role, myName } = useVenue()
   const { userId } = useAuth()
   const restaurant = venue.kind === 'restaurant'
   const { today, problem, reload } = useToday(db, venue.id, restaurant)
   const word = placeWord(venue.kind)
   const waiting = useWaiting().mine.length
+  const { keys } = navFor({ kind: venue.kind, job: role, canEdit, canDesk, seesGuests, seesAll })
 
   return (
     <div className={styles.home}>
@@ -70,15 +71,13 @@ export default function HomePage() {
       ) : (
         <>
           <Actions
-            canEdit={canEdit}
+            keys={keys}
             canDesk={canDesk}
-            seesGuests={seesGuests}
             placeWord={word}
             sells={role === 'kitchen' || role === 'bar'}
-            requests={servesRequests(role) ? waiting : null}
+            waiting={waiting}
           />
           {seesGuests && <Counts today={today} word={word} />}
-          {seesGuests && <TrendCard db={db} venueId={venue.id} timezone={venue.timezone} />}
         </>
       )}
       {today && (restaurant ? canEdit : canDesk) && (

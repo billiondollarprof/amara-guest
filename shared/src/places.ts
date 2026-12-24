@@ -1,7 +1,7 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * shared/places.ts: which screens each job gets, along the bottom and behind
- * the menu icon.
+ * shared/places.ts: which screens each job gets: Home's big buttons, along
+ * the bottom, and behind the menu icon.
  *
  * Why: Anthony, 2026-12-21 ("the most important thing for me now"): the app
  * is scoped by role, as Rhema's lab and pharmacy are. Whoever signs in sees
@@ -16,6 +16,10 @@
  * person's job, so an admin who switches to the kitchen sees the kitchen's
  * screens and Admin.
  *
+ * A place on one of Home's big buttons is not on the bottom bar as well, for
+ * every job, and the bar never holds more than 5, Admin counted (Anthony,
+ * 2026-12-23).
+ *
  * Never: be the only guard. The database refuses what a job may not do; this
  * decides what is drawn, and the shell sends a job home from a place that is
  * not theirs.
@@ -28,6 +32,8 @@ export type Place =
   | 'check-ins'
   | 'in-house'
   | 'rooms'
+  | 'tvs'
+  | 'insights'
   | 'gold-list'
   | 'requests'
   | 'menu'
@@ -50,7 +56,9 @@ export type PlaceInput = {
   seesAll: boolean
 }
 
-export function placesFor(p: PlaceInput): { bottom: Place[]; menu: Place[] } {
+export type Places = { keys: Place[]; bottom: Place[]; menu: Place[] }
+
+export function placesFor(p: PlaceInput): Places {
   const hotel = p.kind === 'hotel'
   const serves = hotel && servesRequests(p.job)
   const kitchenOrBar = p.job === 'kitchen' || p.job === 'bar'
@@ -58,29 +66,36 @@ export function placesFor(p: PlaceInput): { bottom: Place[]; menu: Place[] } {
   const backOfHouse = kitchenOrBar || p.job === 'housekeeping' || p.job === 'storekeeper'
   const guestSide = p.seesGuests && !(backOfHouse && p.canEdit)
 
-  // ===== 1. Along the bottom ==================================================
-  let bottom: Place[]
-  if (!hotel) bottom = ['home', 'menu', 'screens']
-  else if (guestSide) bottom = ['home', 'check-ins', 'in-house', 'rooms', 'gold-list']
-  else {
-    // Kitchen, bar, housekeeping and storekeeper never see guests' records.
-    // Kitchen and bar get an In house of their own: the guest to order for,
-    // and their own sales to that guest only (20261222120000).
-    bottom = [
-      'home',
+  // ===== 1. Home's big buttons, 4 at most =====================================
+  let keys: Place[]
+  if (!hotel) keys = p.canEdit ? ['menu', 'screens', 'details', 'services'] : ['menu', 'screens']
+  else if (guestSide)
+    keys = [
       ...(serves ? (['requests'] as Place[]) : []),
-      ...(kitchenOrBar ? (['in-house', 'menu'] as Place[]) : []),
-      ...(!kitchenOrBar ? (['rooms'] as Place[]) : []),
+      'check-ins',
+      'in-house',
+      'gold-list',
+      ...(serves ? [] : ([p.canEdit ? 'tvs' : 'rooms'] as Place[])),
     ]
-  }
+  // Kitchen, bar, housekeeping and storekeeper never see guests' records.
+  // Kitchen and bar get an In house of their own: the guest to order for,
+  // and their own sales to that guest only (20261222120000).
+  else if (kitchenOrBar) keys = ['requests', 'in-house']
+  else keys = serves ? ['requests'] : ['rooms']
 
-  if (p.canEdit) bottom = [...bottom, 'admin']
+  // ===== 2. Along the bottom, 5 at most =======================================
+  const all: Place[] = !hotel
+    ? ['home', 'menu', 'screens']
+    : guestSide
+      ? ['home', 'requests', 'rooms', 'insights']
+      : ['home', kitchenOrBar ? 'menu' : 'rooms']
+  const bottom = all.filter((place) => !keys.includes(place))
+  if (p.canEdit) bottom.push('admin')
 
-  // ===== 2. Behind the menu icon ===============================================
+  // ===== 3. Behind the menu icon ===============================================
   // What only admin access may change is in Admin, never here as well.
   const menu: Place[] = [
-    // Those who do the requests have them as a main button; the rest watch.
-    ...(hotel && !serves && (guestSide || p.seesAll) ? (['requests'] as Place[]) : []),
+    ...(hotel && !serves && !guestSide && p.seesAll ? (['requests'] as Place[]) : []),
     // The desk reads the hotel's menus. Kitchen and bar have theirs along
     // the bottom.
     ...(hotel && !p.canEdit && p.job === 'front_desk' ? (['menu'] as Place[]) : []),
@@ -91,5 +106,5 @@ export function placesFor(p: PlaceInput): { bottom: Place[]; menu: Place[] } {
     ...(!p.canEdit && p.seesAll ? (['team'] as Place[]) : []),
     ...(!p.canEdit && p.canDesk ? (['services'] as Place[]) : []),
   ]
-  return { bottom, menu }
+  return { keys, bottom, menu }
 }

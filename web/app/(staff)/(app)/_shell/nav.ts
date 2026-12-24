@@ -23,6 +23,9 @@ const ITEM: Record<Place, NavItem> = {
   'check-ins': { href: '/check-ins/', label: 'Check-Ins', icon: 'key' },
   'in-house': { href: '/in-house/', label: 'In house', icon: 'users' },
   rooms: { href: '/rooms/', label: 'Rooms', icon: 'bed' },
+  // Pairing a TV, on the rooms until TVs has a page of its own.
+  tvs: { href: '/rooms/', label: 'Pair a TV', icon: 'tv' },
+  insights: { href: '/insights/', label: 'Insights', icon: 'chart' },
   'gold-list': { href: '/gold-list/', label: 'Gold List', icon: 'crown' },
   requests: { href: '/requests/', label: 'Requests', icon: 'bell' },
   menu: { href: '/menu/', label: 'Menu', icon: 'dish' },
@@ -38,19 +41,28 @@ const ITEM: Record<Place, NavItem> = {
 }
 
 // ===== 2. Which places this person gets (shared/places.ts) ====================
-// Along the bottom (a rail down the left on a desktop), and behind the menu
-// icon. A restaurant's Rooms is called Screens.
-export function navFor(input: PlaceInput): { bottom: NavItem[]; menu: NavItem[] } {
-  const { bottom, menu } = placesFor(input)
-  return { bottom: bottom.map((k) => ITEM[k]), menu: menu.map((k) => ITEM[k]) }
+// On Home's big buttons, along the bottom (a rail down the left on a
+// desktop), and behind the menu icon. A restaurant's Rooms is called Screens.
+export type BigKey = NavItem & { place: Place }
+export function navFor(input: PlaceInput): {
+  keys: BigKey[]
+  bottom: NavItem[]
+  menu: NavItem[]
+} {
+  const { keys, bottom, menu } = placesFor(input)
+  return {
+    keys: keys.map((place) => ({ place, ...ITEM[place] })),
+    bottom: bottom.map((k) => ITEM[k]),
+    menu: menu.map((k) => ITEM[k]),
+  }
 }
 
 // Is this address one of the person's places? Anything else is sent Home.
 // Requests is always reachable by address and by the bell, for a hotel.
 export function mayOpen(path: string, input: PlaceInput): boolean {
   const here = path.endsWith('/') ? path : `${path}/`
-  const { bottom, menu } = navFor(input)
-  const hrefs = [...bottom, ...menu].map((i) => i.href)
+  const { keys, bottom, menu } = navFor(input)
+  const hrefs = [...keys, ...bottom, ...menu].map((i) => i.href)
   if (input.kind === 'hotel') hrefs.push('/requests/')
   // The addresses that Admin holds still open by themselves, for Home's
   // steps and links people saved.
