@@ -165,7 +165,7 @@
     font-size: 14px;
   }
 }
-@media (min-width: 900px) and (min-height: 850px) {
+@media (min-width: 900px) and (min-height: 850px) and (max-aspect-ratio: 5/3) {
   .action {
     min-height: 144px;
     padding: 20px;

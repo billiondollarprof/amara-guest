@@ -9,5 +9,10 @@
 import { AuthProvider } from '@/lib/auth/session'
 
 export default function StaffLayout({ children }: { children: React.ReactNode }) {
-  return <AuthProvider>{children}</AuthProvider>
+  return (
+    // data-staff: these screens grow with a big screen (globals.css, part 3).
+    <div data-staff="" style={{ display: 'contents' }}>
+      <AuthProvider>{children}</AuthProvider>
+    </div>
+  )
 }

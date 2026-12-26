@@ -115,3 +115,7 @@ The one full copy. Other skills and CLAUDE.md point here.
   them bolder, never switch one button to dark words. `home.mjs` measures it.
   A place keeps one colour for every job. Look at 1366, 1920 and 2560 wide
   before showing a desktop: step 3 was only looked at up to 1280 and 1920.
+- 2026-12-26: a big screen shows the same design bigger, never the laptop's
+  sizes in the middle of empty space. Write styles in px as usual; the build
+  turns them into shares of the base size. A size set in code must grow too
+  (`size / 16` rem, as in Icon.tsx). `scripts/screens/grow.mjs` checks it.

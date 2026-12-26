@@ -17,14 +17,12 @@
   display: flex;
 }
 .column {
-  /* How wide a page may grow; more on the biggest screens. */
-  --page: 1240px;
   flex: 1;
   min-width: 0;
 }
 .main {
   width: 100%;
-  max-width: var(--page);
+  max-width: 1240px;
   margin: 0 auto;
   padding: 24px 16px 104px;
 }
@@ -365,10 +363,5 @@
   }
   .bar {
     padding: 10px 24px;
-  }
-}
-@media (min-width: 2200px) {
-  .column {
-    --page: 1560px;
   }
 }

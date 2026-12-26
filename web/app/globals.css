@@ -53,6 +53,17 @@ a {
   outline-offset: 3px;
 }
 
+/* 3. The staff screens grow with the screen (Anthony, 2026-12-26). Every size in
+   them is a share of this base (postcss-grow.cjs). It is 16px up to a screen
+   of 1440 by 760, so phones, tablets and laptops are as designed, and grows
+   from there by the width or the height, whichever is reached first, so a
+   screen that fits a laptop fits a big one. Never on paper. */
+@media screen {
+  html:has([data-staff]) {
+    font-size: max(16px, min(100vw / 90, 100vh / 47.5));
+  }
+}
+
 /* The receipt: on paper, the sheet alone, with nothing of the app around it
    (in-house/Receipt.tsx). On screen the printing copy stays out of sight. */
 [data-receipt-print] {

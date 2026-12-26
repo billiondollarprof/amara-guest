@@ -63,8 +63,8 @@ const PATHS: Record<string, string> = {
 export function Icon({ name, size = 20 }: { name: string; size?: number }) {
   return (
     <svg
-      width={size}
-      height={size}
+      width={`${size / 16}rem`}
+      height={`${size / 16}rem`}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"

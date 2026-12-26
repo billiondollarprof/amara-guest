@@ -33,12 +33,8 @@ type Props = {
   summary: string
 }
 
-// Taller on a wide screen, so a long week does not lie flat.
-const heightFor = (width: number) => (width >= 700 ? 240 : 180)
-const TOP = 12
-const BOTTOM = 8
-const LEFT = 30
-const RIGHT = 10
+// How much the screen has grown the app: 1 on a laptop (globals.css, part 3).
+const growth = () => parseFloat(getComputedStyle(document.documentElement).fontSize) / 16
 
 export function AreaChart({
   labels,
@@ -51,6 +47,7 @@ export function AreaChart({
 }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
+  const [grow, setGrow] = useState(1)
   const [picked, setPicked] = useState<number | null>(null)
   const fill = useId().replace(/:/g, '')
 
@@ -58,13 +55,21 @@ export function AreaChart({
   useEffect(() => {
     const el = box.current
     if (!el) return
-    const watch = new ResizeObserver(([entry]) => setWidth(Math.round(entry!.contentRect.width)))
+    const watch = new ResizeObserver(([entry]) => {
+      setWidth(Math.round(entry!.contentRect.width))
+      setGrow(growth())
+    })
     watch.observe(el)
     return () => watch.disconnect()
   }, [])
 
   // ===== 2. Where each slot sits =============================================
-  const HEIGHT = heightFor(width)
+  // Taller on a wide screen, so a long week does not lie flat.
+  const HEIGHT = (width / grow >= 700 ? 240 : 180) * grow
+  const TOP = 12 * grow
+  const BOTTOM = 8 * grow
+  const LEFT = 30 * grow
+  const RIGHT = 10 * grow
   const count = values.length
   const top = niceTop(Math.max(0, ...values.slice(0, upTo + 1), ...earlier))
   const inner = Math.max(1, width - LEFT - RIGHT)
@@ -78,7 +83,7 @@ export function AreaChart({
 
   // A week names every day. Otherwise at most 7 labels, 4 on a phone, spread
   // evenly, always the first.
-  const step = count <= 7 ? 1 : Math.max(1, Math.ceil(count / (width < 420 ? 4 : 7)))
+  const step = count <= 7 ? 1 : Math.max(1, Math.ceil(count / (width / grow < 420 ? 4 : 7)))
 
   // ===== 3. Picking a slot ===================================================
   function pickAt(clientX: number) {
@@ -125,7 +130,12 @@ export function AreaChart({
             {[0, top / 2, top].map((v) => (
               <g key={v}>
                 <line x1={LEFT} x2={width - RIGHT} y1={y(v)} y2={y(v)} className={styles.grid} />
-                <text x={LEFT - 8} y={y(v) + 4} textAnchor="end" className={styles.tick}>
+                <text
+                  x={LEFT - 8 * grow}
+                  y={y(v) + 4 * grow}
+                  textAnchor="end"
+                  className={styles.tick}
+                >
                   {v}
                 </text>
               </g>
@@ -134,13 +144,18 @@ export function AreaChart({
             {area && <path d={area} fill={`url(#${fill})`} />}
             {line && <path d={line} className={styles.line} />}
             {last && p === null && (
-              <circle cx={last[0]} cy={last[1]} r={4.5} className={styles.dot} />
+              <circle cx={last[0]} cy={last[1]} r={4.5 * grow} className={styles.dot} />
             )}
             {p !== null && (
               <>
                 <line x1={x(p)} x2={x(p)} y1={TOP} y2={y(0)} className={styles.guide} />
-                <circle cx={x(p)} cy={y(earlier[p] ?? 0)} r={3} className={styles.beforeDot} />
-                <circle cx={x(p)} cy={y(values[p] ?? 0)} r={5} className={styles.dot} />
+                <circle
+                  cx={x(p)}
+                  cy={y(earlier[p] ?? 0)}
+                  r={3 * grow}
+                  className={styles.beforeDot}
+                />
+                <circle cx={x(p)} cy={y(values[p] ?? 0)} r={5 * grow} className={styles.dot} />
               </>
             )}
           </svg>

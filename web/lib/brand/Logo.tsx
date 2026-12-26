@@ -33,8 +33,8 @@ export function LogoMark({ size = 34, label }: { size?: number; label?: string }
   const id = useId().replace(/[^a-zA-Z0-9]/g, '')
   return (
     <svg
-      width={size}
-      height={size}
+      width={`${size / 16}rem`}
+      height={`${size / 16}rem`}
       viewBox="0 0 40 40"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
@@ -112,7 +112,7 @@ export function Logo({ size = 64, tone = 'light', className }: Props) {
       <LogoMark size={size} />
       <span
         className={`${styles.name} ${tone === 'dark' ? styles.onLight : ''}`}
-        style={{ fontSize: nameSize(size) }}
+        style={{ fontSize: `${nameSize(size) / 16}rem` }}
         aria-hidden="true"
       >
         Amara<em>Guest</em>

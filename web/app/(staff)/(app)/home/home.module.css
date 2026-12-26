@@ -313,14 +313,14 @@
   clip-path: none;
 }
 /* A desktop with a tall screen: the greeting grows with the height, about a
-   quarter of it, its words with it, and the panels under it are taller too.
+   quarter of it, and its words with it.
    Laptops and phones keep the slim band (Anthony, 2026-12-24). */
 @media (min-width: 900px) and (min-height: 850px) {
   .home > .hero {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    min-height: clamp(210px, 25vh, 340px);
+    min-height: clamp(180px, 25vh, 340px);
   }
   .heroDate {
     margin-bottom: 8px;
@@ -337,6 +337,10 @@
     margin-top: 12px;
     font-size: 15px;
   }
+}
+/* Its panels are taller too where the shape leaves room for them: not on a
+   wide screen, where they would push the list off the bottom. */
+@media (min-width: 900px) and (min-height: 850px) and (max-aspect-ratio: 5/3) {
   .home {
     --gap: 20px;
   }

@@ -122,10 +122,10 @@
     animation: none;
   }
 }
-/* On a desktop its edges are the page's own (.main: --page wide, 32 in). */
+/* On a desktop its edges are the page's own (.main: 1240 wide, 32 in). */
 @media (min-width: 900px) {
   .banner {
-    max-width: calc(var(--page) - 64px);
+    max-width: 1176px;
     margin: 16px 32px 0;
   }
 }
