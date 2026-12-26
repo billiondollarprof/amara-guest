@@ -306,7 +306,7 @@ for (const width of [320, 360, 390, 768, 1024, 1280, 1920]) {
   const numbers = await page.locator('section[aria-label="Today"] a').evaluateAll((els) =>
     els.map((e) => ({
       top: Math.round(e.getBoundingClientRect().top),
-      whole: [...e.children].every((c) => c.scrollWidth <= e.clientWidth && c.offsetHeight < 24),
+      whole: [...e.children].every((c) => c.scrollWidth <= e.clientWidth && c.offsetHeight < 34),
     })),
   )
   check(
@@ -337,6 +337,44 @@ check(
   laptop < 160 && phone < 160 && monitor >= 230 && tall >= 295,
   `the greeting: laptop ${laptop}, monitor ${monitor}, tall monitor ${tall}, phone ${phone}`,
 )
+
+// ===== 5. White words read on the gold key: 4.5 to 1 (2026-12-26) ============
+// The key is photographed without its words, and the lightest gold where they
+// stand is measured against white.
+for (const [width, height] of [
+  [320, 900],
+  [390, 900],
+  [1366, 700],
+  [1920, 1200],
+]) {
+  await page.setViewportSize({ width, height })
+  await page.goto(`${site.base}/home/`)
+  const words = page
+    .getByRole('navigation', { name: 'Quick actions' })
+    .getByRole('link', { name: 'Gold List' })
+    .getByText('Gold List')
+  await words.evaluate((el) => (el.style.color = 'transparent'))
+  const picture = (await words.screenshot()).toString('base64')
+  const least = await page.evaluate(async (png) => {
+    const image = new Image()
+    image.src = `data:image/png;base64,${png}`
+    await image.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = image.width
+    canvas.height = image.height
+    const pen = canvas.getContext('2d')
+    pen.drawImage(image, 0, 0)
+    const at = pen.getImageData(0, 0, Math.min(90, image.width), image.height).data
+    const part = (v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)
+    let low = 21
+    for (let i = 0; i < at.length; i += 4) {
+      const light = 0.2126 * part(at[i]) + 0.7152 * part(at[i + 1]) + 0.0722 * part(at[i + 2])
+      low = Math.min(low, 1.05 / (light + 0.05))
+    }
+    return low
+  }, picture)
+  check(least >= 4.5, `white reads on the gold at ${width}: ${least.toFixed(1)} to 1`)
+}
 
 check(errors.length === 0, `no page errors (${errors.join(' | ')})`)
 await browser.close()

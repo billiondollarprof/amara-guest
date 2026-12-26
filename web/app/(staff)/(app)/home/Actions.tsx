@@ -26,8 +26,9 @@ import { Icon } from '@/lib/ui/Icon'
 import type { BigKey } from '../_shell/nav'
 import styles from './home.module.css'
 
-// Each place keeps its own colour, so the Gold List is always gold. The first
-// button is emerald, whichever place it is.
+// Each place keeps its own colour for every job: check in is always emerald and
+// the Gold List always gold (Anthony, 2026-12-26). Where there is no check in,
+// the first button is the emerald one.
 const TONES: Partial<Record<Place, string>> = {
   'in-house': styles.toneOnyx,
   screens: styles.toneOnyx,
@@ -56,15 +57,16 @@ export function Actions({
     rooms: [`See ${placeWord}`],
   }
   const alone = keys.length === 1
+  const emerald = keys.some((k) => k.place === 'check-ins') ? 'check-ins' : keys[0]?.place
   return (
     <nav className={styles.actions} aria-label="Quick actions">
-      {keys.map((k, i) => {
+      {keys.map((k) => {
         const [label, icon] = words[k.place] ?? [k.label]
         return (
           <Link
             key={k.place}
             href={k.href}
-            className={`${styles.action} ${i === 0 ? styles.toneEmerald : (TONES[k.place] ?? styles.toneIvory)} ${alone ? styles.actionWide : ''}`}
+            className={`${styles.action} ${k.place === emerald ? styles.toneEmerald : (TONES[k.place] ?? styles.toneIvory)} ${alone ? styles.actionWide : ''}`}
           >
             <span className={styles.actionIcon}>
               <Icon name={icon ?? k.icon} size={22} />

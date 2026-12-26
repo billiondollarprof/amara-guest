@@ -110,3 +110,8 @@ The one full copy. Other skills and CLAUDE.md point here.
   3 pictures greeted a signed up admin with "Nice to meet you", because every
   test device was new, and he had to point it out. The same fault was real for
   anybody on a new phone (`scripts/screens/greeting.mjs` checks it now).
+- 2026-12-26: words on the big buttons are one colour, white, except on ivory;
+  if white is faint on a colour, deepen the colour behind the words and make
+  them bolder, never switch one button to dark words. `home.mjs` measures it.
+  A place keeps one colour for every job. Look at 1366, 1920 and 2560 wide
+  before showing a desktop: step 3 was only looked at up to 1280 and 1920.
