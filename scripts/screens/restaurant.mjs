@@ -178,6 +178,18 @@ check(
   'Home says nothing about check ins or the Gold List',
 )
 await shot('r1-home-phone')
+// The big buttons keep their colours: they lost them all once, when the styles
+// moved to a file of their own, and every word check still passed (2026-12-26).
+const colours = await page
+  .getByRole('navigation', { name: 'Quick actions' })
+  .getByRole('link')
+  .evaluateAll((els) => els.map((e) => getComputedStyle(e).backgroundImage))
+check(
+  colours.length === 4 &&
+    new Set(colours).size === 4 &&
+    colours.every((c) => c.includes('linear-gradient')),
+  'the four big buttons each have their own colour',
+)
 for (const [label, where] of [
   ['The menu', '/menu/'],
   ['Pair a screen', '/rooms/'],

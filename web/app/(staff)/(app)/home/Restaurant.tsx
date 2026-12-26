@@ -12,6 +12,7 @@
 import Link from 'next/link'
 import { Icon } from '@/lib/ui/Icon'
 import type { Today } from './useToday'
+import keys from './actions.module.css'
 import styles from './home.module.css'
 
 // ===== 1. The four big buttons ==============================================
@@ -19,33 +20,33 @@ export function RestaurantActions({ canEdit }: { canEdit: boolean }) {
   // One button for each place (Anthony, 2026-12-14: no redundant buttons).
   const tiles = canEdit
     ? [
-        { href: '/menu/', label: 'The menu', icon: 'dish', tone: styles.toneEmerald },
-        { href: '/rooms/', label: 'Pair a screen', icon: 'tv', tone: styles.toneOnyx },
+        { href: '/menu/', label: 'The menu', icon: 'dish', tone: keys.toneEmerald },
+        { href: '/rooms/', label: 'Pair a screen', icon: 'tv', tone: keys.toneOnyx },
         {
           href: '/details/',
           label: 'Thank-you timing',
           icon: 'sliders',
-          tone: styles.toneChampagne,
+          tone: keys.toneChampagne,
         },
         {
           href: '/services/',
           label: 'Ordering website',
           icon: 'briefcase',
-          tone: styles.toneIvory,
+          tone: keys.toneIvory,
         },
       ]
     : [
-        { href: '/menu/', label: 'See the menu', icon: 'dish', tone: styles.toneEmerald },
-        { href: '/rooms/', label: 'See the screens', icon: 'tv', tone: styles.toneOnyx },
+        { href: '/menu/', label: 'See the menu', icon: 'dish', tone: keys.toneEmerald },
+        { href: '/rooms/', label: 'See the screens', icon: 'tv', tone: keys.toneOnyx },
       ]
   return (
-    <nav className={styles.actions} aria-label="Quick actions">
+    <nav className={keys.actions} aria-label="Quick actions">
       {tiles.map((t) => (
-        <Link key={t.label} href={t.href} className={`${styles.action} ${t.tone}`}>
-          <span className={styles.actionIcon}>
+        <Link key={t.label} href={t.href} className={`${keys.action} ${t.tone}`}>
+          <span className={keys.actionIcon}>
             <Icon name={t.icon} size={22} />
           </span>
-          <span className={styles.actionLabel}>{t.label}</span>
+          <span className={keys.actionLabel}>{t.label}</span>
         </Link>
       ))}
     </nav>

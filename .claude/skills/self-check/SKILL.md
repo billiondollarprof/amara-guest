@@ -49,3 +49,7 @@ Each time this skill is improved, add one dated line: what went wrong, and what 
   dishes was what Anthony saw first, and it read as a broken order window.
   Open testing's own sample data, not only the checks' made up data, before
   asking him to look; every department has samples of its own.
+- 2026-12-26: after moving styles between files, search every file for the
+  moved names, and compare before and after pictures of every screen that uses
+  them. A restaurant's buttons lost all their colour and 39 checks passed. And
+  push only when `npm run verify` has answered 0: a script pushed past a red.

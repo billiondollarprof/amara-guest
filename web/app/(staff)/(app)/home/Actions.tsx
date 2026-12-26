@@ -24,7 +24,7 @@ import Link from 'next/link'
 import type { Place } from '@amara/shared'
 import { Icon } from '@/lib/ui/Icon'
 import type { BigKey } from '../_shell/nav'
-import styles from './home.module.css'
+import styles from './actions.module.css'
 
 // Each place keeps its own colour for every job: check in is always emerald and
 // the Gold List always gold (Anthony, 2026-12-26). Where there is no check in,
