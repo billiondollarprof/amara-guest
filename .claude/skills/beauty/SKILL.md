@@ -124,6 +124,8 @@ The one full copy. Other skills and CLAUDE.md point here.
   coloured edge over its top, a shadow in its own colour. Never plain figures
   in a flat row. The colour must mean something: it is the colour of the
   button the number belongs with. Look at how Rhema draws the same thing first.
+  Things that belong together share one raised panel and one edge (near white
+  through gold into emerald on Home), never an edge for each.
 - 2026-12-27: what matters on Home shows without scrolling, on every size and
   under the red banner. The chart takes the height that is left; words never
   shrink for it. A line on a chart with no key is taken off as well.

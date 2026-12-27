@@ -14,6 +14,7 @@ import { Icon } from '@/lib/ui/Icon'
 import type { Today } from './useToday'
 import keys from './actions.module.css'
 import counts from './counts.module.css'
+import styles from './home.module.css'
 
 // ===== 1. The four big buttons ==============================================
 export function RestaurantActions({ canEdit }: { canEdit: boolean }) {
@@ -67,7 +68,7 @@ export function RestaurantCounts({ today }: { today: Today | null }) {
     { label: 'TVs paired', value: n(today?.tvs.length), href: '/rooms/' },
   ]
   return (
-    <section className={counts.counts} aria-label="Today">
+    <section className={`${styles.panel} ${styles.alone} ${counts.counts}`} aria-label="Today">
       {tiles.map((t) => (
         <Link key={t.label} href={t.href} className={counts.count}>
           <span className={counts.countValue}>{t.value}</span>

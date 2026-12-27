@@ -53,22 +53,40 @@
 [role='status'] + main .fold {
   --bars: 250px;
 }
+/* One raised panel with one edge curving over its top, near white through gold
+   into emerald (Anthony, 2026-12-27; the raised card with an edge is Rhema's). The
+   gradient lies under the whole border and only the top lets it through. */
 .panel {
   --side: 16px;
   flex: 1;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 12px var(--side) 0;
-  border-radius: 18px;
-  background: #fff;
-  border: 1px solid var(--line);
-  box-shadow: 0 4px 14px rgba(8, 42, 32, 0.04);
+  padding: 11px var(--side) 0;
+  border: 1px solid #e8e3d8;
+  border-top: 6px solid transparent;
+  border-bottom: 3px solid #ddd5c3;
+  border-radius: 20px;
+  /* Only as deep as the corners, so no green shows at the bottom ones. */
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(90deg, #f5e8c2 0%, #e6c878 20%, #c79118 46%, #1f7357 76%, #0f3b2e 100%)
+      border-box 0 0 / 100% 26px no-repeat,
+    #fff;
+  box-shadow:
+    0 14px 26px -16px rgba(8, 42, 32, 0.4),
+    0 2px 6px rgba(8, 42, 32, 0.06);
+}
+/* A restaurant has no chart: the numbers are the panel. */
+.panel.alone {
+  display: grid;
+  flex: none;
+  padding-bottom: 11px;
 }
 @media (max-width: 599px) {
   .panel {
     --side: 12px;
-    padding-top: 10px;
+    padding-top: 8px;
   }
 }
 @media (max-width: 379px) {
