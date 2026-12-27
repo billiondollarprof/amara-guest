@@ -129,3 +129,6 @@ The one full copy. Other skills and CLAUDE.md point here.
 - 2026-12-27: what matters on Home shows without scrolling, on every size and
   under the red banner. The chart takes the height that is left; words never
   shrink for it. A line on a chart with no key is taken off as well.
+- 2026-12-27: print. Take product pictures again for paper: "Your Hotel" for
+  the name, no date, a narrow phone so its words print larger, no ribbon over
+  a word. A cut out photo's straight edge falls outside the trim.
