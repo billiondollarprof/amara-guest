@@ -1,6 +1,6 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * insights/TrendCard.tsx: "Arrivals" on Insights: how many guests checked in this
+ * home/TrendCard.tsx: "Arrivals" on Home, under the numbers in one panel: how many guests checked in this
  * week, this month or this year (no Day: Anthony, 2026-12-21), the change on the period before,
  * the chart (AreaChart.tsx), and a short note beneath it that reads as if
  * an analyst wrote it (shared/trend.ts).
@@ -27,7 +27,7 @@ const PERIODS: { key: TrendPeriod; label: string; now: string; before: string }[
   { key: 'year', label: 'Year', now: 'Last 12 months', before: '12 months before' },
 ]
 
-// The last chart shown for each venue and period, so coming back to Insights
+// The last chart shown for each venue and period, so coming back to Home
 // draws it at once while a fresh one loads (Rhema's request 145).
 const kept = new Map<string, Arrivals>()
 
@@ -100,12 +100,9 @@ export function TrendCard({
   return (
     <section className={styles.card} aria-labelledby="arrivals">
       <div className={styles.head}>
-        <div className={styles.titles}>
-          <h2 id="arrivals" className={styles.title}>
-            Arrivals
-          </h2>
-          <p className={styles.sub}>Check-Ins, {words.now.toLowerCase()}</p>
-        </div>
+        <h2 id="arrivals" className={styles.title}>
+          Arrivals
+        </h2>
         <div className={styles.figure}>
           <span className={styles.total}>{total ?? '…'}</span>
           {change !== null && change !== 0 && (
@@ -114,19 +111,24 @@ export function TrendCard({
             </span>
           )}
         </div>
-      </div>
-
-      <div className={styles.periods} role="group" aria-label="Period">
-        {PERIODS.map((p) => (
-          <button
-            key={p.key}
-            type="button"
-            aria-pressed={period === p.key}
-            onClick={() => choose(p.key)}
-          >
-            {p.label}
-          </button>
-        ))}
+        <div className={styles.legend} aria-hidden="true">
+          <span className={styles.keyNow}>{words.now}</span>
+          <span className={styles.keyBefore}>
+            {words.before.charAt(0).toUpperCase() + words.before.slice(1)}
+          </span>
+        </div>
+        <div className={styles.periods} role="group" aria-label="Period">
+          {PERIODS.map((p) => (
+            <button
+              key={p.key}
+              type="button"
+              aria-pressed={period === p.key}
+              onClick={() => choose(p.key)}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {problem && !data ? (
@@ -137,24 +139,15 @@ export function TrendCard({
           </button>
         </p>
       ) : data ? (
-        <>
-          <AreaChart
-            labels={data.starts.map((s) => slotLabel(period, s))}
-            longLabels={data.starts.map((s) => longLabel(period, s))}
-            values={values}
-            earlier={data.earlier}
-            upTo={upTo}
-            beforeWords={period === 'day' ? 'yesterday' : `the ${words.before}`}
-            summary={note ?? ''}
-          />
-          <div className={styles.legend} aria-hidden="true">
-            <span className={styles.keyNow}>{words.now}</span>
-            <span className={styles.keyBefore}>
-              {words.before.charAt(0).toUpperCase() + words.before.slice(1)}
-            </span>
-          </div>
-          <p className={styles.note}>{note}</p>
-        </>
+        <AreaChart
+          labels={data.starts.map((s) => slotLabel(period, s))}
+          longLabels={data.starts.map((s) => longLabel(period, s))}
+          values={values}
+          earlier={data.earlier}
+          upTo={upTo}
+          beforeWords={period === 'day' ? 'yesterday' : `the ${words.before}`}
+          note={note ?? ''}
+        />
       ) : (
         <div className={styles.waiting} aria-hidden="true" />
       )}

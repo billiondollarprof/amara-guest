@@ -36,7 +36,7 @@ const base = (page) =>
   page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize))
 const home = async (page) => {
   await page.goto(`${site.base}/home/`)
-  await page.getByText('3 of 8 rooms in use today').waitFor()
+  await page.getByText(/guests arrived in the last 7 days/).waitFor()
   await page.getByText('Bola Test').waitFor()
 }
 
@@ -58,7 +58,7 @@ for (const [width, height] of [
 
 // ===== 2. Bigger: everything grows, and still fits ===========================
 const PLACES = ['check-ins', 'in-house', 'gold-list', 'rooms', 'requests', 'history', 'opinions']
-const MORE = ['insights', 'admin', 'team', 'details', 'services', 'menu', 'automations']
+const MORE = ['admin', 'team', 'details', 'services', 'menu', 'automations']
 await Promise.all(
   [
     [1920, 950, 0.85],
@@ -76,10 +76,10 @@ await Promise.all(
       keys.width / width > share - 0.1,
       `${width}: the buttons use the screen (${Math.round((100 * keys.width) / width)}%)`,
     )
-    const last = await page.getByText('Bola Test').boundingBox()
+    const last = await page.getByText(/guests arrived in the last 7 days/).boundingBox()
     check(
       last.y + last.height <= height,
-      `${width} by ${height}: Home fits without scrolling (${Math.round(last.y + last.height)})`,
+      `${width} by ${height}: Home shows down to the chart's comment (${Math.round(last.y + last.height)})`,
     )
     for (const place of [...PLACES, ...MORE]) {
       await page.goto(`${site.base}/${place}/`)

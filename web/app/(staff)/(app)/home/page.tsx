@@ -4,10 +4,12 @@
  * Anthony's order (2026-12-18, docs/product/HOME-SCREEN.md):
  *   1. the greeting by name, part of the top bar, with how full the venue is;
  *   2. four big buttons for what staff do most;
- *   3. four numbers for today, in one small row;
+ *   3. one panel: four numbers for today, a divider, and the Arrivals chart
+ *      with its note (Anthony, 2026-12-26; it was on a page of its own);
  *   4. Getting ready, until the venue is set up;
  *   5. In house now: the latest three guests and See all (InHouse.tsx).
- * The Arrivals chart is on Insights (Anthony, 2026-12-23).
+ * 1 to 3 fill the first screenful on any device, the chart taking the height
+ * that is left (.fold in home.module.css); the rest is below it.
  * Requests are not listed here (Anthony, 2026-12-21, REVIEW B3): the frame's
  * red banner and bell, and the Requests page, do that.
  * No Gold List on Home: it has its own big button.
@@ -31,6 +33,7 @@ import { Hero } from './Hero'
 import { InHouse } from './InHouse'
 import { RestaurantActions, RestaurantCounts } from './Restaurant'
 import { Steps } from './Steps'
+import { TrendCard } from './TrendCard'
 import { useWaiting } from '@/lib/requests/waiting'
 import { navFor } from '../_shell/nav'
 import { useToday } from './useToday'
@@ -47,30 +50,30 @@ export default function HomePage() {
 
   return (
     <div className={styles.home}>
-      <Hero
-        venue={venue}
-        inUse={restaurant ? (today?.tvs.length ?? 0) : (today?.stays.length ?? 0)}
-        total={today?.rooms.length ?? 0}
-        showUse={restaurant || seesGuests}
-        waiting={!restaurant && !seesGuests && servesRequests(role) ? waiting : null}
-        userId={userId}
-        fullName={myName}
-      />
-      {problem && (
-        <p className={styles.problem} role="alert">
-          {problem}{' '}
-          <button type="button" className={styles.retry} onClick={() => void reload()}>
-            Try again
-          </button>
-        </p>
-      )}
-      {restaurant ? (
-        <>
-          <RestaurantActions canEdit={canEdit} />
-          <RestaurantCounts today={today} />
-        </>
-      ) : (
-        <>
+      <div className={seesGuests && !restaurant ? styles.fold : styles.top}>
+        <Hero
+          venue={venue}
+          inUse={restaurant ? (today?.tvs.length ?? 0) : (today?.stays.length ?? 0)}
+          total={today?.rooms.length ?? 0}
+          showUse={restaurant || seesGuests}
+          waiting={!restaurant && !seesGuests && servesRequests(role) ? waiting : null}
+          userId={userId}
+          fullName={myName}
+        />
+        {problem && (
+          <p className={styles.problem} role="alert">
+            {problem}{' '}
+            <button type="button" className={styles.retry} onClick={() => void reload()}>
+              Try again
+            </button>
+          </p>
+        )}
+        {restaurant ? (
+          <>
+            <RestaurantActions canEdit={canEdit} />
+            <RestaurantCounts today={today} />
+          </>
+        ) : (
           <Actions
             keys={keys}
             canDesk={canDesk}
@@ -78,9 +81,14 @@ export default function HomePage() {
             sells={role === 'kitchen' || role === 'bar'}
             waiting={waiting}
           />
-          {seesGuests && <Counts today={today} word={word} />}
-        </>
-      )}
+        )}
+        {!restaurant && seesGuests && (
+          <div className={styles.panel}>
+            <Counts today={today} word={word} />
+            <TrendCard key={venue.id} db={db} venueId={venue.id} timezone={venue.timezone} />
+          </div>
+        )}
+      </div>
       {today && (restaurant ? canEdit : canDesk) && (
         <Steps today={today} canEdit={canEdit} word={word} restaurant={restaurant} />
       )}

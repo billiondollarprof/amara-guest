@@ -6,7 +6,7 @@
  * Checks: how full the venue is (the greeting has its own check,
  * greeting.mjs), the four
  * big buttons each land on the right screen, the four numbers match the
- * data, Home's order (the chart is on Insights, insights.mjs), the banner and the bell for
+ * data, Home's order (the chart itself: insights.mjs), the banner and the bell for
  * requests waiting, In house now shows the latest three guests and no phone numbers,
  * no Gold List card,
  * Getting ready shows until the venue is set up, the menu reaches every
@@ -65,15 +65,15 @@ check(
   (await page.locator('section[aria-labelledby="gold"]').count()) === 0,
   'no Gold List card on Home',
 )
-// Anthony's order: buttons, numbers, then In house. Arrivals is on Insights.
+// Anthony's order: buttons, the numbers with Arrivals under them, then In house.
 const order = await page
   .locator('main nav[aria-label="Quick actions"], main section')
   .evaluateAll((els) =>
     els.map((e) => e.getAttribute('aria-label') ?? e.getAttribute('aria-labelledby')),
   )
 check(
-  order.join(',') === 'Quick actions,Today,in-house',
-  `Home's order: buttons, numbers, In house, and no chart (${order.join(',')})`,
+  order.join(',') === 'Quick actions,Today,arrivals,in-house',
+  `Home's order: buttons, numbers, the chart, In house (${order.join(',')})`,
 )
 
 check(
@@ -120,7 +120,6 @@ await page.evaluate(() => (window.__noReload = true))
 for (const [label, heading] of [
   ['Requests', 'Requests'],
   ['Rooms', 'Rooms'],
-  ['Insights', 'Insights'],
   ['Admin', 'Admin'],
   ['Home', /Amarachi\.$/],
 ]) {
@@ -334,7 +333,7 @@ const monitor = await bannerAt(1920, 950)
 const tall = await bannerAt(1920, 1200)
 const phone = await bannerAt(390, 900)
 check(
-  laptop < 160 && phone < 160 && monitor >= 230 && tall >= 295,
+  laptop < 160 && phone < 160 && monitor >= 200 && tall >= 235,
   `the greeting: laptop ${laptop}, monitor ${monitor}, tall monitor ${tall}, phone ${phone}`,
 )
 

@@ -96,7 +96,7 @@ export function trendNote({
     const how =
       change === 0
         ? `about the same as ${BEFORE[period]}`
-        : `${change > 0 ? 'up' : 'down'} ${Math.abs(change)} per cent on ${BEFORE[period]}`
+        : `${change > 0 ? 'up' : 'down'} ${Math.abs(change)}% on ${BEFORE[period]}`
     first = `${guests(now)} arrived ${NOW[period]}, ${how}.`
   } else {
     const gap = now - before

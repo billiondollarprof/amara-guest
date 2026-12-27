@@ -32,7 +32,7 @@ describe('placesFor', () => {
     for (const job of ['admin', 'manager'] as Job[]) {
       const p = as(job)
       expect(p.keys).toEqual(['check-ins', 'in-house', 'gold-list', 'tvs'])
-      expect(p.bottom).toEqual(['home', 'requests', 'rooms', 'insights', 'admin'])
+      expect(p.bottom).toEqual(['home', 'requests', 'rooms', 'admin'])
       expect(p.menu).toEqual(['history', 'opinions'])
     }
   })
@@ -40,7 +40,7 @@ describe('placesFor', () => {
   it('front desk works the desk: Requests is the first big button', () => {
     const p = as('front_desk')
     expect(p.keys).toEqual(['requests', 'check-ins', 'in-house', 'gold-list'])
-    expect(p.bottom).toEqual(['home', 'rooms', 'insights'])
+    expect(p.bottom).toEqual(['home', 'rooms'])
     expect(p.menu).toEqual(['menu', 'history', 'opinions', 'details', 'services'])
   })
 
@@ -62,12 +62,12 @@ describe('placesFor', () => {
   it('a supervisor looks, and sets nothing up; with admin access, as an admin', () => {
     const plain = as('supervisor')
     expect(plain.keys).toEqual(['check-ins', 'in-house', 'gold-list', 'rooms'])
-    expect(plain.bottom).toEqual(['home', 'requests', 'insights'])
+    expect(plain.bottom).toEqual(['home', 'requests'])
     expect(plain.menu).toEqual(['opinions', 'details', 'team'])
     expect(as('supervisor', 'hotel', true)).toEqual(as('admin'))
   })
 
-  it('a restaurant has its menu and screens on Home, and no Requests, Insights or Check-Ins', () => {
+  it('a restaurant has its menu and screens on Home, and no Requests or Check-Ins', () => {
     expect(as('admin', 'restaurant')).toEqual({
       keys: ['menu', 'screens', 'details', 'services'],
       bottom: ['home', 'admin'],

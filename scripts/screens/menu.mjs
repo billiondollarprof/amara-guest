@@ -74,7 +74,7 @@ const bottom = async () =>
 await page.goto(`${site.base}/home/`)
 await page.getByRole('heading', { level: 1, name: HOME_HEADING }).waitFor()
 check(
-  (await bottom()) === 'Home,Requests,Rooms,Insights,Admin',
+  (await bottom()) === 'Home,Requests,Rooms,Admin',
   `the bottom holds the places used all day (${await bottom()})`,
 )
 check(
@@ -221,12 +221,12 @@ await nav.waitForURL(/\/rooms\/$/)
 await nav
   .getByRole('navigation', { name: 'Screens' })
   .first()
-  .getByRole('link', { name: 'Insights' })
+  .getByRole('link', { name: 'Requests' })
   .click()
-await nav.waitForURL(/\/insights\/$/)
+await nav.waitForURL(/\/requests\/$/)
 await back().click()
 await nav.waitForURL(/\/rooms\/$/)
-check(true, 'Back from Insights returns to Rooms, where it came from (not Home)')
+check(true, 'Back from Requests returns to Rooms, where it came from (not Home)')
 await back().click()
 await nav.waitForURL(/\/home\/$/)
 check(true, 'Back again returns to Home')

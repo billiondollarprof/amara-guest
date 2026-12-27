@@ -1,0 +1,369 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * trend.module.css: Arrivals on Home (TrendCard.tsx, AreaChart.tsx), the lower
+ * part of one panel with the numbers (.panel, home.module.css). Emerald for this
+ * period, a quiet dashed charcoal for the one before, hairlines for the
+ * scale, gold only for the note's rule: one accent, never shouting.
+ */
+
+/* 1. The chart fills what is left of the panel. Its head is one row: the name,
+   the total and its change, what the lines mean, and the periods. */
+.card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-top: 12px;
+  padding: 10px 0 14px;
+  /* The divider under the numbers. */
+  border-top: 1px solid var(--line);
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 6px 12px;
+}
+.title {
+  margin: 0;
+  font-size: 20px;
+  color: var(--emerald);
+}
+.figure {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.total {
+  font-family: var(--font-serif), serif;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--emerald);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.up,
+.down {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.up {
+  color: #1d6b45;
+  background: #e6f2eb;
+}
+.down {
+  color: #8a2a1d;
+  background: #fbeae6;
+}
+
+/* 2. The periods: one row of three equal buttons that always fits, the
+   chosen one raised. */
+.periods {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  flex: none;
+  margin-left: auto;
+  padding: 3px;
+  border-radius: 999px;
+  background: #f2eee4;
+}
+.periods button {
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #3d4246;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.periods button[aria-pressed='true'] {
+  background: #fff;
+  color: var(--emerald);
+  box-shadow: 0 1px 4px rgba(8, 42, 32, 0.12);
+}
+.periods button:focus-visible,
+.plot:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* 3. The chart. */
+.chartWrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin-top: 10px;
+}
+.plot {
+  position: relative;
+  flex: 1;
+  min-height: 84px;
+  border-radius: 8px;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+.plot svg {
+  /* Out of the flow, so the drawing never holds the panel open. */
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: visible;
+}
+.grid {
+  stroke: rgba(30, 33, 36, 0.08);
+  stroke-width: 1;
+}
+.tick {
+  fill: #6b7075;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.line {
+  fill: none;
+  stroke: var(--emerald);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.before {
+  fill: none;
+  stroke: rgba(30, 33, 36, 0.35);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+.dot {
+  fill: var(--emerald);
+  stroke: #fff;
+  stroke-width: 2;
+}
+.beforeDot {
+  fill: #fff;
+  stroke: rgba(30, 33, 36, 0.5);
+  stroke-width: 1.5;
+}
+.guide {
+  stroke: rgba(15, 59, 46, 0.25);
+  stroke-width: 1;
+}
+.axis {
+  position: relative;
+  height: 16px;
+  margin-top: 4px;
+  font-size: 11px;
+  color: #6b7075;
+}
+.axis span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.words {
+  display: grid;
+  align-items: center;
+  margin-top: 10px;
+}
+.words > * {
+  grid-area: 1 / 1;
+}
+.away {
+  visibility: hidden;
+}
+.reading {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--emerald);
+  text-align: center;
+}
+
+/* 4. The key, and the note beneath. */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  font-size: 12px;
+  color: #5a5f63;
+}
+.keyNow::before,
+.keyBefore::before {
+  content: '';
+  display: inline-block;
+  width: 16px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.keyNow::before {
+  border-top: 2.5px solid var(--emerald);
+}
+.keyBefore::before {
+  border-top: 1.5px dashed rgba(30, 33, 36, 0.45);
+}
+.note {
+  margin: 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--gold);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--charcoal);
+}
+.waiting {
+  flex: 1;
+  min-height: 130px;
+  margin-top: 10px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #f6f3ec, #fbf9f4, #f6f3ec);
+}
+.problem {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: #8a2a1d;
+}
+.problem button {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* 5. A phone: the periods and the figures share one row; the key sits under
+   them, and goes on a short phone (the note says the same in words). */
+@media (max-width: 599px) {
+  .card {
+    margin-top: 10px;
+    padding: 8px 0 12px;
+  }
+  .head {
+    flex-wrap: wrap;
+  }
+  .title {
+    font-size: 18px;
+  }
+  .total {
+    font-size: 22px;
+  }
+  .figure {
+    gap: 6px;
+  }
+  .up,
+  .down {
+    padding: 2px 5px;
+  }
+  .head {
+    column-gap: 8px;
+  }
+  .periods {
+    gap: 0;
+  }
+  .periods button {
+    padding: 0 6px;
+    font-size: 13px;
+  }
+  .legend {
+    order: 1;
+    width: 100%;
+  }
+  .note,
+  .reading {
+    font-size: 13px;
+  }
+}
+@media (max-width: 599px) and (max-height: 759px) {
+  .legend {
+    display: none;
+  }
+  .chartWrap {
+    margin-top: 6px;
+  }
+  .plot {
+    min-height: 60px;
+  }
+  .words {
+    margin-top: 5px;
+  }
+  .card {
+    margin-top: 7px;
+    padding: 5px 0 7px;
+  }
+  .periods button {
+    min-height: 28px;
+  }
+}
+/* A narrow phone leaves the change to the note, which says it in words. */
+@media (max-width: 379px) {
+  .up,
+  .down {
+    display: none;
+  }
+  .note {
+    padding-left: 8px;
+  }
+}
+/* Under the red banner: the key goes, and the chart may be lower. */
+@media (max-width: 599px) {
+  [role='status'] + main .legend {
+    display: none;
+  }
+}
+[role='status'] + main .plot {
+  min-height: 60px;
+}
+@media (min-width: 900px) and (max-height: 649px) {
+  .card {
+    margin-top: 10px;
+    padding: 7px 0 9px;
+  }
+  .plot {
+    min-height: 64px;
+  }
+}
+/* A finger gets more than the eye sees: the periods answer a little above and
+   below themselves. */
+.periods button {
+  position: relative;
+}
+.periods button::after {
+  content: '';
+  position: absolute;
+  inset: -8px 0;
+}
+@media (min-width: 900px) and (max-height: 849px) {
+  [role='status'] + main .card {
+    padding-block: 8px 10px;
+  }
+}
+@media (max-width: 379px) and (max-height: 699px) {
+  .plot {
+    min-height: 54px;
+  }
+}
+/* The smallest phones still sold second hand (320 by 568). */
+@media (max-width: 379px) and (max-height: 599px) {
+  .plot {
+    min-height: 48px;
+  }
+}
+/* No key, no dashed line: it would be a line nobody can name. The note says
+   how this period stands against the one before. */
+@media (max-width: 599px) and (max-height: 759px) {
+  .before,
+  .beforeDot {
+    display: none;
+  }
+}
+@media (max-width: 599px) {
+  [role='status'] + main .before,
+  [role='status'] + main .beforeDot {
+    display: none;
+  }
+}

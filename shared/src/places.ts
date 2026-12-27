@@ -33,7 +33,6 @@ export type Place =
   | 'in-house'
   | 'rooms'
   | 'tvs'
-  | 'insights'
   | 'gold-list'
   | 'requests'
   | 'menu'
@@ -87,7 +86,7 @@ export function placesFor(p: PlaceInput): Places {
   const all: Place[] = !hotel
     ? ['home', 'menu', 'screens']
     : guestSide
-      ? ['home', 'requests', 'rooms', 'insights']
+      ? ['home', 'requests', 'rooms']
       : ['home', kitchenOrBar ? 'menu' : 'rooms']
   const bottom = all.filter((place) => !keys.includes(place))
   if (p.canEdit) bottom.push('admin')

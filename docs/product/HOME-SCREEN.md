@@ -1,7 +1,7 @@
 # The hotel's Home screen (Anthony, 2026-12-18)
 
-**Changed since (2026-12-24):** the chart is on Insights, the numbers are one
-small row, the greeting is a slim band under the top bar and changes by how
+**Changed since (2026-12-27):** the numbers are four raised cards at the top of
+the Arrivals panel, and all of it shows without scrolling (REVIEW section 12), the greeting is a slim band under the top bar and changes by how
 long somebody was away (REVIEW-2026-12-23.md, step 3). What follows is the
 first plan.
 

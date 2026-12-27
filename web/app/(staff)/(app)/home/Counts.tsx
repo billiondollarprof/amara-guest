@@ -1,6 +1,6 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * home/Counts.tsx: four numbers for today in one small row: in house, rooms free,
+ * home/Counts.tsx: four numbers for today, the top of Home's panel: in house, rooms free,
  * guests on the Gold List, rooms with a TV. Each is also a link to the
  * screen that explains it.
  *
@@ -12,7 +12,7 @@
  */
 import Link from 'next/link'
 import type { Today } from './useToday'
-import styles from './home.module.css'
+import styles from './counts.module.css'
 
 export function Counts({ today, word }: { today: Today | null; word: string }) {
   const n = (value: number | undefined) => (today ? String(value ?? 0) : '…')

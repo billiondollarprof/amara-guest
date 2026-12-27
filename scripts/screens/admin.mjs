@@ -97,7 +97,7 @@ await win.getByLabel('Role', { exact: true }).selectOption({ label: 'Admin' })
 await win.getByRole('button', { name: 'Save' }).click()
 await page.getByText('Saved. Amaka Nwosu is admin.').waitFor()
 check(
-  db.team[0].role === 'admin' && (await bar()).join(',') === 'Home,Requests,Rooms,Insights,Admin',
+  db.team[0].role === 'admin' && (await bar()).join(',') === 'Home,Requests,Rooms,Admin',
   'switched back: admin, with the admin screens',
 )
 

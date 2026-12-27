@@ -21,14 +21,14 @@ describe('trendNote', () => {
     expect(
       trendNote({ ...base, values: [2, 3, 1, 2, 3, 6, 1], earlier: [2, 2, 2, 2, 2, 3, 3] }),
     ).toBe(
-      '18 guests arrived in the last 7 days, up 13 per cent on the 7 days before. Busiest on Friday, with 6.',
+      '18 guests arrived in the last 7 days, up 13% on the 7 days before. Busiest on Friday, with 6.',
     )
   })
 
   it('says down, and about the same', () => {
     expect(
       trendNote({ ...base, values: [1, 1, 1, 1, 1, 1, 1], earlier: [2, 2, 2, 2, 2, 2, 2] }),
-    ).toBe('7 guests arrived in the last 7 days, down 50 per cent on the 7 days before.')
+    ).toBe('7 guests arrived in the last 7 days, down 50% on the 7 days before.')
     expect(
       trendNote({ ...base, values: [10, 0, 0, 0, 0, 0, 0], earlier: [0, 0, 0, 0, 0, 0, 10] }),
     ).toBe(

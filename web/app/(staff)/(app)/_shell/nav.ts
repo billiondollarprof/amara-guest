@@ -25,7 +25,6 @@ const ITEM: Record<Place, NavItem> = {
   rooms: { href: '/rooms/', label: 'Rooms', icon: 'bed' },
   // Pairing a TV, on the rooms until TVs has a page of its own.
   tvs: { href: '/rooms/', label: 'Pair a TV', icon: 'tv' },
-  insights: { href: '/insights/', label: 'Insights', icon: 'chart' },
   'gold-list': { href: '/gold-list/', label: 'Gold List', icon: 'crown' },
   requests: { href: '/requests/', label: 'Requests', icon: 'bell' },
   menu: { href: '/menu/', label: 'Menu', icon: 'dish' },

@@ -119,3 +119,11 @@ The one full copy. Other skills and CLAUDE.md point here.
   sizes in the middle of empty space. Write styles in px as usual; the build
   turns them into shares of the base size. A size set in code must grow too
   (`size / 16` rem, as in Icon.tsx). `scripts/screens/grow.mjs` checks it.
+- 2026-12-27 (Anthony, with Rhema's Home beside ours): a design has character
+  and intention. A number or a key stands on something: a raised card, a
+  coloured edge over its top, a shadow in its own colour. Never plain figures
+  in a flat row. The colour must mean something: it is the colour of the
+  button the number belongs with. Look at how Rhema draws the same thing first.
+- 2026-12-27: what matters on Home shows without scrolling, on every size and
+  under the red banner. The chart takes the height that is left; words never
+  shrink for it. A line on a chart with no key is taken off as well.

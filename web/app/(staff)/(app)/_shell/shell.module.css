@@ -264,8 +264,8 @@
   display: grid;
   grid-template-columns: repeat(var(--places, 5), 1fr);
   padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(16px) saturate(1.4);
+  /* Solid: words passing under it showed through as smudges (2026-12-26). */
+  background: #fff;
   border-top: 1px solid var(--line);
   box-shadow: 0 -8px 24px rgba(8, 42, 32, 0.06);
 }

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * insights/AreaChart.tsx: the drawing of the arrivals chart on Insights. A smooth
+ * home/AreaChart.tsx: the drawing of the arrivals chart on Insights. A smooth
  * emerald line over a soft fill for this period, a thin dashed line for
  * the period before, three hairlines with their numbers, and the labels
  * under it. Touch, hover or the arrow keys pick a slot and say its number.
@@ -30,23 +30,17 @@ type Props = {
   upTo: number
   // "the week before", for the reading of one slot.
   beforeWords: string
-  summary: string
+  // What the chart says in words, under it and to a screen reader.
+  note: string
 }
 
 // How much the screen has grown the app: 1 on a laptop (globals.css, part 3).
 const growth = () => parseFloat(getComputedStyle(document.documentElement).fontSize) / 16
 
-export function AreaChart({
-  labels,
-  longLabels,
-  values,
-  earlier,
-  upTo,
-  beforeWords,
-  summary,
-}: Props) {
+export function AreaChart({ labels, longLabels, values, earlier, upTo, beforeWords, note }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
+  const [height, setHeight] = useState(0)
   const [grow, setGrow] = useState(1)
   const [picked, setPicked] = useState<number | null>(null)
   const fill = useId().replace(/:/g, '')
@@ -56,7 +50,8 @@ export function AreaChart({
     const el = box.current
     if (!el) return
     const watch = new ResizeObserver(([entry]) => {
-      setWidth(Math.round(entry!.contentRect.width))
+      setWidth(Math.floor(entry!.contentRect.width))
+      setHeight(Math.floor(entry!.contentRect.height))
       setGrow(growth())
     })
     watch.observe(el)
@@ -64,8 +59,8 @@ export function AreaChart({
   }, [])
 
   // ===== 2. Where each slot sits =============================================
-  // Taller on a wide screen, so a long week does not lie flat.
-  const HEIGHT = (width / grow >= 700 ? 240 : 180) * grow
+  // As tall as the screen leaves room for (.plot, trend.module.css).
+  const HEIGHT = height
   const TOP = 12 * grow
   const BOTTOM = 8 * grow
   const LEFT = 30 * grow
@@ -109,9 +104,8 @@ export function AreaChart({
       <div
         ref={box}
         className={styles.plot}
-        style={{ height: HEIGHT }}
         role="img"
-        aria-label={summary}
+        aria-label={note}
         tabIndex={0}
         onPointerMove={(e) => pickAt(e.clientX)}
         onPointerDown={(e) => pickAt(e.clientX)}
@@ -119,7 +113,7 @@ export function AreaChart({
         onKeyDown={onKey}
         onBlur={() => setPicked(null)}
       >
-        {width > 0 && (
+        {width > 0 && height > 0 && (
           <svg width={width} height={HEIGHT} aria-hidden="true">
             <defs>
               <linearGradient id={fill} x1="0" y1="0" x2="0" y2="1">
@@ -175,9 +169,14 @@ export function AreaChart({
           ) : null,
         )}
       </div>
-      <p className={styles.reading} aria-live="polite">
-        {reading ?? '\u00a0'}
-      </p>
+      {/* The note, and in its place the reading of a slot while one is picked,
+          so the panel never changes height. */}
+      <div className={styles.words}>
+        <p className={styles.reading} aria-live="polite">
+          {reading ?? '\u00a0'}
+        </p>
+        <p className={`${styles.note} ${reading ? styles.away : ''}`}>{note}</p>
+      </div>
     </div>
   )
 }
