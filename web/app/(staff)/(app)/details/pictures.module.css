@@ -22,14 +22,14 @@
   border-radius: 12px;
   box-shadow:
     0 0 0 1px var(--gold-soft),
-    0 8px 20px rgba(15, 59, 46, 0.12);
-  background: var(--emerald-deep);
+    0 8px 20px rgba(var(--shade-rgb), 0.12);
+  background: var(--fill-deep);
 }
 .titleLabel {
   display: grid;
   gap: 6px;
   font-size: 0.85rem;
-  color: #5b5f63;
+  color: var(--soft);
 }
 .caption {
   margin: 0;
@@ -44,10 +44,10 @@
   min-height: 44px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #fffdf8;
+  background: var(--card-warm);
   font: inherit;
   font-size: 0.85rem;
-  color: var(--charcoal);
+  color: var(--ink);
   cursor: pointer;
 }
 .tool:disabled {
@@ -55,7 +55,7 @@
   cursor: default;
 }
 .remove {
-  color: #8a2a1f;
+  color: var(--bad);
 }
 .add {
   position: relative;
@@ -65,7 +65,7 @@
   cursor: pointer;
 }
 .adding {
-  opacity: 0.7;
+  cursor: progress;
 }
 /* The real file picker, invisible over the button so the whole button opens it. */
 .file {

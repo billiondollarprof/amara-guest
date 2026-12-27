@@ -25,7 +25,7 @@
   padding: 16px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: #fff;
+  background: var(--card);
 }
 .title {
   margin: 0;
@@ -37,19 +37,19 @@
   margin: 6px 0 12px;
   font-size: 14px;
   line-height: 1.5;
-  color: #5a5f63;
+  color: var(--soft);
 }
 .ask {
   align-self: flex-start;
   min-height: 44px;
   padding: 0 16px;
-  border: 1px solid var(--emerald);
+  border: 1px solid var(--outline);
   border-radius: 999px;
-  background: #fff;
+  background: var(--card);
   font: inherit;
   font-size: 15px;
   font-weight: 600;
-  color: var(--emerald);
+  color: var(--brand);
   cursor: pointer;
 }
 .form {
@@ -68,7 +68,7 @@
   align-items: center;
   min-height: 44px;
   font-size: 14px;
-  color: var(--emerald);
+  color: var(--brand);
   text-decoration: underline;
   text-underline-offset: 3px;
   overflow-wrap: anywhere;

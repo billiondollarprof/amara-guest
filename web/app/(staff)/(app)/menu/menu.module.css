@@ -23,7 +23,7 @@
   padding: 12px 16px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #fff;
+  background: var(--card);
   font: inherit;
   color: inherit;
   text-align: left;
@@ -34,7 +34,7 @@
 }
 .dish:hover {
   border-color: var(--gold);
-  box-shadow: 0 4px 14px rgba(8, 42, 32, 0.08);
+  box-shadow: 0 4px 14px rgba(var(--shade-rgb), 0.08);
 }
 .dishMain {
   flex: 1 1 auto;
@@ -55,13 +55,13 @@
 }
 .dishNote {
   font-size: 0.875rem;
-  color: #5a5f63;
+  color: var(--soft);
 }
 .price {
   flex: none;
   font-family: var(--font-serif), Georgia, serif;
   font-size: 1.05rem;
-  color: var(--emerald);
+  color: var(--title);
   font-variant-numeric: lining-nums tabular-nums;
   white-space: nowrap;
 }
@@ -69,7 +69,7 @@
 /* 3. Sold out for now: still listed, quieter, with a hairline badge. */
 .soldOut .dishName,
 .soldOut .price {
-  color: #8a8f93;
+  color: var(--off);
 }
 .badge {
   justify-self: start;
@@ -78,9 +78,9 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   padding: 3px 8px;
-  border: 1px solid #b4553c;
+  border: 1px solid var(--clay-line);
   border-radius: 999px;
-  color: #9a4532;
+  color: var(--clay);
 }
 
 /* A hotel's menus, one per department (Kitchen, Bar), as Check-Ins' tabs. */
@@ -92,8 +92,8 @@
   padding: 4px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 4px 14px rgba(8, 42, 32, 0.04);
+  background: var(--card);
+  box-shadow: 0 4px 14px rgba(var(--shade-rgb), 0.04);
 }
 .depTab {
   min-height: 44px;
@@ -105,14 +105,14 @@
   font: inherit;
   font-size: 15px;
   font-weight: 600;
-  color: var(--emerald);
+  color: var(--brand);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   cursor: pointer;
 }
 .depTabOn {
-  background: var(--emerald);
+  background: var(--fill);
   color: var(--ivory);
 }
 
@@ -136,7 +136,7 @@
   width: 20px;
   height: 20px;
   margin: 0;
-  accent-color: var(--emerald);
+  accent-color: var(--brand);
   cursor: inherit;
 }
 .advice {

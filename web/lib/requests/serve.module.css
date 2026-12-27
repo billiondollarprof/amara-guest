@@ -20,13 +20,13 @@
   align-items: center;
   column-gap: 12px;
   padding: 8px 10px;
-  border: 1px solid rgba(30, 33, 36, 0.12);
+  border: 1px solid rgba(var(--ink-rgb), 0.12);
   border-radius: 12px;
-  background: #fff;
+  background: var(--card);
 }
 .dishes li.picked {
-  border-color: var(--emerald);
-  background: rgba(15, 61, 46, 0.05);
+  border-color: var(--brand);
+  background: rgba(var(--tint-rgb), 0.05);
 }
 .name {
   grid-area: name;
@@ -40,7 +40,7 @@
   grid-area: price;
   text-align: left;
   font-size: 13px;
-  color: #5a5f63;
+  color: var(--soft);
   white-space: nowrap;
   font-variant-numeric: lining-nums tabular-nums;
 }
@@ -58,13 +58,13 @@
 .step {
   width: 40px;
   height: 40px;
-  border: 1px solid rgba(30, 33, 36, 0.2);
+  border: 1px solid var(--field-line);
   border-radius: 999px;
-  background: #fff;
+  background: var(--card);
   font: inherit;
   font-size: 20px;
   line-height: 1;
-  color: var(--emerald);
+  color: var(--brand);
   cursor: pointer;
 }
 .step:disabled {
@@ -78,7 +78,7 @@
   margin: 4px 0 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid rgba(30, 33, 36, 0.1);
+  border-top: 1px solid rgba(var(--ink-rgb), 0.1);
 }
 .orderList li {
   display: flex;
@@ -86,7 +86,7 @@
   justify-content: space-between;
   gap: 12px;
   min-height: 52px;
-  border-bottom: 1px solid rgba(30, 33, 36, 0.1);
+  border-bottom: 1px solid rgba(var(--ink-rgb), 0.1);
   text-align: left;
 }
 .line {
@@ -97,12 +97,12 @@
 .line b {
   margin-left: 6px;
   font-weight: 500;
-  color: #5a5f63;
+  color: var(--soft);
   font-variant-numeric: lining-nums tabular-nums;
 }
 .orderList li.off .line {
   text-decoration: line-through;
-  color: #5a5f63;
+  color: var(--soft);
 }
 .notAvailable {
   flex: none;
@@ -112,7 +112,7 @@
   background: none;
   font: inherit;
   font-size: 14px;
-  color: var(--emerald);
+  color: var(--brand);
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -133,7 +133,7 @@
   align-items: baseline;
   gap: 14px;
   padding-top: 12px;
-  border-top: 1px solid rgba(30, 33, 36, 0.12);
+  border-top: 1px solid rgba(var(--ink-rgb), 0.12);
   text-align: left;
 }
 .summary p {
@@ -148,7 +148,7 @@
 .summary b {
   flex: none;
   font-size: 18px;
-  color: var(--emerald);
+  color: var(--title);
   white-space: nowrap;
   font-variant-numeric: lining-nums tabular-nums;
 }

@@ -15,7 +15,7 @@
   gap: 16px;
   padding: 24px;
   text-align: center;
-  color: #4a4e52;
+  color: var(--soft-strong);
 }
 .loadingMark {
   display: grid;
@@ -45,7 +45,7 @@
   padding: 0 20px;
   border: 0;
   border-radius: 10px;
-  background: var(--emerald);
+  background: var(--fill);
   color: var(--ivory);
   font: inherit;
   cursor: pointer;
@@ -110,7 +110,7 @@
   background: none;
   font: inherit;
   font-size: 14px;
-  color: #4a4e52;
+  color: var(--soft-strong);
   text-decoration: underline;
   cursor: pointer;
 }

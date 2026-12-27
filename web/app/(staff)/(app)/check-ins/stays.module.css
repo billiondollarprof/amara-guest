@@ -13,9 +13,9 @@
 
 /* 2. A room with a guest in it. */
 .occupied {
-  border-color: rgba(11, 61, 46, 0.25);
-  background: linear-gradient(180deg, #eef5f1, #fff);
-  box-shadow: inset 3px 0 0 var(--emerald);
+  border-color: rgba(var(--tint-rgb), 0.25);
+  background: linear-gradient(180deg, var(--card-used), var(--card));
+  box-shadow: inset 3px 0 0 var(--brand);
 }
 .guest {
   display: block;
@@ -36,7 +36,7 @@
 .free {
   display: block;
   font-size: 12px;
-  color: #5a5f63;
+  color: var(--soft);
 }
 
 /* 3. A room booked for tonight, its guest not yet in (BUILD B.2). */
@@ -81,19 +81,19 @@
   padding: 10px 14px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: #fff;
+  background: var(--card);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 .bookingRow:hover {
-  border-color: rgba(11, 61, 46, 0.35);
+  border-color: rgba(var(--tint-rgb), 0.35);
 }
 .bookingRoom {
   grid-area: room;
   font-size: 18px;
   font-weight: 600;
-  color: var(--emerald);
+  color: var(--title);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -110,7 +110,7 @@
 .bookingWhen {
   grid-area: when;
   font-size: 13px;
-  color: #5a5f63;
+  color: var(--soft);
 }
 
 /* 5. The tabs Rooms and Bookings, as Team's (Rhema's Admin tabs). */
@@ -121,8 +121,8 @@
   padding: 4px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 4px 14px rgba(8, 42, 32, 0.04);
+  background: var(--card);
+  box-shadow: 0 4px 14px rgba(var(--shade-rgb), 0.04);
 }
 .tab {
   min-height: 44px;
@@ -134,11 +134,11 @@
   font: inherit;
   font-size: 15px;
   font-weight: 600;
-  color: var(--emerald);
+  color: var(--brand);
   cursor: pointer;
 }
 .tabOn {
-  background: var(--emerald);
+  background: var(--fill);
   color: var(--ivory);
 }
 
@@ -157,7 +157,7 @@
 }
 .moneyWord {
   font-weight: 600;
-  color: var(--emerald);
+  color: var(--title);
 }
 .moreActions {
   display: flex;
@@ -165,7 +165,7 @@
   gap: 4px 16px;
   margin-top: 10px;
   padding-top: 6px;
-  border-top: 1px solid rgba(11, 61, 46, 0.08);
+  border-top: 1px solid rgba(var(--tint-rgb), 0.08);
 }
 .rowMoney {
   grid-area: money;
@@ -177,5 +177,5 @@
   color: var(--gold-ink);
 }
 .rowMoneyDue {
-  color: #9a3b2b;
+  color: var(--bad);
 }

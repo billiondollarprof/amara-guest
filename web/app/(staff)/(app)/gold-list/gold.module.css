@@ -27,6 +27,6 @@
 }
 .itemMeta {
   font-size: 13px;
-  color: #5a5f63;
+  color: var(--soft);
   font-variant-numeric: lining-nums tabular-nums;
 }

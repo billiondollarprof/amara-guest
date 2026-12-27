@@ -117,8 +117,8 @@ export function AreaChart({ labels, longLabels, values, earlier, upTo, beforeWor
           <svg width={width} height={HEIGHT} aria-hidden="true">
             <defs>
               <linearGradient id={fill} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#0f3b2e" stopOpacity="0.28" />
-                <stop offset="1" stopColor="#0f3b2e" stopOpacity="0" />
+                <stop offset="0" stopColor="var(--brand)" stopOpacity="0.28" />
+                <stop offset="1" stopColor="var(--brand)" stopOpacity="0" />
               </linearGradient>
             </defs>
             {[0, top / 2, top].map((v) => (

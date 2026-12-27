@@ -23,11 +23,11 @@
   position: relative;
   width: 100%;
   max-width: 420px;
-  background: rgba(255, 255, 255, 0.97);
+  background: var(--window);
   border-radius: 18px;
   overflow: hidden;
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.6) inset,
+    0 1px 0 var(--shine) inset,
     0 30px 80px rgba(0, 0, 0, 0.35);
   padding: 40px 28px 28px;
 }
@@ -63,7 +63,7 @@
   margin: 0 0 20px;
   text-align: center;
   font-size: 30px;
-  color: var(--emerald);
+  color: var(--title);
 }
 
 /* 2. Words. */
@@ -83,7 +83,7 @@
   margin: 14px 0 0;
   font-size: 14px;
   line-height: 1.45;
-  color: #8a2a1d;
+  color: var(--bad);
 }
 
 /* 3. Fields and buttons. */
@@ -96,13 +96,13 @@
   padding: 0 14px;
   font: inherit;
   font-size: 16px;
-  border: 1px solid rgba(30, 33, 36, 0.22);
+  border: 1px solid var(--field-line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
 }
 .field:focus {
-  border-color: var(--emerald);
+  border-color: var(--brand);
   outline: none;
   box-shadow: 0 0 0 3px var(--gold-soft);
 }
@@ -111,8 +111,8 @@
   height: 48px;
   border: 0;
   border-radius: 10px;
-  background: linear-gradient(180deg, #14503e, var(--emerald));
-  box-shadow: 0 8px 20px rgba(15, 59, 46, 0.25);
+  background: linear-gradient(180deg, var(--sign-top), var(--fill));
+  box-shadow: 0 8px 20px rgba(var(--shade-rgb), 0.25);
   color: var(--ivory);
   font: inherit;
   font-weight: 600;
@@ -121,7 +121,7 @@
   cursor: pointer;
 }
 .primary:hover {
-  background: var(--emerald-deep);
+  background: var(--fill-deep);
 }
 .primary:disabled {
   opacity: 0.6;
@@ -141,13 +141,13 @@
   background: none;
   font: inherit;
   font-size: 14px;
-  color: var(--emerald);
+  color: var(--brand);
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
 }
 .link:disabled {
-  color: #6b6f73;
+  color: var(--faint);
   text-decoration: none;
   cursor: default;
 }
@@ -187,7 +187,7 @@
   font: inherit;
   font-size: 14px;
   font-weight: 600;
-  color: var(--emerald);
+  color: var(--brand);
   cursor: pointer;
 }
 .quietCentre {
@@ -203,19 +203,19 @@
   width: 100%;
   margin: 10px 0 14px;
   border: 0;
-  border-top: 1px solid rgba(30, 33, 36, 0.12);
+  border-top: 1px solid rgba(var(--ink-rgb), 0.12);
 }
 .outline {
   height: 48px;
-  border: 1.5px solid var(--emerald);
+  border: 1.5px solid var(--outline);
   border-radius: 10px;
-  background: #fff;
+  background: var(--card);
   font: inherit;
   font-size: 15px;
   font-weight: 600;
-  color: var(--emerald);
+  color: var(--brand);
   cursor: pointer;
 }
 .outline:hover {
-  background: #f3f7f4;
+  background: var(--card-hover);
 }

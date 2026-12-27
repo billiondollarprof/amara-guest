@@ -2,7 +2,7 @@
 /*
  * _shell/MoreMenu.tsx: the menu icon (three lines) at the right of the top
  * bar, and the list it opens: who is signed in, the places used less
- * (nav.ts, navFor), then Lock screen and Sign out.
+ * (nav.ts, navFor), then the night look, Lock screen and Sign out.
  *
  * Why: request 35 (Anthony, 2026-12-14), the way Rhema's MainMenu works.
  *
@@ -13,6 +13,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
+import { currentLook, setLook, type Look } from '@/lib/look/look'
 import { Icon } from '@/lib/ui/Icon'
 import type { NavItem } from './nav'
 import styles from './shell.module.css'
@@ -28,6 +29,8 @@ type Props = {
 
 export function MoreMenu({ items, initial, email, roleWords, onLock, onSignOut }: Props) {
   const [open, setOpen] = useState(false)
+  // The look on this device (lib/look), read each time the menu opens.
+  const [look, setLookShown] = useState<Look>('light')
   const box = useRef<HTMLDivElement | null>(null)
   const path = usePathname()
 
@@ -55,7 +58,10 @@ export function MoreMenu({ items, initial, email, roleWords, onLock, onSignOut }
         aria-label="Menu"
         aria-expanded={open}
         aria-controls="more-menu"
-        onClick={() => setOpen((now) => !now)}
+        onClick={() => {
+          setLookShown(currentLook())
+          setOpen((now) => !now)
+        }}
       >
         <Icon name="menu" size={20} />
       </button>
@@ -84,6 +90,23 @@ export function MoreMenu({ items, initial, email, roleWords, onLock, onSignOut }
             </Link>
           ))}
           <hr className={styles.moreLine} />
+          {/* The menu stays open, so the change is seen where it was asked for. */}
+          <button
+            type="button"
+            role="menuitemcheckbox"
+            aria-checked={look === 'dark'}
+            aria-label="Night look"
+            className={styles.moreItem}
+            onClick={() => {
+              const next: Look = look === 'dark' ? 'light' : 'dark'
+              setLook(next)
+              setLookShown(next)
+            }}
+          >
+            <Icon name="moon" size={20} />
+            <span>Night look</span>
+            <span className={styles.lookSwitch} aria-hidden="true" />
+          </button>
           <button
             type="button"
             role="menuitem"

@@ -38,12 +38,12 @@
   font-family: var(--font-serif), serif;
   font-size: 22px;
   line-height: 1;
-  color: var(--emerald);
+  color: var(--title);
   font-variant-numeric: lining-nums tabular-nums;
 }
 .countLabel {
   font-size: 12px;
-  color: #4a4e52;
+  color: var(--soft-strong);
   white-space: nowrap;
 }
 

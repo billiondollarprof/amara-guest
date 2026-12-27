@@ -45,6 +45,7 @@ const PATHS: Record<string, string> = {
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
+  moon: '<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>',
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   // An arrow pointing left: Back, to the page you came from.
   back: '<path d="M19 12H5M11 6l-6 6 6 6"/>',

@@ -17,8 +17,10 @@ yourself." And for Amara Guest, 2026-12-14: "You visualize everything."
    Each presses its buttons as made up staff and asserts where it lands.
    **A check that fails only sometimes** is looked into, never just run
    again: is the app wrong, or did the check read too early?
+   **Both looks**: `night.mjs`, and `LOOK=dark` before any other check runs
+   it in the night look and measures every word it passes.
 3. **A new screen gets its own check** in `scripts/screens/`, and its
-   entry in `align.mjs`. A screen script with its own widths loop also
+   entry in `list.mjs`. A screen script with its own widths loop also
    calls `layoutWordFaults(page)` there, so no amount or name wraps to 2
    lines (skill `align`, step 4a).
 4. **Look at the screenshots** the checks save (pass a folder as the first
@@ -53,3 +55,6 @@ Each time this skill is improved, add one dated line: what went wrong, and what 
   moved names, and compare before and after pictures of every screen that uses
   them. A restaurant's buttons lost all their colour and 39 checks passed. And
   push only when `npm run verify` has answered 0: a script pushed past a red.
+- 2026-12-27: a walk of the screens is not every window. The night look's
+  walk passed while the bill inside the payment window was dark words on a
+  dark ground; only running the other checks with `LOOK=dark` found it.

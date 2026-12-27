@@ -30,7 +30,7 @@
 }
 /* On ivory the bright gold is too faint, so "Guest" takes the darker gold. */
 .onLight {
-  color: var(--emerald);
+  color: var(--title);
 }
 .onLight em {
   color: var(--gold-ink);

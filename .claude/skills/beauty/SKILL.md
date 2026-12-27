@@ -132,3 +132,8 @@ The one full copy. Other skills and CLAUDE.md point here.
 - 2026-12-27: print. Take product pictures again for paper: "Your Hotel" for
   the name, no date, a narrow phone so its words print larger, no ribbon over
   a word. A cut out photo's straight edge falls outside the trim.
+- 2026-12-27 (Anthony): the night look must feel as natural as the light one,
+  with nothing faint. Deep emerald and charcoal behind, ivory headings, green
+  only for what can be pressed, soft gold edges, paper stays white. A new
+  colour is a name in `web/app/looks.css` with a value for each look, never a
+  plain colour in a screen's styles. Judge every new screen in both.

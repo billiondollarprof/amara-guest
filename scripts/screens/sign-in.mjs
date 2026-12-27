@@ -14,10 +14,9 @@
 import { createServer } from 'node:http'
 import { readFileSync, existsSync, statSync, mkdirSync } from 'node:fs'
 import { join, extname } from 'node:path'
-import { createRequire } from 'node:module'
+import { chromium } from './lib.mjs'
+import { faintSeen } from './words.mjs'
 
-const require = createRequire(import.meta.url)
-const { chromium } = require('playwright')
 const OUT = new URL('../../web/out/', import.meta.url).pathname
 const SHOTS = process.argv[2] || '/tmp/amara-shots'
 mkdirSync(SHOTS, { recursive: true })
@@ -343,5 +342,6 @@ await shot('7-desktop')
 
 await browser.close()
 server.close()
+for (const line of faintSeen) check(false, line)
 console.log(failures ? `${failures} failed` : 'every sign in check passed')
 process.exit(failures ? 1 : 0)

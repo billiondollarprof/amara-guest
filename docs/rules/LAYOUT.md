@@ -35,7 +35,7 @@ screens he already calls neat. Skill `align` measures rules 1 to 6 and 10.
 ## How it is checked
 
 - `node scripts/screens/align.mjs` after building `web/` (as for every
-  screen check): every staff screen and window in its `SCREENS` list, as
+  screen check): every staff screen and window in `scripts/screens/list.mjs`, as
   the made up hotel in `scripts/screens/hotel.mjs`, at 320, 390, 768, 1280
   and 1920 wide.
 - The measurer is `scripts/align/alignRules.cjs`, copied unchanged from
@@ -43,8 +43,9 @@ screens he already calls neat. Skill `align` measures rules 1 to 6 and 10.
   turn, and the other way round.
 - Something meant to break a rule is marked `data-align-skip="<why>"`, with
   a reason a person would accept. Never to get green.
-- The app has one look today (light). If a dark look is ever added, the
-  walk runs both.
+- The staff screens have two looks, light and night (`web/app/looks.css`).
+  The walk runs in both: `LOOK=dark node scripts/screens/align.mjs` is the
+  night one, and it measures every word for faintness as it goes.
 
 ## Why the numbers
 

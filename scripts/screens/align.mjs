@@ -7,7 +7,7 @@
  * in docs/rules/LAYOUT.md; the measurer is scripts/align/alignRules.cjs,
  * copied unchanged from Rhema so both projects measure the same way.
  *
- * What it does: opens each screen in SCREENS below as the made up hotel
+ * What it does: opens each screen in list.mjs as the made up hotel
  * (screens/hotel.mjs), or the made up restaurant for a restaurant's
  * screens, at 320, 390, 768, 1280 and 1920 wide, presses what
  * the screen says to press first (a room, to open its window), then
@@ -34,42 +34,12 @@ import {
 } from './lib.mjs'
 import { newHotel, newRestaurant } from './hotel.mjs'
 import { longValues } from './long.mjs'
+import { SCREENS } from './list.mjs'
 
 const { alignmentFaults } = createRequire(import.meta.url)('../align/alignRules.cjs')
 const site = serve()
 
-// ===== 1. The screens, and what to press first ===============================
-const SCREENS = [
-  { path: '/home/', ready: 'guests arrived in the last 7 days' },
-  { path: '/check-ins/', ready: 'rooms in use' },
-  { path: '/check-ins/', ready: 'rooms in use', press: '102', as: 'check in window' },
-  { path: '/check-ins/', ready: 'rooms in use', press: '101', as: 'check out window' },
-  { path: '/rooms/', ready: 'Add rooms' },
-  { path: '/rooms/', ready: 'Add rooms', press: '101', as: 'room window' },
-  { path: '/in-house/', ready: 'Find a guest' },
-  { path: '/in-house/', ready: 'Find a guest', press: '103', as: 'guest window' },
-  { path: '/gold-list/', ready: '2 guests' },
-  { path: '/history/', ready: 'Count the cash in hand' },
-  { path: '/opinions/', ready: 'Needs attention (1)' },
-  { path: '/requests/', ready: 'No requests yet' },
-  { path: '/details/', ready: 'What guests are told' },
-  { path: '/removed/', ready: 'then it goes for good' },
-  { path: '/admin/?tab=rooms', ready: 'Add rooms', as: 'admin rooms' },
-  { path: '/admin/?tab=details', ready: 'What guests are told', as: 'admin details' },
-  { path: '/admin/?tab=removed', ready: 'then it goes for good', as: 'admin removed' },
-  { path: '/admin/?tab=services', ready: 'What we can build for you', as: 'admin services' },
-  { path: '/admin/?tab=automations', ready: 'Coming soon', as: 'admin automations' },
-  { path: '/services/', ready: 'What we can build for you' },
-  { path: '/automations/', ready: 'Coming soon' },
-  // A restaurant's own screens, as The Saffron Table.
-  { path: '/home/', ready: 'screens paired', restaurant: true, as: 'restaurant' },
-  { path: '/menu/', ready: 'Add a dish', restaurant: true },
-  { path: '/menu/', ready: 'Add a dish', restaurant: true, press: 'Jollof', as: 'dish window' },
-  { path: '/rooms/', ready: 'Add screens', restaurant: true, as: 'restaurant' },
-  { path: '/details/', ready: 'Thank-you', restaurant: true, as: 'restaurant' },
-  { path: '/removed/', ready: 'then it goes for good', restaurant: true, as: 'restaurant' },
-  { path: '/opinions/', ready: 'No opinions yet', restaurant: true, as: 'restaurant' },
-]
+// ===== 1. How wide ===========================================================
 const WIDTHS = [320, 390, 768, 1280, 1920]
 
 // ===== 2. Anything off the side of the screen ================================

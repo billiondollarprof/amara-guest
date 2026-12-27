@@ -1,0 +1,149 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * looks.css: the light look and the night look of the staff screens.
+ *
+ * Why: Anthony, 2026-12-27, of Rhema: "everything still looks great when you
+ * toggle from light mode to dark mode." A colour here is named for its job
+ * (card, words, line), so one switch changes every screen together. The
+ * switch is in the menu (lib/look/look.ts); it is kept on the device.
+ *
+ * What does not change: the bars, the photo headers, the red banner and
+ * Home's green, black and gold buttons are deep colours in both looks. The
+ * receipt is paper, so it stays white. The TV and the guest's phone never
+ * take the night look.
+ *
+ * Never: write a plain colour in a staff screen's styles for a card, words or
+ * a line. Use a name from here, and give every new name both looks.
+ * scripts/screens/night.mjs measures the words in both.
+ */
+
+/* 1. The light look. */
+:root {
+  /* What things sit on. */
+  --card: #fff;
+  --card-warm: #fffdf7;
+  --card-hover: #f3f7f4;
+  --card-used: #eef5f1;
+  --raised: #fff;
+  --track: #f2eee4;
+  --glass: rgba(255, 255, 255, 0.92);
+  --glass-low: rgba(250, 248, 244, 0.78);
+  --window: rgba(255, 255, 255, 0.97);
+  --window-edge: rgba(255, 255, 255, 0.7);
+  --menu: #ffffff;
+  --menu-low: #faf8f4;
+  --shine: rgba(255, 255, 255, 0.95);
+  --veil: rgba(8, 42, 32, 0.58);
+  --wait-1: #f6f3ec;
+  --wait-2: #fbf9f4;
+  --panel-side: #e8e3d8;
+  --panel-foot: #ddd5c3;
+  /* Words. */
+  --soft: #5a5f63;
+  --soft-strong: #4a4e52;
+  --faint: #6b7075;
+  --example: #757575;
+  --field-line: rgba(30, 33, 36, 0.2);
+  --off: #6f7478;
+  /* Headings and figures; then green for what can be pressed. */
+  --title: #0f3b2e;
+  --brand: #0f3b2e;
+  --bad: #8a2a1d;
+  --bad-card: #fbeae6;
+  --owes: #8a5a00;
+  --good: #1d6b45;
+  --good-card: #e6f2eb;
+  --clay: #9a4532;
+  --clay-line: #b4553c;
+  /* A chosen tab, a tick, the main button: always under ivory words. */
+  --fill: #0f3b2e;
+  --fill-top: #145c45;
+  --fill-deep: #082a20;
+  --fill-off: #5f8577;
+  --switch-on: #1f7357;
+  /* The small arrow in a drop down. */
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5z' fill='%230f3d2e'/%3E%3C/svg%3E");
+  /* Washes, lines and shadows, as r, g, b for rgba(). */
+  --tint-rgb: 15, 59, 46;
+  --ink-rgb: 30, 33, 36;
+  --shade-rgb: 8, 42, 32;
+  /* Home's ivory button. */
+  --black-key-edge: #0d0f11;
+  --sign-top: #14503e;
+  --card-edge: rgba(184, 134, 11, 0.16);
+  --outline: #0f3b2e;
+  --ivory-key: #fffdf7;
+  --ivory-key-low: #efe6d1;
+  --ivory-key-edge: #c9b27a;
+  --ivory-key-words: #082a20;
+  --ivory-key-glow: rgba(255, 255, 255, 0.7);
+}
+
+/* The example words in an empty box. */
+html:has([data-staff]) ::placeholder {
+  color: var(--example);
+  opacity: 1;
+}
+
+/* 2. The night look: deep emerald and charcoal, ivory words, soft gold. Staff
+   screens only, and never on paper. */
+@media screen {
+  :root[data-look='dark']:has([data-staff]) {
+    color-scheme: dark;
+    --page: #0b1512;
+    --ink: #ece7da;
+    --line: rgba(223, 192, 114, 0.18);
+    --gold-ink: #dfc072;
+    --card: #14211c;
+    --card-warm: #192a23;
+    --card-hover: #1b2d26;
+    --card-used: #1a3329;
+    --raised: #29453a;
+    --track: #0c1713;
+    --glass: rgba(22, 36, 31, 0.96);
+    --glass-low: rgba(17, 28, 24, 0.96);
+    --window: rgba(20, 33, 28, 0.99);
+    --window-edge: rgba(223, 192, 114, 0.24);
+    --menu: #182720;
+    --menu-low: #13201b;
+    --shine: rgba(255, 255, 255, 0.05);
+    --veil: rgba(4, 14, 11, 0.64);
+    --wait-1: #14211c;
+    --wait-2: #1c2e27;
+    --panel-side: #263a32;
+    --panel-foot: #2c4239;
+    --soft: #aab6af;
+    --soft-strong: #c0cac4;
+    --faint: #97a49d;
+    --example: #8b978f;
+    --field-line: rgba(236, 231, 218, 0.32);
+    --off: #87938c;
+    --title: #f4ecda;
+    --brand: #92d4b5;
+    --bad: #ffa08f;
+    --bad-card: #3b1e19;
+    --owes: #f0bf66;
+    --good: #86dbb0;
+    --good-card: #17392c;
+    --clay: #f2a892;
+    --clay-line: #a55a45;
+    --fill: #1a624c;
+    --fill-top: #217459;
+    --fill-deep: #145040;
+    --fill-off: #456b5d;
+    --switch-on: #2f9270;
+    --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5z' fill='%2392d4b5'/%3E%3C/svg%3E");
+    --tint-rgb: 150, 214, 185;
+    --ink-rgb: 236, 231, 218;
+    --shade-rgb: 0, 0, 0;
+    --black-key-edge: #50565c;
+    --sign-top: #217459;
+    --card-edge: rgba(223, 192, 114, 0.26);
+    --outline: rgba(146, 212, 181, 0.55);
+    --ivory-key: #2b4037;
+    --ivory-key-low: #1b2b25;
+    --ivory-key-edge: #7a6838;
+    --ivory-key-words: #f7f3ea;
+    --ivory-key-glow: rgba(255, 255, 255, 0.08);
+  }
+}

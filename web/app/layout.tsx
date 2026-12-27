@@ -10,6 +10,8 @@
 import type { Metadata, Viewport } from 'next'
 import { Playfair_Display, Plus_Jakarta_Sans } from 'next/font/google'
 import './globals.css'
+import './looks.css'
+import { LOOK_FIRST } from '@/lib/look/look'
 
 // 1. Playfair for statements, Plus Jakarta Sans for everything else.
 const serif = Playfair_Display({ subsets: ['latin'], variable: '--font-serif' })
@@ -38,8 +40,13 @@ export const viewport: Viewport = { themeColor: '#0a2e23' }
 // 3. The frame itself.
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB" className={`${serif.variable} ${sans.variable}`}>
-      <body>{children}</body>
+    // The script below may set data-look on this tag before React wakes up.
+    <html lang="en-GB" className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
+      <body>
+        {/* The night look, if chosen on this device, before anything shows. */}
+        <script dangerouslySetInnerHTML={{ __html: LOOK_FIRST }} />
+        {children}
+      </body>
     </html>
   )
 }

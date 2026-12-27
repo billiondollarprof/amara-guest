@@ -47,7 +47,7 @@
 .meta {
   margin: 6px 0 0;
   font-size: 13px;
-  color: #5a5f63;
+  color: var(--soft);
   font-variant-numeric: lining-nums tabular-nums;
 }
 .done {
@@ -55,9 +55,9 @@
   min-width: 88px;
   margin-left: auto;
   padding: 0 18px;
-  border: 1px solid var(--emerald);
+  border: 1px solid var(--fill);
   border-radius: 999px;
-  background: var(--emerald);
+  background: var(--fill);
   color: #fff;
   font: inherit;
   font-size: 14px;

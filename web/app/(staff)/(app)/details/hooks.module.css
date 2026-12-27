@@ -13,7 +13,7 @@
   justify-content: space-between;
   gap: 4px 12px;
   padding: 10px 0;
-  border-bottom: 1px solid rgba(30, 33, 36, 0.08);
+  border-bottom: 1px solid rgba(var(--ink-rgb), 0.08);
   font-size: 15px;
   overflow-wrap: anywhere;
 }
@@ -31,7 +31,7 @@
 .help {
   margin-top: 22px;
   padding-top: 14px;
-  border-top: 1px solid rgba(30, 33, 36, 0.1);
+  border-top: 1px solid rgba(var(--ink-rgb), 0.1);
 }
 .help summary {
   min-height: 44px;
@@ -39,13 +39,13 @@
   align-items: center;
   cursor: pointer;
   font-weight: 600;
-  color: var(--emerald);
+  color: var(--brand);
 }
 .help pre {
   margin: 8px 0 0;
   padding: 12px;
   border-radius: 10px;
-  background: rgba(8, 42, 32, 0.05);
+  background: rgba(var(--tint-rgb), 0.07);
   font-size: 12.5px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;

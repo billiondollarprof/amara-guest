@@ -26,7 +26,7 @@
 .title {
   margin: 0;
   font-size: 20px;
-  color: var(--emerald);
+  color: var(--title);
 }
 .figure {
   display: flex;
@@ -38,7 +38,7 @@
   font-family: var(--font-serif), serif;
   font-size: 24px;
   line-height: 1;
-  color: var(--emerald);
+  color: var(--title);
   font-variant-numeric: lining-nums tabular-nums;
 }
 .up,
@@ -49,12 +49,12 @@
   border-radius: 999px;
 }
 .up {
-  color: #1d6b45;
-  background: #e6f2eb;
+  color: var(--good);
+  background: var(--good-card);
 }
 .down {
-  color: #8a2a1d;
-  background: #fbeae6;
+  color: var(--bad);
+  background: var(--bad-card);
 }
 
 /* 2. The periods: one row of three equal buttons that always fits, the
@@ -67,7 +67,7 @@
   margin-left: auto;
   padding: 3px;
   border-radius: 999px;
-  background: #f2eee4;
+  background: var(--track);
 }
 .periods button {
   min-width: 0;
@@ -76,16 +76,16 @@
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: #3d4246;
+  color: var(--soft-strong);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
 .periods button[aria-pressed='true'] {
-  background: #fff;
-  color: var(--emerald);
-  box-shadow: 0 1px 4px rgba(8, 42, 32, 0.12);
+  background: var(--raised);
+  color: var(--brand);
+  box-shadow: 0 1px 4px rgba(var(--shade-rgb), 0.12);
 }
 .periods button:focus-visible,
 .plot:focus-visible {
@@ -116,39 +116,39 @@
   overflow: visible;
 }
 .grid {
-  stroke: rgba(30, 33, 36, 0.08);
+  stroke: rgba(var(--ink-rgb), 0.08);
   stroke-width: 1;
 }
 .tick {
-  fill: #6b7075;
+  fill: var(--faint);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 .line {
   fill: none;
-  stroke: var(--emerald);
+  stroke: var(--brand);
   stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .before {
   fill: none;
-  stroke: rgba(30, 33, 36, 0.35);
+  stroke: rgba(var(--ink-rgb), 0.35);
   stroke-width: 1.5;
   stroke-dasharray: 4 4;
 }
 .dot {
-  fill: var(--emerald);
-  stroke: #fff;
+  fill: var(--brand);
+  stroke: var(--card);
   stroke-width: 2;
 }
 .beforeDot {
-  fill: #fff;
-  stroke: rgba(30, 33, 36, 0.5);
+  fill: var(--card);
+  stroke: rgba(var(--ink-rgb), 0.5);
   stroke-width: 1.5;
 }
 .guide {
-  stroke: rgba(15, 59, 46, 0.25);
+  stroke: rgba(var(--tint-rgb), 0.25);
   stroke-width: 1;
 }
 .axis {
@@ -156,7 +156,7 @@
   height: 16px;
   margin-top: 4px;
   font-size: 11px;
-  color: #6b7075;
+  color: var(--faint);
 }
 .axis span {
   position: absolute;
@@ -179,7 +179,7 @@
   margin: 0;
   font-size: 14px;
   font-weight: 600;
-  color: var(--emerald);
+  color: var(--title);
   text-align: center;
 }
 
@@ -189,7 +189,7 @@
   flex-wrap: wrap;
   gap: 2px 16px;
   font-size: 12px;
-  color: #5a5f63;
+  color: var(--soft);
 }
 .keyNow::before,
 .keyBefore::before {
@@ -200,10 +200,10 @@
   vertical-align: middle;
 }
 .keyNow::before {
-  border-top: 2.5px solid var(--emerald);
+  border-top: 2.5px solid var(--brand);
 }
 .keyBefore::before {
-  border-top: 1.5px dashed rgba(30, 33, 36, 0.45);
+  border-top: 1.5px dashed rgba(var(--ink-rgb), 0.45);
 }
 .note {
   margin: 0;
@@ -211,19 +211,19 @@
   border-left: 2px solid var(--gold);
   font-size: 14px;
   line-height: 1.4;
-  color: var(--charcoal);
+  color: var(--ink);
 }
 .waiting {
   flex: 1;
   min-height: 130px;
   margin-top: 10px;
   border-radius: 10px;
-  background: linear-gradient(90deg, #f6f3ec, #fbf9f4, #f6f3ec);
+  background: linear-gradient(90deg, var(--wait-1), var(--wait-2), var(--wait-1));
 }
 .problem {
   margin: 14px 0 0;
   font-size: 14px;
-  color: #8a2a1d;
+  color: var(--bad);
 }
 .problem button {
   border: 0;

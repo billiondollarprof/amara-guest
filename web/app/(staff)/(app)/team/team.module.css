@@ -36,7 +36,7 @@
   cursor: pointer;
 }
 .open:focus-visible {
-  outline: 2px solid var(--emerald);
+  outline: 2px solid var(--brand);
   outline-offset: 2px;
   border-radius: 8px;
 }
@@ -54,15 +54,15 @@
 }
 .you {
   font-weight: 400;
-  color: #5a5f63;
+  color: var(--soft);
 }
 .meta {
   font-size: 13px;
-  color: #5a5f63;
+  color: var(--soft);
 }
 .chevron {
   flex: none;
-  color: var(--emerald);
+  color: var(--brand);
   font-size: 20px;
   line-height: 1;
 }
@@ -70,13 +70,13 @@
   flex: none;
   min-height: 40px;
   padding: 0 14px;
-  border: 1px solid var(--emerald);
+  border: 1px solid var(--outline);
   border-radius: 999px;
-  background: #fff;
+  background: var(--card);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
-  color: var(--emerald);
+  color: var(--brand);
   cursor: pointer;
 }
 .act:disabled {
@@ -104,7 +104,7 @@
 .sub {
   margin: -8px 0 4px;
   font-size: 14px;
-  color: #5a5f63;
+  color: var(--soft);
 }
 .pair {
   display: grid;
@@ -134,7 +134,7 @@
   padding: 0 14px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: #fff;
+  background: var(--card);
 }
 .fold[open] {
   padding-bottom: 8px;
@@ -158,8 +158,8 @@
   width: 8px;
   height: 8px;
   margin: -4px 4px 0 auto;
-  border-right: 2px solid var(--emerald);
-  border-bottom: 2px solid var(--emerald);
+  border-right: 2px solid var(--brand);
+  border-bottom: 2px solid var(--brand);
   transform: rotate(45deg);
 }
 .fold[open] summary::after {
@@ -169,12 +169,12 @@
 .count {
   font-size: 13px;
   font-weight: 400;
-  color: #5a5f63;
+  color: var(--soft);
 }
 .everything {
   margin: 16px 0 0;
   font-size: 14px;
-  color: #5a5f63;
+  color: var(--soft);
 }
 .typed {
   margin-top: 8px;
@@ -186,7 +186,7 @@
   min-height: 44px;
   margin-top: 6px;
   font-size: 14px;
-  color: var(--emerald);
+  color: var(--brand);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -194,19 +194,19 @@
   width: 100%;
   min-height: 44px;
   margin-top: 14px;
-  border: 1px solid #8a2a1d;
+  border: 1px solid var(--bad);
   border-radius: 999px;
   background: none;
   font: inherit;
   font-size: 14px;
   font-weight: 600;
-  color: #8a2a1d;
+  color: var(--bad);
   cursor: pointer;
 }
 .tickNote {
   margin: 10px 0 0;
   font-size: 13px;
-  color: #5a5f63;
+  color: var(--soft);
 }
 .tick {
   display: flex;
@@ -220,21 +220,21 @@
 .tick small {
   display: block;
   font-size: 13px;
-  color: #5a5f63;
+  color: var(--soft);
 }
 .tick input {
   flex: none;
   width: 20px;
   height: 20px;
   margin: 0;
-  accent-color: var(--emerald);
+  accent-color: var(--brand);
   cursor: pointer;
 }
 /* Locked and on: a browser greys it until it looks off, so it is drawn here. */
 .tick input:disabled:checked {
   appearance: none;
   border-radius: 3px;
-  background: #5f8577
+  background: var(--fill-off)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='2.5'%3E%3Cpath d='M4.5 10.5l3.6 3.6 7.4-8'/%3E%3C/svg%3E")
     center / contain no-repeat;
 }
@@ -253,13 +253,13 @@
   font-weight: 600;
 }
 .tagGreen {
-  color: #1d6b4c;
+  color: var(--good);
 }
 .tagRed {
-  color: #8a2a1d;
+  color: var(--bad);
 }
 .tagGrey {
-  color: #5a5f63;
+  color: var(--soft);
 }
 .buttons {
   flex: none;
@@ -269,8 +269,8 @@
   justify-content: flex-end;
 }
 .danger {
-  border-color: #8a2a1d;
-  color: #8a2a1d;
+  border-color: var(--bad);
+  color: var(--bad);
 }
 .linkText {
   margin-top: 4px;
@@ -313,7 +313,7 @@
   margin: 18px 0 2px;
   font-size: 13px;
   font-weight: 600;
-  color: #5a5f63;
+  color: var(--soft);
 }
 .logLine {
   display: flex;
@@ -327,7 +327,7 @@
   width: 42px;
   font-size: 14px;
   font-variant-numeric: tabular-nums lining-nums;
-  color: #5a5f63;
+  color: var(--soft);
 }
 /* The room, the amount or the new job is the point of a line: it wraps and is
    never cut. */
@@ -338,7 +338,7 @@
 }
 .logWho {
   font-size: 13px;
-  color: #5a5f63;
+  color: var(--soft);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;

@@ -32,19 +32,19 @@
 }
 .meta {
   font-size: 13px;
-  color: #5a5f63;
+  color: var(--soft);
 }
 .back {
   flex: none;
   min-height: 40px;
   padding: 0 14px;
-  border: 1px solid var(--emerald);
+  border: 1px solid var(--outline);
   border-radius: 999px;
-  background: #fff;
+  background: var(--card);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
-  color: var(--emerald);
+  color: var(--brand);
   cursor: pointer;
 }
 .back:disabled {
@@ -53,5 +53,5 @@
 .note {
   margin: 18px 0 0;
   font-size: 13px;
-  color: #5a5f63;
+  color: var(--soft);
 }

@@ -20,13 +20,13 @@
   height: 56px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(30, 33, 36, 0.22);
+  border: 1px solid var(--field-line);
   border-radius: 10px;
   font-size: 24px;
   font-weight: 600;
-  color: var(--emerald);
+  color: var(--brand);
 }
 .digits:focus-within .boxNext {
-  border-color: var(--emerald);
+  border-color: var(--brand);
   box-shadow: 0 0 0 3px var(--gold-soft);
 }

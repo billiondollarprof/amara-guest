@@ -188,10 +188,10 @@
      work, and the page showing through made the words hard to read. */
   border: 1px solid rgba(201, 168, 76, 0.28);
   border-radius: 16px;
-  background: linear-gradient(158deg, #ffffff, #faf8f4);
+  background: linear-gradient(158deg, var(--menu), var(--menu-low));
   box-shadow:
-    0 18px 40px rgba(8, 42, 32, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    0 18px 40px rgba(var(--shade-rgb), 0.22),
+    inset 0 1px 0 var(--shine);
   color: var(--ink);
 }
 .moreWho {
@@ -207,7 +207,7 @@
   flex-direction: column;
   min-width: 0;
   font-size: 13px;
-  color: #5a5f63;
+  color: var(--soft);
 }
 .moreWhoWords strong {
   font-size: 15px;
@@ -236,14 +236,41 @@
   cursor: pointer;
 }
 .moreItem:hover {
-  background: rgba(15, 59, 46, 0.06);
+  background: rgba(var(--tint-rgb), 0.06);
 }
 .moreItem svg {
-  color: var(--emerald);
+  color: var(--brand);
 }
 .moreOn {
-  background: rgba(15, 59, 46, 0.08);
+  background: rgba(var(--tint-rgb), 0.08);
   font-weight: 700;
+}
+.lookSwitch {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  margin-left: auto;
+  border-radius: 999px;
+  background: rgba(var(--ink-rgb), 0.45);
+  transition: background 0.18s ease;
+}
+.lookSwitch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.18s ease;
+}
+[aria-checked='true'] > .lookSwitch {
+  background: var(--switch-on);
+}
+[aria-checked='true'] > .lookSwitch::after {
+  transform: translateX(16px);
 }
 .moreLine {
   margin: 6px 4px;
@@ -265,9 +292,9 @@
   grid-template-columns: repeat(var(--places, 5), 1fr);
   padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
   /* Solid: words passing under it showed through as smudges (2026-12-26). */
-  background: #fff;
+  background: var(--card);
   border-top: 1px solid var(--line);
-  box-shadow: 0 -8px 24px rgba(8, 42, 32, 0.06);
+  box-shadow: 0 -8px 24px rgba(var(--shade-rgb), 0.06);
 }
 .navItem {
   position: relative;
@@ -279,7 +306,7 @@
   min-height: 52px;
   padding: 4px 2px;
   border-radius: 12px;
-  color: #5a5f63;
+  color: var(--soft);
   font-size: 11px;
   font-weight: 500;
   text-decoration: none;
@@ -289,7 +316,7 @@
   white-space: nowrap;
 }
 .navOn {
-  color: var(--emerald);
+  color: var(--brand);
   font-weight: 700;
 }
 .navOn::before {
@@ -335,7 +362,7 @@
     width: 112px;
     height: calc(100dvh - 64px);
     padding: 16px 10px;
-    background: #fff;
+    background: var(--card);
     border-right: 1px solid var(--line);
   }
   .rail .navItem {
@@ -343,11 +370,11 @@
     font-size: 12px;
   }
   .rail .navItem:hover {
-    background: rgba(15, 59, 46, 0.05);
-    color: var(--emerald);
+    background: rgba(var(--tint-rgb), 0.05);
+    color: var(--brand);
   }
   .rail .navOn {
-    background: rgba(15, 59, 46, 0.07);
+    background: rgba(var(--tint-rgb), 0.07);
   }
   .rail .navOn::before {
     top: 14px;

@@ -22,7 +22,7 @@
   padding: 10px 4px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #fff;
+  background: var(--card);
   text-align: center;
 }
 .faceBig {
@@ -32,13 +32,13 @@
 .faceNumber {
   font-size: 18px;
   font-weight: 700;
-  color: var(--emerald);
+  color: var(--title);
   font-variant-numeric: lining-nums tabular-nums;
 }
 .faceWord {
   font-size: 11.5px;
   line-height: 1.2;
-  color: #5a5f63;
+  color: var(--soft);
 }
 
 /* 2. The list. */
@@ -84,7 +84,7 @@
 }
 .where {
   font-size: 14px;
-  color: #5a5f63;
+  color: var(--soft);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -97,7 +97,7 @@
 .meta {
   margin: 6px 0 0;
   font-size: 13px;
-  color: #5a5f63;
+  color: var(--soft);
   font-variant-numeric: lining-nums tabular-nums;
 }
 .side {
@@ -119,10 +119,10 @@
 .handle {
   min-height: 44px;
   padding: 0 16px;
-  border: 1px solid var(--emerald);
+  border: 1px solid var(--outline);
   border-radius: 10px;
-  background: #fff;
-  color: var(--emerald);
+  background: var(--card);
+  color: var(--brand);
   font: inherit;
   font-size: 14px;
   font-weight: 600;

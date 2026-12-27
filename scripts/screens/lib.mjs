@@ -9,8 +9,14 @@ import { createServer } from 'node:http'
 import { readFileSync, existsSync, statSync, mkdirSync } from 'node:fs'
 import { join, extname } from 'node:path'
 import { createRequire } from 'node:module'
+import { faintSeen, watched } from './words.mjs'
 
-export const { chromium } = createRequire(import.meta.url)('playwright')
+const playwright = createRequire(import.meta.url)('playwright')
+// LOOK=dark (or light) before any check runs it in that look and measures
+// every word it passes (words.mjs).
+export const chromium = process.env.LOOK
+  ? watched(playwright.chromium, process.env.LOOK)
+  : playwright.chromium
 export const SUPA = 'https://nohdmnlvvadxcrfmyomi.supabase.co'
 export const USER = {
   id: '00000000-0000-0000-0000-0000000000a1',
@@ -26,6 +32,7 @@ export function check(ok, what) {
   if (!ok) failures++
 }
 export function finish(name) {
+  for (const line of faintSeen) check(false, line)
   console.log(failures ? `${failures} failed` : `every ${name} check passed`)
   process.exit(failures ? 1 : 0)
 }

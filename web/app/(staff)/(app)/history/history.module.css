@@ -117,7 +117,7 @@
 }
 .itemMain small {
   font-size: 13px;
-  color: #5a5f63;
+  color: var(--soft);
 }
 .amount {
   flex: none;

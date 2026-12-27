@@ -34,7 +34,7 @@
   width: 20px;
   height: 20px;
   margin: 1px 0 0;
-  accent-color: var(--emerald);
+  accent-color: var(--brand);
   cursor: pointer;
 }
 .tick input:disabled,
@@ -45,5 +45,5 @@
 .line {
   display: block;
   font-size: 13px;
-  color: #5a5f63;
+  color: var(--soft);
 }
