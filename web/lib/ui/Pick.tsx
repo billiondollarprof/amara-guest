@@ -57,20 +57,30 @@ export function Pick<T extends string>(props: Props<T>) {
   const many = options.length > FEW
 
   // ===== 2. One line, or a drop down =========================================
-  // The ruler is the row as it would be, out of sight, so it can be measured
-  // while the drop down shows. Before the screen draws, so nothing jumps.
+  // The ruler holds every choice out of sight, one on top of the other, so the
+  // line can be added up while the drop down shows. Before the screen draws,
+  // so nothing jumps.
   useLayoutEffect(() => {
     const measure = () => {
       if (!box.current || !ruler.current) return
+      const row = getComputedStyle(ruler.current)
+      const words = [...ruler.current.children].map((w) => w.getBoundingClientRect().width)
+      const line =
+        words.reduce((sum, w) => sum + w, 0) +
+        (parseFloat(row.columnGap) || 0) * (words.length - 1) +
+        parseFloat(row.paddingLeft) +
+        parseFloat(row.paddingRight) +
+        parseFloat(row.borderLeftWidth) +
+        parseFloat(row.borderRightWidth)
       const tooSmall = many && window.matchMedia(PHONE).matches
-      setAsRow(!tooSmall && ruler.current.offsetWidth <= box.current.clientWidth + 0.5)
+      setAsRow(!tooSmall && line <= box.current.clientWidth + 0.5)
     }
     measure()
     const watch = new ResizeObserver(measure)
     if (box.current) watch.observe(box.current)
-    if (ruler.current) watch.observe(ruler.current)
+    for (const word of ruler.current?.children ?? []) watch.observe(word)
     return () => watch.disconnect()
-  }, [many])
+  }, [many, options.length])
 
   // ===== 3. What shows ========================================================
   const said = labelledBy ? { 'aria-labelledby': labelledBy } : { 'aria-label': label }

@@ -14,7 +14,7 @@
   flex: none;
   white-space: nowrap;
 }
-/* The row out of sight, to be measured. Its words are drawn by the style, so
+/* The choices out of sight, to be measured. Their words are drawn by the style, so
    nothing reads or finds them twice. */
 .ruler {
   position: absolute;
@@ -25,12 +25,11 @@
   pointer-events: none;
 }
 .ruler .line {
-  display: inline-flex;
-  width: max-content;
-  max-width: none;
+  display: grid;
+  justify-items: start;
 }
 .word {
-  flex: none;
+  grid-area: 1 / 1;
   font-style: normal;
   white-space: nowrap;
 }
