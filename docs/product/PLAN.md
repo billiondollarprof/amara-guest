@@ -112,8 +112,10 @@ The tables, first version:
    never a promise that someone is coming: this is not for emergencies.
 7. **Checkout.** The TV goes back to the hotel's pictures, ready for the
    next guest, who gets their own name.
-8. **The next morning, 7:30 hotel time.** A thank you on WhatsApp, SMS if
-   WhatsApp fails. If no opinion came in, it gently invites one.
+8. **The next morning, 7:00 hotel time.** A thank you on WhatsApp, SMS if
+   WhatsApp fails. The words follow the guest's Private Opinion; with none, it
+   gently invites one. Not sent if they have checked in again. The rules:
+   `REVIEW-2026-12-23.md` section 17.
 9. **Paid add-on.** 24 hours after an unhappy opinion, a message asks if
    they would like the hotel to reach out. Those who say yes appear on the
    dashboard as guests the hotel may want to call.

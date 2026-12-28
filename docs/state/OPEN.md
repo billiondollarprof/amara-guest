@@ -33,8 +33,8 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
    The guest scans the QR code on the TV with their phone. A chat-like
    screen, not a form: pick an emoji, then write a note. Reply changes with
    the emoji: thanks, or a short apology. Not for emergencies.
-8. **2026-12-13. Morning after checkout message.** 7:00 or 7:30 the next
-   morning. WhatsApp first, SMS if WhatsApp fails. Thanks them. If they did
+8. **2026-12-13. Morning after checkout message.** 7:00 the next morning
+   (rules of 2026-12-28: REVIEW-2026-12-23.md section 17). WhatsApp first, SMS if WhatsApp fails. Thanks them. If they did
    not drop an opinion, reminds them gently.
 9. **2026-12-13. Paid add-on: follow up on unhappy guests** 24 hours later,
    asking if they would like the hotel to reach out. Those who say yes show

@@ -90,7 +90,10 @@ for (const screen of [...SCREENS, ...SCREENS.map((s) => ({ ...s, long: true }))]
         .first()
         // Near the start of the row: its "…" end opens the cut words instead.
         .click({ position: { x: 12, y: 12 } })
-      await page.locator('[role=dialog], [role=alertdialog]').first().waitFor()
+      await page
+        .locator(screen.opens ?? '[role=dialog], [role=alertdialog]')
+        .first()
+        .waitFor()
     }
     // Let fades and slides finish before measuring.
     await page.waitForTimeout(400)

@@ -88,7 +88,10 @@ async function walk() {
         .getByRole('button', { name: new RegExp(`^${screen.press}\\b`) })
         .first()
         .click({ position: { x: 12, y: 12 } })
-      await page.locator('[role=dialog], [role=alertdialog]').first().waitFor()
+      await page
+        .locator(screen.opens ?? '[role=dialog], [role=alertdialog]')
+        .first()
+        .waitFor()
     }
     await page.waitForTimeout(400)
     const faint = await page.evaluate(faintWords)

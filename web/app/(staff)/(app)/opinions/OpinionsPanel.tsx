@@ -1,14 +1,15 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
  * OpinionsPanel.tsx: the list of Private Opinions, with the five faces
- * counted at the top, a filter, and Mark handled.
+ * counted at the top, a filter, and Mark handled. A hotel guest's card opens
+ * on a tap, with their number and a WhatsApp message (ContactGuest.tsx).
  *
  * Why: a manager opening this should see first what needs them: an
  * unhappy guest nobody has dealt with (shared/opinions.ts, opinionOrder).
  * Front desk and admin access mark one handled; it then drops back into
  * the list, newest first.
  *
- * Never: show a guest's phone; write the guest's note as code (React shows
+ * Never: show a guest's phone before the card is opened; write the guest's note as code (React shows
  * it as text); let a plain supervisor mark one (the database refuses too).
  */
 'use client'
@@ -20,13 +21,15 @@ import { listOpinions, markHandled, type Opinion } from '@/lib/opinions/data'
 import type { VenueKind } from '@/lib/venues/data'
 import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
 import { Pick } from '@/lib/ui/Pick'
+import { ContactGuest } from './ContactGuest'
 import styles from '@/lib/ui/panels.module.css'
 import own from './opinions.module.css'
-import { Cut } from '@/lib/ui/Cut'
+import contact from './contact.module.css'
 
 type Props = {
   db: SupabaseClient
   venueId: string
+  venueName: string
   kind: VenueKind
   timezone: string
   canMark: boolean
@@ -43,10 +46,12 @@ function when(iso: string, timezone: string): string {
   }).format(new Date(iso))
 }
 
-export function OpinionsPanel({ db, venueId, kind, timezone, canMark }: Props) {
+export function OpinionsPanel({ db, venueId, venueName, kind, timezone, canMark }: Props) {
   const [list, setList] = useState<Opinion[] | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   const [filter, setFilter] = useState<Filter>('all')
+  // The card that is open, one at a time.
+  const [opened, setOpened] = useState<string | null>(null)
   // The one waiting for "Are you sure?" (HOTEL-OPS.md item 1).
   const [asking, setAsking] = useState<Opinion | null>(null)
 
@@ -148,7 +153,8 @@ export function OpinionsPanel({ db, venueId, kind, timezone, canMark }: Props) {
           {shown.map((o) => {
             const mood = MOODS.find((m) => m.mood === o.mood)
             const attention = needsAttention(o)
-            const guest = o.stay?.guest?.name
+            const guest = o.stay?.guest
+            const isOpen = opened === o.id
             return (
               <li key={o.id} className={`${own.card} ${attention ? own.attention : ''}`}>
                 <span className={own.face} aria-hidden="true">
@@ -157,13 +163,28 @@ export function OpinionsPanel({ db, venueId, kind, timezone, canMark }: Props) {
                 <div className={own.body}>
                   <p className={own.top}>
                     <strong>{mood?.word}</strong>
-                    <Cut className={own.where}>{[where(o), guest].filter(Boolean).join(' · ')}</Cut>
+                    <span className={own.where}>
+                      {[where(o), guest?.name].filter(Boolean).join(' · ')}
+                    </span>
                   </p>
                   {o.note && <p className={own.note}>{o.note}</p>}
                   <p className={own.meta}>
                     {when(o.created_at, timezone)}
                     {o.attended_at && ` · Handled ${when(o.attended_at, timezone)}`}
                   </p>
+                  {guest && (
+                    <button
+                      type="button"
+                      className={contact.open}
+                      aria-label={`Contact guest, ${guest.name}`}
+                      aria-expanded={isOpen}
+                      aria-controls={`contact-${o.id}`}
+                      onClick={() => setOpened(isOpen ? null : o.id)}
+                    >
+                      Contact guest
+                      <span className={contact.arrow} aria-hidden="true" />
+                    </button>
+                  )}
                 </div>
                 {attention && (
                   <div className={own.side}>
@@ -174,6 +195,15 @@ export function OpinionsPanel({ db, venueId, kind, timezone, canMark }: Props) {
                       </button>
                     )}
                   </div>
+                )}
+                {guest && isOpen && (
+                  <ContactGuest
+                    id={`contact-${o.id}`}
+                    venue={venueName}
+                    name={guest.name}
+                    phone={guest.phone}
+                    mood={o.mood}
+                  />
                 )}
               </li>
             )

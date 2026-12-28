@@ -21,6 +21,13 @@ export const SCREENS = [
   { path: '/gold-list/', ready: '2 guests' },
   { path: '/history/', ready: 'Count the cash in hand' },
   { path: '/opinions/', ready: 'Only your team sees them' },
+  {
+    path: '/opinions/',
+    ready: 'Only your team sees them',
+    press: 'Contact guest',
+    opens: '[id^="contact-"]',
+    as: 'open card',
+  },
   { path: '/requests/', ready: 'No requests yet' },
   { path: '/details/', ready: 'What guests are told' },
   { path: '/removed/', ready: 'then it goes for good' },

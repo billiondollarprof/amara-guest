@@ -41,6 +41,7 @@ export default function OpinionsPage() {
         key={venue.id}
         db={db}
         venueId={venue.id}
+        venueName={venue.name}
         kind={venue.kind}
         timezone={venue.timezone}
         canMark={canDesk}

@@ -21,6 +21,7 @@ import {
   chromium,
   finish,
   json,
+  layoutWordFaults,
   serve,
   shotsFolder,
   signedIn,
@@ -41,7 +42,7 @@ const fresh = () => [
     created_at: at(1),
     attended_at: null,
     room: room(0),
-    stay: { guest: { name: 'Ada Test' } },
+    stay: { guest: { name: 'Ada Test', phone: '+2348030000001' } },
   },
   {
     id: 'o-sad-old',
@@ -50,7 +51,7 @@ const fresh = () => [
     created_at: at(30),
     attended_at: null,
     room: room(1),
-    stay: { guest: { name: 'Bo Test 🌍' } },
+    stay: { guest: { name: 'Bo Test 🌍', phone: null } },
   },
   {
     id: 'o-sad-new',
@@ -59,7 +60,7 @@ const fresh = () => [
     created_at: at(5),
     attended_at: null,
     room: room(2),
-    stay: { guest: { name: 'Cy Test' } },
+    stay: { guest: { name: 'Cy Test & Sons', phone: '+2348030000003' } },
   },
   {
     id: 'o-handled',
@@ -68,7 +69,7 @@ const fresh = () => [
     created_at: at(2),
     attended_at: at(1),
     room: room(3),
-    stay: { guest: { name: 'Di Test' } },
+    stay: { guest: { name: 'Di Test', phone: '+2348030000004' } },
   },
   {
     id: 'o-okay',
@@ -144,6 +145,71 @@ check(
 check((await cards(page).first().innerText()).includes('<img'), 'that note still reads as typed')
 check(!(await page.locator('main').innerText()).match(/\+234|0803/), 'no phone number shows')
 await page.screenshot({ path: `${SHOTS}/op-1-front-desk.png`, fullPage: true })
+
+// ===== 1b. A tap on the card opens the guest's number and the message ========
+const drop = page.locator('[id^="contact-"]')
+await cards(page).first().getByText('<img').click({ force: true })
+await drop.waitFor()
+check((await drop.innerText()).includes('+2348030000003'), 'a tap on the card shows the number')
+const link = drop.getByRole('link', { name: 'Send on WhatsApp' })
+const to = new URL(await link.getAttribute('href'))
+const words = to.searchParams.get('text')
+check(
+  to.origin + to.pathname === 'https://wa.me/2348030000003' &&
+    words.startsWith('Good day Cy Test & Sons, this is The Palm Court.') &&
+    words.includes('We are sorry') &&
+    (await drop.innerText()).includes(words),
+  `WhatsApp opens on the guest with the message shown (${words})`,
+)
+check(
+  (await link.getAttribute('target')) === '_blank' &&
+    (await drop.getByRole('link', { name: 'Call' }).getAttribute('href')) === 'tel:+2348030000003',
+  'WhatsApp opens beside the app, and Call rings the number',
+)
+check(
+  (await cards(page).first().getByText('Needs attention').count()) === 1,
+  'opening it does not mark it handled',
+)
+for (const width of [320, 390, 768, 1280]) {
+  await page.setViewportSize({ width, height: 844 })
+  const inside = await drop.evaluate((d) => {
+    const card = d.closest('li').getBoundingClientRect()
+    return [d, ...d.querySelectorAll('*')].every((el) => {
+      const box = el.getBoundingClientRect()
+      return box.left >= card.left && box.right <= card.right
+    })
+  })
+  const faults = [
+    ...(inside ? [] : ['the drop down pokes out of its card']),
+    ...(await layoutWordFaults(page)),
+    ...((await page.evaluate(() => document.documentElement.scrollWidth)) > width ? ['wide'] : []),
+  ]
+  check(faults.length === 0, `the open card fits at ${width} ${faults.join(', ')}`)
+  await page.screenshot({ path: `${SHOTS}/op-open-${width}.png`, fullPage: true })
+}
+await page.setViewportSize({ width: 390, height: 844 })
+await cards(page)
+  .nth(1)
+  .getByRole('button', { name: /^Contact guest/ })
+  .click()
+check(
+  (await drop.count()) === 1 &&
+    (await drop.innerText()).includes('No phone number was taken for Bo Test') &&
+    (await drop.getByRole('link').count()) === 0,
+  'a guest with no number says so, and only one card is open',
+)
+await cards(page)
+  .nth(1)
+  .getByRole('button', { name: /^Contact guest/ })
+  .click()
+check((await drop.count()) === 0, 'a second tap closes it')
+check(
+  (await cards(page)
+    .last()
+    .getByRole('button', { name: /^Contact/ })
+    .count()) === 0,
+  'an opinion with no guest offers no contact',
+)
 
 await choose(page.locator('main'), /Needs attention/)
 check((await cards(page).count()) === 2, 'Needs attention shows the two unhandled unhappy ones')

@@ -126,7 +126,7 @@ export const opinions = [
     created_at: ago(3),
     attended_at: null,
     room: { number: '102', name: null },
-    stay: { guest: { name: 'Bo Test' } },
+    stay: { guest: { name: 'Bo Test', phone: '+2348030000003' } },
   },
   {
     id: 'op-2',

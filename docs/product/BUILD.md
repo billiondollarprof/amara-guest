@@ -356,6 +356,7 @@ hour by default (a setting), the thank-you with the QR code.
 
 ### Phase 5: messages and the TV app
 - [ ] 5.1 Morning thank you, WhatsApp then SMS (reusing Amara's WhatsApp).
+      The rules: `REVIEW-2026-12-23.md` section 17.
 - [ ] 5.2 The paid follow up for unhappy guests.
 - [ ] 5.3 Sign in by WhatsApp code (Supabase Send SMS hook).
 - [ ] 5.4 The Android TV app.

@@ -59,3 +59,6 @@ Each time this skill is improved, add one dated line: what went wrong, and what 
 - 2026-12-27: a walk of the screens is not every window. The night look's
   walk passed while the bill inside the payment window was dark words on a
   dark ground; only running the other checks with `LOOK=dark` found it.
+- 2026-12-28: a thing that opens inside a card can poke out of the card and
+  still be inside the screen, where the drift check says nothing. Measure it
+  against its card (staff-opinions.mjs), and look at the desktop picture.
