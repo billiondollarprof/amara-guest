@@ -24,6 +24,7 @@ import type { Department, Job } from '@/lib/menu/departments'
 import { AddDish } from './AddDish'
 import { DishWindow } from './DishWindow'
 import panels from '@/lib/ui/panels.module.css'
+import { Pick } from '@/lib/ui/Pick'
 import styles from './menu.module.css'
 import { keptNow } from '@/lib/early/kept'
 import { Cut } from '@/lib/ui/Cut'
@@ -132,23 +133,18 @@ export function MenuPanel({ db, venueId, currency, canEdit, departments }: Props
   return (
     <>
       {split && (
-        <div className={styles.depTabs} role="tablist" aria-label="Menus">
-          {departments!.map((d) => (
-            <button
-              key={d.job}
-              type="button"
-              role="tab"
-              aria-selected={job === d.job}
-              className={`${styles.depTab} ${job === d.job ? styles.depTabOn : ''}`}
-              onClick={() => {
-                setJob(d.job)
-                setShowOff(false)
-              }}
-            >
-              {d.name}
-            </button>
-          ))}
-        </div>
+        <Pick
+          kind="tab"
+          look={{ row: styles.depTabs, item: styles.depTab, on: styles.depTabOn }}
+          options={departments!.map((d) => ({ value: d.job, label: d.name }))}
+          value={job}
+          label="Menus"
+          caption="Menu"
+          onPick={(next) => {
+            setJob(next)
+            setShowOff(false)
+          }}
+        />
       )}
       {canEdit && (
         <AddDish

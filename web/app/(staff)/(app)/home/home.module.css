@@ -13,9 +13,6 @@
   flex-direction: column;
   gap: var(--gap);
 }
-.home header {
-  margin: 0;
-}
 .problem {
   margin: 0;
   padding: 12px 16px;
@@ -95,28 +92,7 @@
   }
 }
 
-/* 2. The greeting: the top bar carried on, edge to edge, over a photograph
-   whose veil starts as dark as the bar, so the two read as one. */
-.home .hero {
-  position: relative;
-  overflow: hidden;
-  /* Out to the edges of the screen (.main's own padding). */
-  margin: -24px -16px 0;
-  padding: 11px 20px 13px;
-  color: #f7f3ea;
-  background:
-    linear-gradient(90deg, #051f17, transparent 14%, transparent 86%, #051f17),
-    linear-gradient(180deg, #051f17 0%, rgba(5, 31, 23, 0.55) 60%, rgba(5, 31, 23, 0.7) 100%),
-    linear-gradient(100deg, rgba(8, 42, 32, 0.9) 0%, rgba(8, 42, 32, 0.2) 100%),
-    var(--picture) center 45% / cover no-repeat;
-  border-radius: 0 0 20px 20px;
-  box-shadow: 0 6px 16px rgba(8, 42, 32, 0.12);
-}
-/* Under the red banner it is a card again, with the page's own gap. */
-[role='status'] + main .home .hero {
-  margin: -12px 0 0;
-  border-radius: 20px;
-}
+/* 2. The greeting: hero.module.css has its card, edge and lights. */
 .heroDate {
   margin: 0 0 2px;
   font-size: 11px;
@@ -304,39 +280,14 @@
   }
 }
 @media (min-width: 900px) {
-  .home .hero {
-    margin: -32px -32px 0;
-    padding: 15px 32px 17px;
-  }
   .heroTitle {
     font-size: 32px;
   }
-}
-/* Wider than the screens' own column: the band's emerald runs on to both
-   edges (a shadow, so the page never scrolls sideways). */
-@media (min-width: 1353px) {
-  .home .hero {
-    border-radius: 0;
-    box-shadow: 0 0 0 100vmax #051f17;
-    clip-path: inset(0 -100vmax);
-  }
-}
-
-/* The smallest phones: the buttons' words and the numbers stay on one line. */
-[role='status'] + main .home .hero {
-  box-shadow: 0 6px 16px rgba(8, 42, 32, 0.12);
-  clip-path: none;
 }
 /* A desktop with a tall screen: the greeting grows with the height, about a
    fifth of it, and its words with it (a quarter until the chart joined it).
    Laptops and phones keep the slim band (Anthony, 2026-12-24). */
 @media (min-width: 900px) and (min-height: 850px) {
-  .home .hero {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: clamp(150px, 20vh, 270px);
-  }
   .heroDate {
     margin-bottom: 8px;
     font-size: 12px;
@@ -363,16 +314,6 @@
     min-height: 72px;
   }
 }
-/* On a desktop the band meets the rail, so its corners are square at every
-   width; under the red banner it stays a card. */
-@media (min-width: 900px) {
-  .home .hero {
-    border-radius: 0;
-  }
-  [role='status'] + main .home .hero {
-    border-radius: 20px;
-  }
-}
 @media (min-width: 900px) {
   .fold {
     --bars: 114px;
@@ -395,8 +336,16 @@
   .fold .heroStat {
     display: none;
   }
-  .home .hero {
-    padding-block: 9px 11px;
+}
+/* The hello and the name stay on one line on the smallest phones. */
+@media (max-width: 379px) {
+  .heroTitle {
+    font-size: 24px;
+  }
+}
+@media (max-width: 339px) {
+  .heroTitle {
+    font-size: 21px;
   }
 }
 /* Under the red banner a short screen gives up the same line. */

@@ -29,6 +29,8 @@ import {
   serve,
   shotsFolder,
   signedIn,
+  choose,
+  chosen,
 } from './lib.mjs'
 
 const SHOTS = shotsFolder()
@@ -128,12 +130,7 @@ const said = async () => {
   await alert.waitFor({ timeout: 5000 }).catch(() => {})
   return (await alert.count()) ? alert.innerText() : ''
 }
-const picked = (group, name) =>
-  page
-    .getByRole('radiogroup', { name: group })
-    .getByRole('radio', { name, exact: true })
-    .getAttribute('aria-checked')
-    .then((v) => v === 'true')
+const picked = async (group, name) => (await chosen(page, group)) === name
 
 // ===== 3. The form, as a careless person fills it ============================
 await page.goto(`${site.base}/home/`)
@@ -164,12 +161,9 @@ await save()
 check((await said()).includes('city'), 'no city is caught')
 
 check(await picked('Country', 'Nigeria'), 'Nigeria is picked to start')
-await page.getByRole('radio', { name: 'Ghana' }).click()
+await choose(page, 'Ghana')
 check(await picked('Time zone', 'Accra'), 'picking Ghana picks the Accra time zone')
-await page
-  .getByRole('radiogroup', { name: 'Country' })
-  .getByRole('radio', { name: 'Other' })
-  .click()
+await page.getByLabel('Country', { exact: true }).selectOption('Other')
 await page.getByLabel('City').fill('Kigali')
 await save()
 check((await said()).includes('country'), 'Other country left empty is caught')
@@ -180,10 +174,7 @@ check(
   (await page.locator('main [role=alert]').count()) === 0,
   'typing the country clears the warning',
 )
-await page
-  .getByRole('radiogroup', { name: 'Time zone' })
-  .getByRole('radio', { name: 'Other' })
-  .click()
+await page.getByLabel('Time zone', { exact: true }).selectOption('Other')
 await page.getByLabel('Find the time zone').fill('Africa/Kigali')
 await page.getByLabel(/^Location/).fill(' KN 3 Road,   Kiyovu ')
 await shot('r2-filled')

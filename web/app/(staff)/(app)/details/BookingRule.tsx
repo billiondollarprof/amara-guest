@@ -17,6 +17,7 @@ import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { RULES, setBookingRule, type BookingRule as Rule } from '@/lib/bookings/money'
 import type { Venue } from '@/lib/venues/data'
+import { Pick } from '@/lib/ui/Pick'
 import styles from '@/lib/ui/panels.module.css'
 
 type Props = {
@@ -31,7 +32,6 @@ export function BookingRule({ db, venue, canEdit, onSaved }: Props) {
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
-  const chip = (on: boolean) => `${styles.choice} ${on ? styles.choiceOn : ''}`
 
   async function pick(rule: Rule) {
     if (rule === now || busy) return
@@ -51,20 +51,13 @@ export function BookingRule({ db, venue, canEdit, onSaved }: Props) {
       <p className={styles.quiet}>
         What a booking must pay to keep its room. Until then, the room can go to a walk-in.
       </p>
-      <div className={styles.choices} role="group" aria-label="Payment at booking">
-        {RULES.map((r) => (
-          <button
-            key={r.key}
-            type="button"
-            aria-pressed={now === r.key}
-            className={chip(now === r.key)}
-            disabled={!canEdit || busy}
-            onClick={() => void pick(r.key)}
-          >
-            {r.label}
-          </button>
-        ))}
-      </div>
+      <Pick
+        options={RULES.map((r) => ({ value: r.key, label: r.label }))}
+        value={now}
+        label="Payment at booking"
+        disabled={!canEdit || busy}
+        onPick={(rule) => void pick(rule)}
+      />
       <p className={styles.quiet}>{RULES.find((r) => r.key === now)?.line}</p>
       {!canEdit && <p className={styles.quiet}>Only someone with admin access can change this.</p>}
       {problem && (

@@ -17,7 +17,18 @@
  * Usage: build web/ with NEXT_PUBLIC_SUPABASE_URL set to the testing
  * address, then: node scripts/screens/hotel-menu.mjs [folder for shots]
  */
-import { check, chromium, finish, json, serve, shotsFolder, signedIn, SUPA, USER } from './lib.mjs'
+import {
+  check,
+  chromium,
+  finish,
+  json,
+  serve,
+  shotsFolder,
+  signedIn,
+  SUPA,
+  USER,
+  wrongRows,
+} from './lib.mjs'
 
 const SHOTS = shotsFolder()
 const site = serve()
@@ -256,6 +267,8 @@ check(
 )
 check((await tabs(page)).join(',') === 'Kitchen,Pool Bar', 'the tab takes the new name')
 check((await bar.getByRole('button', { name: 'Save' }).count()) === 0, 'saved, Save goes away')
+const rows = await wrongRows(page)
+check(rows.length === 0, `every row of choices fits on one line (${rows.join(' | ')})`)
 await page.screenshot({ path: `${SHOTS}/hm2-departments-390.png`, fullPage: true })
 await page.reload()
 await page.getByRole('tablist', { name: 'Menus' }).waitFor()

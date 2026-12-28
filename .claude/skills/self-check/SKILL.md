@@ -17,6 +17,7 @@ yourself." And for Amara Guest, 2026-12-14: "You visualize everything."
    Each presses its buttons as made up staff and asserts where it lands.
    **A check that fails only sometimes** is looked into, never just run
    again: is the app wrong, or did the check read too early?
+   **Rows of choices**: `picks.mjs` walks every screen at four widths.
    **Both looks**: `night.mjs`, and `LOOK=dark` before any other check runs
    it in the night look and measures every word it passes.
 3. **A new screen gets its own check** in `scripts/screens/`, and its

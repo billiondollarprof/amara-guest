@@ -27,6 +27,7 @@ import {
   signedIn,
   asking,
   typePin,
+  choose,
 } from './lib.mjs'
 import { db, supabase } from './in-house-db.mjs'
 
@@ -177,7 +178,7 @@ check(
 )
 
 // ===== 3. Paid: the receipt opens by itself ==================================
-await win(page).getByRole('button', { name: 'Cash' }).click()
+await choose(win(page), 'Cash')
 await win(page).getByRole('button', { name: 'Record payment' }).click()
 await asking(page).getByRole('button', { name: 'Take it', exact: true }).click()
 const receipt = asking(page)

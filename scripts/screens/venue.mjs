@@ -24,6 +24,7 @@ import {
   signedIn,
   fromAdmin,
   fromMenu,
+  choose,
 } from './lib.mjs'
 import { addRoomChecks, roomTypeChecks } from './venue-types.mjs'
 
@@ -166,10 +167,7 @@ check(
 )
 await page.getByLabel('Its name').fill('  The   Palm Court ')
 await page.getByLabel('City').fill('Lagos')
-await page
-  .getByRole('radiogroup', { name: 'Time zone' })
-  .getByRole('radio', { name: 'Other' })
-  .click()
+await page.getByLabel('Time zone', { exact: true }).selectOption('Other')
 await page.getByLabel('Find the time zone').fill('Mars/Olympus')
 await page.getByRole('button', { name: 'Set up my hotel' }).click()
 check(
@@ -179,7 +177,7 @@ check(
     .then((t) => t.includes('time zone')),
   'an unknown time zone is refused',
 )
-await page.getByRole('radio', { name: 'Accra' }).click()
+await choose(page, 'Accra')
 await page.getByRole('button', { name: 'Set up my hotel' }).click()
 await page.getByRole('heading', { name: 'Add rooms' }).waitFor()
 check(

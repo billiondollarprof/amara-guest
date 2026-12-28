@@ -21,6 +21,7 @@ import type { Job } from '@/lib/menu/departments'
 import { payDepartment } from '@/lib/orders/data'
 import { METHODS, recordPayment, type Method } from '@/lib/stays/payments'
 import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
+import { Pick } from '@/lib/ui/Pick'
 import styles from '@/lib/ui/panels.module.css'
 import own from './inhouse.module.css'
 
@@ -88,8 +89,6 @@ export function PaymentForm({
     return answer.problem
   }
 
-  const chip = (on: boolean) => `${styles.choice} ${on ? styles.choiceOn : ''}`
-
   return (
     <>
       <form id="pay-form" onSubmit={save} noValidate aria-label="Take a payment">
@@ -109,19 +108,13 @@ export function PaymentForm({
         <span className={styles.label} id="pay-how">
           Paid with
         </span>
-        <div className={styles.choices} role="group" aria-labelledby="pay-how">
-          {METHODS.map((m) => (
-            <button
-              key={m.key}
-              type="button"
-              aria-pressed={method === m.key}
-              className={chip(method === m.key)}
-              onClick={() => setMethod(m.key)}
-            >
-              {m.label}
-            </button>
-          ))}
-        </div>
+        <Pick
+          options={METHODS.map((m) => ({ value: m.key, label: m.label }))}
+          value={method}
+          labelledBy="pay-how"
+          empty="Pick how"
+          onPick={setMethod}
+        />
         {problem && (
           <p ref={said} className={`${styles.problem} ${own.inSight}`} role="alert">
             {problem}

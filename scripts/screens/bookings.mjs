@@ -35,6 +35,8 @@ import {
   shotsFolder,
   signedIn,
   layoutWordFaults,
+  choose,
+  chosen,
 } from './lib.mjs'
 import { VENUE, day } from './hotel.mjs'
 
@@ -270,18 +272,18 @@ check(!db.calls.book, 'Cancel books nothing')
 await page.getByRole('button', { name: 'New booking' }).click()
 await page.getByLabel('Guest’s name').fill('  Ese   Test ')
 await page.getByLabel(/WhatsApp number/).fill('0803 000 0009')
-await dialog().getByRole('radio', { name: 'Tomorrow' }).click()
-await dialog().getByRole('radio', { name: '3', exact: true }).click()
+await choose(dialog(), 'Tomorrow')
+await choose(dialog(), '3')
 const leaving = await dialog().locator('[aria-live=polite]').innerText()
 check(leaving.includes('3 nights'), `the leaving line counts the nights (${leaving})`)
-const roomGroup = dialog().getByRole('radiogroup', { name: 'Room' })
-await roomGroup.waitFor()
-const offered = await roomGroup.getByRole('radio').allInnerTexts()
+const roomPick = dialog().getByLabel('Room', { exact: true })
+await roomPick.waitFor()
+const offered = (await roomPick.locator('option').allInnerTexts()).slice(1)
 check(
-  !offered.includes('105') && offered.length <= 8,
-  `the rooms offered are buttons, without one booked those nights (${offered.join(' ')})`,
+  !offered.includes('105') && offered.includes('101') && offered.length <= 8,
+  `the rooms offered are a drop down on a phone, without one booked those nights (${offered.join(' ')})`,
 )
-await roomGroup.getByRole('radio', { name: '101' }).click()
+await choose(dialog(), '101')
 await shot('b3-new-booking')
 db.slow = 400
 const save = page.getByRole('button', { name: 'Book the room' })
@@ -342,12 +344,8 @@ check(
   (await page.getByLabel('Guest’s name').inputValue()) === 'Funmi Test',
   'Change opens with the name filled in',
 )
-const ownRoom = dialog()
-  .getByRole('radiogroup', { name: 'Room' })
-  .getByRole('radio', { name: '202' })
-await ownRoom.waitFor()
-check((await ownRoom.getAttribute('aria-checked')) === 'true', 'Change keeps the booked room')
-await dialog().getByRole('radio', { name: '4', exact: true }).click()
+check((await chosen(dialog(), 'Room')) === '202', 'Change keeps the booked room')
+await choose(dialog(), '4')
 await page.getByRole('button', { name: 'Save the change' }).click()
 await dialog().waitFor({ state: 'detached' })
 check(
@@ -393,7 +391,7 @@ check(
 await dialog()
   .getByLabel(/Paid now/)
   .fill('45000')
-await dialog().getByRole('button', { name: 'Cash' }).click()
+await choose(dialog(), 'Cash')
 db.slow = 400
 await checkIn.click()
 await checkIn.click({ force: true, timeout: 500 }).catch(() => {})

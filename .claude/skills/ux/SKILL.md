@@ -30,8 +30,9 @@ with a guest at the desk. Every rule below serves that person.
 4. **Recognise, never recall** (Nielsen Norman Group's heuristic: keep
    options in view so nobody holds them in memory).
    https://www.nngroup.com/articles/recognition-and-recall/
-   Pick, never type (Rhema's rule): up to 3 or 4 choices as buttons, more
-   as a drop down, with Other for the rest (skill `beauty`, the look
+   Pick, never type (Rhema's rule): up to 3 choices as buttons, more as a
+   drop down on a phone and one line of buttons on a wider screen, with
+   Other for the rest (`web/lib/ui/Pick.tsx`; skill `beauty`, the look
    rules).
 5. **Tap a thing to act on it.** A free room opens check in; a room with a
    guest opens check out. No separate mode to switch into first.

@@ -17,9 +17,12 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { currencySymbol, formatPrice, parsePrice } from '@amara/shared'
 import { addRoomType, USUAL_TYPES, type RoomType } from '@/lib/venues/roomTypes'
 import { RoomTypeWindow } from './RoomTypeWindow'
+import { Pick } from '@/lib/ui/Pick'
 import styles from '@/lib/ui/panels.module.css'
 import own from './rooms.module.css'
 import { Cut } from '@/lib/ui/Cut'
+
+const OTHER = 'Other'
 
 type Props = {
   db: SupabaseClient
@@ -113,33 +116,16 @@ export function RoomTypes({ db, venueId, currency, canEdit, types, inUse, onChan
           <span className={styles.label} id="type-pick">
             Add a room type
           </span>
-          <div className={styles.choices} role="group" aria-labelledby="type-pick">
-            {offered.map((n) => (
-              <button
-                key={n}
-                type="button"
-                aria-pressed={!other && name === n}
-                className={`${styles.choice} ${!other && name === n ? styles.choiceOn : ''}`}
-                onClick={() => {
-                  setOther(false)
-                  setName(n)
-                }}
-              >
-                {n}
-              </button>
-            ))}
-            <button
-              type="button"
-              aria-pressed={other}
-              className={`${styles.choice} ${other ? styles.choiceOn : ''}`}
-              onClick={() => {
-                setOther(true)
-                setName('')
-              }}
-            >
-              Other
-            </button>
-          </div>
+          <Pick
+            options={[...offered, OTHER].map((n) => ({ value: n, label: n }))}
+            value={other ? OTHER : name}
+            labelledBy="type-pick"
+            empty="Pick the room type"
+            onPick={(n) => {
+              setOther(n === OTHER)
+              setName(n === OTHER ? '' : n)
+            }}
+          />
           <div className={styles.row}>
             {other && (
               <div>

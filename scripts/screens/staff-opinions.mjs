@@ -24,6 +24,7 @@ import {
   serve,
   shotsFolder,
   signedIn,
+  choose,
 } from './lib.mjs'
 import { newHotel, rooms } from './hotel.mjs'
 
@@ -144,13 +145,13 @@ check((await cards(page).first().innerText()).includes('<img'), 'that note still
 check(!(await page.locator('main').innerText()).match(/\+234|0803/), 'no phone number shows')
 await page.screenshot({ path: `${SHOTS}/op-1-front-desk.png`, fullPage: true })
 
-await page.getByRole('button', { name: /Needs attention/ }).click()
+await choose(page.locator('main'), /Needs attention/)
 check((await cards(page).count()) === 2, 'Needs attention shows the two unhandled unhappy ones')
-await page.getByRole('button', { name: 'Unhappy' }).click()
+await choose(page.locator('main'), 'Unhappy')
 check((await cards(page).count()) === 3, 'Unhappy shows all three unhappy ones')
-await page.getByRole('button', { name: 'With a note' }).click()
+await choose(page.locator('main'), 'With a note')
 check((await cards(page).count()) === 3, 'With a note shows the three with a note')
-await page.getByRole('button', { name: /^All/ }).click()
+await choose(page.locator('main'), /^All/)
 
 // ===== 2. Mark handled: asks first, then once, even on a double tap =========
 await cards(page).first().getByRole('button', { name: 'Mark handled' }).click()
@@ -173,7 +174,7 @@ check(
   'the handled one drops back; the next one needing attention is first',
 )
 check(
-  (await page.getByRole('button', { name: /Needs attention/ }).innerText()).includes('(1)'),
+  (await page.locator('main').getByLabel('Show').innerText()).includes('(1)'),
   'the count needing attention goes down',
 )
 check(

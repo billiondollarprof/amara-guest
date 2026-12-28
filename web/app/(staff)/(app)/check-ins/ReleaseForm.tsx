@@ -22,6 +22,7 @@ import { releaseBooking, type ReleaseReason } from '@/lib/bookings/money'
 import type { Booking } from '@/lib/bookings/data'
 import { PinWindow } from '@/lib/ui/PinWindow'
 import { PayFields, readPay, type Pay } from './PayFields'
+import { Pick } from '@/lib/ui/Pick'
 import styles from '@/lib/ui/panels.module.css'
 
 type Props = {
@@ -46,8 +47,6 @@ export function ReleaseForm(props: Props) {
   const [problem, setProblem] = useState<string | null>(null)
   const [ready, setReady] = useState<{ minor: number; method: Pay['method'] } | null>(null)
 
-  const chip = (on: boolean) => `${styles.choice} ${on ? styles.choiceOn : ''}`
-
   // ===== 1. Check the answers, then ask for the PIN ===========================
   function next(event: React.FormEvent) {
     event.preventDefault()
@@ -70,53 +69,33 @@ export function ReleaseForm(props: Props) {
       <span className={styles.label} id="release-why">
         Why
       </span>
-      <div className={styles.choices} role="group" aria-labelledby="release-why">
-        <button
-          type="button"
-          aria-pressed={reason === 'changed_mind'}
-          className={chip(reason === 'changed_mind')}
-          onClick={() => setReason('changed_mind')}
-        >
-          Changed their mind
-        </button>
-        {expired && (
-          <button
-            type="button"
-            aria-pressed={reason === 'expired'}
-            className={chip(reason === 'expired')}
-            onClick={() => setReason('expired')}
-          >
-            Expired
-          </button>
-        )}
-      </div>
+      <Pick
+        options={[
+          { value: 'changed_mind', label: 'Changed their mind' },
+          ...(expired ? [{ value: 'expired', label: 'Expired' } as const] : []),
+        ]}
+        value={reason}
+        labelledBy="release-why"
+        onPick={setReason}
+      />
       {paid > 0 && (
         <>
           <span className={styles.label} id="release-refund">
             Refund ({formatPrice(paid, currency)} was paid)
           </span>
-          <div className={styles.choices} role="group" aria-labelledby="release-refund">
-            {(
-              [
-                ['none', 'No refund'],
-                ['all', 'All of it'],
-                ['part', 'Part of it'],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={refund === key}
-                className={chip(refund === key)}
-                onClick={() => {
-                  setProblem(null)
-                  setRefund(key)
-                }}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <Pick
+            options={[
+              { value: 'none', label: 'No refund' },
+              { value: 'all', label: 'All of it' },
+              { value: 'part', label: 'Part of it' },
+            ]}
+            value={refund}
+            labelledBy="release-refund"
+            onPick={(key) => {
+              setProblem(null)
+              setRefund(key)
+            }}
+          />
           {refund === 'part' && (
             <PayFields
               idPrefix="release-"

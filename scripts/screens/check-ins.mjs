@@ -32,6 +32,7 @@ import {
   shotsFolder,
   signedIn,
   layoutWordFaults,
+  choose,
 } from './lib.mjs'
 
 const SHOTS = shotsFolder()
@@ -181,7 +182,7 @@ const pay = async (amount = '45000') => {
     .getByRole('dialog')
     .getByLabel(/Paid now/)
     .fill(amount)
-  await page.getByRole('dialog').getByRole('button', { name: 'Cash' }).click()
+  await choose(page.getByRole('dialog'), 'Cash')
 }
 
 await page.goto(`${site.base}/check-ins/`)
@@ -209,7 +210,7 @@ await page
 await page.getByRole('button', { name: 'Check in' }).click()
 check((await alert()) === 'Please pick how it was paid.', 'no way of paying is refused')
 await page.getByLabel(/Paid now/).fill('lots')
-await page.getByRole('dialog').getByRole('button', { name: 'Cash' }).click()
+await choose(page.getByRole('dialog'), 'Cash')
 await page.getByRole('button', { name: 'Check in' }).click()
 check((await alert()).includes('as a number'), 'an amount that is not a number is refused')
 await pay()

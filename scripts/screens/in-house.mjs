@@ -35,6 +35,7 @@ import {
   typePin,
   wrappedMoney,
   wrappedText,
+  choose,
 } from './lib.mjs'
 import { db, supabase } from './in-house-db.mjs'
 
@@ -150,7 +151,7 @@ await win()
   .getByLabel(/Amount/)
   .last()
   .fill('')
-await win().getByRole('button', { name: 'Cash' }).click()
+await choose(win(), 'Cash')
 await win().getByRole('button', { name: 'Record payment' }).click()
 check((await win().getByRole('alert').innerText()).includes('how much'), 'no amount is refused')
 await win().getByRole('button', { name: 'Cancel' }).click()
@@ -162,7 +163,7 @@ await win()
   .getByLabel(/Amount/)
   .last()
   .fill('120,000')
-await win().getByRole('button', { name: 'Transfer' }).click()
+await choose(win(), 'Transfer')
 db.slow = 400
 await win().getByRole('button', { name: 'Record payment' }).click()
 // It asks first, in the middle; Cancel there takes nothing.
@@ -195,7 +196,7 @@ await win()
   .getByLabel(/Amount/)
   .last()
   .fill('120000')
-await win().getByRole('button', { name: 'Cash' }).click()
+await choose(win(), 'Cash')
 await win().getByRole('button', { name: 'Record payment' }).click()
 await asking(page).getByRole('button', { name: 'Take it', exact: true }).click()
 check(
@@ -365,7 +366,7 @@ check(
 await shot('h3a-check-out-owes')
 // Take the payment from there; it comes back to check out by itself.
 await leaving.getByRole('button', { name: 'Take payment' }).click()
-await win().getByRole('button', { name: 'Card' }).click()
+await choose(win(), 'Card')
 await win().getByRole('button', { name: 'Record payment' }).click()
 await asking(page).getByRole('button', { name: 'Take it', exact: true }).click()
 await leaving.getByText('Paid in full. Thank you.').waitFor()

@@ -22,7 +22,10 @@ import { cleanRoomNumber, parsePrice, placeWord, roomRange } from '@amara/shared
 import { addRooms, type Room, type VenueKind } from '@/lib/venues/data'
 import { addRoomType, type RoomType } from '@/lib/venues/roomTypes'
 import { TypeChoice, type TypePicked } from './TypeChoice'
+import { Pick } from '@/lib/ui/Pick'
 import styles from '@/lib/ui/panels.module.css'
+
+const OTHER = '__other__'
 
 type Props = {
   db: SupabaseClient
@@ -55,6 +58,9 @@ export function AddRooms({
   const [first, setFirst] = useState('')
   const [last, setLast] = useState('')
   const [floor, setFloor] = useState('')
+  // Another floor: typed, then one of the choices once it is saved.
+  const [otherFloor, setOtherFloor] = useState(false)
+  const place = restaurant ? 'Area' : 'Floor'
   const [type, setType] = useState<TypePicked>({ kind: 'none' })
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
@@ -119,32 +125,23 @@ export function AddRooms({
     setSaved(numbers.length === 1 ? `${numbers[0]} added.` : `${numbers.length} ${word} added.`)
     setFirst('')
     setLast('')
+    setOtherFloor(false)
   }
 
   return (
     <form className={styles.panel} onSubmit={save} noValidate>
       <h2 className={styles.panelTitle}>Add {word}</h2>
       {!restaurant && (
-        <div className={styles.choices} role="radiogroup" aria-label={`How many ${word}`}>
-          <button
-            type="button"
-            role="radio"
-            aria-checked={run}
-            className={`${styles.choice} ${run ? styles.choiceOn : ''}`}
-            onClick={() => setRun(true)}
-          >
-            A run of {word}
-          </button>
-          <button
-            type="button"
-            role="radio"
-            aria-checked={!run}
-            className={`${styles.choice} ${!run ? styles.choiceOn : ''}`}
-            onClick={() => setRun(false)}
-          >
-            One {one}
-          </button>
-        </div>
+        <Pick
+          kind="radio"
+          label={`How many ${word}`}
+          options={[
+            { value: 'run', label: `A run of ${word}` },
+            { value: 'one', label: `One ${one}` },
+          ]}
+          value={run ? 'run' : 'one'}
+          onPick={(how) => setRun(how === 'run')}
+        />
       )}
 
       <div className={styles.row}>
@@ -184,34 +181,39 @@ export function AddRooms({
         <TypeChoice types={types} currency={currency} value={type} onChange={setType} />
       )}
 
-      <span className={styles.label}>{restaurant ? 'Area' : 'Floor'} (if it helps)</span>
-      <div className={styles.choices}>
-        {floors.map((f) => (
-          <button
-            key={f}
-            type="button"
-            aria-pressed={floor === f}
-            className={`${styles.choice} ${floor === f ? styles.choiceOn : ''}`}
-            onClick={() => setFloor(floor === f ? '' : f)}
-          >
-            {f}
-          </button>
-        ))}
+      <span className={styles.label} id="add-floor">
+        {place} (if it helps)
+      </span>
+      {floors.length > 0 && (
+        <Pick
+          options={[
+            ...floors.map((f) => ({ value: f, label: f })),
+            { value: OTHER, label: `Another ${place.toLowerCase()}` },
+          ]}
+          value={otherFloor ? OTHER : floor}
+          labelledBy="add-floor"
+          empty={`No ${place.toLowerCase()}`}
+          onClear={() => {
+            setOtherFloor(false)
+            setFloor('')
+          }}
+          onPick={(f) => {
+            setOtherFloor(f === OTHER)
+            setFloor(f === OTHER ? '' : f)
+          }}
+        />
+      )}
+      {(floors.length === 0 || otherFloor) && (
         <input
-          className={`${styles.field} ${styles.floorField}`}
-          aria-label={restaurant ? 'Area' : 'Floor'}
-          placeholder={
-            floors.length
-              ? `Another ${restaurant ? 'area' : 'floor'}`
-              : restaurant
-                ? 'Ground floor, Terrace'
-                : 'Ground, 1, 2'
-          }
+          className={`${styles.field} ${floors.length ? styles.pickOther : ''}`}
+          aria-label={place}
+          placeholder={restaurant ? 'Ground floor, Terrace' : 'Ground, 1, 2'}
           maxLength={40}
-          value={floors.includes(floor) ? '' : floor}
+          value={floor}
+          autoFocus={otherFloor}
           onChange={(e) => setFloor(e.target.value)}
         />
-      </div>
+      )}
 
       {problem && (
         <p className={styles.problem} role="alert">

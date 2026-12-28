@@ -27,6 +27,8 @@ import {
   SUPA,
   USER,
   HOME_HEADING,
+  choose,
+  chosen,
 } from './lib.mjs'
 
 const SHOTS = shotsFolder()
@@ -320,7 +322,8 @@ check(
   'screens are grouped by area',
 )
 await page.getByLabel('Where the screen is').fill('Terrace bar')
-await page.getByLabel('Area').fill('Outside')
+await choose(page, 'Another area')
+await page.getByLabel('Area', { exact: true }).fill('Outside')
 await page.getByRole('button', { name: 'Add the screen' }).click()
 await page.getByText('Terrace bar added.').waitFor()
 const sentRoom = last('/rest/v1/rooms', 'POST')?.body?.[0]
@@ -347,16 +350,17 @@ check(
   'no breakfast or checkout for a restaurant',
 )
 check(
-  (await page.getByRole('button', { name: 'Every hour' }).getAttribute('aria-pressed')) === 'true',
+  (await chosen(page, 'Thank-you with the QR code on your screens')) === 'Every hour',
   'Every hour is picked by default',
 )
+await choose(page, 'Other')
 await page.getByLabel('Other, in minutes').fill('10')
 await page.getByRole('button', { name: 'Save', exact: true }).click()
 check(
   (await page.locator('main').getByRole('alert').innerText()).includes('15 minutes'),
   '10 minutes is refused, in plain words',
 )
-await page.getByRole('button', { name: 'Every 2 hours' }).click()
+await choose(page, 'Every 2 hours')
 await page.getByRole('button', { name: 'Save', exact: true }).click()
 await page.getByText('Saved.').waitFor()
 const sentVenue = last('/rest/v1/venues', 'PATCH')?.body
@@ -367,8 +371,7 @@ check(
 await page.reload()
 await page.getByRole('heading', { level: 1, name: 'Details' }).waitFor()
 check(
-  (await page.getByRole('button', { name: 'Every 2 hours' }).getAttribute('aria-pressed')) ===
-    'true',
+  (await chosen(page, 'Thank-you with the QR code on your screens')) === 'Every 2 hours',
   'after a refresh, Every 2 hours is still picked',
 )
 await shot('r5-details-phone')

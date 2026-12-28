@@ -29,6 +29,7 @@ import {
   serve,
   shotsFolder,
   signedIn,
+  choose,
 } from './lib.mjs'
 import { db, supabase as desk } from './in-house-db.mjs'
 
@@ -374,7 +375,7 @@ check(
 await win(page)
   .getByLabel(/Amount/)
   .fill('20000')
-await win(page).getByRole('button', { name: 'Cash' }).click()
+await choose(win(page), 'Cash')
 await win(page).getByRole('button', { name: 'Record payment' }).click()
 await asking(page).getByRole('button', { name: 'Take it', exact: true }).click()
 await asking(page).getByText('That is more than is owed for it.').waitFor()
@@ -436,7 +437,7 @@ check(
   (await win(page).getByRole('button', { name: /only$/ }).count()) === 0,
   'the desk takes the whole bill: no Kitchen only or Bar only to choose',
 )
-await win(page).getByRole('button', { name: 'Cash' }).click()
+await choose(win(page), 'Cash')
 await win(page).getByRole('button', { name: 'Record payment' }).click()
 check(
   (await asking(page).innerText()).includes('Take ₦242,500 by cash?'),

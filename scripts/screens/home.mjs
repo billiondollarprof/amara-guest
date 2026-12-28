@@ -337,6 +337,30 @@ check(
   `the greeting: laptop ${laptop}, monitor ${monitor}, tall monitor ${tall}, phone ${phone}`,
 )
 
+// It has no sides (Anthony, 2026-12-28): it meets the top bar, the left bar and
+// the right edge, and nothing scrolls sideways for it.
+for (const width of [320, 390, 768, 1280, 1920, 2560]) {
+  await page.setViewportSize({ width, height: 900 })
+  await page.waitForTimeout(150)
+  const at = await page.evaluate(() => {
+    const box = (e) => e.getBoundingClientRect()
+    const rail = [...document.querySelectorAll('nav[aria-label="Screens"]')]
+      .map(box)
+      .find((r) => r.height > r.width)
+    const band = box(document.querySelector('main header'))
+    return {
+      left: band.left - (rail?.right ?? 0),
+      right: document.documentElement.clientWidth - band.right,
+      top: band.top - box(document.querySelector('header')).bottom,
+      wide: document.documentElement.scrollWidth,
+    }
+  })
+  check(
+    at.left <= 0.5 && at.right <= 0.5 && Math.abs(at.top) <= 1 && at.wide <= width,
+    `the greeting runs from edge to edge at ${width} (${JSON.stringify(at)})`,
+  )
+}
+
 // ===== 5. White words read on the gold key: 4.5 to 1 (2026-12-26) ============
 // The key is photographed without its words, and the lightest gold where they
 // stand is measured against white.

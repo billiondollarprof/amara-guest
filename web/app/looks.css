@@ -77,6 +77,9 @@
   --ivory-key-edge: #c9b27a;
   --ivory-key-words: #082a20;
   --ivory-key-glow: rgba(255, 255, 255, 0.7);
+  /* The greeting on Home: how its foot is raised, and how bright its lights. */
+  --hero-shade: rgba(74, 56, 16, 0.32);
+  --hero-lights: 0.7;
 }
 
 /* The example words in an empty box. */
@@ -145,5 +148,7 @@ html:has([data-staff]) ::placeholder {
     --ivory-key-edge: #7a6838;
     --ivory-key-words: #f7f3ea;
     --ivory-key-glow: rgba(255, 255, 255, 0.08);
+    --hero-shade: rgba(214, 176, 92, 0.2);
+    --hero-lights: 1;
   }
 }

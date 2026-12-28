@@ -1,0 +1,213 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * hero.module.css: the greeting on Home, part of the frame: joined to the top
+ * bar, in from the left bar and out at the right edge, with only its foot
+ * raised, in gold.
+ *
+ * Why: Anthony, 2026-12-28: flat at night, so a raised foot with gold, and
+ * subtle lights. A card with its own sides was tried the same day and refused:
+ * "we should not see the side of the greeting banner ... it's part of the
+ * edges". The other sections are cards; this one is not, on purpose.
+ *
+ * Never: show its sides or round its corners; move anything but transform and
+ * opacity (a cheap phone stays cool); move at all where the device asks for
+ * less motion; put a light where it makes a word harder to read.
+ */
+
+/* 1. The band. --out: from the page's column to the edge of the screen (or of
+   the left bar), so the words still line up with the cards under them. */
+.hero {
+  --out: 16px;
+  position: relative;
+  isolation: isolate;
+  margin: -24px calc(-1 * var(--out)) 5px;
+  padding: 14px calc(var(--out) + 4px) 18px;
+  color: #f7f3ea;
+  background:
+    linear-gradient(180deg, #051f17 0%, rgba(5, 31, 23, 0.4) 55%, rgba(5, 31, 23, 0.72) 100%),
+    linear-gradient(
+      100deg,
+      rgba(5, 34, 25, 0.94) 0%,
+      rgba(8, 48, 36, 0.72) 46%,
+      rgba(8, 42, 32, 0.16) 100%
+    ),
+    var(--picture) center 45% / cover no-repeat;
+}
+/* Its shadow, the same from edge to edge: a real one fades at the corners and
+   would draw the sides. */
+.hero::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(100% + 5px) 0 auto;
+  height: 14px;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--hero-shade), transparent);
+}
+.hero > p,
+.hero > h1 {
+  position: relative;
+  z-index: 1;
+}
+/* Under the red banner it is not joined to the bar, but it still has no sides. */
+[role='status'] + main .hero {
+  margin-top: -12px;
+}
+
+/* 2. The raised foot: a gold lip with its own thickness under it, and a light
+   that passes along it now and then. */
+.edge {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 -5px;
+  height: 6px;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, transparent 66%, rgba(70, 48, 8, 0.75) 66%),
+    linear-gradient(90deg, #a67c22 0%, #f0d68e 22%, #c9a030 50%, #f3dc9b 78%, #a67c22 100%);
+}
+.edge i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 34%;
+  background: linear-gradient(90deg, transparent, rgba(255, 252, 238, 0.95), transparent);
+  animation: pass 11s ease-in-out infinite;
+}
+@keyframes pass {
+  from {
+    transform: translateX(-100%);
+  }
+  70%,
+  to {
+    transform: translateX(300%);
+  }
+}
+
+/* 3. Soft lights, like lamps far off, on the side without words. */
+.lights {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--hero-lights);
+}
+.lights i {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: var(--w);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 233, 176, 0.75) 0%,
+    rgba(232, 201, 122, 0.34) 38%,
+    transparent 70%
+  );
+  animation: glow var(--t) ease-in-out infinite alternate;
+  animation-delay: var(--d);
+}
+.lights i:nth-child(1) {
+  --x: 58%;
+  --y: 62%;
+  --w: 26px;
+  --t: 7s;
+  --d: -2s;
+}
+.lights i:nth-child(2) {
+  --x: 68%;
+  --y: 12%;
+  --w: 44px;
+  --t: 9s;
+  --d: -6s;
+}
+.lights i:nth-child(3) {
+  --x: 77%;
+  --y: 58%;
+  --w: 34px;
+  --t: 8s;
+  --d: -4s;
+}
+.lights i:nth-child(4) {
+  --x: 85%;
+  --y: 8%;
+  --w: 24px;
+  --t: 6s;
+  --d: -1s;
+}
+.lights i:nth-child(5) {
+  --x: 90%;
+  --y: 44%;
+  --w: 54px;
+  --t: 11s;
+  --d: -8s;
+}
+.lights i:nth-child(6) {
+  --x: 50%;
+  --y: 20%;
+  --w: 16px;
+  --t: 7s;
+  --d: -5s;
+}
+@keyframes glow {
+  from {
+    opacity: 0.25;
+    transform: translate3d(0, 6px, 0) scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-8px, -6px, 0) scale(1.1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .edge i,
+  .lights i {
+    animation: none;
+  }
+  .edge i {
+    opacity: 0;
+  }
+}
+
+/* 4. Its size on each screen. */
+@media (max-width: 599px) {
+  /* The words reach the middle here. */
+  .lights i:nth-child(1),
+  .lights i:nth-child(6) {
+    display: none;
+  }
+  .lights i:nth-child(5) {
+    --x: 84%;
+    --y: 40%;
+    --w: 40px;
+  }
+}
+@media (max-width: 599px) and (max-height: 759px) {
+  .hero {
+    padding-block: 10px 13px;
+  }
+}
+@media (min-width: 900px) {
+  .hero {
+    /* The rail is 112px wide and the column 1240px at most. */
+    --out: max(32px, calc((100vw - 112px - 1240px) / 2 + 32px));
+    margin-top: -32px;
+    padding-block: 18px 21px;
+    padding-inline: var(--out);
+  }
+  [role='status'] + main .hero {
+    margin-top: -14px;
+  }
+}
+/* A desktop with a tall screen: it grows with the height, about a fifth of it
+   (Anthony, 2026-12-24). Laptops and phones keep it slim. */
+@media (min-width: 900px) and (min-height: 850px) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: clamp(150px, 20vh, 270px);
+  }
+}

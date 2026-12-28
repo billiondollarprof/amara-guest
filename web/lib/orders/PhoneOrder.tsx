@@ -22,6 +22,7 @@ import type { Job } from '@/lib/menu/departments'
 import { DishCounts, useOffered, withCount, type Counts } from '@/lib/requests/DishCounts'
 import own from '@/lib/requests/serve.module.css'
 import { FloatingWindow, floatingStyles as styles } from '@/lib/ui/FloatingWindow'
+import { Pick } from '@/lib/ui/Pick'
 import panels from '@/lib/ui/panels.module.css'
 import { phoneOrder } from './data'
 
@@ -99,20 +100,18 @@ function Picker({
       onClose={onCancel}
     >
       {jobs.length > 1 && (
-        <div className={`${panels.choices} ${own.centred}`} role="group" aria-label="Which menu">
-          {jobs.map((j) => (
-            <button
-              key={j.job}
-              type="button"
-              className={`${panels.choice} ${j.job === job ? panels.choiceOn : ''}`}
-              aria-pressed={j.job === job}
-              disabled={busy}
-              onClick={() => onJob(j.job)}
-            >
-              {j.name}
-            </button>
-          ))}
-        </div>
+        <Pick
+          look={{
+            row: `${panels.choices} ${own.centred}`,
+            item: panels.choice,
+            on: panels.choiceOn,
+          }}
+          options={jobs.map((j) => ({ value: j.job, label: j.name }))}
+          value={job}
+          label="Which menu"
+          disabled={busy}
+          onPick={onJob}
+        />
       )}
       {!dishes && !menuProblem && <p className={panels.quiet}>Loading the menu…</p>}
       {dishes && dishes.length === 0 && (

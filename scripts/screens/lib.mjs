@@ -120,6 +120,69 @@ export async function fromAdmin(page, tab) {
   await page.getByRole('tabpanel', { name: tab, exact: true }).waitFor()
 }
 
+// ===== One of a few choices (web/lib/ui/Pick.tsx) ============================
+// A row of buttons where it fits on one line, a drop down where it does not.
+// These two press and read whichever one is on the screen, as staff would.
+export async function choose(scope, option) {
+  const button = scope.getByRole('button', { name: option, exact: true })
+  const radio = scope.getByRole('radio', { name: option, exact: true })
+  const page = scope.page ? scope.page() : scope
+  const list = scope.locator('select').filter({
+    has: page.locator('option').getByText(option, { exact: true }),
+  })
+  const either = button.or(radio).or(list).filter({ visible: true }).first()
+  await either.waitFor()
+  if ((await either.evaluate((e) => e.tagName)) !== 'SELECT') return either.click()
+  const value = await either.evaluate(
+    (e, words) =>
+      [...e.options].find((o) =>
+        typeof words === 'string'
+          ? o.label === words
+          : new RegExp(words.source, words.flags).test(o.label),
+      ).value,
+    option,
+  )
+  await either.selectOption(value)
+}
+// The words of the choice that is picked, or '' when nothing is.
+export async function chosen(scope, group) {
+  const box = scope.getByLabel(group, { exact: true }).filter({ visible: true }).first()
+  await box.waitFor()
+  return box.evaluate((e) => {
+    if (e.tagName === 'SELECT') return e.value ? e.selectedOptions[0].label : ''
+    const on = e.querySelector('[aria-pressed=true], [aria-checked=true], [aria-selected=true]')
+    return on ? on.innerText : ''
+  })
+}
+
+// ===== Rows of quick buttons (Anthony, 2026-12-28; picks.mjs) ================
+// What is wrong with the rows of choices on the screen now: more than 3 on a
+// phone, a second line, past the edge, a drop down with no triangle.
+export async function wrongRows(page) {
+  return page.evaluate(rowFaults, page.viewportSize().width < 600)
+}
+function rowFaults(phone) {
+  const SET = 'button[aria-pressed], button[role=radio], button[role=tab], [class*="choice"]'
+  const rows = new Map()
+  for (const b of document.querySelectorAll(SET)) {
+    if (b.tagName !== 'BUTTON' || !b.checkVisibility({ visibilityProperty: true })) continue
+    rows.set(b.parentElement, [...(rows.get(b.parentElement) ?? []), b])
+  }
+  const wrong = []
+  for (const [row, buttons] of rows) {
+    const words = buttons.map((b) => b.innerText).join(', ')
+    if (phone && buttons.length > 3) wrong.push(`${buttons.length} buttons on a phone: ${words}`)
+    const at = buttons.map((b) => b.getBoundingClientRect())
+    if (new Set(at.map((r) => Math.round(r.top))).size > 1) wrong.push(`two lines: ${words}`)
+    const edge = row.parentElement.getBoundingClientRect()
+    if (at.some((r) => r.right > edge.right + 1)) wrong.push(`past the edge: ${words}`)
+  }
+  for (const s of document.querySelectorAll('select'))
+    if (s.checkVisibility() && getComputedStyle(s).backgroundImage === 'none')
+      if (!s.closest('header')) wrong.push(`a drop down with no triangle: ${s.id || s.ariaLabel}`)
+  return wrong
+}
+
 // ===== The PIN before a hard to undo action (20261216050000_pin_actions) =====
 // The made up PIN every stand-in accepts.
 export const PIN = '2580'

@@ -229,11 +229,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  margin-top: 8px;
-}
-.floorField {
-  flex: 1 1 140px;
-  width: auto;
+  margin-top: 14px;
 }
 
 /* 7. The TV part of a room's window. */
@@ -369,8 +365,8 @@
   white-space: nowrap;
 }
 
-/* 12. A choice of more than three or four is a drop down, never a row of
-   buttons (Anthony, 2026-12-21): a pill with a quiet triangle. */
+/* 12. The drop down: a pill with a triangle, so anybody sees it opens. When a
+   choice is a drop down and when it is buttons: Pick.tsx (Anthony, 2026-12-28). */
 select.field {
   appearance: none;
   -webkit-appearance: none;

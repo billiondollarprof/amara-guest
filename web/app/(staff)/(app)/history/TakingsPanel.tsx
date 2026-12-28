@@ -27,6 +27,7 @@ import {
   type Takings,
 } from '@/lib/stays/takings'
 import type { Venue } from '@/lib/venues/data'
+import { Pick } from '@/lib/ui/Pick'
 import styles from '@/lib/ui/panels.module.css'
 import own from './history.module.css'
 import { Cut } from '@/lib/ui/Cut'
@@ -90,7 +91,6 @@ export function TakingsPanel({ db, venue, admin }: Props) {
   const methodWord = new Map(METHODS.map((m) => [m.key as string, m.label]))
   const bucket = (key: string) => takings?.by_method.find((b) => b.key === key)
   const cash = bucket('cash')
-  const chip = (on: boolean) => `${styles.choice} ${on ? styles.choiceOn : ''}`
   const who = admin
     ? takenBy
       ? `Taken by ${takers.find((t) => t.user_id === takenBy)?.full_name ?? 'one person'}`
@@ -103,19 +103,15 @@ export function TakingsPanel({ db, venue, admin }: Props) {
       <span className={styles.label} id="history-period">
         Show
       </span>
-      <div className={styles.choices} role="group" aria-labelledby="history-period">
-        {PERIODS.filter((p) => admin || !p.adminOnly).map((p) => (
-          <button
-            key={p.key}
-            type="button"
-            className={chip(period === p.key)}
-            aria-pressed={period === p.key}
-            onClick={() => setPeriod(p.key)}
-          >
-            {p.label}
-          </button>
-        ))}
-      </div>
+      <Pick
+        options={PERIODS.filter((p) => admin || !p.adminOnly).map((p) => ({
+          value: p.key,
+          label: p.label,
+        }))}
+        value={period}
+        labelledBy="history-period"
+        onPick={setPeriod}
+      />
       {period === 'custom' && (
         <div className={own.custom}>
           <label className={styles.label}>

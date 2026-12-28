@@ -20,6 +20,7 @@ import type { RoomType } from '@/lib/venues/roomTypes'
 import type { RoomTv } from '@/lib/venues/tvs'
 import { TvSection } from './TvSection'
 import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
+import { Pick } from '@/lib/ui/Pick'
 import styles from '@/lib/ui/panels.module.css'
 
 type Props = {
@@ -64,37 +65,14 @@ function TypePick({
       <span className={styles.label} id="room-type-pick">
         Room type
       </span>
-      {offered.length <= 8 ? (
-        <div className={styles.choices} role="group" aria-labelledby="room-type-pick">
-          {offered.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              disabled={disabled}
-              aria-pressed={value === t.id}
-              className={`${styles.choice} ${value === t.id ? styles.choiceOn : ''}`}
-              onClick={() => onChange(t.id)}
-            >
-              {t.name}
-            </button>
-          ))}
-        </div>
-      ) : (
-        <select
-          className={styles.field}
-          aria-labelledby="room-type-pick"
-          value={value ?? ''}
-          disabled={disabled}
-          onChange={(e) => onChange(e.target.value || null)}
-        >
-          <option value="">Pick a room type</option>
-          {offered.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.name}
-            </option>
-          ))}
-        </select>
-      )}
+      <Pick
+        options={offered.map((t) => ({ value: t.id, label: t.name }))}
+        value={value}
+        labelledBy="room-type-pick"
+        empty="Pick a room type"
+        disabled={disabled}
+        onPick={onChange}
+      />
     </>
   )
 }

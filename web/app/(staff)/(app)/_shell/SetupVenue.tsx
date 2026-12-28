@@ -20,6 +20,7 @@
 import { useMemo, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { registerVenue, type Registrant, type VenueKind } from '@/lib/venues/data'
+import { Pick } from '@/lib/ui/Pick'
 import styles from '@/lib/ui/panels.module.css'
 
 // ===== 1. The choices ========================================================
@@ -71,6 +72,8 @@ const USUAL_ZONES: [string, string][] = [
   ['Europe/London', 'London'],
   ['Asia/Dubai', 'Dubai'],
 ]
+
+const OTHER = 'Other'
 
 function allZones(): string[] {
   try {
@@ -153,39 +156,28 @@ export function SetupVenue({ db, onCreated }: { db: SupabaseClient; onCreated: (
       <p className={styles.lead}>A few things, and your rooms come next.</p>
 
       <span className={styles.label}>You are</span>
-      <div className={styles.choices} role="radiogroup" aria-label="Who you are here">
-        {WHO.map(([w, words]) => (
-          <button
-            key={w}
-            type="button"
-            role="radio"
-            aria-checked={who === w}
-            className={`${styles.choice} ${who === w ? styles.choiceOn : ''}`}
-            onClick={() => {
-              setWho(w)
-              setProblem(null)
-            }}
-          >
-            {words}
-          </button>
-        ))}
-      </div>
+      <Pick
+        kind="radio"
+        label="Who you are here"
+        options={WHO.map(([w, words]) => ({ value: w, label: words }))}
+        value={who}
+        onPick={(w) => {
+          setWho(w)
+          setProblem(null)
+        }}
+      />
 
       <span className={styles.label}>It is a</span>
-      <div className={styles.choices} role="radiogroup" aria-label="Kind of venue">
-        {(['hotel', 'restaurant'] as const).map((k) => (
-          <button
-            key={k}
-            type="button"
-            role="radio"
-            aria-checked={kind === k}
-            className={`${styles.choice} ${kind === k ? styles.choiceOn : ''}`}
-            onClick={() => setKind(k)}
-          >
-            {k === 'hotel' ? 'Hotel' : 'Restaurant'}
-          </button>
-        ))}
-      </div>
+      <Pick
+        kind="radio"
+        label="Kind of venue"
+        options={[
+          { value: 'hotel', label: 'Hotel' },
+          { value: 'restaurant', label: 'Restaurant' },
+        ]}
+        value={kind}
+        onPick={setKind}
+      />
 
       <label className={styles.label} htmlFor="venue-name">
         Its name
@@ -203,29 +195,14 @@ export function SetupVenue({ db, onCreated }: { db: SupabaseClient; onCreated: (
       />
 
       <span className={styles.label}>Country</span>
-      <div className={styles.choices} role="radiogroup" aria-label="Country">
-        {COUNTRIES.map((c) => (
-          <button
-            key={c.name}
-            type="button"
-            role="radio"
-            aria-checked={!otherCountry && country === c.name}
-            className={`${styles.choice} ${!otherCountry && country === c.name ? styles.choiceOn : ''}`}
-            onClick={() => pickCountry(c.name)}
-          >
-            {c.name}
-          </button>
-        ))}
-        <button
-          type="button"
-          role="radio"
-          aria-checked={otherCountry}
-          className={`${styles.choice} ${otherCountry ? styles.choiceOn : ''}`}
-          onClick={() => pickCountry(null)}
-        >
-          Other
-        </button>
-      </div>
+      <Pick
+        kind="radio"
+        label="Country"
+        options={[...COUNTRIES.map((c) => c.name), OTHER].map((c) => ({ value: c, label: c }))}
+        value={otherCountry ? OTHER : country}
+        empty="Pick the country"
+        onPick={(c) => pickCountry(c === OTHER ? null : c)}
+      />
       {otherCountry && (
         <>
           <label className={styles.label} htmlFor="venue-country">
@@ -283,35 +260,20 @@ export function SetupVenue({ db, onCreated }: { db: SupabaseClient; onCreated: (
       />
 
       <span className={styles.label}>Its time zone</span>
-      <div className={styles.choices} role="radiogroup" aria-label="Time zone">
-        {USUAL_ZONES.map(([z, label]) => (
-          <button
-            key={z}
-            type="button"
-            role="radio"
-            aria-checked={!otherZone && zone === z}
-            className={`${styles.choice} ${!otherZone && zone === z ? styles.choiceOn : ''}`}
-            onClick={() => {
-              setOtherZone(false)
-              setZone(z)
-            }}
-          >
-            {label}
-          </button>
-        ))}
-        <button
-          type="button"
-          role="radio"
-          aria-checked={otherZone}
-          className={`${styles.choice} ${otherZone ? styles.choiceOn : ''}`}
-          onClick={() => {
-            setOtherZone(true)
-            setZone('')
-          }}
-        >
-          Other
-        </button>
-      </div>
+      <Pick
+        kind="radio"
+        label="Time zone"
+        options={[
+          ...USUAL_ZONES.map(([value, label]) => ({ value, label })),
+          { value: OTHER, label: OTHER },
+        ]}
+        value={otherZone ? OTHER : zone}
+        empty="Pick the time zone"
+        onPick={(z) => {
+          setOtherZone(z === OTHER)
+          setZone(z === OTHER ? '' : z)
+        }}
+      />
       {otherZone && (
         <>
           <label className={styles.label} htmlFor="venue-zone">

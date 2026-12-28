@@ -26,6 +26,7 @@ import { useWaiting } from '@/lib/requests/waiting'
 import { listRequests, markDone, roomWords, type GuestRequest } from '@/lib/requests/data'
 import { ServeWindow } from '@/lib/requests/ServeWindow'
 import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
+import { Pick } from '@/lib/ui/Pick'
 import styles from '@/lib/ui/panels.module.css'
 import own from './requests.module.css'
 
@@ -133,19 +134,13 @@ export function RequestsPanel({ db, venueId, timezone, currency, role, desk }: P
 
   return (
     <section className={styles.panel} aria-label="Requests">
-      <div className={styles.choices} role="group" aria-label="Show">
-        {filters.map(([f, words]) => (
-          <button
-            key={f}
-            type="button"
-            className={`${styles.choice} ${filter === f ? styles.choiceOn : ''}`}
-            aria-pressed={filter === f}
-            onClick={() => setFilter(f)}
-          >
-            {words}
-          </button>
-        ))}
-      </div>
+      <Pick
+        options={filters.map(([f, words]) => ({ value: f, label: words }))}
+        value={filter}
+        label="Show"
+        caption="Show"
+        onPick={setFilter}
+      />
 
       {problem && (
         <p className={styles.problem} role="alert">

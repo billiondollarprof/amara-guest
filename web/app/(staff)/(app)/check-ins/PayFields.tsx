@@ -14,6 +14,7 @@
 
 import { currencySymbol, formatPrice, parsePrice } from '@amara/shared'
 import { METHODS, type Method } from '@/lib/stays/payments'
+import { Pick } from '@/lib/ui/Pick'
 import styles from '@/lib/ui/panels.module.css'
 
 export type Pay = { amount: string; method: Method | null }
@@ -50,7 +51,6 @@ export function readPay(
 export function PayFields(props: Props) {
   const { idPrefix, currency, pay, amountLabel, owing, fixed = false, onChange } = props
   const howLabel = props.howLabel ?? 'Paid by'
-  const chip = (on: boolean) => `${styles.choice} ${on ? styles.choiceOn : ''}`
   return (
     <>
       <label className={styles.label} htmlFor={`${idPrefix}amount`}>
@@ -73,19 +73,13 @@ export function PayFields(props: Props) {
       <span className={styles.label} id={`${idPrefix}how`}>
         {howLabel}
       </span>
-      <div className={styles.choices} role="group" aria-labelledby={`${idPrefix}how`}>
-        {METHODS.map((m) => (
-          <button
-            key={m.key}
-            type="button"
-            aria-pressed={pay.method === m.key}
-            className={chip(pay.method === m.key)}
-            onClick={() => onChange({ ...pay, method: m.key })}
-          >
-            {m.label}
-          </button>
-        ))}
-      </div>
+      <Pick
+        options={METHODS.map((m) => ({ value: m.key, label: m.label }))}
+        value={pay.method}
+        labelledBy={`${idPrefix}how`}
+        empty="Pick how"
+        onPick={(method) => onChange({ ...pay, method })}
+      />
     </>
   )
 }

@@ -33,8 +33,14 @@ Taken from Amara (`billiondollarprof/amara`, Rule 6-B) and kept:
 
 The one full copy. Other skills and CLAUDE.md point here.
 
-- **More than 3 or 4 choices is a drop down** with the triangle arrow, with
-  Other where something may be missing (2026-12-15, again 2026-12-21).
+- **More than 3 quick buttons: a visible drop down (a pill with a triangle) on
+  a phone, one line of buttons on a tablet or a computer**, and a drop down
+  there too when the line is too short. Never a second line. Other is offered
+  where something may be missing. Every row of choices is `web/lib/ui/Pick.tsx`;
+  `scripts/screens/picks.mjs` checks it (2026-12-15, 2026-12-21, 2026-12-28).
+- **Home's greeting has no sides.** It is joined to the top bar and runs from
+  the left bar to the right edge; only its foot is raised, in gold, with quiet
+  lights. The other sections are cards, this one is not (2026-12-28).
 - **Buttons are true pills, never swollen**, and their words stay on one
   line (2026-12-21).
 - **A small action on a line is a text button**: Not available, Remove
@@ -137,3 +143,8 @@ The one full copy. Other skills and CLAUDE.md point here.
   only for what can be pressed, soft gold edges, paper stays white. A new
   colour is a name in `web/app/looks.css` with a value for each look, never a
   plain colour in a screen's styles. Judge every new screen in both.
+- 2026-12-28 (Anthony): "a golden edge around the greeting card" was built as a
+  card with four sides, and refused: he meant the foot of the band that was
+  there. When he asks for more on something that exists, keep its shape and add
+  to it; change the shape only when he says so. The drop down rule, said three
+  times, is now one shared part and a check.

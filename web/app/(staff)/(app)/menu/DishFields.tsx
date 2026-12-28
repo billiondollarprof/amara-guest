@@ -14,6 +14,7 @@ import { useId } from 'react'
 import { currencySymbol, parsePrice } from '@amara/shared'
 import type { Department, Job } from '@/lib/menu/departments'
 import { SectionPick } from './SectionPick'
+import { Pick } from '@/lib/ui/Pick'
 import styles from '@/lib/ui/panels.module.css'
 
 export type DishTyped = {
@@ -64,7 +65,6 @@ export function DishFields(props: Props) {
   const { typed, known, currency, departments, disabled = false, onChange } = props
   const id = useId()
   const set = (part: Partial<DishTyped>) => onChange({ ...typed, ...part })
-  const chip = (on: boolean) => `${styles.choice} ${on ? styles.choiceOn : ''}`
   return (
     <>
       {departments && departments.length > 1 && (
@@ -72,20 +72,13 @@ export function DishFields(props: Props) {
           <span className={styles.label} id={`${id}-dep`}>
             Sold by
           </span>
-          <div className={styles.choices} role="group" aria-labelledby={`${id}-dep`}>
-            {departments.map((d) => (
-              <button
-                key={d.job}
-                type="button"
-                aria-pressed={typed.department === d.job}
-                className={chip(typed.department === d.job)}
-                disabled={disabled}
-                onClick={() => set({ department: d.job })}
-              >
-                {d.name}
-              </button>
-            ))}
-          </div>
+          <Pick
+            options={departments.map((d) => ({ value: d.job, label: d.name }))}
+            value={typed.department}
+            labelledBy={`${id}-dep`}
+            disabled={disabled}
+            onPick={(department) => set({ department })}
+          />
         </>
       )}
       <SectionPick

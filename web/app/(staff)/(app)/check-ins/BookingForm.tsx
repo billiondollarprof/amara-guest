@@ -20,6 +20,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { addDays, compareRooms, dayWords, daysBetween, nightsWords } from '@amara/shared'
 import { book, changeBooking, freeRooms, type Booking } from '@/lib/bookings/data'
 import type { Room } from '@/lib/venues/data'
+import { Pick } from '@/lib/ui/Pick'
 import styles from '@/lib/ui/panels.module.css'
 
 type Props = {
@@ -112,8 +113,6 @@ export function BookingForm({ db, venueId, rooms, today, booking, onSaved, onClo
     )
   }
 
-  const choice = (on: boolean) => `${styles.choice} ${on ? styles.choiceOn : ''}`
-
   return (
     <div className={styles.backdrop} onClick={() => !busy && onClose()}>
       <div
@@ -160,36 +159,31 @@ export function BookingForm({ db, venueId, rooms, today, booking, onSaved, onClo
           <span className={styles.label} id="booking-day">
             Arriving
           </span>
-          <div className={styles.choices} role="radiogroup" aria-labelledby="booking-day">
-            {[
-              [today, 'Today'],
-              [addDays(today, 1), 'Tomorrow'],
-            ].map(([day, words]) => (
-              <button
-                key={day}
-                type="button"
-                role="radio"
-                aria-checked={!otherDay && arrives === day}
-                className={choice(!otherDay && arrives === day)}
-                onClick={() => {
-                  setOtherDay(false)
-                  setArrives(day!)
-                  setProblem(null)
-                }}
-              >
-                {words}
-              </button>
-            ))}
-            <button
-              type="button"
-              role="radio"
-              aria-checked={otherDay}
-              className={choice(otherDay)}
-              onClick={() => setOtherDay(true)}
-            >
-              Another day
-            </button>
-          </div>
+          <Pick
+            kind="radio"
+            options={[
+              { value: 'today', label: 'Today' },
+              { value: 'tomorrow', label: 'Tomorrow' },
+              { value: 'other', label: 'Another day' },
+            ]}
+            value={
+              otherDay
+                ? 'other'
+                : arrives === today
+                  ? 'today'
+                  : arrives === addDays(today, 1)
+                    ? 'tomorrow'
+                    : null
+            }
+            labelledBy="booking-day"
+            empty="Pick the day"
+            onPick={(day) => {
+              setOtherDay(day === 'other')
+              if (day === 'other') return
+              setArrives(day === 'today' ? today : addDays(today, 1))
+              setProblem(null)
+            }}
+          />
           {otherDay && (
             <>
               <label className={styles.label} htmlFor="booking-arrives">
@@ -213,33 +207,22 @@ export function BookingForm({ db, venueId, rooms, today, booking, onSaved, onClo
           <span className={styles.label} id="booking-nights">
             Nights
           </span>
-          <div className={styles.choices} role="radiogroup" aria-labelledby="booking-nights">
-            {NIGHTS.map((count) => (
-              <button
-                key={count}
-                type="button"
-                role="radio"
-                aria-checked={!otherNights && n === count}
-                className={choice(!otherNights && n === count)}
-                onClick={() => {
-                  setOtherNights(false)
-                  setNights(String(count))
-                  setProblem(null)
-                }}
-              >
-                {count}
-              </button>
-            ))}
-            <button
-              type="button"
-              role="radio"
-              aria-checked={otherNights}
-              className={choice(otherNights)}
-              onClick={() => setOtherNights(true)}
-            >
-              Other
-            </button>
-          </div>
+          <Pick
+            kind="radio"
+            options={[
+              ...NIGHTS.map((count) => ({ value: String(count), label: String(count) })),
+              { value: 'other', label: 'Other' },
+            ]}
+            value={otherNights ? 'other' : nights}
+            labelledBy="booking-nights"
+            empty="Pick how many"
+            onPick={(count) => {
+              setOtherNights(count === 'other')
+              if (count === 'other') return
+              setNights(count)
+              setProblem(null)
+            }}
+          />
           {otherNights && (
             <>
               <label className={styles.label} htmlFor="booking-nights-typed">
@@ -272,23 +255,17 @@ export function BookingForm({ db, venueId, rooms, today, booking, onSaved, onClo
           ) : offered.length === 0 ? (
             <p className={styles.quiet}>No room is free for all of those nights.</p>
           ) : offered.length <= MAX_BUTTONS ? (
-            <div className={styles.choices} role="radiogroup" aria-labelledby="booking-room">
-              {offered.map((room) => (
-                <button
-                  key={room.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={roomId === room.id}
-                  className={choice(roomId === room.id)}
-                  onClick={() => {
-                    setRoomId(room.id)
-                    setProblem(null)
-                  }}
-                >
-                  {room.number}
-                </button>
-              ))}
-            </div>
+            <Pick
+              kind="radio"
+              options={offered.map((room) => ({ value: room.id, label: room.number }))}
+              value={roomId}
+              labelledBy="booking-room"
+              empty="Pick the room"
+              onPick={(id) => {
+                setRoomId(id)
+                setProblem(null)
+              }}
+            />
           ) : (
             <>
               <input

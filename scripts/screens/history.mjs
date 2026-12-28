@@ -28,6 +28,7 @@ import {
   serve,
   shotsFolder,
   signedIn,
+  choose,
 } from './lib.mjs'
 
 const SHOTS = shotsFolder()
@@ -177,7 +178,7 @@ check(
 check(text.includes('Count the cash in hand: it should be ₦45,000.'), 'it says the cash to count')
 check(text.includes('The bill') && text.includes('Extras on the spot'), 'room and extras are split')
 check(
-  (await panel().getByRole('button', { name: 'This week' }).count()) === 0 &&
+  !(await panel().getByLabel('Show').innerText()).includes('This week') &&
     (await page.getByLabel('Taken by').count()) === 0,
   'front desk has no week, month or Taken by',
 )
@@ -185,7 +186,7 @@ check(
   db.asked.every((a) => a.p_staff === null),
   'front desk never asks for somebody else',
 )
-await panel().getByRole('button', { name: 'Last 24 hours' }).click()
+await choose(panel(), 'Last 24 hours')
 await panel()
   .getByText('3 payments')
   .waitFor()
@@ -201,7 +202,7 @@ db.role = 'admin'
 await page.goto(`${site.base}/history/`)
 await panel().getByText('Taken by everybody').waitFor()
 // Last 24 hours, so the check does not hang on the time of day it runs.
-await panel().getByRole('button', { name: 'Last 24 hours' }).click()
+await choose(panel(), 'Last 24 hours')
 await panel().getByText('4 payments').waitFor()
 text = await panel().innerText()
 check(
@@ -213,7 +214,7 @@ await panel().getByText('Taken by Second Desk').waitFor()
 await panel().getByText('1 payment', { exact: true }).first().waitFor()
 check((await panel().innerText()).includes('₦65,000'), 'one person’s takings')
 await page.getByLabel('Taken by').selectOption({ label: 'Everybody' })
-await panel().getByRole('button', { name: 'Choose dates' }).click()
+await choose(panel(), 'Choose dates')
 check(
   (await panel().innerText()).includes('Choose a start and an end.'),
   'Choose dates asks for both',
@@ -224,7 +225,7 @@ check(
   (await panel().innerText()).includes('Choose a start and an end.'),
   'an end before the start asks again',
 )
-await panel().getByRole('button', { name: 'This week' }).click()
+await choose(panel(), 'This week')
 await panel().getByText('Taken by everybody').waitFor()
 await shot('hi2-owner-390')
 check(errors.length === 0, `no page errors (${errors.join(' | ')})`)

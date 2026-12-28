@@ -35,6 +35,8 @@ import {
   shotsFolder,
   signedIn,
   layoutWordFaults,
+  choose,
+  chosen,
 } from './lib.mjs'
 import { db, booking, bk, pay, supabase } from './booking-money-db.mjs'
 
@@ -109,7 +111,7 @@ check(await has('Take payment'), 'Back goes back to the booking')
 await button('Take payment').click()
 await button('Record payment').click()
 check((await alert()) === 'Please pick how it was paid.', 'no way of paying is refused')
-await dialog().getByRole('button', { name: 'Transfer' }).click()
+await choose(dialog(), 'Transfer')
 await button('Record payment').click()
 check(
   (await asking(page).getByRole('heading').innerText()) === 'Take ₦70,000 by transfer?',
@@ -146,7 +148,7 @@ await button('Take payment').click()
 await dialog()
   .getByLabel(/Amount/)
   .fill('70000')
-await dialog().getByRole('button', { name: 'Transfer' }).click()
+await choose(dialog(), 'Transfer')
 await button('Record payment').click()
 await asking(page).getByRole('button', { name: 'Take it' }).click()
 await asking(page)
@@ -170,7 +172,7 @@ check((await alert()) === 'Please type how much was paid.', 'the walk-in pays so
 await dialog()
   .getByLabel(/Paid now/)
   .fill('45000')
-await dialog().getByRole('button', { name: 'POS' }).click()
+await choose(dialog(), 'POS')
 await shot('bm4-walk-in')
 await button('Check in').click()
 const ask = await asking(page).innerText()
@@ -239,15 +241,12 @@ check((await status()).includes('101 is released'), 'the desk is told')
 await open('Dele Test')
 check(!(await has('Take payment')) && !(await has('Change')), 'an expired booking takes no money')
 await button('Release the room').click()
-check(
-  (await button('Expired').getAttribute('aria-pressed')) === 'true',
-  'an expired booking starts on Expired',
-)
-await button('Part of it').click()
+check((await chosen(dialog(), 'Why')) === 'Expired', 'an expired booking starts on Expired')
+await choose(dialog(), 'Part of it')
 await dialog()
   .getByRole('textbox', { name: /^Refund/ })
   .fill('50000')
-await dialog().getByRole('button', { name: 'Cash' }).click()
+await choose(dialog(), 'Cash')
 await button('Release').click()
 check(
   (await alert()).includes('cannot be more than was paid: ₦45,000'),
@@ -277,8 +276,8 @@ await page.goto(`${site.base}/details/`)
 const rule = page.locator('section[aria-label="Payment at booking"]')
 await rule.waitFor()
 check(
-  (await rule.getByRole('button', { name: 'Part payment' }).getAttribute('aria-pressed')) ===
-    'true' && (await rule.getByRole('button', { name: 'Paid in full' }).isDisabled()),
+  (await chosen(rule, 'Payment at booking')) === 'Part payment' &&
+    (await rule.locator('select, button').first().isDisabled()),
   'front desk sees the rule, and cannot change it',
 )
 check(errors.length === 0, `no page errors (${errors.join(' | ')})`)
@@ -287,22 +286,18 @@ check(errors.length === 0, `no page errors (${errors.join(' | ')})`)
 db.role = 'admin'
 await page.reload()
 await rule.waitFor()
-await rule.getByRole('button', { name: 'Paid in full' }).click()
+await choose(rule, 'Paid in full')
 await rule.getByRole('status').waitFor()
 check(db.sent.set_booking_rule?.p_rule === 'full', 'the owner sets Paid in full')
 check(
   (await rule.innerText()).includes('The whole stay is paid before the room is kept.'),
   'the rule says what it means',
 )
-await rule.getByRole('button', { name: 'Paid in full' }).click()
+await choose(rule, 'Paid in full')
 check(db.calls.set_booking_rule === 1, 'picking the same rule again sends nothing')
 await page.reload()
 await rule.waitFor()
-check(
-  (await rule.getByRole('button', { name: 'Paid in full' }).getAttribute('aria-pressed')) ===
-    'true',
-  'a refresh keeps the rule',
-)
+check((await chosen(rule, 'Payment at booking')) === 'Paid in full', 'a refresh keeps the rule')
 await rule.screenshot({ path: `${SHOTS}/bm7-rule.png` })
 
 // ===== 4. Widths, and the windows fit ========================================
@@ -328,7 +323,7 @@ for (const width of [320, 360, 390, 768, 1280, 1920]) {
   check(inside.length === 0, `nothing wraps in the window at ${width} (${inside.join(' | ')})`)
   if (width === 320 || width === 1280) await shot(`bm8-window-${width}`)
   await button('Release the room').click()
-  await button('Part of it').click()
+  await choose(dialog(), 'Part of it')
   const release = await layoutWordFaults(page)
   check(release.length === 0, `nothing wraps in Release at ${width} (${release.join(' | ')})`)
   if (width === 320) await shot('bm9-release-320')

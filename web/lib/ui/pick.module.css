@@ -1,0 +1,59 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * pick.module.css: Pick.tsx. The buttons keep the look of .choice in
+ * panels.module.css, and the drop down the look of its select.field.
+ * Never: let the row wrap.
+ */
+.box {
+  position: relative;
+}
+.box .line {
+  flex-wrap: nowrap;
+}
+.item {
+  flex: none;
+  white-space: nowrap;
+}
+/* The row out of sight, to be measured. Its words are drawn by the style, so
+   nothing reads or finds them twice. */
+.ruler {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+.ruler .line {
+  display: inline-flex;
+  width: max-content;
+  max-width: none;
+}
+.word {
+  flex: none;
+  font-style: normal;
+  white-space: nowrap;
+}
+.word::before {
+  content: attr(data-words);
+}
+/* The drop down: the whole width on a phone, a calm one where there is room. */
+.drop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.drop select {
+  flex: 1;
+  min-width: 0;
+  max-width: 360px;
+}
+@media (max-width: 599px) {
+  .drop select {
+    max-width: none;
+  }
+}
+.caption {
+  font-size: 14px;
+  font-weight: 600;
+}

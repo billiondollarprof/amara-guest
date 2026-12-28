@@ -24,6 +24,7 @@ import { useAuth } from '@/lib/auth/session'
 import { greetingFor } from '@/lib/home/greeting'
 import type { Venue } from '@/lib/venues/data'
 import styles from './home.module.css'
+import own from './hero.module.css'
 
 function dateLine(timezone: string): string {
   return new Intl.DateTimeFormat('en-GB', {
@@ -67,13 +68,24 @@ export function Hero({
   const restaurant = venue.kind === 'restaurant'
   return (
     <header
-      className={styles.hero}
+      className={own.hero}
       style={
         {
           '--picture': `url('/img/${restaurant ? 'dining' : 'lamp'}.webp')`,
         } as React.CSSProperties
       }
     >
+      <span className={own.lights} aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+        <i />
+        <i />
+      </span>
+      <span className={own.edge} aria-hidden="true">
+        <i />
+      </span>
       <p className={styles.heroDate}>{dateLine(venue.timezone)}</p>
       <h1 className={styles.heroTitle}>{greeting.title}.</h1>
       <p className={styles.heroLine}>{greeting.line}</p>

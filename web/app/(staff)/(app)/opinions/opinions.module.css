@@ -120,7 +120,7 @@
   min-height: 44px;
   padding: 0 16px;
   border: 1px solid var(--outline);
-  border-radius: 10px;
+  border-radius: 999px;
   background: var(--card);
   color: var(--brand);
   font: inherit;

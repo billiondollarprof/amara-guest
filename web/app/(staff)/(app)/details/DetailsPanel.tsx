@@ -37,7 +37,10 @@ import {
 import { DialNumbers, readyDial } from './DialNumbers'
 import { MealTimes } from './MealTimes'
 import { TimePick } from './TimePick'
+import { Pick } from '@/lib/ui/Pick'
 import styles from '@/lib/ui/panels.module.css'
+
+const OTHER = 'other'
 
 type Props = { db: SupabaseClient; venue: Venue; canEdit: boolean; onSaved: (v: Venue) => void }
 
@@ -53,36 +56,37 @@ function ThankYouPick({
   onChange: (v: string) => void
 }) {
   const picked = THANK_YOU_CHOICES.map(String).includes(value)
+  const [other, setOther] = useState(!picked)
   return (
     <div>
-      <label className={styles.label} htmlFor="thank-you-minutes">
+      <span className={styles.label} id="thank-you">
         Thank-you with the QR code on your screens
-      </label>
-      <div className={styles.choices}>
-        {THANK_YOU_CHOICES.map((m) => (
-          <button
-            key={m}
-            type="button"
-            disabled={disabled}
-            aria-pressed={value === String(m)}
-            className={`${styles.choice} ${value === String(m) ? styles.choiceOn : ''}`}
-            onClick={() => onChange(String(m))}
-          >
-            {everyWords(m)}
-          </button>
-        ))}
+      </span>
+      <Pick
+        options={[
+          ...THANK_YOU_CHOICES.map((m) => ({ value: String(m), label: everyWords(m) })),
+          { value: OTHER, label: 'Other' },
+        ]}
+        value={other ? OTHER : value}
+        labelledBy="thank-you"
+        disabled={disabled}
+        onPick={(m) => {
+          setOther(m === OTHER)
+          onChange(m === OTHER ? '' : m)
+        }}
+      />
+      {other && (
         <input
-          id="thank-you-minutes"
-          className={`${styles.field} ${styles.floorField}`}
+          className={`${styles.field} ${styles.pickOther}`}
           inputMode="numeric"
           aria-label="Other, in minutes"
-          placeholder="Other, in minutes"
+          placeholder="Minutes, 15 to 720"
           maxLength={3}
-          value={picked ? '' : value}
+          value={value}
           disabled={disabled}
           onChange={(e) => onChange(e.target.value.replace(/\D/g, ''))}
         />
-      </div>
+      )}
     </div>
   )
 }

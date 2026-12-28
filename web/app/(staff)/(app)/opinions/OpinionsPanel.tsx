@@ -19,6 +19,7 @@ import { MOODS, needsAttention, opinionCounts, opinionOrder } from '@amara/share
 import { listOpinions, markHandled, type Opinion } from '@/lib/opinions/data'
 import type { VenueKind } from '@/lib/venues/data'
 import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
+import { Pick } from '@/lib/ui/Pick'
 import styles from '@/lib/ui/panels.module.css'
 import own from './opinions.module.css'
 import { Cut } from '@/lib/ui/Cut'
@@ -117,19 +118,13 @@ export function OpinionsPanel({ db, venueId, kind, timezone, canMark }: Props) {
         ))}
       </ul>
 
-      <div className={styles.choices} role="group" aria-label="Show">
-        {filters.map(([f, words]) => (
-          <button
-            key={f}
-            type="button"
-            className={`${styles.choice} ${filter === f ? styles.choiceOn : ''}`}
-            aria-pressed={filter === f}
-            onClick={() => setFilter(f)}
-          >
-            {words}
-          </button>
-        ))}
-      </div>
+      <Pick
+        options={filters.map(([f, words]) => ({ value: f, label: words }))}
+        value={filter}
+        label="Show"
+        caption="Show"
+        onPick={setFilter}
+      />
 
       {problem && (
         <p className={styles.problem} role="alert">

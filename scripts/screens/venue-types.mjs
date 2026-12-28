@@ -9,7 +9,7 @@
  * from venue.mjs (db.types, db.rooms), and venue.mjs's check and shot.
  */
 
-import { asking } from './lib.mjs'
+import { asking, choose, chosen } from './lib.mjs'
 
 // Adding rooms: a run, one room, a duplicate; each with its room type,
 // picked or made on the spot with its price (OPEN 62).
@@ -73,8 +73,7 @@ export async function addRoomChecks({ page, db, check, shot }) {
   await page.getByLabel('Name of the room type').fill('  Garden   View ')
   await page.locator('#add-type-price').fill('120000')
   check(
-    (await page.getByRole('button', { name: '1', exact: true }).getAttribute('aria-pressed')) ===
-      'true',
+    (await chosen(page, 'Floor (if it helps)')) === '1',
     'the floor just used stays picked for the next room',
   )
   await page.getByRole('button', { name: 'Add room', exact: true }).click()
@@ -113,7 +112,7 @@ export async function roomTypeChecks({ page, db, check, shot }) {
       (await types.innerText()).includes('Garden View'),
     'the types made while adding rooms are listed with their prices',
   )
-  await types.getByRole('button', { name: 'Standard' }).click()
+  await choose(types, 'Standard')
   await types.getByLabel(/Price a night/).fill('45,000')
   await types.getByRole('button', { name: 'Add room type' }).click()
   await page.getByText('Standard added, ₦45,000 a night.').waitFor()
@@ -122,10 +121,10 @@ export async function roomTypeChecks({ page, db, check, shot }) {
     'a type is added with one tap and its price kept in kobo',
   )
   check(
-    (await types.getByRole('button', { name: 'Standard', exact: true }).count()) === 0,
+    !(await types.getByLabel('Add a room type').innerText()).includes('Standard'),
     'a type already added is not offered again',
   )
-  await types.getByRole('button', { name: 'Suite' }).click()
+  await choose(types, 'Suite')
   await types.getByLabel(/Price a night/).fill('lots')
   await types.getByRole('button', { name: 'Add room type' }).click()
   check(
@@ -135,7 +134,7 @@ export async function roomTypeChecks({ page, db, check, shot }) {
   await types.getByLabel(/Price a night/).fill('')
   await types.getByRole('button', { name: 'Add room type' }).click()
   await page.getByText('Suite added, No price yet.').waitFor()
-  await types.getByRole('button', { name: 'Other' }).click()
+  await choose(types, 'Other')
   await types.getByLabel('Name of the room type').fill('  standard ')
   await types.getByRole('button', { name: 'Add room type' }).click()
   check(
@@ -148,7 +147,7 @@ export async function roomTypeChecks({ page, db, check, shot }) {
   if (await page.getByRole('button', { name: 'Back to your rooms' }).isVisible())
     await page.getByRole('button', { name: 'Back to your rooms' }).click()
   await page.getByRole('button', { name: /^101/ }).first().click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Suite' }).click()
+  await choose(page.getByRole('dialog'), 'Suite')
   await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click()
   await page.getByRole('dialog').waitFor({ state: 'detached' })
   check(
@@ -192,7 +191,7 @@ export async function roomTypeChecks({ page, db, check, shot }) {
     'Remove takes the type off the list, kept as archived',
   )
   check(
-    (await types.getByRole('button', { name: 'Standard' }).count()) === 1,
+    (await types.getByLabel('Add a room type').innerText()).includes('Standard'),
     'a removed name is offered again',
   )
   await page.reload()
