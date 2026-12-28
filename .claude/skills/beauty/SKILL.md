@@ -148,3 +148,8 @@ The one full copy. Other skills and CLAUDE.md point here.
   there. When he asks for more on something that exists, keep its shape and add
   to it; change the shape only when he says so. The drop down rule, said three
   times, is now one shared part and a check.
+- 2026-12-28 (Anthony, the TV): on a TV the guest's name leads the screen: over
+  half the width, and never smaller than the words above it. No small print:
+  nothing under 1.2% of the screen's width. Before changing a screen he
+  designed, put his own picture (`docs/product/tv-design/`) beside ours; the
+  welcome had drifted from it and no check noticed.

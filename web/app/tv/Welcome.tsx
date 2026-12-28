@@ -10,8 +10,9 @@
  * It holds for WELCOME_SECONDS. Any button on the remote (any key, or a tap)
  * closes it sooner. Either way onDone runs once.
  *
- * Its look is Anthony's TV design (TV-APP.md section 6): the venue at the
- * top, the name in gold italic, the details small along the foot.
+ * Its look is Anthony's TV design (TV-APP.md section 6): golden light, the
+ * venue at the top, the name very large in gold italic, the details along
+ * the foot.
  *
  * Never: show a phone number, or a title (Mr, Mrs) the front desk did not
  * type. Never stay up forever.
@@ -24,11 +25,23 @@ import { startRibbons } from './ribbons'
 import { playChime } from './chime'
 import type { Details, Welcome as Due } from './link'
 import { InfoStrip } from './InfoStrip'
+import { Monogram } from './Monogram'
 import { tvFonts } from './fonts'
 import styles from './welcome.module.css'
 
 // About 3 minutes (PLAN.md). A venue setting for this comes with Details.
 export const WELCOME_SECONDS = 180
+
+// Up to 22 letters on one line; longer, split at the space nearest the middle.
+const ONE_LINE = 22
+export function nameLines(name: string): string[] {
+  if (!name) return []
+  const spaces = [...name.matchAll(/\s+/g)].map((m) => m.index)
+  if (name.length <= ONE_LINE || !spaces.length) return [name]
+  const middle = name.length / 2
+  const at = spaces.reduce((a, b) => (Math.abs(b - middle) < Math.abs(a - middle) ? b : a))
+  return [name.slice(0, at).trim(), name.slice(at).trim()]
+}
 
 export function Welcome({
   welcome,
@@ -48,6 +61,13 @@ export function Welcome({
   // design. With no name, the greeting stands alone.
   const name = welcome.name.trim()
   const greeting = name ? words.title.slice(0, words.title.length - name.length) : words.title
+  // A long name takes two lines on purpose, so it is never smaller than the
+  // greeting above it.
+  const lines = nameLines(name)
+  const size = {
+    '--chars': Math.max(...lines.map((l) => [...l].length), 1),
+    '--lines': lines.length,
+  } as CSSProperties
   const canvas = useRef<HTMLCanvasElement>(null)
   const done = useRef(onDone)
   useEffect(() => {
@@ -63,7 +83,7 @@ export function Welcome({
       done.current()
     }
     const stop = canvas.current
-      ? startRibbons(canvas.current, gold ? 140 : 90, gold ? 14 : 9)
+      ? startRibbons(canvas.current, gold ? 110 : 70, gold ? 14 : 9)
       : () => {}
     playChime(gold)
     const timer = setTimeout(close, WELCOME_SECONDS * 1000)
@@ -89,22 +109,21 @@ export function Welcome({
       className={`${styles.welcome} ${gold ? styles.gold : ''} ${tvFonts}`}
       aria-label="Welcome"
     >
-      <div className={styles.photo} aria-hidden="true" />
+      <div className={styles.light} aria-hidden="true" />
+      <div className={styles.dust} aria-hidden="true" />
       <canvas ref={canvas} className={styles.ribbons} aria-hidden="true" />
       <header className={styles.top}>
-        <span className={styles.ring} aria-hidden="true">
-          {venue.trim().charAt(0).toUpperCase()}
-        </span>
+        <Monogram venue={venue} className={styles.ring} />
         <p className={styles.venue}>{venue}</p>
       </header>
       <div className={styles.words}>
         <h1 className={styles.title}>
           <span className={styles.greet}>{greeting}</span>
-          {name && (
-            <span className={styles.name} style={{ '--chars': [...name].length } as CSSProperties}>
-              {name}
+          {lines.map((words) => (
+            <span key={words} className={styles.name} style={size}>
+              {words}{' '}
             </span>
-          )}
+          ))}
         </h1>
         <p className={styles.line}>{words.line}</p>
         {gold && (

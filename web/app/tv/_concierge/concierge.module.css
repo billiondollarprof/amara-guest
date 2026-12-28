@@ -2,7 +2,7 @@
 /*
  * concierge.module.css: the Concierge on the TV, in Anthony's TV design
  * (TV-APP.md section 6): glass tiles with a hairline, gold for the small
- * words, Cormorant for titles, over the blurred photograph. The tile the
+ * words, Cormorant for titles, over the golden light. The tile the
  * remote is on lifts and lights its gold edge, readable from the bed.
  * Sized from the screen (vw, vh), so 720p, 1080p and 4K look the same.
  */
@@ -12,17 +12,17 @@
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-rows: auto 1fr auto auto;
-  padding: 13vh 6vw 4vh;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  padding: 11.4vh 6vw 3.8vh;
   animation: rise 0.7s ease-out both;
 }
 .head {
-  margin-bottom: 4vh;
+  margin-bottom: 2.6vh;
 }
 .eyebrow {
-  margin: 0 0 1.2vh;
-  font-size: max(12px, 0.95vw);
-  letter-spacing: 0.42em;
+  margin: 0 0 0.8vh;
+  font-size: max(12px, 1.3vw);
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: #c9a84c;
 }
@@ -35,25 +35,26 @@
 }
 .quiet {
   margin: 1.6vh 0 0;
-  font-weight: 300;
-  font-size: max(14px, 1.2vw);
-  color: rgba(246, 241, 231, 0.75);
+  font-weight: 400;
+  font-size: max(14px, 1.5vw);
+  color: rgba(246, 241, 231, 0.86);
 }
 
 /* 2. The tiles, four across. */
 .grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
   align-content: start;
-  gap: 2.2vh 1.6vw;
+  gap: 1.8vh 1.4vw;
 }
 .tile {
   position: relative;
   display: grid;
   align-content: start;
-  gap: 0.8vh;
-  min-height: 15vh;
-  padding: 2.4vh 1.6vw;
+  gap: 0.5vh;
+  min-height: 17vh;
+  padding: 1.6vh 1.1vw 1.8vh;
   text-align: left;
   font: inherit;
   color: inherit;
@@ -81,24 +82,24 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 .group {
-  font-size: max(10px, 0.72vw);
-  letter-spacing: 0.3em;
+  font-size: max(10px, 1.2vw);
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: #c9a84c;
 }
 .tileTitle {
   font-family: var(--tv-serif), serif;
   font-weight: 500;
-  font-size: max(22px, 2vw);
+  font-size: max(22px, 2.3vw);
   line-height: 1.1;
 }
 .line {
-  font-weight: 300;
-  font-size: max(12px, 0.95vw);
-  color: rgba(246, 241, 231, 0.72);
+  font-weight: 400;
+  font-size: max(14px, 1.3vw);
+  color: rgba(246, 241, 231, 0.86);
 }
 .dial {
-  font-size: max(11px, 0.85vw);
+  font-size: max(11px, 1.3vw);
   letter-spacing: 0.06em;
   color: rgba(243, 217, 140, 0.85);
 }
@@ -106,7 +107,7 @@
   justify-self: start;
   margin-top: 0.6vh;
   padding: 0.4vh 0.8vw;
-  font-size: max(11px, 0.8vw);
+  font-size: max(11px, 1.2vw);
   letter-spacing: 0.08em;
   color: #f3d98c;
   border: 1px solid rgba(201, 168, 76, 0.55);
@@ -123,7 +124,7 @@
   animation: rise 0.5s ease-out both;
 }
 .ask {
-  margin: 0 0 3vh;
+  margin: 0 0 2.2vh;
   font-family: var(--tv-serif), serif;
   font-weight: 500;
   font-size: max(26px, 2.6vw);
@@ -137,7 +138,7 @@
 .choice {
   padding: 2.2vh 1.6vw;
   font: inherit;
-  font-size: max(16px, 1.5vw);
+  font-size: max(16px, 1.75vw);
   color: inherit;
   background: rgba(246, 241, 231, 0.06);
   border: 1px solid rgba(201, 168, 76, 0.28);
@@ -153,7 +154,7 @@
   display: flex;
   align-items: center;
   gap: 4vw;
-  margin-bottom: 5vh;
+  margin: 1.6vh 0 4vh 0.6vw;
 }
 .card {
   margin: 0;
@@ -177,7 +178,7 @@
   min-height: 120px;
 }
 .card figcaption {
-  font-size: max(11px, 0.85vw);
+  font-size: max(11px, 1.3vw);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: #6b5a2e;
@@ -189,31 +190,31 @@
 }
 .wifiWords dt {
   margin-top: 1.6vh;
-  font-size: max(11px, 0.85vw);
-  letter-spacing: 0.3em;
+  font-size: max(11px, 1.3vw);
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: #c9a84c;
 }
 .wifiWords dd {
   margin: 0;
   font-family: var(--tv-serif), serif;
-  font-size: max(26px, 2.6vw);
+  font-size: max(30px, 3.8vw);
   overflow-wrap: break-word;
 }
 
 /* 4. What happened, and how to work it. */
 .note {
   min-height: 3.4vh;
-  margin: 3vh 0 1vh;
-  font-size: max(15px, 1.35vw);
+  margin: 1.2vh 0 0.4vh;
+  font-size: max(15px, 1.75vw);
   color: #f3d98c;
 }
 .hint {
   margin: 0;
-  font-size: max(11px, 0.85vw);
+  font-size: max(15px, 1.4vw);
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: rgba(246, 241, 231, 0.55);
+  color: rgba(246, 241, 231, 0.86);
 }
 
 @keyframes rise {

@@ -20,30 +20,72 @@
 .photo {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(
-      90deg,
-      rgba(20, 16, 12, 0.94) 0%,
-      rgba(20, 16, 12, 0.78) 45%,
-      rgba(20, 16, 12, 0.35) 100%
-    ),
-    linear-gradient(0deg, rgba(20, 16, 12, 0.85), transparent 45%),
-    url('/img/dining.webp') center / cover no-repeat;
+  background: center / cover no-repeat;
   transform: scale(1.05);
   animation: drift 60s ease-in-out infinite alternate;
   transition: filter 1.2s ease;
 }
+/* The dark over a picture, so the words on it read: from the left, or for a
+   hotel's own picture from the foot only, so the picture keeps its light. */
+.shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(20, 16, 12, 0.86), rgba(20, 16, 12, 0.5) 52%, transparent),
+    linear-gradient(0deg, rgba(20, 16, 12, 0.78), transparent 42%),
+    linear-gradient(180deg, rgba(20, 16, 12, 0.66), transparent 20%);
+}
+/* Over a blurred picture: the Private Opinions card. */
+.shadeSoft {
+  background: linear-gradient(90deg, rgba(20, 16, 12, 0.72), rgba(20, 16, 12, 0.56));
+}
+.shadeLow {
+  background:
+    linear-gradient(0deg, rgba(20, 16, 12, 0.92), rgba(20, 16, 12, 0.5) 34%, transparent 62%),
+    linear-gradient(180deg, rgba(20, 16, 12, 0.55), transparent 20%);
+}
+/* One of Amara's square pictures, whole and sharp, the height of the screen. */
+.plate {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 72vw;
+  height: 100vh;
+  background: center / cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 38%);
+  animation: appear 1.6s ease-out both;
+}
+/* The lamp: turned round, so it stands in the clear half, and lit more. */
+.lamp {
+  transform: scaleX(-1);
+  mask-image: linear-gradient(270deg, transparent, #000 38%);
+  filter: brightness(1.55);
+}
+/* Behind a menu: narrower, so the prices keep clear of the picture. */
+.narrow {
+  width: 50vw;
+}
+/* Behind the hotel's name: the golden light of the welcome. */
+.light {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 70% at 50% 114%, rgba(214, 151, 48, 0.62), transparent 72%),
+    radial-gradient(ellipse 40% 52% at 50% 44%, rgba(201, 150, 66, 0.3), transparent 74%),
+    linear-gradient(180deg, #14100c, #241909 66%, #3c280e);
+}
 .blurred {
-  filter: blur(14px) brightness(0.7);
+  filter: blur(2.6vh) brightness(0.95);
+  transform: scale(1.12);
 }
 .corner {
   position: absolute;
   top: 5vh;
-  left: 5vw;
+  left: 6vw;
   margin: 0;
   font-family: var(--tv-caps), serif;
-  font-size: max(13px, 1.05vw);
-  letter-spacing: 0.32em;
+  font-size: max(16px, 1.55vw);
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: rgba(246, 241, 231, 0.85);
 }
@@ -59,38 +101,40 @@
   animation: rise 1.4s ease-out both;
 }
 .ring {
-  display: grid;
-  place-items: center;
-  width: 13vw;
-  height: 13vw;
-  min-width: 96px;
-  min-height: 96px;
-  border: 1px solid rgba(201, 168, 76, 0.8);
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 0.6vw rgba(201, 168, 76, 0.08),
-    inset 0 0 0 0.5vw rgba(20, 16, 12, 0.6);
-  font-family: var(--tv-serif), serif;
-  font-size: max(48px, 6.4vw);
-  color: #d9bd6a;
+  width: 34vh;
+  height: 34vh;
+  filter: drop-shadow(0 0 4vh rgba(233, 180, 80, 0.3));
 }
 .name {
-  margin: 4vh 0 0;
-  padding: 1.6vh 3vw;
-  border-top: 1px solid rgba(201, 168, 76, 0.55);
-  border-bottom: 1px solid rgba(201, 168, 76, 0.55);
+  display: flex;
+  align-items: center;
+  gap: 2.4vw;
+  margin: 5vh 0 0;
+  max-width: 92vw;
   font-family: var(--tv-caps), serif;
-  font-weight: 400;
-  font-size: max(24px, 3.4vw);
-  letter-spacing: 0.18em;
+  font-weight: 500;
+  font-size: max(26px, min(5vw, 9vh));
+  line-height: 1.15;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  max-width: 80vw;
   overflow-wrap: break-word;
+  color: #f3dd93;
+}
+.name::before,
+.name::after {
+  content: '';
+  flex: none;
+  width: 7vw;
+  height: max(1px, 0.18vh);
+  background: linear-gradient(90deg, transparent, #e8c97a);
+}
+.name::after {
+  transform: scaleX(-1);
 }
 .motto {
   margin: 2.4vh 0 0;
-  font-size: max(12px, 1vw);
-  letter-spacing: 0.5em;
+  font-size: max(18px, 1.8vw);
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: #c9a84c;
 }
@@ -105,25 +149,26 @@
 }
 .eyebrow {
   margin: 0 0 1.2vh;
-  font-size: max(12px, 0.95vw);
-  letter-spacing: 0.42em;
+  font-size: max(16px, 1.55vw);
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: #c9a84c;
 }
 .title {
+  text-wrap: balance;
   margin: 0 0 3.4vh;
   font-family: var(--tv-serif), serif;
   font-weight: 500;
-  font-size: max(40px, 5.6vw);
+  font-size: max(44px, 7vw);
   line-height: 1;
 }
 .part {
   margin-left: 1.6vw;
   font-family: var(--tv-sans), sans-serif;
-  font-size: max(12px, 1vw);
+  font-size: max(15px, 1.5vw);
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: rgba(246, 241, 231, 0.6);
+  color: rgba(246, 241, 231, 0.86);
   vertical-align: middle;
 }
 .dishes {
@@ -142,7 +187,7 @@
 }
 .dishName {
   font-family: var(--tv-serif), serif;
-  font-size: max(20px, 2.1vw);
+  font-size: max(22px, 2.5vw);
   line-height: 1.15;
   overflow: hidden;
   white-space: nowrap;
@@ -151,12 +196,12 @@
 .leader {
   align-self: end;
   margin-bottom: 0.9vh;
-  border-bottom: 1px dotted rgba(201, 168, 76, 0.45);
+  border-bottom: 2px dotted rgba(232, 201, 122, 0.7);
   min-width: 2vw;
 }
 .price {
   font-family: var(--tv-serif), serif;
-  font-size: max(20px, 2.1vw);
+  font-size: max(22px, 2.5vw);
   font-variant-numeric: lining-nums tabular-nums;
   color: #d9bd6a;
   white-space: nowrap;
@@ -164,9 +209,9 @@
 .note {
   grid-column: 1 / -1;
   margin-top: 0.4vh;
-  font-weight: 300;
-  font-size: max(13px, 1.1vw);
-  color: rgba(246, 241, 231, 0.72);
+  font-weight: 400;
+  font-size: max(13px, 1.5vw);
+  color: rgba(246, 241, 231, 0.86);
   overflow-wrap: break-word;
 }
 
@@ -185,30 +230,27 @@
   max-width: 46vw;
 }
 .thanksTitle {
+  text-wrap: balance;
   margin: 0;
   font-family: var(--tv-serif), serif;
   font-weight: 500;
-  font-style: italic;
-  font-size: max(32px, 4.2vw);
-  line-height: 1.08;
-  background: linear-gradient(180deg, #f0d98c, #c9a84c);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font-size: max(38px, 6.2vw);
+  line-height: 1.02;
+  color: #fffaf0;
 }
 .thanksLine {
   margin: 3vh 0 0;
-  font-weight: 300;
-  font-size: max(16px, 1.55vw);
+  font-weight: 400;
+  font-size: max(20px, 2.2vw);
   line-height: 1.5;
   color: rgba(246, 241, 231, 0.88);
 }
 .small {
   margin: 3.4vh 0 0;
-  font-size: max(11px, 0.9vw);
-  letter-spacing: 0.24em;
+  font-size: max(15px, 1.5vw);
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(246, 241, 231, 0.6);
+  color: rgba(246, 241, 231, 0.86);
 }
 .card {
   margin: 0;
@@ -232,7 +274,7 @@
   min-height: 160px;
 }
 .card figcaption {
-  font-size: max(12px, 1vw);
+  font-size: max(15px, 1.5vw);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: #6b5a2e;
@@ -260,9 +302,9 @@
 }
 
 .count {
-  font-size: max(12px, 0.95vw);
-  letter-spacing: 0.24em;
-  color: rgba(246, 241, 231, 0.6);
+  font-size: max(15px, 1.5vw);
+  letter-spacing: 0.16em;
+  color: rgba(246, 241, 231, 0.86);
 }
 
 /* 6. Movement, and none for a TV that asks for less. */
@@ -276,6 +318,11 @@
     transform: none;
   }
 }
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
 @keyframes drift {
   from {
     transform: scale(1.05);
@@ -286,6 +333,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .photo,
+  .plate,
   .brand,
   .menu,
   .thanks {
@@ -295,18 +343,39 @@
 
 /* 7. A hotel room's TV: which room, quietly, top right. */
 .room {
+  text-shadow:
+    0 0 1.4vh #14100c,
+    0 0 0.6vh #14100c;
   position: absolute;
   top: 5vh;
-  right: 5vw;
+  right: 6vw;
   margin: 0;
-  font-size: max(11px, 0.85vw);
-  letter-spacing: 0.24em;
+  font-size: max(16px, 1.5vw);
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(246, 241, 231, 0.5);
+  color: rgba(246, 241, 231, 0.86);
+}
+
+/* The dishes beside the picture. */
+.dining {
+  width: 47vw;
+}
+/* The words beside a square picture. */
+.beside {
+  width: 46vw;
+}
+.press kbd {
+  margin: 0 0.35em;
+  padding: 0.15em 0.6em;
+  border: 1px solid #e8c97a;
+  border-radius: 0.4em;
+  font: inherit;
+  color: #f6dc8e;
 }
 
 /* A page that needs the full width (Good to know, in four columns). */
 .wide {
+  bottom: 22vh;
   width: 88vw;
 }
 
@@ -314,14 +383,13 @@
    so a touch screen or a mouse opens it too. */
 .press {
   position: absolute;
-  right: 5vw;
+  right: 6vw;
   bottom: 5.4vh;
   padding: 1vh 1.4vw;
   font: inherit;
-  font-size: max(11px, 0.85vw);
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: rgba(246, 241, 231, 0.7);
+  font-size: max(16px, 1.5vw);
+  letter-spacing: 0.03em;
+  color: rgba(246, 241, 231, 0.86);
   background: rgba(20, 16, 12, 0.35);
   border: 1px solid rgba(201, 168, 76, 0.45);
   border-radius: 999px;

@@ -444,6 +444,10 @@ for (const [name, width, height] of [
   )
   const faults = await layoutWordFaults(page)
   check(faults.length === 0, `nothing wraps or spills at ${name} (${faults.join(' | ')})`)
+  // Send order is whole, above the line at the foot (2026-12-28: it was under it).
+  const send = await page.getByRole('button', { name: /Send order/ }).boundingBox()
+  const foot = await page.getByText(/press back to return/i).boundingBox()
+  check(send.y + send.height <= foot.y, `Send order clears the line at the foot at ${name}`)
   if (name === '720p') await page.screenshot({ path: `${SHOTS}/m3-menu-720.png` })
   await context.close()
   ;({ context, page } = await openTv({ width, height }))

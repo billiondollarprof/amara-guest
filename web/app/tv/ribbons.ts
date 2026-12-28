@@ -10,8 +10,10 @@
  * stops by itself and returns a stop function for when the welcome closes.
  */
 
-// ===== 1. The colours: Amara's gold, champagne, ivory, emerald and wine =====
-const COLOURS = ['#c9a84c', '#e6cf8f', '#f6f1e7', '#1f6b52', '#8a2a3a']
+// ===== 1. The colours: gold, champagne and ivory =============================
+// Only these, so they belong to the golden light (Anthony, 2026-12-28: "very
+// premium"). Green and wine looked like party paper.
+const COLOURS = ['#c9983c', '#e2b75a', '#f0d98c', '#fff3c9', '#fffaf0']
 
 type Ribbon = {
   x: number

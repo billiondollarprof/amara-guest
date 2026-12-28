@@ -112,6 +112,21 @@ pictures of its own still gets a premium screen with its name and logo.
 italic), Jost for body, Cinzel for the venue name. Warm dark brown-black
 with gold. A slow gold dust in the background.
 
+**Brought back and made larger, 2026-12-28.** His words: the first screen with
+the guest's name should "look really premium"; "the name looks too small and the
+other text ... too small"; "I would have preferred the one I used before". The
+welcome had drifted to a dark photo with green and wine ribbons. Now it is his
+golden light again, his ring with four diamonds (`tv/Monogram.tsx`), his icons
+and ringed numbers, and gold and ivory ribbons down the sides.
+- An ordinary name fills over half the width. A name over 22 letters takes two
+  lines, so it is always larger than "Welcome," above it.
+- Nothing on the welcome is under 1.2% of the screen's width (23px at 1080p).
+  The details are as large as their longest line allows; a password is never cut.
+- Amara's own pictures are square, so they stand on the right and the words have
+  the left. A hotel's own picture fills the screen.
+- The hotel's name, Good to know and the Concierge share the golden light.
+`tv-welcome.mjs` and `tv-menu.mjs` measure these.
+
 **Our improvements, agreed with him**
 - The information (Wi-Fi, numbers, times) smaller and at the bottom, so
   the welcome and the name lead.

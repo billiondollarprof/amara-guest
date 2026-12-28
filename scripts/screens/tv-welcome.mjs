@@ -76,7 +76,15 @@ check(
 )
 check(!first.toLowerCase().includes('gold list'), 'a first visit has no Gold List line')
 check(!first.includes('back'), 'a first visit is never "welcome back"')
-await page.waitForTimeout(1500)
+await page.waitForTimeout(2900)
+// Anthony, 2026-12-28: "the name looks too small". An ordinary name fills more
+// than half the screen's width.
+const nameBox = await page.evaluate(() => {
+  const range = document.createRange()
+  range.selectNodeContents(document.querySelector('h1 span:last-child'))
+  return range.getBoundingClientRect().width / innerWidth
+})
+check(nameBox > 0.5, `a short name fills over half the screen (${Math.round(nameBox * 100)}%)`)
 await shot(page, 'w1-first-visit-1080')
 
 // A press straight away (the one that woke the TV) does not close it.
@@ -128,7 +136,7 @@ check(
   await page.getByText('You are now on our Gold List').isVisible(),
   'the third visit says they are now on the Gold List',
 )
-await page.waitForTimeout(1500)
+await page.waitForTimeout(2900)
 await shot(page, 'w2-gold-list-1080')
 await page.clock.runFor(170_000)
 check(
@@ -207,6 +215,10 @@ for (const [w, h, name] of [
     const faults = await layoutWordFaults(page)
     check(faults.length === 0, `nothing wraps or spills at ${name} (${faults.join(' | ')})`)
   }
+  const sizes = await title.evaluate((t) =>
+    [...t.children].map((c) => parseFloat(getComputedStyle(c).fontSize)),
+  )
+  check(sizes[1] > sizes[0], `even a long name is larger than the greeting at ${name} (${sizes})`)
   check(box.height > h * 0.08, `the name is large enough to read from the bed at ${name}`)
   const strip = page.getByRole('definition').first()
   await strip.waitFor()
@@ -225,10 +237,19 @@ for (const [w, h, name] of [
       foot.includes('Room Service'),
     `Wi-Fi, the three meals, checkout and the numbers show at ${name} (${foot.replace(/\n/g, ' | ')})`,
   )
+  // Every word reads from the bed: nothing under 1.2% of the screen's width.
+  const small = await page.evaluate(() =>
+    [...document.querySelectorAll('section[aria-label="Welcome"] *')]
+      .filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
+      .filter((el) => !el.closest('svg'))
+      .filter((el) => parseFloat(getComputedStyle(el).fontSize) < innerWidth * 0.0119)
+      .map((el) => el.textContent),
+  )
+  check(small.length === 0, `no small print on the welcome at ${name} (${small.join(' | ')})`)
   const text = await page.locator('body').innerText()
   check(!/\+?\d{10,}/.test(text), `no phone number on the TV at ${name}`)
   if (name === '720p') {
-    await page.waitForTimeout(1500)
+    await page.waitForTimeout(2900)
     await shot(page, 'w3-long-name-720')
   }
   await context.close()

@@ -28,6 +28,7 @@ import {
   thanksDue,
 } from '@amara/shared'
 import type { Show } from './link'
+import { Monogram } from './Monogram'
 import { Qr } from './Qr'
 import { tvFonts } from './fonts'
 import styles from './show.module.css'
@@ -88,19 +89,34 @@ export function RestaurantShow({ venue, show }: { venue: string; show: Show }) {
   // The menu changed under us (a dish sold out): never point past its end.
   const here = at > pages.length ? 0 : at
   const page = here > 0 ? pages[here - 1] : null
-  const initial = venue.trim().charAt(0).toUpperCase()
 
   // ===== 2. The screen =======================================================
   return (
     <main className={`${styles.show} ${tvFonts}`}>
-      <div className={`${styles.photo} ${here === -1 ? styles.blurred : ''}`} aria-hidden="true" />
+      {here === 0 ? (
+        <div className={styles.light} aria-hidden="true" />
+      ) : (
+        <>
+          <div
+            className={`${styles.photo} ${styles.blurred}`}
+            style={{ backgroundImage: "url('/img/dining.webp')" }}
+            aria-hidden="true"
+          />
+          {page && (
+            <div
+              className={`${styles.plate} ${styles.narrow}`}
+              style={{ backgroundImage: "url('/img/dining.webp')" }}
+              aria-hidden="true"
+            />
+          )}
+          <div className={`${styles.shade} ${page ? '' : styles.shadeSoft}`} aria-hidden="true" />
+        </>
+      )}
       {here !== 0 && <p className={styles.corner}>{venue}</p>}
 
       {here === 0 && (
         <section key="brand" className={styles.brand} aria-label="Welcome">
-          <span className={styles.ring} aria-hidden="true">
-            {initial}
-          </span>
+          <Monogram venue={venue} className={styles.ring} />
           <h1 className={styles.name}>{venue}</h1>
           <p className={styles.motto}>{pages.length ? 'Our menu' : 'Welcome'}</p>
         </section>
@@ -109,7 +125,7 @@ export function RestaurantShow({ venue, show }: { venue: string; show: Show }) {
       {page && (
         <section
           key={`${page.section}-${page.part}`}
-          className={styles.menu}
+          className={`${styles.menu} ${styles.dining}`}
           aria-label={`Menu, ${page.section}`}
         >
           <p className={styles.eyebrow}>Menu</p>

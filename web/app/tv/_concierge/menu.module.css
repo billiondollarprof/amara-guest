@@ -7,11 +7,18 @@
  * read out whole), and a price is never cut.
  */
 .menu {
-  display: grid;
-  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  /* The dishes take what height is left and scroll in it, so Send order is
+     always whole and never under the line at the foot. */
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
   position: relative;
   min-height: 0;
   max-width: 64vw;
+}
+/* No keyboard beside it: the dishes take the whole width. */
+.menu:not(:has(.keyboard)) {
+  max-width: none;
 }
 /* The department's name and number, at the top: "POOL BAR   Dial 3". */
 .place {
@@ -24,8 +31,8 @@
 .placeName {
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: max(12px, 0.95vw);
-  letter-spacing: 0.42em;
+  font-size: max(12px, 1.3vw);
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: #c9a84c;
 }
@@ -34,18 +41,19 @@
   padding: 0.3vh 0.8vw;
   border: 1px solid rgba(201, 168, 76, 0.45);
   border-radius: 999px;
-  font-size: max(12px, 0.9vw);
+  font-size: max(12px, 1.3vw);
   letter-spacing: 0.06em;
   color: rgba(243, 217, 140, 0.95);
 }
 .how {
-  margin: -1.6vh 0 2.4vh;
-  font-weight: 300;
-  font-size: max(13px, 1.05vw);
-  color: rgba(246, 241, 231, 0.75);
+  margin: -1.2vh 0 1.4vh;
+  font-weight: 400;
+  font-size: max(13px, 1.5vw);
+  color: rgba(246, 241, 231, 0.86);
 }
 .list {
-  max-height: 46vh;
+  flex: 0 1 auto;
+  min-height: 0;
   overflow: hidden;
   padding: 0.6vh 0.6vw;
 }
@@ -53,9 +61,9 @@
   display: block;
 }
 .section {
-  margin: 1.8vh 0 1vh;
-  font-size: max(10px, 0.72vw);
-  letter-spacing: 0.3em;
+  margin: 1.2vh 0 0.7vh;
+  font-size: max(10px, 1.2vw);
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: #c9a84c;
 }
@@ -67,8 +75,8 @@
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 2vw;
-  margin-bottom: 1.2vh;
-  padding: 1.4vh 1.4vw;
+  margin-bottom: 1vh;
+  padding: 1vh 1.4vw;
   background: linear-gradient(180deg, rgba(246, 241, 231, 0.08), rgba(246, 241, 231, 0.03));
   border: 1px solid rgba(201, 168, 76, 0.24);
   border-radius: 0.8vw;
@@ -93,11 +101,11 @@
   text-overflow: ellipsis;
   font-family: var(--tv-serif), serif;
   font-weight: 500;
-  font-size: max(20px, 1.8vw);
+  font-size: max(20px, 2vw);
 }
 .price {
   white-space: nowrap;
-  font-size: max(15px, 1.3vw);
+  font-size: max(15px, 1.75vw);
   color: #f3d98c;
 }
 .count {
@@ -112,7 +120,7 @@
   height: max(32px, 2.6vw);
   padding: 0;
   font: inherit;
-  font-size: max(18px, 1.5vw);
+  font-size: max(18px, 1.75vw);
   line-height: 1;
   color: inherit;
   background: rgba(246, 241, 231, 0.08);
@@ -127,7 +135,7 @@
 .n {
   min-width: 2ch;
   text-align: center;
-  font-size: max(18px, 1.5vw);
+  font-size: max(18px, 1.75vw);
   font-variant-numeric: tabular-nums;
 }
 .send {
@@ -136,10 +144,11 @@
   align-items: center;
   gap: 2vw;
   /* In line with the dish rows, which sit inside the list's padding. */
-  margin: 1.6vh 0.6vw 0;
-  padding: 2vh 1.8vw;
+  margin: 1.2vh 0.6vw 0;
+  flex: none;
+  padding: 1.5vh 1.8vw;
   font: inherit;
-  font-size: max(17px, 1.5vw);
+  font-size: max(17px, 1.75vw);
   white-space: nowrap;
   color: inherit;
   background: rgba(246, 241, 231, 0.06);
@@ -178,10 +187,10 @@
   width: max(150px, 12vw);
   padding: 0 1vw;
   font: inherit;
-  font-size: max(14px, 1vw);
+  font-size: max(14px, 1.3vw);
 }
 .box::placeholder {
-  color: rgba(246, 241, 231, 0.55);
+  color: rgba(246, 241, 231, 0.75);
 }
 .icon {
   display: grid;
@@ -216,8 +225,8 @@
   padding: 0.6vh 0.4vw 0.6vh 1vw;
   border: 1px solid rgba(201, 168, 76, 0.45);
   border-radius: 0.6vw;
-  background: rgba(10, 30, 24, 0.92);
-  font-size: max(12px, 0.85vw);
+  background: rgba(44, 30, 14, 0.96);
+  font-size: max(12px, 1.3vw);
   letter-spacing: 0;
   text-transform: none;
   white-space: nowrap;
@@ -228,8 +237,8 @@
   border: 0;
   background: none;
   font: inherit;
-  font-size: max(16px, 1.1vw);
-  color: rgba(246, 241, 231, 0.75);
+  font-size: max(16px, 1.5vw);
+  color: rgba(246, 241, 231, 0.86);
   cursor: pointer;
 }
 
@@ -245,7 +254,7 @@
   padding: 2vh 1.4vw;
   border: 1px solid rgba(201, 168, 76, 0.4);
   border-radius: 1vw;
-  background: linear-gradient(180deg, rgba(16, 42, 34, 0.96), rgba(8, 26, 20, 0.96));
+  background: linear-gradient(180deg, rgba(58, 40, 18, 0.97), rgba(32, 22, 11, 0.97));
   box-shadow: 0 3vh 6vh rgba(0, 0, 0, 0.45);
 }
 .typed {
@@ -254,13 +263,13 @@
   padding-bottom: 1vh;
   border-bottom: 1px solid rgba(201, 168, 76, 0.35);
   font-family: var(--tv-serif), serif;
-  font-size: max(18px, 1.5vw);
+  font-size: max(18px, 1.75vw);
   white-space: pre;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .typedEmpty {
-  color: rgba(246, 241, 231, 0.5);
+  color: rgba(246, 241, 231, 0.86);
 }
 .caret {
   display: inline-block;
@@ -288,14 +297,14 @@
   border-radius: 0.5vw;
   background: rgba(246, 241, 231, 0.07);
   font: inherit;
-  font-size: max(14px, 1.1vw);
+  font-size: max(14px, 1.5vw);
   text-transform: uppercase;
   color: #f6f1e7;
   cursor: pointer;
 }
 .keyWide {
   grid-column: span 3;
-  font-size: max(12px, 0.9vw);
+  font-size: max(12px, 1.3vw);
   text-transform: none;
 }
 .keyOn {

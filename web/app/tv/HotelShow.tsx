@@ -37,6 +37,7 @@ import {
 import { Concierge } from './_concierge/Concierge'
 import type { Details } from './link'
 import { hasDetails, InfoStrip } from './InfoStrip'
+import { Monogram } from './Monogram'
 import { Qr } from './Qr'
 import { opinionsAddress } from './RestaurantShow'
 import { tvFonts } from './fonts'
@@ -129,18 +130,40 @@ export function HotelShow({
   const here = at < count ? at : 0
   const slide = !helping && !asking && here > 0 && here <= slides.length ? slides[here - 1] : null
   const info = !helping && !asking && here === slides.length + 1
-  const picture = slide?.picture ?? '/img/lamp.webp'
+  // The name, Good to know and the Concierge stand on the golden light; the
+  // rest on a picture.
+  const glow = helping || info || (here === 0 && !asking)
+  const picture = slide?.picture ?? '/img/reception.webp'
+  // Amara's own pictures are square: they stand whole on the right, sharp, and
+  // the words have the left. A hotel's own picture fills the screen.
+  const plate = Boolean(slide) && !photos.length
 
   return (
     <main className={`${styles.show} ${tvFonts}`}>
-      <div
-        key={picture}
-        className={`${styles.photo} ${info || asking || helping ? styles.blurred : ''}`}
-        style={{
-          backgroundImage: `linear-gradient(90deg, rgba(20, 16, 12, 0.88), rgba(20, 16, 12, 0.35) 70%), linear-gradient(0deg, rgba(20, 16, 12, 0.85), transparent 45%), url('${picture}')`,
-        }}
-        aria-hidden="true"
-      />
+      {glow ? (
+        <div className={styles.light} aria-hidden="true" />
+      ) : (
+        <div
+          key={picture}
+          className={`${styles.photo} ${plate || asking ? styles.blurred : ''}`}
+          style={{ backgroundImage: `url('${picture}')` }}
+          aria-hidden="true"
+        />
+      )}
+      {plate && (
+        <div
+          key={`plate-${picture}`}
+          className={`${styles.plate} ${picture.endsWith('lamp.webp') ? styles.lamp : ''}`}
+          style={{ backgroundImage: `url('${picture}')` }}
+          aria-hidden="true"
+        />
+      )}
+      {!glow ? (
+        <div
+          className={`${styles.shade} ${plate ? '' : slide ? styles.shadeLow : styles.shadeSoft}`}
+          aria-hidden="true"
+        />
+      ) : null}
       {(here !== 0 || asking || helping) && <p className={styles.corner}>{venue}</p>}
       <p className={styles.room}>{room}</p>
 
@@ -150,9 +173,7 @@ export function HotelShow({
 
       {here === 0 && !asking && !helping && (
         <section key="brand" className={styles.brand} aria-label="Welcome">
-          <span className={styles.ring} aria-hidden="true">
-            {venue.trim().charAt(0).toUpperCase()}
-          </span>
+          <Monogram venue={venue} className={styles.ring} />
           <h1 className={styles.name}>{venue}</h1>
           <p className={styles.motto}>Welcome</p>
         </section>
@@ -161,7 +182,7 @@ export function HotelShow({
       {slide && (
         <section
           key={`${here}-${slide.picture}`}
-          className={styles.menu}
+          className={`${styles.menu} ${plate ? styles.beside : ''}`}
           aria-label={slide.title || `Picture ${here}`}
         >
           {slide.eyebrow && <p className={styles.eyebrow}>{slide.eyebrow}</p>}
@@ -198,7 +219,7 @@ export function HotelShow({
 
       {!helping && (
         <button type="button" className={styles.press} onClick={() => setHelping(true)}>
-          Press OK for the Concierge
+          Press <kbd>OK</kbd> for the Concierge
         </button>
       )}
 

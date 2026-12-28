@@ -1,52 +1,95 @@
 /* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
 /*
- * info.module.css: the details along the foot of the TV. Small, light, in
- * columns under a gold hairline, so the welcome above leads.
+ * info.module.css: the details along the foot of the TV, in Anthony's design
+ * (TV-APP.md section 6): columns under a gold hairline, an icon by each
+ * heading, the numbers to dial in small gold rings. The name above leads, and
+ * every word here still reads from the bed (Anthony, 2026-12-28).
  */
 .strip {
-  position: absolute;
-  left: 6vw;
-  right: 6vw;
-  bottom: 5vh;
+  position: relative;
   margin: 0;
-  padding-top: 2.6vh;
-  border-top: 1px solid rgba(201, 168, 76, 0.4);
+  padding-top: 2.4vh;
   display: flex;
   justify-content: center;
-  gap: 5vw;
+  gap: 2.8vw;
+  max-width: 90vw;
   font-family: var(--tv-sans), system-ui, sans-serif;
+}
+.strip::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 88vw;
+  height: max(1px, 0.16vh);
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, #e8c97a 18%, #e8c97a 82%, transparent);
 }
 .column {
   min-width: 0;
-  max-width: 24vw;
 }
 .label {
-  margin: 0 0 0.9vh;
-  font-size: max(10px, 0.78vw);
-  letter-spacing: 0.26em;
+  display: flex;
+  align-items: center;
+  gap: 0.6vw;
+  margin: 0 0 0.8vh;
+  font-size: max(15px, 1.4vw);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #c9a84c;
+  white-space: nowrap;
+  color: #f0d08a;
+}
+.label svg {
+  flex: none;
+  width: 1.7vw;
+  height: 1.7vw;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .line {
-  margin: 0.3vh 0 0;
-  font-weight: 300;
-  font-size: max(13px, 1.05vw);
-  color: rgba(246, 241, 231, 0.88);
+  margin: 0.5vh 0 0;
+  font-weight: 400;
+  /* As large as the longest lines allow (--chars, InfoStrip.tsx): a long
+     Wi-Fi password makes every line smaller, and is never cut. */
+  font-size: max(16px, min(2.1vw, calc(156vw / var(--chars, 74))));
+  line-height: 1.32;
+  color: #fffaf0;
   white-space: pre;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+.soft {
+  color: rgba(246, 230, 196, 0.86);
+}
+.key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.32em;
+  height: 1.32em;
+  padding: 0 0.2em;
+  border: 1px solid #e8c97a;
+  border-radius: 999px;
+  font-size: 0.86em;
+  line-height: 1;
+  color: #f6dc8e;
 }
 
-/* On its own page of the loop: in the page's flow, to the left. */
+/* On its own page of the loop: in the page's flow, larger, to the left. */
 .inline {
-  position: static;
   justify-content: flex-start;
   flex-wrap: wrap;
-  row-gap: 3vh;
+  gap: 4.4vh 3vw;
+  padding-top: 4vh;
+}
+.inline::before {
+  left: 0;
+  transform: none;
+  background: linear-gradient(90deg, #e8c97a 60%, transparent);
 }
 .inline .line {
-  font-size: max(15px, 1.5vw);
+  font-size: max(18px, min(2.4vw, calc(152vw / var(--chars, 74))));
 }
 .inline .label {
-  font-size: max(11px, 0.95vw);
+  font-size: max(15px, 1.4vw);
 }
