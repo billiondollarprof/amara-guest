@@ -126,6 +126,7 @@ async function fold(width, height, red) {
   const card = p.locator('section[aria-labelledby="arrivals"]')
   const words = card.locator('p').last()
   await words.waitFor()
+  await card.locator('svg').first().waitFor()
   await p.locator('section[aria-labelledby="in-house"]').waitFor()
   if (red) await p.getByText(/waiting for your action/).waitFor()
   await p.waitForTimeout(700)
