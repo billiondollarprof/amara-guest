@@ -77,19 +77,19 @@ export const CONCIERGE_ITEMS: ConciergeItem[] = [
     kind: 'laundry',
     group: 'Housekeeping',
     title: 'Laundry',
-    line: 'We collect it from your room',
+    line: 'We come and collect it',
   },
   {
     kind: 'room_service',
     group: 'Dining',
     title: 'Room service',
-    line: 'We call your room to take your order',
+    line: 'We call for your order',
   },
   {
     kind: 'bar_service',
     group: 'Dining',
     title: 'Drinks',
-    line: 'From the bar, brought to your room',
+    line: 'Brought from the bar',
   },
   {
     kind: 'wake_up',
@@ -107,12 +107,12 @@ export const CONCIERGE_ITEMS: ConciergeItem[] = [
     ask: 'Until what time?',
     choices: ['13:00', '14:00', '15:00', '16:00'].map((t) => [t, clockWords(t)]),
   },
-  { kind: 'call_me', group: 'Your stay', title: 'Call me', line: 'The front desk rings your room' },
+  { kind: 'call_me', group: 'Your stay', title: 'Call me', line: 'The front desk rings you' },
   {
     kind: 'taxi',
     group: 'Getting around',
     title: 'A taxi',
-    line: 'Waiting for you at the entrance',
+    line: 'Waiting at the entrance',
     ask: 'When do you need it?',
     choices: [
       ['now', 'As soon as possible'],
@@ -124,7 +124,7 @@ export const CONCIERGE_ITEMS: ConciergeItem[] = [
     kind: 'airport',
     group: 'Getting around',
     title: 'Airport transfer',
-    line: 'We call your room to arrange it',
+    line: 'We call to arrange it',
   },
 ]
 

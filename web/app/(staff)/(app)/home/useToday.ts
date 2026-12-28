@@ -12,7 +12,8 @@
  */
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
+import { useNews, worthSaying } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { listDishes, type Dish } from '@/lib/menu/data'
 import { goldList, openStays, type GoldGuest, type OpenStay } from '@/lib/stays/data'
@@ -49,6 +50,7 @@ function keptToday(venueId: string, restaurant: boolean): Today | null {
 export function useToday(db: SupabaseClient, venueId: string, restaurant = false) {
   const [today, setToday] = useState<Today | null>(() => keptToday(venueId, restaurant))
   const [problem, setProblem] = useState<string | null>(null)
+  const shown = useRef(today !== null)
 
   const load = useCallback(async () => {
     const none = { data: [] as never[], problem: null }
@@ -61,8 +63,9 @@ export function useToday(db: SupabaseClient, venueId: string, restaurant = false
       restaurant ? listDishes(db, venueId) : none,
     ])
     const first = [r, s, g, t, d].find((a) => a.problem !== null)
-    if (first?.problem) return setProblem(first.problem)
+    if (first?.problem) return setProblem(worthSaying(first.problem, shown.current))
     setProblem(null)
+    shown.current = true
     setToday({
       rooms: (r.data ?? []).filter((room) => !room.archived_at),
       stays: s.data ?? [],
@@ -72,16 +75,7 @@ export function useToday(db: SupabaseClient, venueId: string, restaurant = false
     })
   }, [db, venueId, restaurant])
 
-  useEffect(() => {
-    void Promise.resolve().then(load)
-    const timer = setInterval(() => void load(), 30_000)
-    const back = () => document.visibilityState === 'visible' && void load()
-    document.addEventListener('visibilitychange', back)
-    return () => {
-      clearInterval(timer)
-      document.removeEventListener('visibilitychange', back)
-    }
-  }, [load])
+  useNews(load, 30_000)
 
   return { today, problem, reload: load }
 }

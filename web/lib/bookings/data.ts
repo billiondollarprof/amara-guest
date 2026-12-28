@@ -10,6 +10,7 @@
  * booking_change, booking_cancel and booking_check_in lock the room, refuse
  * a night already taken and keep the log (20261215130000_bookings.sql).
  */
+import { NO_CONNECTION, noConnection } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { pinDoor } from '@/lib/auth/pin-door'
 import type { CheckedIn } from '@/lib/stays/data'
@@ -52,10 +53,9 @@ function problem(error: { message?: string; code?: string }): string {
   if (m === 'just_checked_in') return 'That guest was checked in a moment ago.'
   if (m.includes('not available')) return 'That room cannot be booked right now.'
   if (m.includes('meal times')) return 'Please check the meal times, then try again.'
-  if (m.toLowerCase().includes('fetch') || m.toLowerCase().includes('network'))
-    return 'No connection. Check the internet, then try again.'
+  if (noConnection(m)) return NO_CONNECTION
   if (error.code === '42501') return 'Only front desk or someone with admin access can do this.'
-  return 'That did not save. Please try again.'
+  return 'That did not work. Please try again.'
 }
 
 // ===== 2. Read ===============================================================
@@ -163,6 +163,6 @@ export async function checkInBooking(
   })
   if (error) return { data: null, problem: problem(error) }
   const row = (Array.isArray(data) ? data[0] : data) as CheckedIn | undefined
-  if (!row) return { data: null, problem: 'That did not save. Please try again.' }
+  if (!row) return { data: null, problem: 'That did not work. Please try again.' }
   return { data: row, problem: null }
 }

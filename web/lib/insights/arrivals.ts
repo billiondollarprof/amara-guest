@@ -9,6 +9,7 @@
  *
  * Never: guess a number while loading; ask for anything but counts.
  */
+import { NO_CONNECTION, noConnection } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { TrendPeriod } from '@amara/shared'
 
@@ -33,10 +34,9 @@ export async function loadArrivals(
     const m = (error.message ?? '').toLowerCase()
     return {
       data: null,
-      problem:
-        m.includes('fetch') || m.includes('network')
-          ? 'No connection. Check the internet, then try again.'
-          : 'The chart did not load. Please try again.',
+      problem: noConnection(m)
+        ? 'No connection. Check the internet, then try again.'
+        : 'The chart did not load. Please try again.',
     }
   }
   const rows = (data ?? []) as Row[]

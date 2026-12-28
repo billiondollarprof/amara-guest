@@ -224,6 +224,20 @@ export function newHotel() {
       return json(route, at)
     }
     // History (OPEN 52, 2b): one cash and one POS payment this shift.
+    if (path === '/rest/v1/rpc/activity_list')
+      return json(route, [
+        {
+          id: 1,
+          at: ago(1),
+          actor_id: USER.id,
+          actor: 'Ada Test',
+          action: 'check_in',
+          detail: null,
+          room: null,
+          about: null,
+          own: false,
+        },
+      ])
     if (path === '/rest/v1/rpc/my_shift_start') return json(route, ago(0.3))
     if (path === '/rest/v1/rpc/takings_people') return json(route, [])
     if (path === '/rest/v1/rpc/takings')

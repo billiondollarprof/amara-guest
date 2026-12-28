@@ -7,6 +7,7 @@
  * A hotel's screen, between welcomes, plays its loop (HotelShow.tsx). A
  * paired TV keeps a live line to its venue (live.ts) and asks again at once
  * when the line says "look", when the TV wakes, or when the network is back.
+ * All of it happens behind the screen: a lost network changes nothing on it.
  *
  * Why: tv.amaraguest.com is opened once on each TV and left there; it must
  * look after itself, with nobody to press anything.
@@ -16,13 +17,14 @@
  */
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   ask,
   askShow,
   markSeen,
   nextAskIn,
   seenHere,
+  shownAfter,
   TOKEN_KEY,
   type Show,
   type TvState,
@@ -30,7 +32,8 @@ import {
 import { openLine } from './live'
 import { BootScreen } from '@/lib/brand/BootScreen'
 import { LogoMark } from '@/lib/brand/Logo'
-import { HotelShow } from './HotelShow'
+import { Away } from './Away'
+import { backdrop, HotelShow } from './HotelShow'
 import { RestaurantShow } from './RestaurantShow'
 import { Welcome } from './Welcome'
 import styles from './tv.module.css'
@@ -39,6 +42,23 @@ export default function TvPage() {
   const [state, setState] = useState<TvState>({ kind: 'starting' })
   // The welcome closed on this TV just now, before the next ask confirms it.
   const [closed, setClosed] = useState<string | null>(null)
+
+  // The guest pressed a button on the welcome: open on the Concierge. Or
+  // chose Exit app: get out of the way.
+  const [open, setOpen] = useState(false)
+  const [away, setAway] = useState(false)
+  const leave = useCallback(() => setAway(true), [])
+  const comeBack = useCallback(() => {
+    setOpen(false)
+    setAway(false)
+  }, [])
+
+  // Only the first opening after the welcome: not again after a lost network.
+  useEffect(() => {
+    if (!open) return
+    const timer = setTimeout(() => setOpen(false), 10_000)
+    return () => clearTimeout(timer)
+  }, [open])
 
   // Each "look" from the line, each wake and each return of the network
   // adds one, and both asks below run again at once.
@@ -53,7 +73,7 @@ export default function TvPage() {
     const run = async () => {
       const next = await ask()
       if (stopped) return
-      setState(next)
+      setState((now) => shownAfter(now, next))
       timer = setTimeout(() => void run(), nextAskIn(next, liveRef.current) * 1000)
     }
     void run()
@@ -101,15 +121,18 @@ export default function TvPage() {
   }, [paired])
   useEffect(() => {
     const wake = () => {
-      if (document.visibilityState === 'visible') setPoke((n) => n + 1)
+      if (document.visibilityState !== 'visible') return
+      setPoke((n) => n + 1)
+      comeBack()
     }
     document.addEventListener('visibilitychange', wake)
-    window.addEventListener('online', wake)
+    const online = () => setPoke((n) => n + 1)
+    window.addEventListener('online', online)
     return () => {
       document.removeEventListener('visibilitychange', wake)
-      window.removeEventListener('online', wake)
+      window.removeEventListener('online', online)
     }
-  }, [])
+  }, [comeBack])
 
   // ===== 3. A welcome due here, unless this TV has already shown it ==========
   const due = state.kind === 'paired' ? state.welcome : null
@@ -126,12 +149,17 @@ export default function TvPage() {
         welcome={due}
         venue={state.venue}
         details={show?.details}
-        onDone={() => {
+        picture={show?.kind === 'hotel' ? backdrop(show.photos) : undefined}
+        onDone={(next) => {
+          setOpen(next === 'concierge')
+          setAway(next === 'exit')
           setClosed(due.stayId)
           void markSeen(due.stayId)
         }}
       />
     )
+
+  if (state.kind === 'paired' && away) return <Away venue={state.venue} onBack={comeBack} />
 
   if (state.kind === 'paired' && show?.kind === 'restaurant')
     return <RestaurantShow venue={state.venue} show={show} />
@@ -145,6 +173,8 @@ export default function TvPage() {
         opinionsDue={show.opinionsDue === true}
         opinionsCode={show.opinionsCode}
         photos={show.photos}
+        startOpen={open}
+        onExit={leave}
       />
     )
 
@@ -171,7 +201,7 @@ export default function TvPage() {
             ))}
           </p>
           <p className={styles.how}>
-            In AmaraGuest, open Rooms, choose this room, then Pair a TV and type this code.
+            In AmaraGuest, open Rooms and tap this room. Type this code, then tap Pair a TV.
           </p>
         </section>
       )}

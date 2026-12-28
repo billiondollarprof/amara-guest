@@ -9,6 +9,7 @@
  * history stays whole and it can be put back. The database has no delete
  * grant either.
  */
+import { NO_CONNECTION, noConnection } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { keepAnswer } from '@/lib/early/kept'
 import { TOO_LATE } from '@/lib/venues/removed'
@@ -38,10 +39,9 @@ function problem(error: { message?: string; code?: string }): string {
   if (error.code === '55000') return TOO_LATE
   if (error.code === '54000') return 'A menu can hold 500 dishes. Remove some first.'
   if (error.code === '42501') return 'Only someone with admin access can change the menu.'
-  if (m.includes('fetch') || m.includes('network'))
-    return 'No connection. Check the internet, then try again.'
+  if (noConnection(m)) return NO_CONNECTION
   if (error.code === '23514') return 'Please check the name, section and price.'
-  return 'That did not save. Please try again.'
+  return 'That did not work. Please try again.'
 }
 
 // ===== 2. Read ===============================================================

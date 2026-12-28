@@ -15,7 +15,8 @@
  */
 'use client'
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useMemo, useState } from 'react'
+import { useNews } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { mayServe, requestOrder } from '@amara/shared'
 import { listWaiting, type GuestRequest } from './data'
@@ -60,17 +61,7 @@ export function WaitingProvider({
     if (answer.problem === null) setAll(answer.data.filter((r) => !r.done_at))
   }, [db, venueId, on])
 
-  useEffect(() => {
-    if (!on) return
-    void Promise.resolve().then(reload)
-    const timer = setInterval(() => void reload(), 15_000)
-    const back = () => void reload()
-    document.addEventListener('visibilitychange', back)
-    return () => {
-      clearInterval(timer)
-      document.removeEventListener('visibilitychange', back)
-    }
-  }, [on, reload])
+  useNews(reload, 15_000, on)
 
   const value = useMemo((): Waiting => {
     const list = on ? all : []

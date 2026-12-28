@@ -11,6 +11,7 @@
  * Never: decide who may change whom here. The database does
  * (20261215070000_team.sql); shared/access.ts only keeps the screen honest.
  */
+import { NO_CONNECTION, noConnection } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { pinDoor } from '@/lib/auth/pin-door'
 import type { Area, Job, Ticks } from '@amara/shared'
@@ -95,8 +96,7 @@ type Answer<T> = { data: T; problem: null } | { data: null; problem: string }
 
 function problem(error: { message?: string; code?: string }): string {
   const m = (error.message ?? '').toLowerCase()
-  if (m.includes('fetch') || m.includes('network'))
-    return 'No connection. Check the internet, then try again.'
+  if (noConnection(m)) return NO_CONNECTION
   if (m.includes('already_on_team')) return 'That person is already on the team.'
   if (m.includes('own_admin')) return 'Only another admin can take your admin access off.'
   if (m.includes('last_admin'))
@@ -111,7 +111,7 @@ function problem(error: { message?: string; code?: string }): string {
   if (m.includes('for a manager')) return 'Only an admin can do this for a manager or an admin.'
   if (error.code === '42501') return 'Only someone with admin access can do this.'
   if (error.code === '22023') return 'That has already changed. The list is up to date now.'
-  return 'That did not save. Please try again.'
+  return 'That did not work. Please try again.'
 }
 
 const done = (error: { message?: string; code?: string } | null): Answer<true> =>

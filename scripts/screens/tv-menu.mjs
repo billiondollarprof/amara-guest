@@ -124,14 +124,14 @@ const counts = (page) =>
 const press = async (page, ...keys) => {
   for (const k of keys) await page.keyboard.press(k)
 }
-// To Room service: Good to know, towels, pillows, toiletries / cleaning,
-// laundry, room service.
-// One more right is Drinks.
+// To Room service, with everything offered, so five across: Good to know,
+// towels, pillows, toiletries, cleaning / laundry, room service. One more
+// right is Drinks.
 async function toMenu(page, ...more) {
   await press(page, 'Enter')
   await tiles(page).nth(10).waitFor()
   await page.waitForTimeout(300)
-  await press(page, 'ArrowDown', 'ArrowRight', 'ArrowRight', ...more, 'Enter')
+  await press(page, 'ArrowDown', 'ArrowRight', ...more, 'Enter')
 }
 
 // ===== 2. The numbers to dial, and the menu opening ==========================
@@ -148,7 +148,7 @@ check(
   /The Pool Bar menu/.test(tile('Drinks')) && /or dial 3/.test(tile('Drinks')),
   'Drinks says "The Pool Bar menu", with the bar\'s own number',
 )
-await press(page, 'ArrowDown', 'ArrowRight', 'ArrowRight', 'Enter')
+await press(page, 'ArrowDown', 'ArrowRight', 'Enter')
 await menu(page).waitFor()
 const words = await menu(page).innerText()
 check(

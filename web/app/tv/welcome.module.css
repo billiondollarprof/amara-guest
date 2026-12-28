@@ -15,7 +15,7 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   justify-items: center;
-  padding: 4.6vh 5vw 5vh;
+  padding: 2.5vh 5vw 5vh;
   overflow: hidden;
   background: #14100c;
   color: #f6f1e7;
@@ -42,6 +42,32 @@
     linear-gradient(180deg, #17110b, #2b1d0c 62%, #4a3010);
   transform-origin: 50% 100%;
   animation: breathe 14s ease-in-out infinite alternate;
+}
+/* The hotel, clear at the sides and low down, over the light. */
+.photo {
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
+  animation:
+    appear 1.8s ease-out both,
+    drift 60s ease-out both;
+}
+/* Dark enough for the words over any picture, even one taken at noon: most
+   behind the name and the details, least at the sides. Gold rises from the
+   foot. */
+.veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 58% 46% at 50% 42%, rgba(16, 11, 6, 0.72), rgba(16, 11, 6, 0.2) 100%),
+    linear-gradient(
+      180deg,
+      rgba(16, 11, 6, 0.74),
+      rgba(16, 11, 6, 0.26) 24% 56%,
+      rgba(22, 14, 6, 0.86) 76%,
+      rgba(34, 21, 7, 0.92)
+    ),
+    radial-gradient(ellipse 60% 60% at 50% 112%, rgba(214, 151, 48, 0.4), transparent 72%);
 }
 /* Gold dust, drifting up very slowly. */
 .dust {
@@ -198,18 +224,27 @@
   filter: brightness(1.1);
 }
 
-/* 5. How to close it, a quiet pill at the foot. */
+/* 5. What the remote does, a quiet pill, top right, level with Exit app. */
 .hint {
   position: absolute;
-  top: 5.4vh;
-  right: 4vw;
+  top: 4.2vh;
+  right: 6vw;
   margin: 0;
-  padding: 0.9vh 1.4vw;
+  padding: 1vh 1.5vw;
   border: 1px solid rgba(232, 201, 122, 0.45);
   border-radius: 999px;
-  background: rgba(20, 16, 12, 0.35);
-  font-size: max(16px, 1.4vw);
-  color: rgba(255, 250, 240, 0.86);
+  background: rgba(20, 16, 12, 0.6);
+  font-size: max(16px, 1.5vw);
+  line-height: 1.4;
+  color: #fffaf0;
+}
+.hint kbd {
+  margin: 0 0.3em;
+  padding: 0 0.5em;
+  border: 1px solid #e8c97a;
+  border-radius: 0.4em;
+  font: inherit;
+  color: #f6dc8e;
 }
 
 /* 6. Movement, slow, and none for a TV that asks for less. */
@@ -230,6 +265,14 @@
   }
   to {
     background-position: 0 0;
+  }
+}
+@keyframes drift {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.09);
   }
 }
 @keyframes breathe {

@@ -9,6 +9,7 @@
  * Never: read the TV table itself. Staff only ever see room, paired time
  * and last seen, through room_tvs.
  */
+import { NO_CONNECTION, noConnection } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { keepAnswer } from '@/lib/early/kept'
 
@@ -18,11 +19,10 @@ type Answer<T> = { data: T; problem: null } | { data: null; problem: string }
 
 function problem(error: { message?: string; code?: string }): string {
   const m = (error.message ?? '').toLowerCase()
-  if (m.includes('fetch') || m.includes('network'))
-    return 'No connection. Check the internet, then try again.'
+  if (noConnection(m)) return NO_CONNECTION
   if (error.code === '42501') return 'Only someone with admin access can change the TV.'
   if (m.includes('not available')) return 'This room cannot take a TV right now.'
-  return 'That did not save. Please try again.'
+  return 'That did not work. Please try again.'
 }
 
 export async function roomTvs(db: SupabaseClient, venueId: string): Promise<Answer<RoomTv[]>> {

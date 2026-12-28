@@ -1,6 +1,6 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 import { describe, expect, it } from 'vitest'
-import { gridMove, isBack, isOk, keyboardMove, keyboardType, TV_KEYS } from './remote'
+import { gridMove, isBack, isOk, isPress, keyboardMove, keyboardType, TV_KEYS } from './remote'
 
 describe('the remote on the Concierge grid', () => {
   it('moves across a grid of 10 tiles, 4 wide, and never wraps', () => {
@@ -18,6 +18,15 @@ describe('the remote on the Concierge grid', () => {
     expect(isOk('Enter')).toBe(true)
     expect(isOk('a')).toBe(false)
     for (const k of ['Escape', 'Backspace', 'GoBack', 'BrowserBack']) expect(isBack(k)).toBe(true)
+  })
+})
+
+describe('a press meant for us', () => {
+  it('is any button but the sound, the power and the browser’s own keys', () => {
+    for (const k of ['Enter', 'ArrowUp', 'GoBack', 'ColorF0Red', '5', 'ContextMenu'])
+      expect(isPress(k), k).toBe(true)
+    for (const k of ['AudioVolumeUp', 'AudioVolumeMute', 'Power', 'MediaPlay', 'Tab', 'F5'])
+      expect(isPress(k), k).toBe(false)
   })
 })
 

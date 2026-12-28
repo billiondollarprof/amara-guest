@@ -6,6 +6,7 @@
  * Never: read activity_log directly, or write to it. The function gives no
  * guest's name, and only answers somebody who sees everything.
  */
+import { NO_CONNECTION, noConnection } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { ActivityLine } from '@amara/shared'
 
@@ -23,6 +24,9 @@ export async function loadActivity(
     p_before: before ?? null,
   })
   if (error || !Array.isArray(data))
-    return { lines: null, problem: 'The activity log did not load. Check the internet.' }
+    return {
+      lines: null,
+      problem: noConnection(error?.message) ? NO_CONNECTION : 'The activity log did not load.',
+    }
   return { lines: data as ActivityLine[], problem: null }
 }

@@ -38,10 +38,29 @@ type Me =
       welcome?: Welcome | null
     }
 
+// A weak network can leave a question hanging for minutes. Give up after 20
+// seconds, so the next one is asked.
+async function send(path: string, init: RequestInit): Promise<Response> {
+  const stop = new AbortController()
+  const timer = setTimeout(() => stop.abort(), 20_000)
+  try {
+    return await fetch(path, { ...init, signal: stop.signal })
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+// What the screen shows after an answer: a check that did not get through
+// changes nothing, whatever was there stays (Anthony, 2026-12-28).
+export function shownAfter(now: TvState, answer: TvState): TvState {
+  const blank = now.kind === 'starting' || now.kind === 'offline'
+  return answer.kind === 'offline' && !blank ? now : answer
+}
+
 // ===== 1. A new code (and a new secret when the TV has none) =================
 async function start(): Promise<TvState> {
   const token = localStorage.getItem(TOKEN_KEY)
-  const res = await fetch('/api/tv/pair/start', {
+  const res = await send('/api/tv/pair/start', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(token ? { token } : {}),
@@ -59,7 +78,7 @@ export async function ask(): Promise<TvState> {
   try {
     const token = localStorage.getItem(TOKEN_KEY)
     if (!token) return await start()
-    const res = await fetch('/api/tv/me', {
+    const res = await send('/api/tv/me', {
       headers: { authorization: `Bearer ${token}` },
       cache: 'no-store',
     })
@@ -104,7 +123,7 @@ export async function markSeen(stayId: string): Promise<void> {
   const token = localStorage.getItem(TOKEN_KEY)
   if (!token) return
   try {
-    await fetch('/api/tv/welcome/seen', {
+    await send('/api/tv/welcome/seen', {
       method: 'POST',
       headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
       body: JSON.stringify({ stayId }),
@@ -165,7 +184,7 @@ export async function askShow(): Promise<Show | null> {
   const token = localStorage.getItem(TOKEN_KEY)
   if (!token) return null
   try {
-    const res = await fetch('/api/tv/show', {
+    const res = await send('/api/tv/show', {
       headers: { authorization: `Bearer ${token}` },
       cache: 'no-store',
     })

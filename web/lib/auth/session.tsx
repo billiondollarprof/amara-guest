@@ -15,6 +15,7 @@
  */
 'use client'
 
+import { NO_CONNECTION, noConnection } from '@/lib/net'
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type { SupabaseClient, User } from '@supabase/supabase-js'
 import { signInStatus, type PinState, type SignInStatus } from '@amara/shared'
@@ -79,8 +80,7 @@ function say(error: { message?: string; status?: number } | null): string | null
     return 'Too many codes asked for. Please wait a few minutes, then try again.'
   if (m.includes('expired') || m.includes('invalid') || m.includes('token'))
     return 'That code did not work. Check it, or ask for a new one.'
-  if (m.includes('fetch') || m.includes('network'))
-    return 'No connection. Check the internet, then try again.'
+  if (noConnection(m)) return NO_CONNECTION
   if (m.includes('fresh_sign_in_needed'))
     return 'For your safety, confirm your email again before changing the PIN.'
   return 'Something went wrong. Please try again.'
@@ -127,7 +127,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // Work out the screen from the session, the PIN and the clock.
   const refresh = useCallback(async () => {
     if (!client) return
-    const { data } = await client.auth.getSession()
+    const { data, error: unread } = await client.auth.getSession()
+    // The network failed: stay where they are, but an idle screen still
+    // locks, and a page just opened waits at the PIN.
+    const stay = (why: { message?: string; status?: number }) => {
+      setNotice(say(why))
+      setStatus((now) => (now === 'loading' || (now === 'ready' && !isUnlocked()) ? 'locked' : now))
+    }
+    if (unread && noConnection(`${unread.name} ${unread.message}`)) return stay(unread)
     const session = data.session
     setEmail(session?.user.email ?? rememberedEmail())
     setUserId(session?.user.id ?? '')
@@ -142,9 +149,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const answer = await client.rpc('my_pin_state')
       if (answer.error) {
         // Cannot reach the database: keep the person where they were.
-        setNotice(say(answer.error))
-        setStatus((now) => (now === 'loading' ? 'locked' : now))
-        return
+        return stay(answer.error)
       }
       pin = answer.data as PinState
     }

@@ -10,6 +10,7 @@
  * Never: write to stay_charges directly. add_charge is the only way on: it
  * locks the stay, refuses a double tap within 30 seconds, and logs it.
  */
+import { NO_CONNECTION, noConnection } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { pinDoor } from '@/lib/auth/pin-door'
 import { TOO_LATE } from '@/lib/venues/removed'
@@ -51,9 +52,8 @@ function problem(error: { message?: string; code?: string }): string {
   if (m === 'bad_what') return 'Please say what it was, in 60 letters or fewer.'
   if (m === 'bad_amount' || error.code === '23514') return 'Please check the amount.'
   if (m.includes('not open')) return 'That guest has already checked out.'
-  if (m.toLowerCase().includes('fetch') || m.toLowerCase().includes('network'))
-    return 'No connection. Check the internet, then try again.'
-  return 'That did not save. Please try again.'
+  if (noConnection(m)) return NO_CONNECTION
+  return 'That did not work. Please try again.'
 }
 
 // ===== 2. Read ===============================================================

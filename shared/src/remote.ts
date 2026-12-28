@@ -24,6 +24,14 @@ export function isArrow(key: string): boolean {
   return key === 'ArrowUp' || key === 'ArrowDown' || key === 'ArrowLeft' || key === 'ArrowRight'
 }
 
+// A press the guest means for us: every button but the sound, the power and
+// the keys a browser keeps for itself.
+export function isPress(key: string): boolean {
+  return !/^(Audio|Media|Volume|Power|Wake|Sleep|Standby|Brightness|Launch|Home|Shift|Control|Alt|Meta|Tab|CapsLock|F\d+$|Unidentified)/.test(
+    key,
+  )
+}
+
 // The tile an arrow lands on, in a grid of `count` tiles, `cols` wide.
 // Down from the last row's gap stays put; left and right stay in the row.
 export function gridMove(at: number, key: string, count: number, cols: number): number {

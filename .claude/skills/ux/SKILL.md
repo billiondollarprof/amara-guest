@@ -77,3 +77,6 @@ with a guest at the desk. Every rule below serves that person.
   adding one thing, stay and offer another. Show and print the bill before
   asking for the money. A window that can finish something for good always has
   a plain Cancel beside it (found by looking: "Nothing wanted" had none).
+- 2026-12-28 (Anthony): a check for news that fails never takes away what is on
+  the screen, on a TV or in the app. Test every screen with the internet cut
+  while it is open (`scripts/screens/weak.mjs`).

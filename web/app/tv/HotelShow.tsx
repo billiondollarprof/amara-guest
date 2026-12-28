@@ -17,8 +17,9 @@
  * ivory card with a gold frame, over a blurred photo. Once per wake, then
  * the loop carries on.
  *
- * Any press of the remote's arrows or OK opens the Concierge (BUILD 4.2,
- * _concierge/Concierge.tsx); the loop waits underneath and carries on when
+ * Any press of the remote opens the Concierge, but Up and Back light
+ * "Exit app", top left (ExitButton.tsx). The Concierge (BUILD 4.2,
+ * _concierge/Concierge.tsx) holds the loop, which carries on when
  * the guest presses Back, or after a minute with no press.
  *
  * Never: show a guest's name here; stop on a page forever.
@@ -29,7 +30,9 @@ import { useEffect, useState } from 'react'
 import {
   BRAND_SECONDS,
   isArrow,
+  isBack,
   isOk,
+  isPress,
   PAGE_SECONDS,
   STAY_CARD_SECONDS,
   STAY_CARD_WORDS,
@@ -38,6 +41,7 @@ import { Concierge } from './_concierge/Concierge'
 import type { Details } from './link'
 import { hasDetails, InfoStrip } from './InfoStrip'
 import { Monogram } from './Monogram'
+import { ExitButton } from './ExitButton'
 import { Qr } from './Qr'
 import { opinionsAddress } from './RestaurantShow'
 import { tvFonts } from './fonts'
@@ -50,6 +54,16 @@ export const DEFAULT_SLIDES = [
   { picture: '/img/reception.webp', eyebrow: 'At your service', title: 'We are here for you' },
 ]
 
+// Behind the welcome and the hotel's name: the hotel's own first picture, or
+// a hotel at dusk with no name on it.
+export const DEFAULT_BACKDROP = '/img/hotel-dusk.webp'
+export function backdrop(photos: { key: string }[] = []): string {
+  return photos[0] ? `/api/photos/${photos[0].key}` : DEFAULT_BACKDROP
+}
+
+// "Exit app" goes quiet again after this long with no press.
+const EXIT_LIT_MS = 15_000
+
 type Props = {
   venue: string
   room: string
@@ -60,6 +74,9 @@ type Props = {
   opinionsCode?: string | null
   // The hotel's own pictures (BUILD 3.2); empty plays Amara's.
   photos?: { key: string; title: string | null }[]
+  // The welcome was closed with a press: open on the Concierge.
+  startOpen?: boolean
+  onExit: () => void
 }
 
 type Slide = { picture: string; eyebrow: string; title: string }
@@ -72,6 +89,8 @@ export function HotelShow({
   opinionsDue = false,
   opinionsCode,
   photos = [],
+  startOpen = false,
+  onExit,
 }: Props) {
   // The hotel's own pictures with their titles, else Amara's.
   const slides: Slide[] = photos.length
@@ -86,7 +105,9 @@ export function HotelShow({
   const [asked, setAsked] = useState(false)
   const [url, setUrl] = useState('')
   // The Concierge is open (BUILD 4.2).
-  const [helping, setHelping] = useState(false)
+  const [helping, setHelping] = useState(startOpen)
+  // "Exit app" is lit.
+  const [lit, setLit] = useState(false)
 
   useEffect(() => {
     void Promise.resolve().then(() => setUrl(opinionsAddress(location.origin, opinionsCode)))
@@ -94,15 +115,28 @@ export function HotelShow({
 
   // ===== 0. The remote opens the Concierge ====================================
   useEffect(() => {
-    if (helping) return
+    // Capture: heard before the Concierge, which leaves a key taken here.
     const onKey = (e: KeyboardEvent) => {
-      if (!isOk(e.key) && !isArrow(e.key)) return
+      if (lit) {
+        if (!isOk(e.key) && !isBack(e.key) && !isArrow(e.key)) return
+        e.preventDefault()
+        if (isOk(e.key)) onExit()
+        else if (e.key !== 'ArrowUp') setLit(false)
+        return
+      }
+      if (helping || !isPress(e.key)) return
       e.preventDefault()
-      setHelping(true)
+      if (isBack(e.key) || e.key === 'ArrowUp') setLit(true)
+      else setHelping(true)
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [helping])
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [helping, lit, onExit])
+  useEffect(() => {
+    if (!lit) return
+    const timer = setTimeout(() => setLit(false), EXIT_LIT_MS)
+    return () => clearTimeout(timer)
+  }, [lit])
 
   // ===== 1. Move on when the page's time is up ===============================
   useEffect(() => {
@@ -130,26 +164,23 @@ export function HotelShow({
   const here = at < count ? at : 0
   const slide = !helping && !asking && here > 0 && here <= slides.length ? slides[here - 1] : null
   const info = !helping && !asking && here === slides.length + 1
-  // The name, Good to know and the Concierge stand on the golden light; the
-  // rest on a picture.
-  const glow = helping || info || (here === 0 && !asking)
-  const picture = slide?.picture ?? '/img/reception.webp'
+  // The hotel's name stands on its picture; Good to know and the Concierge
+  // have many words, so theirs is soft and darker.
+  const brand = here === 0 && !asking && !helping
+  const soft = helping || info || asking
+  const picture = slide?.picture ?? backdrop(photos)
   // Amara's own pictures are square: they stand whole on the right, sharp, and
   // the words have the left. A hotel's own picture fills the screen.
   const plate = Boolean(slide) && !photos.length
 
   return (
     <main className={`${styles.show} ${tvFonts}`}>
-      {glow ? (
-        <div className={styles.light} aria-hidden="true" />
-      ) : (
-        <div
-          key={picture}
-          className={`${styles.photo} ${plate || asking ? styles.blurred : ''}`}
-          style={{ backgroundImage: `url('${picture}')` }}
-          aria-hidden="true"
-        />
-      )}
+      <div
+        key={picture}
+        className={`${styles.photo} ${plate || soft ? styles.blurred : ''}`}
+        style={{ backgroundImage: `url('${picture}')` }}
+        aria-hidden="true"
+      />
       {plate && (
         <div
           key={`plate-${picture}`}
@@ -158,20 +189,38 @@ export function HotelShow({
           aria-hidden="true"
         />
       )}
-      {!glow ? (
-        <div
-          className={`${styles.shade} ${plate ? '' : slide ? styles.shadeLow : styles.shadeSoft}`}
-          aria-hidden="true"
-        />
-      ) : null}
-      {(here !== 0 || asking || helping) && <p className={styles.corner}>{venue}</p>}
+      <div
+        className={`${styles.shade} ${
+          plate
+            ? ''
+            : slide
+              ? styles.shadeLow
+              : brand
+                ? styles.shadeName
+                : asking
+                  ? styles.shadeSoft
+                  : styles.shadeDeep
+        }`}
+        aria-hidden="true"
+      />
+      <ExitButton lit={lit} onExit={onExit} />
+      {!brand && <p className={`${styles.corner} ${styles.middle}`}>{venue}</p>}
       <p className={styles.room}>{room}</p>
 
       {helping && (
-        <Concierge details={details} currency={currency} onClose={() => setHelping(false)} />
+        <Concierge
+          details={details}
+          currency={currency}
+          away={lit}
+          onUp={() => setLit(true)}
+          onClose={() => {
+            setHelping(false)
+            setLit(false)
+          }}
+        />
       )}
 
-      {here === 0 && !asking && !helping && (
+      {brand && (
         <section key="brand" className={styles.brand} aria-label="Welcome">
           <Monogram venue={venue} className={styles.ring} />
           <h1 className={styles.name}>{venue}</h1>
@@ -219,7 +268,7 @@ export function HotelShow({
 
       {!helping && (
         <button type="button" className={styles.press} onClick={() => setHelping(true)}>
-          Press <kbd>OK</kbd> for the Concierge
+          Press <kbd>OK</kbd> {lit ? 'to exit' : 'for the Concierge'}
         </button>
       )}
 

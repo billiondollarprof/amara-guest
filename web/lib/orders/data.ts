@@ -11,6 +11,7 @@
  * Never: send a price (the menu's is used, in the database); ask for the
  * guest's phone number or whole bill (the database never gives them here).
  */
+import { NO_CONNECTION, noConnection } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Job } from '@/lib/menu/departments'
 import type { Area, Charge } from '@/lib/stays/charges'
@@ -52,8 +53,7 @@ function problem(error: { message?: string; code?: string }): string {
   if (m === 'desk_collects') return 'The front desk takes this payment.'
   if (m.includes('not open')) return 'That guest has already checked out.'
   if (error.code === '42501') return 'This is for another job.'
-  if (m.toLowerCase().includes('fetch') || m.toLowerCase().includes('network'))
-    return 'No connection. Check the internet, then try again.'
+  if (noConnection(m)) return NO_CONNECTION
   return 'That did not work. Please try again.'
 }
 

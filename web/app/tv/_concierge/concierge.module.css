@@ -13,28 +13,25 @@
   inset: 0;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto auto;
-  padding: 11.4vh 6vw 3.8vh;
+  padding: 13vh 6vw 3.8vh;
   animation: rise 0.7s ease-out both;
 }
 .head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: last baseline;
+  column-gap: 2.4vw;
   margin-bottom: 2.6vh;
-}
-.eyebrow {
-  margin: 0 0 0.8vh;
-  font-size: max(12px, 1.3vw);
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: #c9a84c;
 }
 .title {
   margin: 0;
   font-family: var(--tv-serif), serif;
   font-weight: 500;
-  font-size: max(36px, 4.4vw);
+  font-size: max(36px, 4vw);
   line-height: 1;
 }
 .quiet {
-  margin: 1.6vh 0 0;
+  margin: 0;
   font-weight: 400;
   font-size: max(14px, 1.5vw);
   color: rgba(246, 241, 231, 0.86);
@@ -44,17 +41,31 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
+  /* Never taller than the screen has room for. */
+  grid-template-rows: repeat(3, minmax(0, 20.2vh));
   align-content: start;
   gap: 1.8vh 1.4vw;
+}
+/* Thirteen or more: five across, still three rows. */
+.five {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.8vh 1.1vw;
+}
+.five .line {
+  font-size: max(15px, 1.3vw);
+}
+.five .tileTitle {
+  font-size: max(20px, 2.1vw);
+  white-space: nowrap;
 }
 .tile {
   position: relative;
   display: grid;
   align-content: start;
-  gap: 0.5vh;
-  min-height: 17vh;
-  padding: 1.6vh 1.1vw 1.8vh;
+  gap: 0.3vh;
+  min-height: 0;
+  padding: 1.1vh 1vw;
+  line-height: 1.2;
   text-align: left;
   font: inherit;
   color: inherit;
@@ -83,7 +94,7 @@
 }
 .group {
   font-size: max(10px, 1.2vw);
-  letter-spacing: 0.22em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #c9a84c;
 }
@@ -95,20 +106,19 @@
 }
 .line {
   font-weight: 400;
-  font-size: max(14px, 1.3vw);
+  font-size: max(15px, 1.45vw);
   color: rgba(246, 241, 231, 0.86);
 }
 .dial {
-  font-size: max(11px, 1.3vw);
-  letter-spacing: 0.06em;
+  font-size: max(15px, 1.4vw);
+  letter-spacing: 0.03em;
   color: rgba(243, 217, 140, 0.85);
 }
 .state {
   justify-self: start;
-  margin-top: 0.6vh;
-  padding: 0.4vh 0.8vw;
+  padding: 0.2vh 0.8vw;
   font-size: max(11px, 1.2vw);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.02em;
   color: #f3d98c;
   border: 1px solid rgba(201, 168, 76, 0.55);
   border-radius: 999px;

@@ -23,7 +23,16 @@ const site = serve()
 const TOKEN = 'tv1'.padEnd(43, 'x')
 
 // ===== 1. A stand-in Worker ==================================================
-const tv = { guest: true, off: ['taxi'], asks: [], answer: 'ok', slow: 0, sent: [], fail: false }
+const tv = {
+  guest: true,
+  off: ['taxi'],
+  asks: [],
+  answer: 'ok',
+  slow: 0,
+  sent: [],
+  fail: false,
+  dial: [{ number: '0', label: 'Front Desk' }],
+}
 async function worker(route) {
   const request = route.request()
   const path = new URL(request.url()).pathname
@@ -46,7 +55,7 @@ async function worker(route) {
         breakfastFrom: '06:30',
         breakfastTo: '10:30',
         checkoutTime: '12:00',
-        dial: [{ number: '0', label: 'Front Desk' }],
+        dial: tv.dial,
       },
       dishes: [],
     })
@@ -115,8 +124,12 @@ await page.waitForTimeout(800)
 await page.screenshot({ path: `${SHOTS}/c1-concierge-1080.png` })
 
 // ===== 3. Moving, and asking for something plain =============================
-await press(page, 'ArrowLeft', 'ArrowUp')
-check((await focused(page)).includes('Good to know'), 'left and up at the corner stay put')
+await press(page, 'ArrowLeft')
+check((await focused(page)).includes('Good to know'), 'left at the corner stays put')
+await press(page, 'ArrowUp')
+check((await focused(page)) === 'Exit app', 'up from the top row reaches Exit app')
+await press(page, 'ArrowDown')
+check((await focused(page)).includes('Good to know'), 'and down comes back to the same tile')
 await press(page, 'ArrowRight')
 check((await focused(page)).includes('Fresh towels'), 'right moves one tile')
 tv.slow = 400
@@ -217,15 +230,35 @@ check(!(await panel(page).isVisible()), 'a minute with no press returns to the p
 await context.close()
 tv.guest = true
 
+// The most a hotel can offer: nothing switched off, a number for each, and
+// every one asked for (2026-12-28: the thirteenth tile ran off the screen).
+tv.off = []
+tv.dial = [
+  { number: '0', label: 'Front Desk' },
+  { number: '1', label: 'Room Service' },
+  { number: '2', label: 'Housekeeping' },
+]
+const asked = [
+  'towels',
+  'pillows',
+  'toiletries',
+  'cleaning',
+  'laundry',
+  'room_service',
+  'wake_up',
+].map((kind) => ({ kind, choice: null, askedAt: '2026-12-28T21:12:00Z', doneAt: null }))
 // ===== 8. It fits a 720p, 1080p and 4K screen ================================
-for (const [name, width, height] of [
+for (const [name, width, height, guest] of [
+  ['720p, empty room', 1280, 720, false],
   ['720p', 1280, 720],
   ['1080p', 1920, 1080],
   ['4K', 3840, 2160],
 ]) {
+  tv.guest = guest !== false
+  tv.asks = tv.guest ? asked : []
   ;({ context, page } = await openTv({ width, height }))
   await press(page, 'Enter')
-  await tiles(page).nth(10).waitFor()
+  await tiles(page).nth(12).waitFor()
   await page.waitForTimeout(900)
   const boxes = await page.evaluate(() =>
     [...document.querySelectorAll('[aria-label="Concierge"] *')].map((el) => {
@@ -236,6 +269,10 @@ for (const [name, width, height] of [
   const inside = boxes.every(
     (b) => b.left >= 0 && b.top >= 0 && b.right <= width + 0.5 && b.bottom <= height + 0.5,
   )
+  const cut = await tiles(page).evaluateAll((els) =>
+    els.filter((el) => el.scrollHeight > el.clientHeight + 1).map((el) => el.textContent),
+  )
+  check(cut.length === 0, `no word runs out of its tile at ${name} (${cut.join(' | ')})`)
   check(inside, `the whole Concierge is on a ${name} screen`)
   {
     const faults = await layoutWordFaults(page)

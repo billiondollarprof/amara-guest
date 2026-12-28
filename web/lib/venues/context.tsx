@@ -88,6 +88,19 @@ export function useVenueLoad(): VenueLoad {
     })
   }, [status, reload])
 
+  // Nothing on screen yet: keep trying by itself, so nobody has to press.
+  const stuck = problem !== null && !venues
+  useEffect(() => {
+    if (!stuck) return
+    const again = () => void reload()
+    const timer = setInterval(again, 10_000)
+    window.addEventListener('online', again)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('online', again)
+    }
+  }, [stuck, reload])
+
   const choose = useCallback((venueId: string) => {
     localStorage.setItem(CHOSEN_KEY, venueId)
     setChosenId(venueId)
@@ -98,7 +111,8 @@ export function useVenueLoad(): VenueLoad {
   }, [])
 
   return useMemo((): VenueLoad => {
-    if (problem) return { kind: 'problem', problem, retry: () => void reload() }
+    // A check that failed never takes a working screen away.
+    if (problem && !venues) return { kind: 'problem', problem, retry: () => void reload() }
     if (!client || !venues) return { kind: 'loading' }
     if (venues.length === 0) return { kind: 'none', db: client, reload, gone }
     const mine = venues.find((v) => v.venue.id === chosenId) ?? venues[0]!

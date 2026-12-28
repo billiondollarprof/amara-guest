@@ -10,6 +10,7 @@
  * Never: write to concierge_requests directly (the database refuses;
  * concierge_done marks once, and logs it); read another venue's (RLS).
  */
+import { NO_CONNECTION, noConnection } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { OrderLine } from '@amara/shared'
 
@@ -36,8 +37,7 @@ const FIELDS =
 
 function problem(error: { message?: string; code?: string }): string {
   const m = (error.message ?? '').toLowerCase()
-  if (m.includes('fetch') || m.includes('network'))
-    return 'No connection. Check the internet, then try again.'
+  if (noConnection(m)) return NO_CONNECTION
   if (error.code === '42501') return 'This request is for another job.'
   if (m.includes('stay_closed')) return 'The guest has checked out, so nothing can go on the bill.'
   if (m.includes('no_price')) return 'A dish picked has no price. Set it on the Menu first.'

@@ -9,6 +9,7 @@
  * Never: write to opinions directly (the database refuses; opinion_attend
  * does the mark, once, and logs it); read another venue's (RLS).
  */
+import { NO_CONNECTION, noConnection } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Mood } from '@amara/shared'
 
@@ -27,8 +28,7 @@ type Answer<T> = { data: T; problem: null } | { data: null; problem: string }
 
 function problem(error: { message?: string; code?: string }): string {
   const m = (error.message ?? '').toLowerCase()
-  if (m.includes('fetch') || m.includes('network'))
-    return 'No connection. Check the internet, then try again.'
+  if (noConnection(m)) return NO_CONNECTION
   if (error.code === '42501') return 'Only front desk and admin access can mark an opinion handled.'
   return 'That did not work. Please try again.'
 }

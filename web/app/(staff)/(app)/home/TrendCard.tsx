@@ -14,7 +14,8 @@
  */
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
+import { useNews } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { slotLabel, trendNote, type TrendPeriod } from '@amara/shared'
 import { loadArrivals, type Arrivals } from '@/lib/insights/arrivals'
@@ -71,11 +72,7 @@ export function TrendCard({
     kept.set(`${venueId}:${period}`, answer.data)
     setData(answer.data)
   }, [db, venueId, period])
-  useEffect(() => {
-    void Promise.resolve().then(load)
-    const timer = setInterval(() => void load(), 60_000)
-    return () => clearInterval(timer)
-  }, [load])
+  useNews(load, 60_000)
 
   function choose(next: TrendPeriod) {
     setPeriod(next)

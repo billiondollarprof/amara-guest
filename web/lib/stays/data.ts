@@ -10,6 +10,7 @@
  * Never: write to guests or stays directly. The database functions
  * check_in and check_out do the locking, the visit count and the log.
  */
+import { NO_CONNECTION, noConnection } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { pinDoor } from '@/lib/auth/pin-door'
 import type { MealTimes } from '@/lib/venues/meals'
@@ -55,10 +56,9 @@ function problem(error: { message?: string; code?: string }): string {
   if (m.includes('meal times')) return 'Please check the meal times, then try again.'
   if (m.includes('not available')) return 'That room cannot take a guest right now.'
   if (m.includes('not open')) return 'That guest has already checked out.'
-  if (m.toLowerCase().includes('fetch') || m.toLowerCase().includes('network'))
-    return 'No connection. Check the internet, then try again.'
+  if (noConnection(m)) return NO_CONNECTION
   if (error.code === '42501') return 'You do not work at this venue.'
-  return 'That did not save. Please try again.'
+  return 'That did not work. Please try again.'
 }
 
 // ===== 2. Who is in now ======================================================
@@ -95,7 +95,7 @@ export async function checkIn(
   })
   if (error) return { data: null, problem: problem(error) }
   const row = (Array.isArray(data) ? data[0] : data) as CheckedIn | undefined
-  if (!row) return { data: null, problem: 'That did not save. Please try again.' }
+  if (!row) return { data: null, problem: 'That did not work. Please try again.' }
   return { data: row, problem: null }
 }
 

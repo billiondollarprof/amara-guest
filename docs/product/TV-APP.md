@@ -124,8 +124,29 @@ and ringed numbers, and gold and ivory ribbons down the sides.
   The details are as large as their longest line allows; a password is never cut.
 - Amara's own pictures are square, so they stand on the right and the words have
   the left. A hotel's own picture fills the screen.
-- The hotel's name, Good to know and the Concierge share the golden light.
+- The restaurant's name stands on the golden light.
 `tv-welcome.mjs` and `tv-menu.mjs` measure these.
+
+**The hotel behind the name, the buttons and Exit app, later the same day.** His
+words: the background should be the hotel's own photo, or "an image of the
+outside of hotel, some beautiful kind of an image", still premium; "Press any
+button to continue" is out of date now the TV takes orders; and there must be an
+obvious "exit app" at the top so "the person can watch TV".
+- The welcome, the hotel's name, Good to know and the Concierge stand on the
+  hotel's FIRST picture (Hotel details, Pictures on the TVs). With none:
+  `img/hotel-dusk.webp`, made for us with Canva's image maker on 2026-12-28, no
+  real hotel and no name on it. A dark veil keeps the words clear even over a
+  picture taken at noon (`tv-welcome.mjs` section 4c).
+- Any button on the welcome or the pictures opens the Concierge, except the
+  sound and power buttons.
+- "Exit app" is top left on every screen of a room's TV. Up (or Back) lights
+  it, OK leaves, any other arrow goes back (`tv/ExitButton.tsx`).
+- After it, a dark screen says to press Home or Input (`tv/Away.tsx`). A web
+  page is not allowed to switch a TV to its channels. The Android app
+  (section 3) must do that in one press: build it into that app. The page
+  stays open, so the next guest is still welcomed.
+- With all 12 services on and Good to know, the Concierge is five across, so
+  nothing runs off the screen.
 
 **Our improvements, agreed with him**
 - The information (Wi-Fi, numbers, times) smaller and at the bottom, so

@@ -7,10 +7,12 @@
  *   second visit  "Welcome back, Ada"       ribbons and a soft chime
  *   third onward  "Welcome home, Ada"       the Gold List: more ribbons, a
  *                                           higher chime, a gold line
- * It holds for WELCOME_SECONDS. Any button on the remote (any key, or a tap)
- * closes it sooner. Either way onDone runs once.
+ * It holds for WELCOME_SECONDS. Any button on the remote, or a tap, opens the
+ * Concierge; Up or Back lights "Exit app" and OK then leaves (Anthony,
+ * 2026-12-28). Whichever it is, onDone runs once.
  *
- * Its look is Anthony's TV design (TV-APP.md section 6): golden light, the
+ * Its look is Anthony's TV design (TV-APP.md section 6): the hotel's own
+ * picture (or a hotel at dusk) with golden light over it, the
  * venue at the top, the name very large in gold italic, the details along
  * the foot.
  *
@@ -19,12 +21,21 @@
  */
 'use client'
 
-import { useEffect, useRef, type CSSProperties } from 'react'
-import { isGold, welcomeKind, welcomeLines, GOLD_LIST_FROM_VISIT } from '@amara/shared'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import {
+  isBack,
+  isGold,
+  isOk,
+  isPress,
+  welcomeKind,
+  welcomeLines,
+  GOLD_LIST_FROM_VISIT,
+} from '@amara/shared'
 import { startRibbons } from './ribbons'
 import { playChime } from './chime'
 import type { Details, Welcome as Due } from './link'
 import { InfoStrip } from './InfoStrip'
+import { ExitButton } from './ExitButton'
 import { Monogram } from './Monogram'
 import { tvFonts } from './fonts'
 import styles from './welcome.module.css'
@@ -43,16 +54,23 @@ export function nameLines(name: string): string[] {
   return [name.slice(0, at).trim(), name.slice(at).trim()]
 }
 
+// What the guest chose: the Concierge (any button), out (Exit app), or
+// nothing, so the pictures play.
+export type After = 'concierge' | 'exit' | 'pictures'
+
 export function Welcome({
   welcome,
   venue,
   details,
+  picture,
   onDone,
 }: {
   welcome: Due
   venue: string
   details?: Details
-  onDone: () => void
+  // Behind the words; not known yet, only the golden light shows.
+  picture?: string
+  onDone: (next: After) => void
 }) {
   const kind = welcomeKind(welcome.visit)
   const words = welcomeLines(kind, welcome.name, venue)
@@ -74,34 +92,52 @@ export function Welcome({
     done.current = onDone
   }, [onDone])
 
-  // ===== 1. Ribbons, chime, and closing ======================================
+  // ===== 1. Ribbons, chime, and the remote ===================================
+  // "Exit app" is lit.
+  const [lit, setLit] = useState(false)
+  const litNow = useRef(false)
   useEffect(() => {
-    let closed = false
-    const close = () => {
-      if (closed) return
-      closed = true
-      done.current()
-    }
+    litNow.current = lit
+  }, [lit])
+  const closed = useRef(false)
+  const close = useCallback((next: After) => {
+    if (closed.current) return
+    closed.current = true
+    done.current(next)
+  }, [])
+  useEffect(() => {
     const stop = canvas.current
       ? startRibbons(canvas.current, gold ? 110 : 70, gold ? 14 : 9)
       : () => {}
     playChime(gold)
-    const timer = setTimeout(close, WELCOME_SECONDS * 1000)
+    const timer = setTimeout(() => close('pictures'), WELCOME_SECONDS * 1000)
     // The first second is ignored, so the press that woke the TV does not
     // close the welcome before the guest has seen it.
     const opened = Date.now()
-    const press = () => {
-      if (Date.now() - opened > 1000) close()
+    const early = () => Date.now() - opened <= 1000
+    const onKey = (e: KeyboardEvent) => {
+      if (!isPress(e.key)) return
+      e.preventDefault()
+      if (early()) return
+      if (litNow.current) {
+        if (isOk(e.key)) close('exit')
+        else if (e.key !== 'ArrowUp') setLit(false)
+      } else if (isBack(e.key) || e.key === 'ArrowUp') setLit(true)
+      else close('concierge')
     }
-    window.addEventListener('keydown', press)
-    window.addEventListener('pointerdown', press)
+    const onTap = (e: PointerEvent) => {
+      if (early() || (e.target as Element | null)?.closest?.('[data-exit]')) return
+      close('concierge')
+    }
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('pointerdown', onTap)
     return () => {
       stop()
       clearTimeout(timer)
-      window.removeEventListener('keydown', press)
-      window.removeEventListener('pointerdown', press)
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('pointerdown', onTap)
     }
-  }, [gold])
+  }, [gold, close])
 
   // ===== 2. The screen =======================================================
   return (
@@ -110,8 +146,19 @@ export function Welcome({
       aria-label="Welcome"
     >
       <div className={styles.light} aria-hidden="true" />
+      {picture && (
+        <>
+          <div
+            className={styles.photo}
+            style={{ backgroundImage: `url('${picture}')` }}
+            aria-hidden="true"
+          />
+          <div className={styles.veil} aria-hidden="true" />
+        </>
+      )}
       <div className={styles.dust} aria-hidden="true" />
       <canvas ref={canvas} className={styles.ribbons} aria-hidden="true" />
+      <ExitButton lit={lit} onExit={() => close('exit')} />
       <header className={styles.top}>
         <Monogram venue={venue} className={styles.ring} />
         <p className={styles.venue}>{venue}</p>
@@ -135,7 +182,9 @@ export function Welcome({
         )}
       </div>
       <InfoStrip details={details} />
-      <p className={styles.hint}>Press any button to continue</p>
+      <p className={styles.hint}>
+        Press <kbd>OK</kbd> {lit ? 'to exit' : 'for the Concierge'}
+      </p>
     </section>
   )
 }

@@ -19,7 +19,8 @@
  */
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
+import { useNews, worthSaying } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { isOrder, mayServe, requestLine, requestOrder, servesRequests } from '@amara/shared'
 import { useWaiting } from '@/lib/requests/waiting'
@@ -88,13 +89,7 @@ export function RequestsPanel({ db, venueId, timezone, currency, role, desk }: P
       setList(answer.data)
     }
   }, [db, venueId])
-  useEffect(() => {
-    void Promise.resolve().then(load)
-    const timer = setInterval(() => {
-      if (document.visibilityState === 'visible') void load()
-    }, 15_000)
-    return () => clearInterval(timer)
-  }, [load])
+  useNews(load, 15_000)
 
   // ===== 2. Done, once =======================================================
   // Gone from the banner and the bell at once, not at the next ask.
@@ -142,7 +137,7 @@ export function RequestsPanel({ db, venueId, timezone, currency, role, desk }: P
         onPick={setFilter}
       />
 
-      {problem && (
+      {worthSaying(problem, true) && (
         <p className={styles.problem} role="alert">
           {problem}
         </p>

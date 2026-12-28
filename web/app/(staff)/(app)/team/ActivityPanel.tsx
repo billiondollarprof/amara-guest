@@ -14,6 +14,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { worthSaying } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { activityActor, activityWords, type ActivityLine } from '@amara/shared'
 import { ACTIVITY_PAGE, loadActivity } from '@/lib/venues/activity'
@@ -144,7 +145,7 @@ export function ActivityPanel({ db, venue, startWith = null }: Props) {
           ))}
         </select>
       </div>
-      {problem && (
+      {worthSaying(problem, !!lines) && (
         <p className={styles.problem} role="alert">
           {problem}
         </p>

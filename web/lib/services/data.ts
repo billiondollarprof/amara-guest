@@ -7,6 +7,7 @@
  *
  * Never: promise a price or a date here. StellaXafe replies with both.
  */
+import { NO_CONNECTION, noConnection } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { VenueKind } from '@/lib/venues/data'
 
@@ -69,7 +70,7 @@ export async function askService(
       data: null,
       problem: 'Only someone with admin access can ask for a service.',
     }
-  if (m.includes('fetch') || m.includes('network'))
+  if (noConnection(m))
     return { data: null, problem: 'No connection. Check the internet, then try again.' }
   return { data: null, problem: 'That did not send. Please try again.' }
 }

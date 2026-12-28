@@ -9,6 +9,7 @@
  * Never: create a connection with the secret key.
  */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { steadyFetch } from '@/lib/net'
 import { SUPABASE_KEY, SUPABASE_URL, isConfigured } from './config'
 
 let client: SupabaseClient | null = null
@@ -18,6 +19,8 @@ export function supabase(): SupabaseClient | null {
   if (!isConfigured) return null
   if (!client) {
     client = createClient(SUPABASE_URL, SUPABASE_KEY, {
+      // A dropped connection is asked again before any screen says so.
+      global: { fetch: steadyFetch },
       auth: {
         storageKey: 'amara-guest-auth',
         persistSession: true,

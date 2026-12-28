@@ -10,6 +10,7 @@
  * Never: write the table directly. set_department checks admin access and
  * keeps the log.
  */
+import { NO_CONNECTION, noConnection } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 export type Job = 'kitchen' | 'bar'
@@ -31,10 +32,9 @@ function problem(error: { message?: string; code?: string }): string {
   const m = error.message ?? ''
   if (m === 'bad_name') return 'Please give it a name, up to 30 letters.'
   if (m === 'bad_dial') return 'The number to dial is digits only, up to 8.'
-  if (m.toLowerCase().includes('fetch') || m.toLowerCase().includes('network'))
-    return 'No connection. Check the internet, then try again.'
+  if (noConnection(m)) return NO_CONNECTION
   if (error.code === '42501') return 'Only someone with admin access can change this.'
-  return 'That did not save. Please try again.'
+  return 'That did not work. Please try again.'
 }
 
 export async function listDepartments(

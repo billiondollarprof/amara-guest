@@ -8,6 +8,7 @@
  * Never: write to payments directly. record_payment is the only door: it
  * locks the stay, refuses a double tap within 3 minutes, and logs it.
  */
+import { NO_CONNECTION, noConnection } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { pinDoor } from '@/lib/auth/pin-door'
 import { TOO_LATE } from '@/lib/venues/removed'
@@ -46,10 +47,9 @@ function problem(error: { message?: string; code?: string }): string {
   if (m === 'room_booked')
     return 'The room is booked from an earlier day. Please pick a day before that booking.'
   if (m.includes('not open') || m.includes('not here')) return 'That guest has already checked out.'
-  if (m.toLowerCase().includes('fetch') || m.toLowerCase().includes('network'))
-    return 'No connection. Check the internet, then try again.'
+  if (noConnection(m)) return NO_CONNECTION
   if (error.code === '23514') return 'Please check the amount and what it was for.'
-  return 'That did not save. Please try again.'
+  return 'That did not work. Please try again.'
 }
 
 // ===== 2. Read ===============================================================

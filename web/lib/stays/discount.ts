@@ -9,6 +9,7 @@
  * Never: work the discount out here (shared/src/bill.ts does, and the
  * database does the same sum); keep or log the PIN.
  */
+import { NO_CONNECTION, noConnection } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { pinDoor } from '@/lib/auth/pin-door'
 
@@ -19,9 +20,8 @@ function words(error: { message?: string; code?: string }): string {
   if (m.includes('bad_discount')) return 'Please check the discount.'
   if (m.includes('not open')) return 'That guest has already checked out.'
   if (error.code === '42501') return 'Only front desk or admin access can give a discount.'
-  if (m.toLowerCase().includes('fetch') || m.toLowerCase().includes('network'))
-    return 'No connection. Check the internet, then try again.'
-  return 'That did not save. Please try again.'
+  if (noConnection(m)) return NO_CONNECTION
+  return 'That did not work. Please try again.'
 }
 
 export async function setDiscount(

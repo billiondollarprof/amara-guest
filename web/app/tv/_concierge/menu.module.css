@@ -55,6 +55,8 @@
   flex: 0 1 auto;
   min-height: 0;
   overflow: hidden;
+  /* Room for the lit edge, with the rows still in line with the headings. */
+  margin: 0 -0.6vw;
   padding: 0.6vh 0.6vw;
 }
 .item {
@@ -143,8 +145,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 2vw;
-  /* In line with the dish rows, which sit inside the list's padding. */
-  margin: 1.2vh 0.6vw 0;
+  margin: 1.2vh 0 0;
   flex: none;
   padding: 1.5vh 1.8vw;
   font: inherit;

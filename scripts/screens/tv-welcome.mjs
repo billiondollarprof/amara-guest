@@ -24,7 +24,7 @@ const TOKEN = 'tv1'.padEnd(43, 'x')
 // would be caught.
 // details: what /api/tv/show gives (null: the show is not stood in, as on an
 // older Worker; the welcome must still work).
-const tv = { welcome: null, seen: [], seenStatus: 200, details: null }
+const tv = { welcome: null, seen: [], seenStatus: 200, details: null, photos: [] }
 async function worker(route) {
   const req = route.request()
   const path = new URL(req.url()).pathname
@@ -35,12 +35,15 @@ async function worker(route) {
       room: { number: '101', name: null },
       welcome: tv.welcome,
     })
+  if (path === '/api/photos/venues/v/noon')
+    return route.fulfill({ path: 'web/public/img/arrival.webp', contentType: 'image/webp' })
   if (path === '/api/tv/show' && tv.details)
     return json(route, {
       kind: 'hotel',
       thankYouMinutes: 60,
       currency: 'NGN',
       details: tv.details,
+      photos: tv.photos,
       dishes: [],
     })
   if (path === '/api/tv/welcome/seen') {
@@ -98,9 +101,16 @@ check(
   'the press that woke the TV does not close the welcome',
 )
 await page.waitForTimeout(1000)
+// Anthony, 2026-12-28: the buttons open the Concierge, not just close this.
+await page.keyboard.press('AudioVolumeUp')
+await page.waitForTimeout(200)
+check(
+  await page.getByRole('heading', { name: 'Welcome, Ada Test' }).isVisible(),
+  'the sound button does nothing here',
+)
 await page.keyboard.press('ArrowDown')
 await page.getByRole('heading', { name: 'Room 101' }).waitFor()
-check(true, 'any button after that closes it, back to the room')
+check(true, 'any button after that closes it (the Concierge opens: section 4b)')
 await page.waitForTimeout(300)
 check(tv.seen.includes(stay(1)), 'the TV tells the Worker the welcome was shown')
 
@@ -160,7 +170,7 @@ tv.seenStatus = 500
 ;({ context, page } = await openTv())
 await page.getByRole('heading', { name: 'Welcome, Fola Test' }).waitFor()
 await page.waitForTimeout(1200)
-await page.mouse.click(10, 10)
+await page.mouse.click(900, 1000)
 await page.getByRole('heading', { name: 'Room 101' }).waitFor()
 await page.reload()
 await page.getByRole('heading', { name: 'Room 101' }).waitFor()
@@ -172,7 +182,7 @@ check(
 tv.seenStatus = 200
 await context.close()
 
-// ===== 5. A long name with an emoji, on every TV size, with the details =====
+// The hotel's details, from here on.
 tv.details = {
   wifiName: 'PalmCourt-Guest',
   wifiPassword: 'sunshine-test',
@@ -189,6 +199,102 @@ tv.details = {
     { number: '2', label: 'Housekeeping' },
   ],
 }
+
+// ===== 4b. Exit app, from the welcome, the loop and the Concierge ============
+const exit = () => page.getByRole('button', { name: 'Exit app' })
+const lit = () => page.evaluate(() => document.activeElement?.textContent === 'Exit app')
+const away = () => page.getByRole('heading', { name: 'Enjoy your TV' })
+tv.welcome = { stayId: stay(7), name: 'Gozie Test', visit: 1 }
+;({ context, page } = await openTv())
+await page.getByRole('heading', { name: 'Welcome, Gozie Test' }).waitFor()
+await page.waitForTimeout(1200)
+const spot = await exit().boundingBox()
+check(spot.x < 240 && spot.y < 120, 'Exit app is top left')
+await page.keyboard.press('ArrowUp')
+check(await lit(), 'Up lights Exit app')
+check(await page.getByText('Press OK to exit').isVisible(), 'and OK says it now exits')
+await page.waitForTimeout(400)
+await shot(page, 'x1-exit-lit-1080')
+await page.keyboard.press('ArrowDown')
+check(
+  !(await lit()) && (await page.getByRole('heading', { name: 'Welcome, Gozie Test' }).isVisible()),
+  'Down goes back to the welcome, and nothing closed',
+)
+await page.keyboard.press('Backspace')
+await page.keyboard.press('Escape')
+check(!(await lit()), 'Back lights it too, and Back again puts it out')
+await page.keyboard.press('ArrowUp')
+await page.keyboard.press('Enter')
+await away().waitFor()
+check(true, 'OK on it leaves the app')
+check(!/gozie/i.test(await page.locator('body').innerText()), 'no guest name stays on the screen')
+await page.waitForTimeout(700)
+check(tv.seen.includes(stay(7)), 'the welcome counts as shown')
+await shot(page, 'x2-away-1080')
+await page.keyboard.press('AudioVolumeUp')
+check(await away().isVisible(), 'the sound button does not bring it back')
+await page.keyboard.press('Enter')
+const loop = page.getByRole('region', { name: 'Welcome' })
+await loop.waitFor()
+check(true, 'OK comes back to the hotel')
+await page.keyboard.press('ArrowUp')
+check(await lit(), 'on the pictures, Up lights Exit app')
+await page.keyboard.press('ArrowDown')
+await page.keyboard.press('Enter')
+await page.getByRole('region', { name: 'Concierge' }).waitFor()
+await page.waitForTimeout(500)
+await page.keyboard.press('ArrowUp')
+check(await lit(), 'in the Concierge, Up from the top row lights it')
+check(await page.getByRole('region', { name: 'Concierge' }).isVisible(), 'over the Concierge')
+await page.waitForTimeout(400)
+await shot(page, 'x3-exit-concierge-1080')
+await page.keyboard.press('ArrowDown')
+check(!(await lit()), 'Down goes back to the tiles')
+await exit().click()
+await away().waitFor()
+check(true, 'a tap on it leaves from anywhere')
+// A new guest checks in while the TV is on its channels.
+tv.welcome = { stayId: stay(8), name: 'Hauwa Test', visit: 1 }
+await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+await page.getByRole('heading', { name: 'Welcome, Hauwa Test' }).waitFor()
+check(true, 'after Exit app, the next guest is still welcomed')
+await page.waitForTimeout(1200)
+await exit().click()
+await away().waitFor()
+check(true, 'a tap on Exit app leaves the welcome, and does not open the Concierge')
+await context.close()
+
+// Straight from the welcome.
+tv.welcome = { stayId: stay(0), name: 'Ini Test', visit: 1 }
+;({ context, page } = await openTv())
+await page.getByRole('heading', { name: 'Welcome, Ini Test' }).waitFor()
+await page.waitForTimeout(1200)
+await page.keyboard.press('ArrowRight')
+await page.getByRole('region', { name: 'Concierge' }).waitFor()
+check(true, 'any other button on the welcome opens the Concierge, at once')
+await context.close()
+
+// ===== 4c. The picture behind it: the hotel's own first, else ours ===========
+const behind = () =>
+  page
+    .locator('section[aria-label="Welcome"] [style*="background-image"]')
+    .evaluate((el) => el.style.backgroundImage)
+tv.welcome = { stayId: stay(9), name: 'Mr Anthony', visit: 1 }
+;({ context, page } = await openTv())
+await page.getByRole('heading', { name: 'Welcome, Mr Anthony' }).waitFor()
+check((await behind()).includes('hotel-dusk'), 'with no picture of its own, a hotel at dusk')
+await context.close()
+// The hardest one: a white, sunlit picture. The words must still read.
+tv.photos = [{ key: 'venues/v/noon', title: 'The entrance' }]
+;({ context, page } = await openTv())
+await page.getByRole('heading', { name: 'Welcome, Mr Anthony' }).waitFor()
+check((await behind()).includes('/api/photos/venues/v/noon'), "the hotel's own first picture")
+await page.waitForTimeout(2900)
+await shot(page, 'x4-own-picture-1080')
+await context.close()
+tv.photos = []
+
+// ===== 5. A long name with an emoji, on every TV size, with the details =====
 tv.welcome = {
   stayId: stay(6),
   name: 'Chiamaka Oluwaseun 🌴 Adebayo Okonkwo Test',

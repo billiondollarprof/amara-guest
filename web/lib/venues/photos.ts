@@ -10,6 +10,7 @@
  * Never: send the original file (a 40 MB photo from a camera is shrunk
  * first); delete a picture (removing archives it, as everywhere else).
  */
+import { NO_CONNECTION, noConnection } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { TOO_LATE } from './removed'
 
@@ -43,10 +44,9 @@ function problem(error: { message?: string; code?: string }): string {
     return `A venue can have ${MAX_PHOTOS} pictures. Remove one first.`
   if (m.includes('too_many_tries'))
     return 'That is a lot of pictures in one hour. Please wait a while.'
-  if (m.includes('fetch') || m.includes('network'))
-    return 'No connection. Check the internet, then try again.'
+  if (noConnection(m)) return NO_CONNECTION
   if (error.code === '23514') return `Please keep the title under ${TITLE_MAX} characters.`
-  return 'That did not save. Please try again.'
+  return 'That did not work. Please try again.'
 }
 
 // ===== 2. Read ===============================================================
@@ -93,7 +93,7 @@ export async function addPhoto(
   const { data, error } = await db.rpc('photo_ticket', { p_venue_id: venueId })
   if (error) return { data: null, problem: problem(error) }
   const ticket = (data as { ticket?: string } | null)?.ticket
-  if (!ticket) return { data: null, problem: 'That did not save. Please try again.' }
+  if (!ticket) return { data: null, problem: 'That did not work. Please try again.' }
   try {
     const res = await fetch(`/api/photos?t=${ticket}`, { method: 'PUT', body: small })
     if (res.ok) return { data: true, problem: null }

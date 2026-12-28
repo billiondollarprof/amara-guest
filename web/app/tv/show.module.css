@@ -39,6 +39,16 @@
 .shadeSoft {
   background: linear-gradient(90deg, rgba(20, 16, 12, 0.72), rgba(20, 16, 12, 0.56));
 }
+/* Over the hotel's own picture, behind its name in the ring. */
+.shadeName {
+  background:
+    radial-gradient(ellipse 62% 66% at 50% 52%, rgba(16, 12, 8, 0.74), rgba(16, 12, 8, 0.3) 100%),
+    linear-gradient(180deg, rgba(16, 12, 8, 0.6), transparent 24% 80%, rgba(16, 12, 8, 0.6));
+}
+/* Behind many words: the picture is only a warm glow. */
+.shadeDeep {
+  background: linear-gradient(180deg, rgba(16, 12, 8, 0.84), rgba(16, 12, 8, 0.62));
+}
 .shadeLow {
   background:
     linear-gradient(0deg, rgba(20, 16, 12, 0.92), rgba(20, 16, 12, 0.5) 34%, transparent 62%),
@@ -65,7 +75,7 @@
 .narrow {
   width: 50vw;
 }
-/* Behind the hotel's name: the golden light of the welcome. */
+/* Behind a restaurant's name: the golden light of the welcome. */
 .light {
   position: absolute;
   inset: 0;
@@ -88,6 +98,16 @@
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: rgba(246, 241, 231, 0.85);
+}
+
+/* A room's TV has Exit app in that corner, so the name stands in the middle. */
+.middle {
+  left: 50%;
+  max-width: 54vw;
+  transform: translateX(-50%);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* 2. The restaurant's name, in a gold ring. */
@@ -133,10 +153,10 @@
 }
 .motto {
   margin: 2.4vh 0 0;
-  font-size: max(18px, 1.8vw);
+  font-size: max(20px, 2.3vw);
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #c9a84c;
+  color: #fffaf0;
 }
 
 /* 3. A page of the menu: the section, then its dishes like a printed card. */

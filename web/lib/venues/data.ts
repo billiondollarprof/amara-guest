@@ -9,6 +9,7 @@
  * Never: filter by venue here as a safety measure. RLS in the database is
  * what keeps venues apart; the venue_id here only says which one we mean.
  */
+import { NO_CONNECTION, noConnection } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Job } from '@amara/shared'
 import { keepAnswer } from '@/lib/early/kept'
@@ -92,10 +93,9 @@ function problem(error: { message?: string; code?: string }): string {
   if (m === 'city') return 'Please give the city.'
   if (m === 'address') return 'Please use a shorter address.'
   if (m === 'role') return 'Please say who you are here.'
-  if (m.includes('fetch') || m.includes('network'))
-    return 'No connection. Check the internet, then try again.'
+  if (noConnection(m)) return NO_CONNECTION
   if (error.code === '42501') return 'Only someone with admin access can change this.'
-  return 'That did not save. Please try again.'
+  return 'That did not work. Please try again.'
 }
 
 // ===== 2. Venues =============================================================

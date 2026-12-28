@@ -144,12 +144,40 @@ for (const [w, h, name] of [
 }
 await screen.setViewportSize({ width: 1920, height: 1080 })
 
+// The network goes while the code is up: the code stays, and pairs after.
+tv.status = 503
+await screen.waitForTimeout(6000)
+check(
+  (await screen.getByRole('heading', { name: 'Pair this TV' }).isVisible()) &&
+    !(await screen.getByText('Connecting to the internet').isVisible()),
+  'a lost network leaves the code on the screen',
+)
+tv.status = 200
+await screen.evaluate(() => window.dispatchEvent(new Event('online')))
+
 // Paired: the TV turns into the room within its 5 second check.
 tv.paired = true
 await screen.getByRole('heading', { name: 'Room 101' }).waitFor({ timeout: 8000 })
 check(true, 'once paired, the TV shows its room within 5 seconds')
 check(await screen.getByText('The Palm Court. This TV is ready').isVisible(), 'it names the venue')
 await shot(screen, 't2-tv-paired')
+
+// The network goes, in both ways it can: refused, and cut. The room stays.
+for (const [how, cut] of [
+  ['the server failing', () => (tv.status = 503)],
+  ['no internet at all', () => tvContext.setOffline(true)],
+]) {
+  await cut()
+  await screen.evaluate(() => window.dispatchEvent(new Event('online')))
+  await screen.waitForTimeout(1500)
+  check(
+    (await screen.getByRole('heading', { name: 'Room 101' }).isVisible()) &&
+      !(await screen.getByText('Connecting to the internet').isVisible()),
+    `${how} leaves the room on the screen`,
+  )
+}
+tv.status = 200
+await tvContext.setOffline(false)
 
 // An unknown secret: start again with a new one.
 tv.paired = false

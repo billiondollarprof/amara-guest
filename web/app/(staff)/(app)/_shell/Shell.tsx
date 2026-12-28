@@ -26,6 +26,7 @@ import { markHere } from '@/lib/home/greeting'
 import { warm } from '@/lib/early/warm'
 import { LogoMark } from '@/lib/brand/Logo'
 import { Icon } from '@/lib/ui/Icon'
+import { useWeakNet } from '@/lib/net'
 import { WaitingProvider } from '@/lib/requests/waiting'
 import { Bell } from './Bell'
 import { MoreMenu } from './MoreMenu'
@@ -44,6 +45,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const { lock, signOut, email, userId } = useAuth()
   const { db, venue, venues, role, myName, canEdit, canDesk, seesGuests, seesAll, choose } =
     useVenue()
+  const weakNet = useWeakNet()
   const path = usePathname()
   const router = useRouter()
 
@@ -147,7 +149,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <span className={styles.venue}>{venue.name}</span>
               {/* Who is signed in and in what job, as Rhema's top bar says it
                   (Anthony, 2026-12-21). */}
-              <span className={styles.who}>{myName ? `${myName} · ${jobWords}` : jobWords}</span>
+              {/* No internet: said here, so nothing on the screen moves. */}
+              <span className={styles.who} role="status">
+                {weakNet
+                  ? 'Weak internet, still trying…'
+                  : myName
+                    ? `${myName} · ${jobWords}`
+                    : jobWords}
+              </span>
             </div>
           </div>
           <div className={styles.actions}>

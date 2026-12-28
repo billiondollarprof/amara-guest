@@ -153,3 +153,7 @@ The one full copy. Other skills and CLAUDE.md point here.
   nothing under 1.2% of the screen's width. Before changing a screen he
   designed, put his own picture (`docs/product/tv-design/`) beside ours; the
   welcome had drifted from it and no check noticed.
+- 2026-12-28 (Anthony, the TV): a plain glow is not enough behind the welcome;
+  a beautiful picture of the hotel goes there, veiled so the words lead. And
+  check a screen with everything switched on: the thirteenth tile ran off the
+  TV and only a check with every service on found it.

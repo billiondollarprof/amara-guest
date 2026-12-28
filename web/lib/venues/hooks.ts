@@ -10,6 +10,7 @@
  * Never: ask for key_hash (the database will not give it); keep a new key
  * anywhere but the screen that showed it.
  */
+import { NO_CONNECTION, noConnection } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { pinDoor } from '@/lib/auth/pin-door'
 
@@ -38,8 +39,7 @@ export function hookAddress(): string {
 
 function problem(error: { message?: string; code?: string }): string {
   const m = (error.message ?? '').toLowerCase()
-  if (m.includes('fetch') || m.includes('network'))
-    return 'No connection. Check the internet, then try again.'
+  if (noConnection(m)) return NO_CONNECTION
   if (error.code === '42501') return 'Only someone with admin access can do this.'
   if (m.includes('too_many_keys')) return 'That is a lot of new keys. Please wait an hour.'
   if (m.includes('hotels_only')) return 'A booking system is for hotels.'

@@ -46,7 +46,14 @@ const MENU = 'menu:'
 const MENU_OF: Record<string, Job> = { room_service: 'kitchen', bar_service: 'bar' }
 const FALLBACK: Record<Job, string> = { kitchen: 'Kitchen', bar: 'Bar' }
 
-type Props = { details: Details | undefined; currency: string; onClose: () => void }
+type Props = {
+  details: Details | undefined
+  currency: string
+  // The remote is up on "Exit app", and onUp sends it there.
+  away: boolean
+  onUp: () => void
+  onClose: () => void
+}
 type Tile = {
   key: string
   group: string
@@ -66,8 +73,11 @@ function stateWords(asks: Ask[], kind: string): string | null {
   return `Asked at ${clockWords(hhmm)}`
 }
 
-export function Concierge({ details, currency, onClose }: Props) {
+export function Concierge({ details, currency, away, onUp, onClose }: Props) {
   const [offer, setOffer] = useState<Offer | null>(null)
+  // The first answer is in (or failed): only then are the tiles drawn, so
+  // they never move under the remote.
+  const [ready, setReady] = useState(false)
   const [at, setAt] = useState(0)
   // The open panel: a kind's choices, or Good to know.
   const [panel, setPanel] = useState<string | null>(null)
@@ -85,7 +95,9 @@ export function Concierge({ details, currency, onClose }: Props) {
     let stopped = false
     const run = () =>
       void readOffer().then((next) => {
-        if (!stopped && next) setOffer(next)
+        if (stopped) return
+        if (next) setOffer(next)
+        setReady(true)
       })
     run()
     const timer = setInterval(run, 30_000)
@@ -129,6 +141,8 @@ export function Concierge({ details, currency, onClose }: Props) {
       }
     }),
   ]
+  // Four across; five once the hotel offers more than three rows hold.
+  const across = tiles.length > 3 * COLS ? COLS + 1 : COLS
   const open =
     panel && panel !== INFO && !panel.startsWith(MENU)
       ? tiles.find((t) => t.key === panel)?.item
@@ -212,8 +226,10 @@ export function Concierge({ details, currency, onClose }: Props) {
         else setPick((p) => gridMove(p, e.key, choices.length, COLS))
         return
       }
+      if (!ready) return
       if (isOk(e.key)) press(tiles[at])
-      else setAt((a) => gridMove(a, e.key, tiles.length, COLS))
+      else if (e.key === 'ArrowUp' && at < across) onUp()
+      else setAt((a) => gridMove(a, e.key, tiles.length, across))
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -221,10 +237,10 @@ export function Concierge({ details, currency, onClose }: Props) {
 
   // The focused tile takes the browser's focus too, for screen readers.
   useEffect(() => {
-    if (panel) return
+    if (panel || away) return
     const button = grid.current?.querySelectorAll('button')[at]
     button?.focus({ preventScroll: true })
-  }, [at, panel, tiles.length])
+  }, [at, away, panel, ready, tiles.length])
 
   // ===== 4. The screen =======================================================
   const here = Math.min(at, Math.max(tiles.length - 1, 0))
@@ -232,15 +248,18 @@ export function Concierge({ details, currency, onClose }: Props) {
   return (
     <section className={styles.concierge} aria-label="Concierge">
       <header className={styles.head}>
-        <p className={styles.eyebrow}>At your service</p>
         <h1 className={styles.title}>Concierge</h1>
         {offer && !offer.guest && (
           <p className={styles.quiet}>Requests open once a guest is checked in to this room.</p>
         )}
       </header>
 
-      {!panel && (
-        <div ref={grid} className={styles.grid} role="list">
+      {!panel && ready && (
+        <div
+          ref={grid}
+          className={`${styles.grid} ${across > COLS ? styles.five : ''}`}
+          role="list"
+        >
           {tiles.map((tile, i) => {
             const state = tile.item ? stateWords(offer?.asks ?? [], tile.key) : null
             return (
@@ -248,7 +267,7 @@ export function Concierge({ details, currency, onClose }: Props) {
                 key={tile.key}
                 type="button"
                 role="listitem"
-                className={`${styles.tile} ${i === here ? styles.on : ''}`}
+                className={`${styles.tile} ${i === here && !away ? styles.on : ''}`}
                 onClick={() => {
                   setAt(i)
                   setLastPress(Date.now())
@@ -257,13 +276,15 @@ export function Concierge({ details, currency, onClose }: Props) {
               >
                 <span className={styles.group}>{tile.group}</span>
                 <span className={styles.tileTitle}>{tile.title}</span>
-                <span className={styles.line}>{tile.line}</span>
-                {tile.dial && <span className={styles.dial}>or dial {tile.dial}</span>}
-                {state && (
+                {/* Once asked, what became of it is the news. */}
+                {state ? (
                   <span className={`${styles.state} ${state === 'Done' ? styles.done : ''}`}>
                     {state}
                   </span>
+                ) : (
+                  <span className={styles.line}>{tile.line}</span>
                 )}
+                {tile.dial && <span className={styles.dial}>or dial {tile.dial}</span>}
               </button>
             )
           })}
