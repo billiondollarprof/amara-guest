@@ -1,19 +1,21 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
  * tv/_concierge/Concierge.tsx: the Concierge on a hotel room's TV (BUILD
- * 4.2, PLAN.md section 7). A grid of tiles worked with the remote: Good to
- * know (the Wi-Fi with a QR code that joins the phone, meals, checkout, the
- * numbers to dial), then what the guest can ask for, by group. OK asks; a
- * tile with a choice (a time, how soon) opens the choices first. Back goes
- * back, and after a minute with no press the TV returns to its pictures.
+ * 4.2, PLAN.md section 7), worked with the remote. Six big buttons first:
+ * Order food, Order drinks, Housekeeping, Front desk, Taxi and airport,
+ * Good to know (the Wi-Fi with a QR code that joins the phone, meals,
+ * checkout, the numbers to dial). A group opens its own page of the same
+ * buttons (shared/src/doors.ts). OK asks; a thing with a choice (a time, how
+ * soon) opens the choices first. Back goes back one step, to the button it
+ * came from, and after a minute with no press the TV returns to its pictures.
  *
- * Why: Anthony, 2026-12-13: "a concierge, every possible concierge you can
- * think of". Each tile shows its own request's state ("Asked at 9:12 pm",
- * "Done"), so the guest knows it arrived, and the number to dial for it
- * ("or dial 2"). Room service opens the kitchen's menu and Drinks opens the
- * bar's (MenuPanel.tsx, HOTEL-OPS.md item 4, BOOKINGS-AND-BILLS.md section
- * 5) when that department has priced dishes on it. The tile and the menu
- * carry the name and number the hotel gave the department.
+ * Why: Anthony, 2026-12-28: "the guests would easily understand what to do".
+ * Each button shows its own request's state ("Asked at 9:12 pm", "Done"), so
+ * the guest knows it arrived, and the number to dial for it ("or dial 2").
+ * Order food opens the kitchen's menu and Order drinks the bar's
+ * (MenuPanel.tsx, HOTEL-OPS.md item 4, BOOKINGS-AND-BILLS.md section 5) when
+ * that department has priced dishes on it, with the name and number the hotel
+ * gave the department.
  *
  * Never: let a guest type; show another stay's requests (the database gives
  * this stay's only); promise a time the hotel has not agreed to.
@@ -23,22 +25,27 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   clockWords,
-  conciergeOffer,
+  conciergeDoors,
+  conciergeItem,
   dialFor,
   gridMove,
   isArrow,
   isBack,
   isOk,
   type ConciergeItem,
+  type Door,
 } from '@amara/shared'
 import type { Details } from '../link'
 import { hasDetails } from '../InfoStrip'
 import { GoodToKnow } from './GoodToKnow'
 import { MenuPanel } from './MenuPanel'
+import { Tiles, type Tile } from './Tiles'
 import { readOffer, sendAsk, sendOrder, type Ask, type Job, type Offer } from './talk'
 import styles from './concierge.module.css'
 
-const COLS = 4
+// Three big buttons across; the times to choose from, four.
+const COLS = 3
+const CHOICE_COLS = 4
 const IDLE_MS = 60_000
 const INFO = 'info'
 // A menu panel is 'menu:kitchen' or 'menu:bar'.
@@ -54,23 +61,25 @@ type Props = {
   onUp: () => void
   onClose: () => void
 }
-type Tile = {
-  key: string
-  group: string
-  title: string
-  line: string
-  dial?: string | null
-  item?: ConciergeItem
-}
-
 // "Asked at 9:12 pm" or "Done", from this stay's newest request of a kind.
 function stateWords(asks: Ask[], kind: string): string | null {
   const last = asks.find((a) => a.kind === kind)
   if (!last) return null
   if (last.doneAt) return 'Done'
+  // A time was picked: that is the time to show, never the time of asking,
+  // which reads as "your wake up call is at 9:12 pm". Asked, not promised.
+  if (/^\d{2}:\d{2}$/.test(last.choice ?? '')) return `Asked for ${clockWords(last.choice!)}`
   const at = new Date(last.askedAt)
   const hhmm = `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`
   return `Asked at ${clockWords(hhmm)}`
+}
+
+// On a group's button: the newest thing in it still on its way.
+function groupState(asks: Ask[], items: ConciergeItem[]): string | null {
+  const last = asks.find((a) => !a.doneAt && items.some((i) => i.kind === a.kind))
+  const words = last && stateWords(asks, last.kind)
+  if (!last || !words) return null
+  return `${conciergeItem(last.kind)?.title}: ${words.charAt(0).toLowerCase()}${words.slice(1)}`
 }
 
 export function Concierge({ details, currency, away, onUp, onClose }: Props) {
@@ -78,13 +87,17 @@ export function Concierge({ details, currency, away, onUp, onClose }: Props) {
   // The first answer is in (or failed): only then are the tiles drawn, so
   // they never move under the remote.
   const [ready, setReady] = useState(false)
+  // The button lit on the first page, and on the open group's page.
   const [at, setAt] = useState(0)
+  const [group, setGroup] = useState<string | null>(null)
+  const [inside, setInside] = useState(0)
   // The open panel: a kind's choices, or Good to know.
   const [panel, setPanel] = useState<string | null>(null)
   const [pick, setPick] = useState(0)
   const [note, setNote] = useState<{ ok: boolean; words: string } | null>(null)
   const [sending, setSending] = useState(false)
   const grid = useRef<HTMLDivElement>(null)
+  const times = useRef<HTMLDivElement>(null)
 
   // ===== 1. What this room is offered, read now and every 30 seconds =========
   const refresh = useCallback(async () => {
@@ -116,37 +129,46 @@ export function Concierge({ details, currency, away, onUp, onClose }: Props) {
     const job = MENU_OF[kind]
     return job !== undefined && dishesOf(job).length > 0
   }
-  const tiles: Tile[] = [
-    ...(hasDetails(details)
-      ? [
-          {
-            key: INFO,
-            group: 'While you stay',
-            title: 'Good to know',
-            line: 'Wi-Fi, meals, numbers',
-          },
-        ]
-      : []),
-    ...conciergeOffer(offer?.off ?? []).map((item) => {
-      const job = MENU_OF[item.kind]
-      const menuHere = hasMenu(item.kind)
-      return {
-        key: item.kind,
-        group: item.group,
-        title: item.title,
-        // "The Pool Bar menu": the department's own name, when it has a menu.
-        line: menuHere && job ? `The ${departmentOf(job)?.name ?? FALLBACK[job]} menu` : item.line,
-        dial: dialOf(item.kind, job),
-        item,
-      }
-    }),
-  ]
-  // Four across; five once the hotel offers more than three rows hold.
-  const across = tiles.length > 3 * COLS ? COLS + 1 : COLS
-  const open =
-    panel && panel !== INFO && !panel.startsWith(MENU)
-      ? tiles.find((t) => t.key === panel)?.item
-      : undefined
+  // What is on one button: a thing to ask for. Food and drinks say whose
+  // menu it is, by the department's own name.
+  const tileOf = (item: ConciergeItem): Tile => {
+    const job = MENU_OF[item.kind]
+    const place = job && (departmentOf(job)?.name ?? FALLBACK[job]).replace(/^the /i, '')
+    return {
+      key: item.kind,
+      icon: item.kind,
+      title: item.title,
+      line: !place
+        ? item.line
+        : hasMenu(item.kind)
+          ? `From the ${place}, to your room`
+          : `The ${place} calls for your order`,
+      dial: dialOf(item.kind, job),
+      state: stateWords(offer?.asks ?? [], item.kind),
+    }
+  }
+  const doors = conciergeDoors(offer?.off ?? [], hasDetails(details))
+  const doorTile = (door: Door): Tile => {
+    const [first] = door.items
+    // One thing behind it: the button is that thing, with the door's name.
+    if (door.items.length === 1 && first) {
+      const tile = tileOf(first)
+      const icon = MENU_OF[first.kind] ? door.key : tile.icon
+      return { ...tile, key: door.key, icon, title: door.title }
+    }
+    return {
+      ...door,
+      icon: door.key,
+      dial: first ? dialOf(first.kind, undefined) : null,
+      state: groupState(offer?.asks ?? [], door.items),
+    }
+  }
+  // The open group's page. A group the hotel has just cut to one thing, or
+  // none, is no page any more: back to the first one.
+  const page = doors.find((d) => d.key === group && d.items.length > 1)
+  const tiles = page ? page.items.map(tileOf) : doors.map(doorTile)
+  const here = Math.min(page ? inside : at, Math.max(tiles.length - 1, 0))
+  const open = panel && panel !== INFO && !panel.startsWith(MENU) ? conciergeItem(panel) : undefined
   const choices = open?.choices ?? []
 
   // ===== 2. Asking ===========================================================
@@ -176,20 +198,36 @@ export function Concierge({ details, currency, away, onUp, onClose }: Props) {
     },
     [sending, refresh],
   )
-  const press = (tile: Tile | undefined) => {
-    if (!tile) return
+  const press = (i: number) => {
+    const door = page ? undefined : doors[i]
+    const item = page ? page.items[i] : door?.items.length === 1 ? door.items[0] : undefined
+    if (!door && !item) return
     setNote(null)
-    const job = MENU_OF[tile.key]
-    if (job && hasMenu(tile.key) && offer?.guest) {
+    if (!item) {
+      if (door?.key === INFO) setPanel(INFO)
+      else if (door) {
+        setGroup(door.key)
+        setInside(0)
+      }
+      return
+    }
+    const job = MENU_OF[item.kind]
+    if (job && hasMenu(item.kind) && offer?.guest) {
       setPanel(MENU + job)
       return
     }
-    if (tile.key === INFO || tile.item?.choices) {
-      setPanel(tile.key)
-      setPick(0)
+    if (item.choices) {
+      setPanel(item.kind)
+      // The wake up call opens on 7 am, near where most people land.
+      setPick(
+        Math.max(
+          0,
+          item.choices.findIndex(([value]) => value === '07:00'),
+        ),
+      )
       return
     }
-    void ask(tile.key, null)
+    void ask(item.kind, null)
   }
 
   // ===== 3. The remote, and going back to the pictures after a minute =======
@@ -216,6 +254,7 @@ export function Concierge({ details, currency, away, onUp, onClose }: Props) {
       setLastPress(Date.now())
       if (isBack(e.key)) {
         if (panel) setPanel(null)
+        else if (page) setGroup(null)
         else onClose()
         return
       }
@@ -223,13 +262,13 @@ export function Concierge({ details, currency, away, onUp, onClose }: Props) {
       if (panel === INFO || panel?.startsWith(MENU)) return
       if (panel) {
         if (isOk(e.key)) void ask(panel, choices[pick]?.[0] ?? null)
-        else setPick((p) => gridMove(p, e.key, choices.length, COLS))
+        else setPick((p) => gridMove(p, e.key, choices.length, CHOICE_COLS))
         return
       }
       if (!ready) return
-      if (isOk(e.key)) press(tiles[at])
-      else if (e.key === 'ArrowUp' && at < across) onUp()
-      else setAt((a) => gridMove(a, e.key, tiles.length, across))
+      if (isOk(e.key)) press(here)
+      else if (e.key === 'ArrowUp' && here < COLS) onUp()
+      else (page ? setInside : setAt)(gridMove(here, e.key, tiles.length, COLS))
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -238,57 +277,51 @@ export function Concierge({ details, currency, away, onUp, onClose }: Props) {
   // The focused tile takes the browser's focus too, for screen readers.
   useEffect(() => {
     if (panel || away) return
-    const button = grid.current?.querySelectorAll('button')[at]
+    const button = grid.current?.querySelectorAll('button')[here]
     button?.focus({ preventScroll: true })
-  }, [at, away, panel, ready, tiles.length])
+  }, [here, away, panel, group, ready, tiles.length])
+  // And so does the lit time or choice.
+  const isChoosing = Boolean(open)
+  useEffect(() => {
+    if (!isChoosing || away) return
+    times.current?.querySelectorAll('button')[pick]?.focus({ preventScroll: true })
+  }, [isChoosing, away, pick])
 
   // ===== 4. The screen =======================================================
-  const here = Math.min(at, Math.max(tiles.length - 1, 0))
   const menuJob = panel?.startsWith(MENU) ? (panel.slice(MENU.length) as Job) : null
+  // The page says where the guest is: the button they pressed.
+  const title = menuJob
+    ? menuJob === 'bar'
+      ? 'Order drinks'
+      : 'Order food'
+    : panel === INFO
+      ? 'Good to know'
+      : (open?.title ?? page?.title ?? 'Concierge')
+  const question = page ? 'What do you need?' : 'What would you like?'
   return (
     <section className={styles.concierge} aria-label="Concierge">
       <header className={styles.head}>
-        <h1 className={styles.title}>Concierge</h1>
-        {offer && !offer.guest && (
+        <h1 className={styles.title}>{title}</h1>
+        {offer && !offer.guest ? (
           <p className={styles.quiet}>Requests open once a guest is checked in to this room.</p>
+        ) : (
+          !panel && <p className={styles.quiet}>{question}</p>
         )}
       </header>
 
       {!panel && ready && (
-        <div
-          ref={grid}
-          className={`${styles.grid} ${across > COLS ? styles.five : ''}`}
-          role="list"
-        >
-          {tiles.map((tile, i) => {
-            const state = tile.item ? stateWords(offer?.asks ?? [], tile.key) : null
-            return (
-              <button
-                key={tile.key}
-                type="button"
-                role="listitem"
-                className={`${styles.tile} ${i === here && !away ? styles.on : ''}`}
-                onClick={() => {
-                  setAt(i)
-                  setLastPress(Date.now())
-                  press(tile)
-                }}
-              >
-                <span className={styles.group}>{tile.group}</span>
-                <span className={styles.tileTitle}>{tile.title}</span>
-                {/* Once asked, what became of it is the news. */}
-                {state ? (
-                  <span className={`${styles.state} ${state === 'Done' ? styles.done : ''}`}>
-                    {state}
-                  </span>
-                ) : (
-                  <span className={styles.line}>{tile.line}</span>
-                )}
-                {tile.dial && <span className={styles.dial}>or dial {tile.dial}</span>}
-              </button>
-            )
-          })}
-        </div>
+        <Tiles
+          key={page?.key ?? 'doors'}
+          tiles={tiles}
+          at={here}
+          lit={!away}
+          grid={grid}
+          onPick={(i) => {
+            ;(page ? setInside : setAt)(i)
+            setLastPress(Date.now())
+            press(i)
+          }}
+        />
       )}
 
       {panel === INFO && <GoodToKnow details={details} />}
@@ -308,7 +341,7 @@ export function Concierge({ details, currency, away, onUp, onClose }: Props) {
       {open && (
         <div className={styles.panel} aria-label={open.title}>
           <h2 className={styles.ask}>{open.ask}</h2>
-          <div className={styles.choices} role="list">
+          <div ref={times} className={styles.choices} role="list">
             {choices.map(([value, words], i) => (
               <button
                 key={value}
@@ -333,7 +366,7 @@ export function Concierge({ details, currency, away, onUp, onClose }: Props) {
       <p className={styles.hint} aria-hidden="true">
         {panel
           ? 'Press Back to return'
-          : 'Use the arrows on your remote, then OK. Press Back to close.'}
+          : `Use the arrows on your remote, then OK. Press Back to ${page ? 'return' : 'close'}.`}
       </p>
     </section>
   )

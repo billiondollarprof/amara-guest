@@ -80,3 +80,8 @@ with a guest at the desk. Every rule below serves that person.
 - 2026-12-28 (Anthony): a check for news that fails never takes away what is on
   the screen, on a TV or in the app. Test every screen with the internet cut
   while it is open (`scripts/screens/weak.mjs`).
+- 2026-12-28 (Anthony, the TV's Concierge): the same word on five small tiles
+  confused him. Group first: at most six big buttons, each with a drawing, a
+  name and one line, and the detail one press in. Food names the Kitchen.
+- 2026-12-28 (reviewer, the Concierge): a request with a time shows the time asked
+  for ("Asked for 7 am"), never when it was asked, and never as a promise.

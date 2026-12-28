@@ -33,38 +33,31 @@
 .quiet {
   margin: 0;
   font-weight: 400;
-  font-size: max(14px, 1.5vw);
+  font-size: max(19px, 1.7vw);
   color: rgba(246, 241, 231, 0.86);
 }
 
-/* 2. The tiles, four across. */
+/* 2. The big buttons, three across and two rows at most. */
 .grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  /* Never taller than the screen has room for. */
-  grid-template-rows: repeat(3, minmax(0, 20.2vh));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 29vh));
   align-content: start;
-  gap: 1.8vh 1.4vw;
+  gap: 2.6vh 1.8vw;
 }
-/* Thirteen or more: five across, still three rows. */
-.five {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 1.8vh 1.1vw;
-}
-.five .line {
-  font-size: max(15px, 1.3vw);
-}
-.five .tileTitle {
-  font-size: max(20px, 2.1vw);
-  white-space: nowrap;
+/* One row: in the middle of the space, not up against the title. */
+.few {
+  grid-template-rows: minmax(0, 29vh);
+  align-content: center;
+  height: 60.6vh;
 }
 .tile {
   position: relative;
-  display: grid;
-  align-content: start;
-  gap: 0.3vh;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   min-height: 0;
-  padding: 1.1vh 1vw;
+  padding: 2.6vh 1.8vw;
   line-height: 1.2;
   text-align: left;
   font: inherit;
@@ -84,7 +77,7 @@
 }
 .tile.on,
 .choice.on {
-  transform: scale(1.04);
+  transform: scale(1.025);
   border-color: #d9bd6a;
   background: linear-gradient(180deg, rgba(217, 189, 106, 0.22), rgba(217, 189, 106, 0.08));
   box-shadow:
@@ -92,32 +85,41 @@
     0 0 3vh rgba(217, 189, 106, 0.35),
     inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
-.group {
-  font-size: max(10px, 1.2vw);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #c9a84c;
+/* The drawing, and the number to dial across from it. */
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+  margin-bottom: auto;
+}
+.icon {
+  width: 4.3vw;
+  height: 4.3vw;
+  margin-left: -0.6vw;
+  color: #f3d98c;
 }
 .tileTitle {
   font-family: var(--tv-serif), serif;
   font-weight: 500;
-  font-size: max(22px, 2.3vw);
+  font-size: max(30px, 2.9vw);
   line-height: 1.1;
 }
 .line {
+  margin-top: 0.6vh;
   font-weight: 400;
-  font-size: max(15px, 1.45vw);
-  color: rgba(246, 241, 231, 0.86);
+  font-size: max(19px, 1.6vw);
+  color: rgba(246, 241, 231, 0.9);
 }
 .dial {
-  font-size: max(15px, 1.4vw);
+  font-size: max(18px, 1.5vw);
   letter-spacing: 0.03em;
-  color: rgba(243, 217, 140, 0.85);
+  color: rgba(243, 217, 140, 0.92);
 }
 .state {
-  justify-self: start;
-  padding: 0.2vh 0.8vw;
-  font-size: max(11px, 1.2vw);
+  margin-top: 0.6vh;
+  padding: 0.2vh 0.9vw;
+  font-size: max(17px, 1.4vw);
   letter-spacing: 0.02em;
   color: #f3d98c;
   border: 1px solid rgba(201, 168, 76, 0.55);
@@ -143,7 +145,6 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 2vh 1.6vw;
-  max-width: 70vw;
 }
 .choice {
   padding: 2.2vh 1.6vw;

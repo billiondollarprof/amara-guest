@@ -145,8 +145,12 @@ obvious "exit app" at the top so "the person can watch TV".
   page is not allowed to switch a TV to its channels. The Android app
   (section 3) must do that in one press: build it into that app. The page
   stays open, so the next guest is still welcomed.
-- With all 12 services on and Good to know, the Concierge is five across, so
-  nothing runs off the screen.
+- The Concierge opens on six big buttons, three across (`shared/src/doors.ts`):
+  Order food, Order drinks, Housekeeping, Front desk, Taxi and airport, Good to
+  know. He asked for this and chose it from a picture: "the guests would easily
+  understand what to do". A group opens its own page of the same buttons; Back
+  returns to the button it came from. A button with nothing behind it is not
+  shown, and a group with one thing left is that thing.
 
 **Our improvements, agreed with him**
 - The information (Wi-Fi, numbers, times) smaller and at the bottom, so

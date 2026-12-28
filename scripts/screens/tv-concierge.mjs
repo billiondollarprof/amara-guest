@@ -4,14 +4,16 @@
  * worked with the remote's keys in a real browser, with a stand-in Worker.
  *
  * Checks: the loop points to it; an arrow or OK opens it and the loop
- * waits; Good to know comes first, then what the hotel offers, without what
- * it switched off; the arrows move one tile and never wrap; OK asks for a
- * plain thing at once and says so; a thing with a time opens its choices,
- * and the time picked is what is sent; a double press sends once; each
- * tile shows its own request's state; Back goes back, then closes; a
- * minute with no press closes it; the Wi-Fi QR code joins the right
- * network; every answer reads in plain words; an empty room says requests
- * open at check in; no guest name; it fits a 720p, 1080p and 4K screen.
+ * waits; six big buttons, food first, without what the hotel switched off;
+ * a group opens its own page, and Back returns to the button it came from;
+ * the arrows move one button and never wrap; OK asks for a plain thing at
+ * once and says so; a thing with a time opens its choices, and the time
+ * picked is what is sent; a double press sends once; each button shows its
+ * own request's state, and a group's button the newest one in it; Back goes
+ * back, then closes; a minute with no press closes it; the Wi-Fi QR code
+ * joins the right network; every answer reads in plain words; an empty room
+ * says requests open at check in; no guest name; every page fits a 720p,
+ * 1080p and 4K screen.
  *
  * Usage: build web/ (as for the other screen checks), then:
  *   node scripts/screens/tv-concierge.mjs [folder for screenshots]
@@ -110,28 +112,49 @@ check(
   !(await page.getByRole('region', { name: 'Welcome' }).isVisible()),
   'an arrow opens the Concierge over the loop',
 )
-await tiles(page).nth(10).waitFor()
-const names = await tiles(page).evaluateAll((els) =>
-  els.map((e) => e.querySelectorAll('span')[1].textContent),
-)
-check(names[0] === 'Good to know', 'Good to know comes first')
+await tiles(page).nth(5).waitFor()
+const title = () => panel(page).getByRole('heading', { level: 1 }).innerText()
+const titles = () =>
+  tiles(page).evaluateAll((els) => els.map((e) => e.children[1].textContent.trim()))
+const names = await titles()
 check(
-  names.length === 12 && !names.includes('A taxi') && names.includes('Wake up call'),
-  `the hotel's offer, without what it switched off (${names.join(', ')})`,
+  names.join(', ') ===
+    'Order food, Order drinks, Housekeeping, Front desk, Airport transfer, Good to know',
+  `six buttons, food first, and no taxi, which it switched off (${names.join(', ')})`,
 )
-check((await focused(page)).includes('Good to know'), 'the remote starts on the first tile')
+check((await focused(page)).includes('Order food'), 'the remote starts on Order food')
+check(/The Kitchen calls/.test(await focused(page)), 'with no menu yet, it still names the Kitchen')
+check(
+  await panel(page).getByText('What would you like?').isVisible(),
+  'it asks what they would like',
+)
 await page.waitForTimeout(800)
 await page.screenshot({ path: `${SHOTS}/c1-concierge-1080.png` })
 
-// ===== 3. Moving, and asking for something plain =============================
+// ===== 3. Moving, a group, and asking for something plain ====================
 await press(page, 'ArrowLeft')
-check((await focused(page)).includes('Good to know'), 'left at the corner stays put')
+check((await focused(page)).includes('Order food'), 'left at the corner stays put')
 await press(page, 'ArrowUp')
 check((await focused(page)) === 'Exit app', 'up from the top row reaches Exit app')
 await press(page, 'ArrowDown')
-check((await focused(page)).includes('Good to know'), 'and down comes back to the same tile')
-await press(page, 'ArrowRight')
-check((await focused(page)).includes('Fresh towels'), 'right moves one tile')
+check((await focused(page)).includes('Order food'), 'and down comes back to the same button')
+await press(page, 'ArrowRight', 'ArrowRight', 'ArrowRight')
+check((await focused(page)).includes('Housekeeping'), 'right moves one, and stops at the edge')
+await press(page, 'Enter')
+await tiles(page).filter({ hasText: 'Fresh towels' }).waitFor()
+check(
+  (await title()) === 'Housekeeping' &&
+    (await titles()).join(', ') ===
+      'Fresh towels, Extra pillows, Toiletries, Clean my room, Laundry',
+  `Housekeeping opens its own page (${(await titles()).join(', ')})`,
+)
+check(tv.sent.length === 0, 'opening a page asks for nothing')
+check((await focused(page)).includes('Fresh towels'), 'the remote is on its first button')
+await press(page, 'ArrowUp')
+check((await focused(page)) === 'Exit app', 'Exit app is reached from there too')
+await press(page, 'ArrowDown')
+await page.waitForTimeout(500)
+await page.screenshot({ path: `${SHOTS}/c5-housekeeping-1080.png` })
 tv.slow = 400
 await press(page, 'Enter', 'Enter')
 await page.waitForTimeout(900)
@@ -144,17 +167,27 @@ check(
   (await status(page)) === 'Thank you. The team has your request: fresh towels.',
   'it says the team has the request',
 )
-await panel(page)
+await tiles(page)
+  .first()
   .getByText(/^Asked at \d/)
   .waitFor()
-check(true, 'the towels tile shows when it was asked')
+check((await title()) === 'Housekeeping', 'it stays on the page, and the towels show when asked')
+await press(page, 'Escape')
+check(
+  (await title()) === 'Concierge' && (await focused(page)).includes('Housekeeping'),
+  'Back returns to the six, on Housekeeping',
+)
+check(
+  /Fresh towels: asked at \d/.test(await focused(page)),
+  `and that button says the towels are asked for (${await focused(page)})`,
+)
 
 // ===== 4. Something with a time ==============================================
-// Tiles 4 across: Good to know, towels, pillows, toiletries / cleaning,
-// laundry, room service, drinks / wake up call, late checkout, call me,
-// airport. From the towels: down twice is late checkout, left is wake up.
-await press(page, 'ArrowDown', 'ArrowDown', 'ArrowLeft')
-check((await focused(page)).includes('Wake up call'), 'down and left reach the wake up call')
+// Front desk is under Order food: left twice, down.
+await press(page, 'ArrowLeft', 'ArrowLeft', 'ArrowDown')
+check((await focused(page)).includes('Front desk'), 'left and down reach the Front desk')
+await press(page, 'Enter')
+await tiles(page).filter({ hasText: 'Wake up call' }).waitFor()
 await press(page, 'Enter')
 const choices = panel(page).getByRole('listitem')
 await panel(page).getByRole('heading', { name: 'What time should we wake you?' }).waitFor()
@@ -163,34 +196,50 @@ await page.waitForTimeout(800)
 await page.screenshot({ path: `${SHOTS}/c2-wake-up-1080.png` })
 await press(page, 'Escape')
 check(
-  (await tiles(page).count()) === 12 && tv.sent.length === 1,
-  'Back from the choices returns to the tiles, sending nothing',
+  (await title()) === 'Front desk' && (await tiles(page).count()) === 3 && tv.sent.length === 1,
+  'Back from the choices returns to the Front desk page, sending nothing',
 )
-await press(page, 'Enter', 'ArrowDown', 'Enter')
+await press(page, 'Enter')
+await panel(page).getByRole('heading', { name: 'What time should we wake you?' }).waitFor()
+await page.waitForTimeout(150)
+check((await focused(page)) === '7 am', `the times open on 7 am (${await focused(page)})`)
+await press(page, 'ArrowUp', 'Enter')
 await page.waitForTimeout(500)
 check(
-  JSON.stringify(tv.sent[1]) === '{"kind":"wake_up","choice":"06:00"}',
+  JSON.stringify(tv.sent[1]) === '{"kind":"wake_up","choice":"05:00"}',
   `the time picked is the time sent (${JSON.stringify(tv.sent[1])})`,
 )
 check(
-  (await status(page)) === 'Thank you. The team has your request: wake up call, 6 am.',
+  (await status(page)) === 'Thank you. The team has your request: wake up call, 5 am.',
   'it says the time back',
 )
 
-// ===== 5. Good to know, then Back closes =====================================
-await press(page, 'ArrowUp', 'ArrowUp', 'Enter')
+await tiles(page).first().getByText('Asked for 5 am').waitFor()
+check(true, 'the button shows the time asked for, not the time of asking')
+
+// ===== 5. One thing in a group; Good to know; then Back closes ===============
+await press(page, 'Escape')
+check(/Wake up call: asked for 5 am/.test(await focused(page)), 'and so does the Front desk')
+await press(page, 'ArrowRight')
+check((await focused(page)).includes('Airport transfer'), 'with no taxi, the button is the airport')
+await press(page, 'Enter')
+await page.waitForTimeout(500)
+check(tv.sent[2]?.kind === 'airport', 'and OK asks for it at once, with no page between')
+await press(page, 'ArrowRight', 'Enter')
 const qr = await panel(page).locator('[data-qr]').getAttribute('data-qr')
 check(qr === 'WIFI:T:WPA;S:Palm-Guest;P:sun\\;shine;;', `the QR code joins the Wi-Fi (${qr})`)
 const info = await panel(page).innerText()
 check(/6:30 am to 10:30 am/.test(info) && /Front Desk/.test(info), 'meals and numbers are there')
 await page.waitForTimeout(800)
 await page.screenshot({ path: `${SHOTS}/c3-good-to-know-1080.png` })
-await press(page, 'Escape', 'Escape')
+await press(page, 'Escape')
+check((await focused(page)).includes('Good to know'), 'Back returns to its button')
+await press(page, 'Escape')
 await page
   .getByRole('region', { name: 'Welcome' })
   .waitFor({ timeout: 15_000 })
   .catch(() => {})
-check(!(await panel(page).isVisible()), 'Back, then Back again, closes the Concierge')
+check(!(await panel(page).isVisible()), 'Back once more closes the Concierge')
 check(!/test guest|ada/i.test(await page.locator('main').innerText()), 'no guest name on the TV')
 await context.close()
 
@@ -205,8 +254,8 @@ for (const [answer, words] of [
   tv.fail = answer === 'fail'
   ;({ context, page } = await openTv())
   await press(page, 'Enter')
-  await tiles(page).nth(10).waitFor()
-  await press(page, 'ArrowRight', 'ArrowRight', 'Enter')
+  await tiles(page).nth(5).waitFor()
+  await press(page, 'ArrowRight', 'ArrowRight', 'Enter', 'ArrowRight', 'Enter')
   await page.waitForTimeout(600)
   check((await status(page)) === words, `"${answer}" reads: ${words}`)
   await context.close()
@@ -231,7 +280,7 @@ await context.close()
 tv.guest = true
 
 // The most a hotel can offer: nothing switched off, a number for each, and
-// every one asked for (2026-12-28: the thirteenth tile ran off the screen).
+// every one asked for (2026-12-28: a thirteenth tile once ran off the screen).
 tv.off = []
 tv.dial = [
   { number: '0', label: 'Front Desk' },
@@ -246,7 +295,12 @@ const asked = [
   'laundry',
   'room_service',
   'wake_up',
-].map((kind) => ({ kind, choice: null, askedAt: '2026-12-28T21:12:00Z', doneAt: null }))
+].map((kind) => ({
+  kind,
+  choice: kind === 'wake_up' ? '07:30' : null,
+  askedAt: '2026-12-28T21:12:00Z',
+  doneAt: null,
+}))
 // ===== 8. It fits a 720p, 1080p and 4K screen ================================
 for (const [name, width, height, guest] of [
   ['720p, empty room', 1280, 720, false],
@@ -258,27 +312,57 @@ for (const [name, width, height, guest] of [
   tv.asks = tv.guest ? asked : []
   ;({ context, page } = await openTv({ width, height }))
   await press(page, 'Enter')
-  await tiles(page).nth(12).waitFor()
-  await page.waitForTimeout(900)
-  const boxes = await page.evaluate(() =>
-    [...document.querySelectorAll('[aria-label="Concierge"] *')].map((el) => {
-      const r = el.getBoundingClientRect()
-      return { right: r.right, bottom: r.bottom, left: r.left, top: r.top }
-    }),
-  )
-  const inside = boxes.every(
-    (b) => b.left >= 0 && b.top >= 0 && b.right <= width + 0.5 && b.bottom <= height + 0.5,
-  )
-  const cut = await tiles(page).evaluateAll((els) =>
-    els.filter((el) => el.scrollHeight > el.clientHeight + 1).map((el) => el.textContent),
-  )
-  check(cut.length === 0, `no word runs out of its tile at ${name} (${cut.join(' | ')})`)
-  check(inside, `the whole Concierge is on a ${name} screen`)
-  {
+  await tiles(page).nth(5).waitFor()
+  // The six, then each group's page.
+  for (const [where, ...keys] of [
+    ['the six'],
+    ['Housekeeping', 'ArrowRight', 'ArrowRight', 'Enter'],
+    ['Front desk', 'Escape', 'ArrowLeft', 'ArrowLeft', 'ArrowDown', 'Enter'],
+    ['Taxi and airport', 'Escape', 'ArrowRight', 'Enter'],
+  ]) {
+    await press(page, ...keys)
+    await page.waitForTimeout(900)
+    if (keys.length)
+      check(
+        (await panel(page).getByRole('heading', { level: 1 }).innerText()) === where,
+        `${where} opens at ${name}`,
+      )
+    const inside = await panel(page)
+      .locator('*')
+      .evaluateAll(
+        (els, [w, h]) =>
+          els.every((el) => {
+            const b = el.getBoundingClientRect()
+            return b.left >= 0 && b.top >= 0 && b.right <= w + 0.5 && b.bottom <= h + 0.5
+          }),
+        [width, height],
+      )
+    const cut = await tiles(page).evaluateAll((els) =>
+      els.filter((el) => el.scrollHeight > el.clientHeight + 1).map((el) => el.textContent),
+    )
+    check(
+      cut.length === 0,
+      `no word runs out of its button, ${where} at ${name} (${cut.join(' | ')})`,
+    )
+    // One line each: a name or a line that wraps is too long for its button.
+    const tall = await tiles(page).evaluateAll((els) =>
+      els
+        .flatMap((el) => [...el.children].slice(1))
+        .filter(
+          (e) => e.getBoundingClientRect().height > parseFloat(getComputedStyle(e).fontSize) * 1.9,
+        )
+        .map((e) => e.textContent),
+    )
+    check(tall.length === 0, `every line is one line, ${where} at ${name} (${tall.join(' | ')})`)
+    check(inside, `all of it is on the screen, ${where} at ${name}`)
     const faults = await layoutWordFaults(page)
-    check(faults.length === 0, `nothing wraps or spills at ${name} (${faults.join(' | ')})`)
+    check(
+      faults.length === 0,
+      `nothing wraps or spills, ${where} at ${name} (${faults.join(' | ')})`,
+    )
+    if (name === '720p')
+      await page.screenshot({ path: `${SHOTS}/c4-${where.replace(/\W+/g, '-')}-720.png` })
   }
-  if (name === '720p') await page.screenshot({ path: `${SHOTS}/c4-concierge-720.png` })
   await context.close()
 }
 

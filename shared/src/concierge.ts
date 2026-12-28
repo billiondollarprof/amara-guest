@@ -112,7 +112,7 @@ export const CONCIERGE_ITEMS: ConciergeItem[] = [
     kind: 'taxi',
     group: 'Getting around',
     title: 'A taxi',
-    line: 'Waiting at the entrance',
+    line: 'Tell us when you need it',
     ask: 'When do you need it?',
     choices: [
       ['now', 'As soon as possible'],

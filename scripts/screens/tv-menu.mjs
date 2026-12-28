@@ -124,31 +124,29 @@ const counts = (page) =>
 const press = async (page, ...keys) => {
   for (const k of keys) await page.keyboard.press(k)
 }
-// To Room service, with everything offered, so five across: Good to know,
-// towels, pillows, toiletries, cleaning / laundry, room service. One more
-// right is Drinks.
+// Order food is the first button, and Order drinks one to the right of it.
 async function toMenu(page, ...more) {
   await press(page, 'Enter')
-  await tiles(page).nth(10).waitFor()
+  await tiles(page).nth(5).waitFor()
   await page.waitForTimeout(300)
-  await press(page, 'ArrowDown', 'ArrowRight', ...more, 'Enter')
+  await press(page, ...more, 'Enter')
 }
 
 // ===== 2. The numbers to dial, and the menu opening ==========================
 let { context, page } = await openTv()
 await press(page, 'Enter')
-await tiles(page).nth(10).waitFor()
+await tiles(page).nth(5).waitFor()
 const tileText = await tiles(page).evaluateAll((els) => els.map((e) => e.innerText))
 const tile = (title) => tileText.find((t) => t.includes(title)) ?? ''
-check(/or dial 2/.test(tile('Fresh towels')), 'towels show "or dial 2", the housekeeping number')
-check(/or dial 5/.test(tile('Room service')), 'room service shows the kitchen number')
-check(/or dial 0/.test(tile('A taxi')), 'a taxi shows the reception number')
-check(/The Kitchen menu/.test(tile('Room service')), 'room service says "The Kitchen menu"')
+check(/or dial 2/.test(tile('Housekeeping')), 'Housekeeping shows "or dial 2", its number')
+check(/or dial 5/.test(tile('Order food')), 'Order food shows the kitchen number')
+check(/or dial 0/.test(tile('Taxi and airport')), 'a taxi shows the reception number')
+check(/From the Kitchen/.test(tile('Order food')), 'Order food says "From the Kitchen"')
 check(
-  /The Pool Bar menu/.test(tile('Drinks')) && /or dial 3/.test(tile('Drinks')),
-  'Drinks says "The Pool Bar menu", with the bar\'s own number',
+  /From the Pool Bar/.test(tile('Order drinks')) && /or dial 3/.test(tile('Order drinks')),
+  'Order drinks says "From the Pool Bar", with the bar\'s own number',
 )
-await press(page, 'ArrowDown', 'ArrowRight', 'Enter')
+await press(page, 'Enter')
 await menu(page).waitFor()
 const words = await menu(page).innerText()
 check(
