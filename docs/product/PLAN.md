@@ -103,8 +103,9 @@ The tables, first version:
 4. **The rest of the stay.** When the TV is idle, the hotel's pictures play
    (pool, restaurant, rooms), slow and full screen. The concierge is one
    press away.
-5. **After 24 hours.** The next time the TV wakes or goes idle, it shows
-   the Private Opinions card: a short, warm question and a QR code, about 3
+5. **Private Opinions card.** From check in it ends each round of pictures: a
+   warm question and a QR code that also opens the menus and the Concierge on
+   the guest's phone. After 24 hours it comes first when the TV wakes, about 3
    minutes. Not again once the guest has dropped an opinion.
 6. **Private Opinions on the phone.** Looks like a chat, not a form. A
    question, then emoji to tap. A reply that fits the emoji, then a box for

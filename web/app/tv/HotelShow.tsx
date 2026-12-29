@@ -11,7 +11,8 @@
  * its own (BUILD 3.2), Amara's own pictures play, with titles that claim
  * nothing about the hotel (no "our pool" over a pool it may not have).
  *
- * Once the stay in the room is 24 hours old (opinionsDue), the next time
+ * While somebody is staying and has not answered, each round ends on the card
+ * that asks how they are doing. Once the stay is 24 hours old (opinionsDue), the next time
  * the TV wakes, or the loop comes round, it shows the Private Opinions card
  * for about 3 minutes (BUILD 3.4): the question, and a QR code to /o/ on an
  * ivory card with a gold frame, over a blurred photo. Once per wake, then
@@ -38,6 +39,7 @@ import {
   STAY_CARD_WORDS,
 } from '@amara/shared'
 import { Concierge } from './_concierge/Concierge'
+import { TileIcon } from './_concierge/TileIcon'
 import type { Details } from './link'
 import { hasDetails, InfoStrip } from './InfoStrip'
 import { Monogram } from './Monogram'
@@ -61,6 +63,8 @@ export function backdrop(photos: { key: string }[] = []): string {
   return photos[0] ? `/api/photos/${photos[0].key}` : DEFAULT_BACKDROP
 }
 
+// Long enough to find a phone and scan the code.
+const CARD_SECONDS = 25
 // "Exit app" goes quiet again after this long with no press.
 const EXIT_LIT_MS = 15_000
 
@@ -98,7 +102,10 @@ export function HotelShow({
     : DEFAULT_SLIDES
   // 0 is the name; then each picture; the last page is "Good to know",
   // when the hotel has told guests anything.
-  const count = slides.length + (hasDetails(details) ? 2 : 1)
+  const pages = slides.length + (hasDetails(details) ? 2 : 1)
+  // While somebody is staying and has not answered yet, the card that asks
+  // how they are doing, with the code to order from, ends each round.
+  const count = pages + (opinionsCode ? 1 : 0)
   const [at, setAt] = useState(0)
   // The Private Opinions card: showing now, and shown already this wake.
   const [asking, setAsking] = useState(opinionsDue)
@@ -155,19 +162,20 @@ export function HotelShow({
         if (opinionsDue && !asked) setAsking(true)
         else setAt((now) => (now + 1) % count)
       },
-      (at === 0 ? BRAND_SECONDS : PAGE_SECONDS) * 1000,
+      (at === 0 ? BRAND_SECONDS : at === pages ? CARD_SECONDS : PAGE_SECONDS) * 1000,
     )
     return () => clearTimeout(timer)
-  }, [at, count, asking, asked, opinionsDue, helping])
+  }, [at, count, pages, asking, asked, opinionsDue, helping])
 
   // A picture removed while the loop plays: never point past the end.
   const here = at < count ? at : 0
+  const card = !helping && (asking || (Boolean(opinionsCode) && here === pages))
   const slide = !helping && !asking && here > 0 && here <= slides.length ? slides[here - 1] : null
-  const info = !helping && !asking && here === slides.length + 1
+  const info = !helping && !asking && here === slides.length + 1 && here < pages
   // The hotel's name stands on its picture; Good to know and the Concierge
   // have many words, so theirs is soft and darker.
   const brand = here === 0 && !asking && !helping
-  const soft = helping || info || asking
+  const soft = helping || info || card
   const picture = slide?.picture ?? backdrop(photos)
   // Amara's own pictures are square: they stand whole on the right, sharp, and
   // the words have the left. A hotel's own picture fills the screen.
@@ -197,7 +205,7 @@ export function HotelShow({
               ? styles.shadeLow
               : brand
                 ? styles.shadeName
-                : asking
+                : card
                   ? styles.shadeSoft
                   : styles.shadeDeep
         }`}
@@ -251,17 +259,31 @@ export function HotelShow({
         </section>
       )}
 
-      {asking && !helping && (
+      {card && (
         <section key="opinions" className={styles.thanks} aria-label="Private Opinions">
           <div className={styles.thanksWords}>
             <p className={styles.eyebrow}>{STAY_CARD_WORDS.eyebrow}</p>
             <h1 className={styles.thanksTitle}>{STAY_CARD_WORDS.title}</h1>
-            <p className={styles.thanksLine}>{STAY_CARD_WORDS.line}</p>
-            <p className={styles.small}>{STAY_CARD_WORDS.small}</p>
+            <ul className={styles.twoWays}>
+              <li>
+                <TileIcon name="talk" />
+                <span>
+                  <b>{STAY_CARD_WORDS.tell}</b>
+                  {STAY_CARD_WORDS.tellLine}
+                </span>
+              </li>
+              <li>
+                <TileIcon name="desk" />
+                <span>
+                  <b>{STAY_CARD_WORDS.need}</b>
+                  {STAY_CARD_WORDS.needLine}
+                </span>
+              </li>
+            </ul>
           </div>
           <figure className={styles.card}>
-            {url && <Qr value={url} label="QR code for Private Opinions" />}
-            <figcaption>Scan with your phone camera</figcaption>
+            {url && <Qr value={url} label="QR code for Private Opinions and ordering" />}
+            <figcaption>{STAY_CARD_WORDS.scan}</figcaption>
           </figure>
         </section>
       )}
@@ -272,7 +294,7 @@ export function HotelShow({
         </button>
       )}
 
-      {!info && !asking && !helping && (
+      {!info && !card && !helping && (
         <p className={styles.dashes} aria-hidden="true">
           {Array.from({ length: count }, (_, i) => (
             <span key={i} className={i === here ? styles.dashOn : styles.dash} />

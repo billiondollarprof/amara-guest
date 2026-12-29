@@ -103,9 +103,10 @@ pictures of its own still gets a premium screen with its name and logo.
 3. Photo slides, 6 s each: full picture, venue name top left, a small
    eyebrow word, a big title and one light line bottom left, progress
    dashes.
-4. Private Opinions card: "How is your stay so far?", the QR code on an
-   ivory card with a gold frame, "Private, takes under a minute, no app
-   needed", on a blurred photo.
+4. Private Opinions card (words of 2026-12-29): "How are you doing so far?",
+   then "Need anything else? Order it from the same QR code", with the code on
+   an ivory card with a gold frame, on a blurred photo. It ends each round from
+   check in, for 25 seconds, until the guest has answered.
 5. Repeat.
 
 **Type and colour:** Cormorant Garamond for titles (the name in gold
@@ -145,7 +146,9 @@ obvious "exit app" at the top so "the person can watch TV".
   page is not allowed to switch a TV to its channels. The Android app
   (section 3) must do that in one press: build it into that app. The page
   stays open, so the next guest is still welcomed.
-- The Concierge opens on six big buttons, three across (`shared/src/doors.ts`):
+- The QR code for the guest's own phone stands beside the buttons, one height
+  with them, never in a corner (`_concierge/PhoneCard.tsx`, 2026-12-29).
+- The Concierge opens on six big buttons, two across (`shared/src/doors.ts`):
   Order food, Order drinks, Housekeeping, Front desk, Taxi and airport, Good to
   know. He asked for this and chose it from a picture: "the guests would easily
   understand what to do". A group opens its own page of the same buttons; Back

@@ -1,0 +1,310 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * order.module.css: ordering on a guest's phone, on the same warm ivory as
+ * Private Opinions (o.module.css): white cards with a gold hairline, emerald
+ * drawings and names. Every button is at least 44 pixels to tap.
+ */
+
+/* 1. The cards: what to order or ask for. */
+.choices {
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+}
+.lead {
+  margin: 0 0 2px;
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: 1.3rem;
+  color: var(--emerald);
+}
+.card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 76px;
+  padding: 12px 16px;
+  text-align: left;
+  font: inherit;
+  color: var(--charcoal);
+  background: #fffdf8;
+  border: 1px solid var(--gold-soft);
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(15, 59, 46, 0.06);
+  cursor: pointer;
+}
+.card:active {
+  transform: translateY(1px);
+}
+.card:disabled {
+  cursor: default;
+}
+.icon {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  fill: none;
+  stroke: var(--emerald);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.words {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.name {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 1.15rem;
+  color: var(--emerald);
+}
+.line {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  color: #5b5f63;
+}
+.state {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--gold-ink);
+}
+.go {
+  flex: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--gold-ink);
+}
+.down {
+  transform: rotate(90deg);
+}
+
+/* 2. The top of a menu or the list. */
+.back {
+  align-self: flex-start;
+  min-height: 44px;
+  margin: -8px 0 -8px -4px;
+  padding: 0 12px 0 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--emerald);
+  cursor: pointer;
+}
+.back span {
+  font-size: 1.3rem;
+}
+.title {
+  margin: 0;
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: 1.9rem;
+  line-height: 1.2;
+  color: var(--emerald);
+  overflow-wrap: break-word;
+}
+.waiting {
+  margin: -8px 0 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--gold-ink);
+}
+.search {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  font: inherit;
+  /* 16 pixels: any smaller and an iPhone zooms the page on a tap. */
+  font-size: 1rem;
+  color: var(--charcoal);
+  background: #fffdf8;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+/* 3. The dishes. */
+.dishes,
+.things {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.section {
+  margin: 14px 0 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+}
+.dish {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 10px 12px 10px 16px;
+  background: #fffdf8;
+  border: 1px solid var(--gold-soft);
+  border-radius: 14px;
+}
+.chosen {
+  border-color: var(--emerald);
+}
+.dishName {
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+.price {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--gold-ink);
+}
+.count {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.step {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--gold-soft);
+  border-radius: 50%;
+  background: var(--ivory);
+  font: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--emerald);
+  cursor: pointer;
+}
+.step:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.n {
+  min-width: 28px;
+  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 4. Send order, always in reach at the bottom. */
+.bar {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  gap: 8px;
+  margin: auto -20px -24px;
+  padding: 12px 20px calc(16px + env(safe-area-inset-bottom));
+  background: var(--ivory);
+  border-top: 1px solid var(--gold-soft);
+}
+.where,
+.good,
+.sorry {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  text-align: center;
+  color: #5b5f63;
+}
+.good {
+  font-weight: 600;
+  color: var(--emerald);
+}
+.sorry {
+  color: #8a2a1f;
+}
+.things .good,
+.things .sorry {
+  margin-top: 8px;
+}
+.send {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 54px;
+  padding: 0 20px;
+  border: 0;
+  border-bottom: 4px solid #0a2a20;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #1f7357, var(--emerald));
+  color: var(--ivory);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.send:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* 5. Under an open thing: its choices, or the button that asks for it. */
+.under {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px 0 4px;
+}
+.ask {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.time,
+.pick,
+.yes {
+  min-height: 48px;
+  padding: 6px 14px;
+  border: 1px solid var(--gold-soft);
+  border-radius: 14px;
+  background: #fffdf8;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--emerald);
+  cursor: pointer;
+}
+.yes {
+  grid-column: 1 / -1;
+  border-color: var(--emerald);
+  background: var(--emerald);
+  font-weight: 600;
+  color: var(--ivory);
+}
+/* Beside a list, the button shares its line. */
+.pick + .yes {
+  grid-column: auto;
+}
+
+/* 6. An order, sent: what is coming, and what it costs. */
+.sent {
+  display: grid;
+  gap: 14px;
+}
+.sent p {
+  margin: 0;
+  line-height: 1.5;
+}
+.sent ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 16px;
+  list-style: none;
+  background: #fffdf8;
+  border: 1px solid var(--gold-soft);
+  border-radius: 14px;
+}
+.sent .sum {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sum strong {
+  color: var(--emerald);
+}

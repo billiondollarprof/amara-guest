@@ -66,10 +66,16 @@ export const THANK_YOU_WORDS = {
   small: 'Private · Takes under a minute · No app needed',
 }
 
-// The hotel TV's card, once a stay is 24 hours old (TV-APP.md loop item 4).
+// The hotel TV's card (TV-APP.md loop item 4). It asks first, then offers
+// (Anthony, 2026-12-28: "it leads with the question on trying to know how they
+// are doing ... just say if they need anything else, they can order directly
+// from the QR code").
 export const STAY_CARD_WORDS = {
-  eyebrow: 'Private Opinions',
-  title: 'How is your stay so far?',
-  line: 'If there is anything we can do better, please scan the QR code on the screen and let us know.',
-  small: 'Private · Takes under a minute · No app needed',
+  eyebrow: 'We would love to hear from you',
+  title: 'How are you doing so far?',
+  tell: 'Tell us how it is going',
+  tellLine: 'A Private Opinion, good or bad',
+  need: 'Need anything else?',
+  needLine: 'Order it from the same QR code',
+  scan: 'Scan with your phone',
 }

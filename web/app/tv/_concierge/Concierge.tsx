@@ -1,7 +1,8 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
  * tv/_concierge/Concierge.tsx: the Concierge on a hotel room's TV (BUILD
- * 4.2, PLAN.md section 7), worked with the remote. Six big buttons first:
+ * 4.2, PLAN.md section 7), worked with the remote. Six big buttons first,
+ * with a QR code beside them that opens the same on the guest's phone:
  * Order food, Order drinks, Housekeeping, Front desk, Taxi and airport,
  * Good to know (the Wi-Fi with a QR code that joins the phone, meals,
  * checkout, the numbers to dial). A group opens its own page of the same
@@ -35,23 +36,23 @@ import {
   type ConciergeItem,
   type Door,
 } from '@amara/shared'
+import { FALLBACK, MENU_OF, stateWords, type Ask, type Job } from '../../../lib/concierge/offer'
 import type { Details } from '../link'
 import { hasDetails } from '../InfoStrip'
+import { opinionsAddress } from '../RestaurantShow'
 import { GoodToKnow } from './GoodToKnow'
 import { MenuPanel } from './MenuPanel'
-import { Tiles, type Tile } from './Tiles'
-import { readOffer, sendAsk, sendOrder, type Ask, type Job, type Offer } from './talk'
+import { PhoneCard } from './PhoneCard'
+import { colsFor, Tiles, type Tile } from './Tiles'
+import { readOffer, sendAsk, sendOrder, type TvOffer } from './talk'
 import styles from './concierge.module.css'
 
-// Three big buttons across; the times to choose from, four.
-const COLS = 3
+// The times to choose from stand four across.
 const CHOICE_COLS = 4
 const IDLE_MS = 60_000
 const INFO = 'info'
 // A menu panel is 'menu:kitchen' or 'menu:bar'.
 const MENU = 'menu:'
-const MENU_OF: Record<string, Job> = { room_service: 'kitchen', bar_service: 'bar' }
-const FALLBACK: Record<Job, string> = { kitchen: 'Kitchen', bar: 'Bar' }
 
 type Props = {
   details: Details | undefined
@@ -61,29 +62,16 @@ type Props = {
   onUp: () => void
   onClose: () => void
 }
-// "Asked at 9:12 pm" or "Done", from this stay's newest request of a kind.
-function stateWords(asks: Ask[], kind: string): string | null {
-  const last = asks.find((a) => a.kind === kind)
-  if (!last) return null
-  if (last.doneAt) return 'Done'
-  // A time was picked: that is the time to show, never the time of asking,
-  // which reads as "your wake up call is at 9:12 pm". Asked, not promised.
-  if (/^\d{2}:\d{2}$/.test(last.choice ?? '')) return `Asked for ${clockWords(last.choice!)}`
-  const at = new Date(last.askedAt)
-  const hhmm = `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`
-  return `Asked at ${clockWords(hhmm)}`
-}
-
 // On a group's button: the newest thing in it still on its way.
 function groupState(asks: Ask[], items: ConciergeItem[]): string | null {
   const last = asks.find((a) => !a.doneAt && items.some((i) => i.kind === a.kind))
-  const words = last && stateWords(asks, last.kind)
-  if (!last || !words) return null
-  return `${conciergeItem(last.kind)?.title}: ${words.charAt(0).toLowerCase()}${words.slice(1)}`
+  if (!last) return null
+  const time = /^\d{2}:\d{2}$/.test(last.choice ?? '') ? `, ${clockWords(last.choice!)}` : ''
+  return `Asked: ${conciergeItem(last.kind)?.title.toLowerCase()}${time}`
 }
 
 export function Concierge({ details, currency, away, onUp, onClose }: Props) {
-  const [offer, setOffer] = useState<Offer | null>(null)
+  const [offer, setOffer] = useState<TvOffer | null>(null)
   // The first answer is in (or failed): only then are the tiles drawn, so
   // they never move under the remote.
   const [ready, setReady] = useState(false)
@@ -141,10 +129,10 @@ export function Concierge({ details, currency, away, onUp, onClose }: Props) {
       line: !place
         ? item.line
         : hasMenu(item.kind)
-          ? `From the ${place}, to your room`
-          : `The ${place} calls for your order`,
+          ? `See the ${place} menu`
+          : `The ${place} calls you`,
       dial: dialOf(item.kind, job),
-      state: stateWords(offer?.asks ?? [], item.kind),
+      state: stateWords(offer?.asks ?? [], item.kind, Boolean(job) && hasMenu(item.kind)),
     }
   }
   const doors = conciergeDoors(offer?.off ?? [], hasDetails(details))
@@ -167,6 +155,7 @@ export function Concierge({ details, currency, away, onUp, onClose }: Props) {
   // none, is no page any more: back to the first one.
   const page = doors.find((d) => d.key === group && d.items.length > 1)
   const tiles = page ? page.items.map(tileOf) : doors.map(doorTile)
+  const cols = colsFor(tiles.length)
   const here = Math.min(page ? inside : at, Math.max(tiles.length - 1, 0))
   const open = panel && panel !== INFO && !panel.startsWith(MENU) ? conciergeItem(panel) : undefined
   const choices = open?.choices ?? []
@@ -267,8 +256,8 @@ export function Concierge({ details, currency, away, onUp, onClose }: Props) {
       }
       if (!ready) return
       if (isOk(e.key)) press(here)
-      else if (e.key === 'ArrowUp' && here < COLS) onUp()
-      else (page ? setInside : setAt)(gridMove(here, e.key, tiles.length, COLS))
+      else if (e.key === 'ArrowUp' && here < cols) onUp()
+      else (page ? setInside : setAt)(gridMove(here, e.key, tiles.length, cols))
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -310,18 +299,23 @@ export function Concierge({ details, currency, away, onUp, onClose }: Props) {
       </header>
 
       {!panel && ready && (
-        <Tiles
-          key={page?.key ?? 'doors'}
-          tiles={tiles}
-          at={here}
-          lit={!away}
-          grid={grid}
-          onPick={(i) => {
-            ;(page ? setInside : setAt)(i)
-            setLastPress(Date.now())
-            press(i)
-          }}
-        />
+        <div className={styles.sides}>
+          <Tiles
+            key={page?.key ?? 'doors'}
+            tiles={tiles}
+            at={here}
+            lit={!away}
+            grid={grid}
+            onPick={(i) => {
+              ;(page ? setInside : setAt)(i)
+              setLastPress(Date.now())
+              press(i)
+            }}
+          />
+          {offer?.guest && offer.code && (
+            <PhoneCard address={opinionsAddress(location.origin, offer.code)} />
+          )}
+        </div>
       )}
 
       {panel === INFO && <GoodToKnow details={details} />}

@@ -40,7 +40,15 @@ type Stage =
   | { kind: 'asking'; place: Place }
   | { kind: 'done'; place: Place }
 
-export function Chat() {
+// mark: the small words at the top. more: what stands under the chat, told
+// whether this guest has already answered.
+export function Chat({
+  mark = 'Private Opinions',
+  more,
+}: {
+  mark?: string
+  more?: (answered: boolean) => React.ReactNode
+}) {
   const [code, setCode] = useState<string | null>(null)
   const [stage, setStage] = useState<Stage>({ kind: 'loading' })
   const [mood, setMood] = useState<Mood | null>(null)
@@ -128,7 +136,7 @@ export function Chat() {
   return (
     <main className={styles.page}>
       <header className={styles.head}>
-        <p className={styles.mark}>Private Opinions</p>
+        <p className={styles.mark}>{mark}</p>
         {place && <p className={styles.venue}>{place.venue}</p>}
       </header>
 
@@ -264,6 +272,11 @@ export function Chat() {
           )}
         </section>
       )}
+
+      {/* The question and its faces come first; the rest lands under them. */}
+      {place &&
+        (!showing || has('question')) &&
+        more?.(stage.kind === 'already' || stage.kind === 'done')}
 
       <p className={styles.foot}>Private · No app needed</p>
     </main>

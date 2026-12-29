@@ -55,7 +55,7 @@ describe('the six buttons', () => {
   it('the line names what is behind it, and nothing switched off', () => {
     const line = (off: string[]) =>
       conciergeDoors(off, false).find((d) => d.key === 'housekeeping')?.line
-    expect(line([])).toBe('Towels, pillows, cleaning, laundry')
-    expect(line(['towels', 'laundry'])).toBe('Pillows, cleaning, toiletries')
+    expect(line([])).toBe('Towels, pillows')
+    expect(line(['towels', 'laundry'])).toBe('Pillows, cleaning')
   })
 })

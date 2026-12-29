@@ -9,6 +9,7 @@ const env: Env = {
   LIMIT_GENERAL: open,
   LIMIT_PAIRING: open,
   LIMIT_OPINIONS: open,
+  LIMIT_GUEST: open,
   LIVE: undefined as unknown as DurableObjectNamespace,
   SUPABASE_URL: 'https://db.test',
   SUPABASE_SECRET_KEY: 'sb_secret_test',
@@ -55,6 +56,7 @@ describe('GET /api/tv/concierge', () => {
       asks: [],
       menu: [],
       departments,
+      code: null,
     })
     expect(calls[0]).toEqual({
       name: 'tv_concierge',

@@ -26,7 +26,7 @@ export const NOTE_MAX = 1000
 // ===== 2. What the venue says, in turn =====================================
 export function opinionQuestion(kind: VenueKind, venue: string): string {
   return kind === 'hotel'
-    ? `How is your stay at ${venue} so far?`
+    ? 'How are you doing so far? We would love to hear from you.'
     : `How is everything at ${venue} today?`
 }
 

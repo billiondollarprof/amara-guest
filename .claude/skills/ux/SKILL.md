@@ -85,3 +85,7 @@ with a guest at the desk. Every rule below serves that person.
   name and one line, and the detail one press in. Food names the Kitchen.
 - 2026-12-28 (reviewer, the Concierge): a request with a time shows the time asked
   for ("Asked for 7 am"), never when it was asked, and never as a promise.
+- 2026-12-29 (Anthony and a reviewer, ordering on the phone): offer the other way
+  beside the first, never in a corner.
+  A sent order shows itself back, with its total; an empty menu and one small
+  line looks as if nothing happened. On a phone, one tap opens and a second asks.

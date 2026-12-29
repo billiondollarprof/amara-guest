@@ -141,10 +141,10 @@ const tile = (title) => tileText.find((t) => t.includes(title)) ?? ''
 check(/or dial 2/.test(tile('Housekeeping')), 'Housekeeping shows "or dial 2", its number')
 check(/or dial 5/.test(tile('Order food')), 'Order food shows the kitchen number')
 check(/or dial 0/.test(tile('Taxi and airport')), 'a taxi shows the reception number')
-check(/From the Kitchen/.test(tile('Order food')), 'Order food says "From the Kitchen"')
+check(/See the Kitchen menu/.test(tile('Order food')), 'Order food says "See the Kitchen menu"')
 check(
-  /From the Pool Bar/.test(tile('Order drinks')) && /or dial 3/.test(tile('Order drinks')),
-  'Order drinks says "From the Pool Bar", with the bar\'s own number',
+  /See the Pool Bar menu/.test(tile('Order drinks')) && /or dial 3/.test(tile('Order drinks')),
+  'Order drinks says "See the Pool Bar menu", with the bar\'s own number',
 )
 await press(page, 'Enter')
 await menu(page).waitFor()

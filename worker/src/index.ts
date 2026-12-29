@@ -14,6 +14,7 @@
 import { withSecurityHeaders } from './headers'
 import { checkLimit, type LimitBindings } from './limits'
 import { conciergeRoute } from './concierge'
+import { guestRoute } from './guest'
 import { hooksRoute } from './hooks'
 import { liveRoute, VenueLine, type LiveEnv } from './live'
 import { opinionsRoute } from './opinions'
@@ -34,6 +35,8 @@ async function api(request: Request, url: URL, env: Env): Promise<Response> {
   if (tv) return tv
   const concierge = await conciergeRoute(request, url, env)
   if (concierge) return concierge
+  const guest = await guestRoute(request, url, env)
+  if (guest) return guest
   const live = await liveRoute(request, url, env)
   if (live) return live
   const opinions = await opinionsRoute(request, url, env)

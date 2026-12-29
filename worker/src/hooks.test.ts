@@ -10,6 +10,7 @@ function makeEnv(general: RateLimit = open): Env {
     LIMIT_GENERAL: general,
     LIMIT_PAIRING: open,
     LIMIT_OPINIONS: open,
+    LIMIT_GUEST: general,
     LIVE: undefined as unknown as DurableObjectNamespace,
     SUPABASE_URL: 'https://db.test',
     SUPABASE_SECRET_KEY: 'sb_secret_test',

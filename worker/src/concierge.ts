@@ -57,6 +57,32 @@ export function orderItems(sent: unknown): { dish: string; qty: number }[] | nul
   return items
 }
 
+// The database's word as an answer; anything else is a plain "bad".
+export function wordAnswer(word: unknown): Response {
+  const result = typeof word === 'string' && Object.hasOwn(STATUS, word) ? word : 'bad'
+  return Response.json({ result }, { status: STATUS[result], headers: noStore })
+}
+
+// Only what a Concierge needs, whatever else the database sends one day.
+export function plainOffer(offer: Record<string, unknown>) {
+  return {
+    kind: offer.kind,
+    off: offer.off,
+    guest: offer.guest,
+    asks: offer.asks,
+    menu: Array.isArray(offer.menu) ? offer.menu : [],
+    departments: Array.isArray(offer.departments) ? offer.departments : [],
+  }
+}
+
+// A thing asked for: a kind and a choice of the right shape, or null.
+export function askSent(sent: unknown): { kind: string; choice: string | null } | null {
+  const { kind, choice = null } = (sent ?? {}) as { kind?: unknown; choice?: unknown }
+  if (typeof kind !== 'string' || !KIND.test(kind)) return null
+  if (choice !== null && (typeof choice !== 'string' || !CHOICE.test(choice))) return null
+  return { kind, choice }
+}
+
 export async function conciergeRoute(
   request: Request,
   url: URL,
@@ -81,38 +107,21 @@ export async function conciergeRoute(
     > | null
     if (!offer || typeof offer !== 'object')
       return Response.json({ error: 'unknown' }, { status: 401 })
-    // Only what the TV needs, whatever else the database sends one day.
-    return Response.json(
-      {
-        kind: offer.kind,
-        off: offer.off,
-        guest: offer.guest,
-        asks: offer.asks,
-        menu: Array.isArray(offer.menu) ? offer.menu : [],
-        departments: Array.isArray(offer.departments) ? offer.departments : [],
-      },
-      { headers: noStore },
-    )
+    // "code" is for the QR code beside the buttons: this stay's own.
+    const code = typeof offer.code === 'string' ? offer.code : null
+    return Response.json({ ...plainOffer(offer), code }, { headers: noStore })
   }
 
   if (isOrder) {
     const body = (await request.json().catch(() => null)) as { items?: unknown } | null
     const items = orderItems(body?.items)
     if (!items) return Response.json({ result: 'bad' }, { status: 400 })
-    const word = await rpc(env, 'tv_order', { p_token_hash: hash, p_items: items })
-    const result = typeof word === 'string' && word in STATUS ? word : 'bad'
-    return Response.json({ result }, { status: STATUS[result], headers: noStore })
+    return wordAnswer(await rpc(env, 'tv_order', { p_token_hash: hash, p_items: items }))
   }
 
-  const sent = (await request.json().catch(() => null)) as {
-    kind?: unknown
-    choice?: unknown
-  } | null
-  const kind = typeof sent?.kind === 'string' ? sent.kind : ''
-  const choice = sent?.choice ?? null
-  if (!KIND.test(kind) || (choice !== null && (typeof choice !== 'string' || !CHOICE.test(choice))))
-    return Response.json({ result: 'bad' }, { status: 400 })
-  const word = await rpc(env, 'tv_ask', { p_token_hash: hash, p_kind: kind, p_choice: choice })
-  const result = typeof word === 'string' && word in STATUS ? word : 'bad'
-  return Response.json({ result }, { status: STATUS[result], headers: noStore })
+  const sent = askSent(await request.json().catch(() => null))
+  if (!sent) return Response.json({ result: 'bad' }, { status: 400 })
+  return wordAnswer(
+    await rpc(env, 'tv_ask', { p_token_hash: hash, p_kind: sent.kind, p_choice: sent.choice }),
+  )
 }

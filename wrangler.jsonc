@@ -31,6 +31,7 @@
     { "name": "LIMIT_GENERAL", "namespace_id": "4101", "simple": { "limit": 120, "period": 60 } },
     { "name": "LIMIT_PAIRING", "namespace_id": "4102", "simple": { "limit": 10, "period": 60 } },
     { "name": "LIMIT_OPINIONS", "namespace_id": "4103", "simple": { "limit": 6, "period": 60 } },
+    { "name": "LIMIT_GUEST", "namespace_id": "4104", "simple": { "limit": 240, "period": 60 } },
   ],
   "env": {
     "testing": {
@@ -63,6 +64,11 @@
           "name": "LIMIT_OPINIONS",
           "namespace_id": "4203",
           "simple": { "limit": 6, "period": 60 },
+        },
+        {
+          "name": "LIMIT_GUEST",
+          "namespace_id": "4204",
+          "simple": { "limit": 240, "period": 60 },
         },
       ],
     },

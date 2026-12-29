@@ -18,6 +18,7 @@ import { check, chromium, finish, json, serve, shotsFolder, layoutWordFaults } f
 const SHOTS = shotsFolder()
 const site = serve()
 const HOTEL = '0123456789abcdef0123456789abcdef'
+const ASKS = 'How are you doing so far? We would love to hear from you.'
 const CAFE = 'fedcba9876543210fedcba9876543210'
 
 // ===== 1. A stand-in Worker ==================================================
@@ -67,13 +68,13 @@ let { context, page } = await open(`/o/?c=${HOTEL}`)
 await heading(page, 'We could not reach the page.')
 api.get = 200
 await page.getByRole('button', { name: 'Try again' }).click()
-await page.getByText('How is your stay at The Palm Court so far?').waitFor()
+await page.getByText(ASKS).waitFor()
 check(true, 'offline says so, and Try again opens the chat')
 await context.close()
 
 // ===== 3. A hotel guest: face, reply, change, note, send ======================
 ;({ context, page } = await open(`/o/?c=${HOTEL}`))
-await page.getByText('How is your stay at The Palm Court so far?').waitFor()
+await page.getByText(ASKS).waitFor()
 check(
   (await page.getByRole('group', { name: 'How do you feel?' }).getByRole('button').count()) === 5,
   'five faces',

@@ -157,3 +157,10 @@ The one full copy. Other skills and CLAUDE.md point here.
   a beautiful picture of the hotel goes there, veiled so the words lead. And
   check a screen with everything switched on: the thirteenth tile ran off the
   TV and only a check with every service on found it.
+- 2026-12-29 (reviewer, the QR code on the TV): a code is scanned from the bed, so
+  it takes at least a fifth of the screen's width.
+  Text to be copied letter by letter, such as a password, is in plain letters.
+- 2026-12-29 (Anthony, the same code): a tall white slab with two sentences was
+  "too narrow" and not premium. Give a code a panel near square, in the screen's
+  own dark and gold, golden corners like a camera's, a phone and three words. If
+  a panel needs a second sentence to be understood, redraw it.

@@ -14,18 +14,23 @@
  */
 
 // 1. Which limiter a route uses. The numbers live in wrangler.jsonc.
-export type LimitKind = 'general' | 'pairing' | 'opinions'
+export type LimitKind = 'general' | 'pairing' | 'opinions' | 'guest'
 
 export interface LimitBindings {
   LIMIT_GENERAL: RateLimit
   LIMIT_PAIRING: RateLimit
   LIMIT_OPINIONS: RateLimit
+  LIMIT_GUEST: RateLimit
 }
 
 // 2. The route's kind, from its path.
-export function limitKindFor(pathname: string): LimitKind {
+// Every phone on a hotel's Wi-Fi comes from one address, so opening the page
+// and ordering have a roomy cap of their own: a busy evening of phones never
+// uses up the TVs' or the staff's. Dropping an opinion keeps its tight one.
+export function limitKindFor(pathname: string, method = 'GET'): LimitKind {
   if (pathname.startsWith('/api/tv/pair')) return 'pairing'
-  if (pathname.startsWith('/api/opinions')) return 'opinions'
+  if (pathname.startsWith('/api/opinions')) return method === 'GET' ? 'guest' : 'opinions'
+  if (pathname === '/api/guest' || pathname.startsWith('/api/guest/')) return 'guest'
   return 'general'
 }
 
@@ -37,13 +42,15 @@ export async function checkLimit(
   request: Request,
   pathname: string,
 ): Promise<Response | null> {
-  const kind = limitKindFor(pathname)
+  const kind = limitKindFor(pathname, request.method)
   const limiter =
     kind === 'pairing'
       ? env.LIMIT_PAIRING
       : kind === 'opinions'
         ? env.LIMIT_OPINIONS
-        : env.LIMIT_GENERAL
+        : kind === 'guest'
+          ? env.LIMIT_GUEST
+          : env.LIMIT_GENERAL
   const address = request.headers.get('CF-Connecting-IP') ?? 'unknown'
   try {
     const { success } = await limiter.limit({ key: `${kind}:${address}` })

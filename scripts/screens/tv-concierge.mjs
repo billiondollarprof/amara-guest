@@ -5,6 +5,7 @@
  *
  * Checks: the loop points to it; an arrow or OK opens it and the loop
  * waits; six big buttons, food first, without what the hotel switched off;
+ * beside them, not in a corner, the QR code that opens the same on a phone;
  * a group opens its own page, and Back returns to the button it came from;
  * the arrows move one button and never wrap; OK asks for a plain thing at
  * once and says so; a thing with a time opens its choices, and the time
@@ -23,6 +24,7 @@ import { check, chromium, finish, json, serve, shotsFolder, layoutWordFaults } f
 const SHOTS = shotsFolder()
 const site = serve()
 const TOKEN = 'tv1'.padEnd(43, 'x')
+const CODE = '0123456789abcdef0123456789abcdef'
 
 // ===== 1. A stand-in Worker ==================================================
 const tv = {
@@ -62,7 +64,13 @@ async function worker(route) {
       dishes: [],
     })
   if (path === '/api/tv/concierge')
-    return json(route, { kind: 'hotel', off: tv.off, guest: tv.guest, asks: tv.asks })
+    return json(route, {
+      kind: 'hotel',
+      off: tv.off,
+      guest: tv.guest,
+      asks: tv.asks,
+      code: tv.guest ? CODE : null,
+    })
   if (path === '/api/tv/ask') {
     if (tv.fail) return route.abort()
     const body = JSON.parse(request.postData() ?? '{}')
@@ -115,7 +123,7 @@ check(
 await tiles(page).nth(5).waitFor()
 const title = () => panel(page).getByRole('heading', { level: 1 }).innerText()
 const titles = () =>
-  tiles(page).evaluateAll((els) => els.map((e) => e.children[1].textContent.trim()))
+  tiles(page).evaluateAll((els) => els.map((e) => e.children[1].children[0].textContent.trim()))
 const names = await titles()
 check(
   names.join(', ') ===
@@ -139,7 +147,20 @@ check((await focused(page)) === 'Exit app', 'up from the top row reaches Exit ap
 await press(page, 'ArrowDown')
 check((await focused(page)).includes('Order food'), 'and down comes back to the same button')
 await press(page, 'ArrowRight', 'ArrowRight', 'ArrowRight')
-check((await focused(page)).includes('Housekeeping'), 'right moves one, and stops at the edge')
+check((await focused(page)).includes('Order drinks'), 'right moves one, and stops at the edge')
+const phone = panel(page).getByRole('complementary', { name: 'On your phone' })
+check(
+  (await phone.innerText()).trim() === 'Scan to order' &&
+    (await phone.locator('[data-qr]').getAttribute('data-qr')) === `${site.base}/o/?c=${CODE}`,
+  "beside the buttons, a QR code opens this stay's own page on a phone",
+)
+const [qrBox, tileBox] = [await phone.boundingBox(), await tiles(page).nth(0).boundingBox()]
+check(
+  Math.abs(qrBox.y - tileBox.y) < 8 && qrBox.height > 600 && qrBox.width > 600,
+  `it stands side by side with them, not in a corner (${JSON.stringify(qrBox)})`,
+)
+await press(page, 'ArrowLeft', 'ArrowDown')
+check((await focused(page)).includes('Housekeeping'), 'left and down reach Housekeeping')
 await press(page, 'Enter')
 await tiles(page).filter({ hasText: 'Fresh towels' }).waitFor()
 check(
@@ -178,14 +199,13 @@ check(
   'Back returns to the six, on Housekeeping',
 )
 check(
-  /Fresh towels: asked at \d/.test(await focused(page)),
+  /Asked: fresh towels/.test(await focused(page)),
   `and that button says the towels are asked for (${await focused(page)})`,
 )
 
 // ===== 4. Something with a time ==============================================
-// Front desk is under Order food: left twice, down.
-await press(page, 'ArrowLeft', 'ArrowLeft', 'ArrowDown')
-check((await focused(page)).includes('Front desk'), 'left and down reach the Front desk')
+await press(page, 'ArrowRight')
+check((await focused(page)).includes('Front desk'), 'the Front desk is beside Housekeeping')
 await press(page, 'Enter')
 await tiles(page).filter({ hasText: 'Wake up call' }).waitFor()
 await press(page, 'Enter')
@@ -219,8 +239,8 @@ check(true, 'the button shows the time asked for, not the time of asking')
 
 // ===== 5. One thing in a group; Good to know; then Back closes ===============
 await press(page, 'Escape')
-check(/Wake up call: asked for 5 am/.test(await focused(page)), 'and so does the Front desk')
-await press(page, 'ArrowRight')
+check(/Asked: wake up call, 5 am/.test(await focused(page)), 'and so does the Front desk')
+await press(page, 'ArrowLeft', 'ArrowDown')
 check((await focused(page)).includes('Airport transfer'), 'with no taxi, the button is the airport')
 await press(page, 'Enter')
 await page.waitForTimeout(500)
@@ -255,7 +275,7 @@ for (const [answer, words] of [
   ;({ context, page } = await openTv())
   await press(page, 'Enter')
   await tiles(page).nth(5).waitFor()
-  await press(page, 'ArrowRight', 'ArrowRight', 'Enter', 'ArrowRight', 'Enter')
+  await press(page, 'ArrowDown', 'Enter', 'ArrowRight', 'Enter')
   await page.waitForTimeout(600)
   check((await status(page)) === words, `"${answer}" reads: ${words}`)
   await context.close()
@@ -270,6 +290,7 @@ tv.asks = []
 await press(page, 'Enter')
 await panel(page).getByText('Requests open once a guest is checked in to this room.').waitFor()
 check(true, 'an empty room says requests open at check in')
+check((await panel(page).locator('[data-qr]').count()) === 0, 'and has no code to scan')
 await page.clock.runFor(30_000)
 await press(page, 'ArrowRight')
 await page.clock.runFor(45_000)
@@ -316,9 +337,9 @@ for (const [name, width, height, guest] of [
   // The six, then each group's page.
   for (const [where, ...keys] of [
     ['the six'],
-    ['Housekeeping', 'ArrowRight', 'ArrowRight', 'Enter'],
-    ['Front desk', 'Escape', 'ArrowLeft', 'ArrowLeft', 'ArrowDown', 'Enter'],
-    ['Taxi and airport', 'Escape', 'ArrowRight', 'Enter'],
+    ['Housekeeping', 'ArrowDown', 'Enter'],
+    ['Front desk', 'Escape', 'ArrowRight', 'Enter'],
+    ['Taxi and airport', 'Escape', 'ArrowLeft', 'ArrowDown', 'Enter'],
   ]) {
     await press(page, ...keys)
     await page.waitForTimeout(900)
@@ -347,7 +368,7 @@ for (const [name, width, height, guest] of [
     // One line each: a name or a line that wraps is too long for its button.
     const tall = await tiles(page).evaluateAll((els) =>
       els
-        .flatMap((el) => [...el.children].slice(1))
+        .flatMap((el) => [...el.children[1].children])
         .filter(
           (e) => e.getBoundingClientRect().height > parseFloat(getComputedStyle(e).fontSize) * 1.9,
         )

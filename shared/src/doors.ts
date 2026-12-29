@@ -56,7 +56,7 @@ const GROUPS: { key: DoorKey; title: string; kinds: [ConciergeKind, string][] }[
   },
 ]
 // More than this and the line under the button runs onto a second row.
-const MOST_WORDS = 4
+const MOST_WORDS = 2
 
 // ===== 2. The buttons this hotel shows =======================================
 export function conciergeDoors(off: readonly string[], info: boolean): Door[] {
@@ -92,7 +92,7 @@ export function conciergeDoors(off: readonly string[], info: boolean): Door[] {
     doors.push({
       key: 'info',
       title: 'Good to know',
-      line: 'Wi-Fi, meal times, numbers',
+      line: 'Wi-Fi, meals, numbers',
       items: [],
     })
   return doors

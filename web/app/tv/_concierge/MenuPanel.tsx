@@ -40,7 +40,7 @@ import {
   keyboardType,
   TV_KEYS,
 } from '@amara/shared'
-import type { MenuDish } from './talk'
+import type { MenuDish } from '../../../lib/concierge/offer'
 import { TvKeyboard } from './TvKeyboard'
 import styles from './concierge.module.css'
 import own from './menu.module.css'

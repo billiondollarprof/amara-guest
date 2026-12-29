@@ -34,7 +34,7 @@ export function GoodToKnow({ details }: { details: Details | undefined }) {
               value={wifiCode(details.wifiName, details.wifiPassword)}
               label="QR code to join the Wi-Fi"
             />
-            <figcaption>Scan to join</figcaption>
+            <figcaption>Scan to join the Wi-Fi</figcaption>
           </figure>
           <dl className={styles.wifiWords}>
             <dt>Wi-Fi</dt>

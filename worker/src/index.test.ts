@@ -21,6 +21,7 @@ function makeEnv(max = 100): Env {
     LIMIT_GENERAL: limiter(max),
     LIMIT_PAIRING: limiter(max),
     LIMIT_OPINIONS: limiter(max),
+    LIMIT_GUEST: limiter(max),
     LIVE: undefined as unknown as DurableObjectNamespace,
   }
 }
@@ -53,7 +54,10 @@ describe('worker routes', () => {
 describe('rate limits', () => {
   it('sends each route to its own limiter', () => {
     expect(limitKindFor('/api/tv/pair/start')).toBe('pairing')
-    expect(limitKindFor('/api/opinions')).toBe('opinions')
+    expect(limitKindFor('/api/opinions', 'POST')).toBe('opinions')
+    expect(limitKindFor('/api/opinions', 'GET')).toBe('guest')
+    expect(limitKindFor('/api/guest')).toBe('guest')
+    expect(limitKindFor('/api/guest/order', 'POST')).toBe('guest')
     expect(limitKindFor('/api/health')).toBe('general')
   })
   it('answers 429 once an address uses up its cap, with the headers on', async () => {

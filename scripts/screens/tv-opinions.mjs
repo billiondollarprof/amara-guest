@@ -22,7 +22,8 @@ const STAY_CODE = '0123456789abcdef0123456789abcdef'
 
 // ===== 1. A stand-in Worker ==================================================
 // due: what /api/tv/show says (undefined: an older Worker that never sends it).
-const tv = { due: false }
+// staying: the code comes from check in, before the card is due.
+const tv = { due: false, staying: false }
 async function worker(route) {
   const path = new URL(route.request().url()).pathname
   if (path === '/api/tv/me')
@@ -38,7 +39,7 @@ async function worker(route) {
       thankYouMinutes: 60,
       currency: 'NGN',
       ...(tv.due === undefined ? {} : { opinionsDue: tv.due }),
-      opinionsCode: tv.due ? STAY_CODE : null,
+      opinionsCode: tv.due || tv.staying ? STAY_CODE : null,
       details: { wifiName: 'Palm-Guest', wifiPassword: 'sunshine-test', dial: [] },
       dishes: [],
     })
@@ -89,10 +90,13 @@ let { context, page } = await openTv()
 await card(page).waitFor()
 const words = await card(page).innerText()
 check(
-  (await page.getByRole('heading', { level: 1 }).innerText()) === 'How is your stay so far?',
-  'the TV wakes on "How is your stay so far?"',
+  (await page.getByRole('heading', { level: 1 }).innerText()) === 'How are you doing so far?',
+  'the TV wakes on "How are you doing so far?"',
 )
-check(/private/i.test(words) && /under a minute/i.test(words), 'it says private and quick')
+check(
+  /Private Opinion/.test(words) && /Need anything else/.test(words) && /same QR code/.test(words),
+  'it asks first, then says anything else can be ordered from the same code',
+)
 const qr = await card(page).locator('[data-qr]').getAttribute('data-qr')
 check(
   qr === `${site.base}/o/?c=${STAY_CODE}`,
@@ -112,10 +116,30 @@ await page.clock.runFor(15_000)
 check(!(await card(page).isVisible()), 'it has gone by 3 minutes 5')
 const after = await oneTurn(page)
 check(
-  !after.includes('Private Opinions'),
-  `the loop carries on and does not ask again this wake (${after.join(',')})`,
+  after.filter((p) => p === 'Private Opinions').length === 1 && after.at(-1) === 'Private Opinions',
+  `the loop carries on, with the card once, at the end of the round (${after.join(',')})`,
 )
 await context.close()
+
+// ===== 3b. From check in: once a round, after the pictures, for 25 seconds ====
+tv.due = false
+tv.staying = true
+;({ context, page } = await openTv())
+await page.getByRole('region', { name: 'Welcome' }).waitFor()
+const round = await oneTurn(page)
+check(
+  round.at(-1) === 'Private Opinions' && round.indexOf('Private Opinions') === 4,
+  `a new guest sees the pictures first, then the card (${round.join(',')})`,
+)
+await page.clock.runFor(20_000)
+check(await card(page).isVisible(), 'it stays long enough to scan')
+await page.clock.runFor(5_000)
+check(
+  await page.getByRole('region', { name: 'Welcome' }).isVisible(),
+  'then the round starts again',
+)
+await context.close()
+tv.staying = false
 
 // ===== 4. The stay turns 24 hours old while the loop plays ===================
 tv.due = false
