@@ -290,6 +290,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const lock = useCallback(() => {
     setUnlocked(false)
+    // At once, before the network answers: nobody reads on after Lock.
+    setStatus((now) => (now === 'ready' ? 'locked' : now))
     void refresh()
   }, [refresh])
 

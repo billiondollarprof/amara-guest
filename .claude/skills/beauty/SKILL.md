@@ -46,8 +46,9 @@ The one full copy. Other skills and CLAUDE.md point here.
 - **A small action on a line is a text button**: Not available, Remove
   (2026-12-22).
 - **A count sits beside the name it counts**, on the same line (2026-12-22).
-- **On a phone, the bottom bar has 5 buttons at most**, Admin counted
-  (2026-12-23). A place on one of Home's big buttons is not on the bar too.
+- **The bar has 4 buttons at least and 5 at most**, Admin counted, for every
+  job, on a phone and on a computer (2026-12-29). One of Home's big buttons is
+  repeated on the bar only to make up the 4.
 - **Few buttons, clean lines, calm sections.** Calmer than Rhema.
 - **Nothing wraps or spills that should not** (2026-12-16; skill `align`
   checks it).

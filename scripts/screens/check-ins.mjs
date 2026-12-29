@@ -400,7 +400,7 @@ for (const width of [320, 360, 390, 768, 1280, 1920]) {
     check(faults.length === 0, `nothing wraps or spills at ${width} (${faults.join(' | ')})`)
   }
   const tabs = await page.locator('nav[aria-label="Screens"] a:visible').count()
-  check(tabs === 2, `the front desk's 2 places along the bottom at ${width} (${tabs})`)
+  check(tabs === 4, `the front desk's 4 places along the bottom at ${width} (${tabs})`)
   const last = await page.locator('nav[aria-label="Screens"] a:visible').last().boundingBox()
   check(last && last.x + last.width <= width, `every tab shows whole at ${width}`)
   const tops = await page

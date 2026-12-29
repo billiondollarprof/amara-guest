@@ -153,8 +153,8 @@ const places = await page
   .getByRole('link')
   .allInnerTexts()
 check(
-  places.map((p) => p.trim()).join(',') === 'Home,Admin',
-  `a restaurant's bar is Home and Admin, the rest on Home's big buttons (${places.join(',')})`,
+  places.map((p) => p.trim()).join(',') === 'Home,Private Opinions,Menu,Admin',
+  `a restaurant's bar has 4: Home, Private Opinions, Menu, Admin (${places.join(',')})`,
 )
 for (const away of ['/check-ins/', '/gold-list/']) {
   await page.goto(`${site.base}${away}`)

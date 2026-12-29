@@ -16,9 +16,11 @@
  * person's job, so an admin who switches to the kitchen sees the kitchen's
  * screens and Admin.
  *
- * A place on one of Home's big buttons is not on the bottom bar as well, for
- * every job, and the bar never holds more than 5, Admin counted (Anthony,
- * 2026-12-23).
+ * The bar (a rail on a computer) always holds 4 or 5, Admin counted, for every
+ * job (Anthony, 2026-12-29). The job's own places come first. If they are not
+ * 4, the bar takes the everyday ones from behind the menu icon, then repeats
+ * Home's big buttons, then Lock. A new place for a job goes in OWN PLACES
+ * below, and by itself pushes the repeated button off the bar.
  *
  * Never: be the only guard. The database refuses what a job may not do; this
  * decides what is drawn, and the shell sends a job home from a place that is
@@ -45,6 +47,7 @@ export type Place =
   | 'services'
   | 'automations'
   | 'admin'
+  | 'lock'
 
 export type PlaceInput = {
   kind: 'hotel' | 'restaurant'
@@ -56,6 +59,13 @@ export type PlaceInput = {
 }
 
 export type Places = { keys: Place[]; bottom: Place[]; menu: Place[] }
+
+// The bar's size, for every job (Anthony, 2026-12-29).
+export const BAR_LEAST = 4
+export const BAR_MOST = 5
+// What may come out from behind the menu icon to fill the bar, first one
+// first. Details and Services are opened now and then, so they stay behind.
+const EVERYDAY: Place[] = ['requests', 'menu', 'history', 'opinions', 'team']
 
 export function placesFor(p: PlaceInput): Places {
   const hotel = p.kind === 'hotel'
@@ -82,22 +92,26 @@ export function placesFor(p: PlaceInput): Places {
   else if (kitchenOrBar) keys = ['requests', 'in-house']
   else keys = serves ? ['requests'] : ['rooms']
 
-  // ===== 2. Along the bottom, 5 at most =======================================
+  // ===== 2. Along the bottom: the job's OWN PLACES, 4 at most and Admin ========
   const all: Place[] = !hotel
     ? ['home', 'menu', 'screens']
     : guestSide
-      ? ['home', 'requests', 'rooms']
+      ? ['home', 'requests', 'rooms', ...(kitchenOrBar ? (['menu'] as Place[]) : [])]
       : ['home', kitchenOrBar ? 'menu' : 'rooms']
   const bottom = all.filter((place) => !keys.includes(place))
+  bottom.splice(BAR_MOST - 1)
   if (p.canEdit) bottom.push('admin')
 
   // ===== 3. Behind the menu icon ===============================================
   // What only admin access may change is in Admin, never here as well.
-  const menu: Place[] = [
+  const behind: Place[] = [
     ...(hotel && !serves && !guestSide && p.seesAll ? (['requests'] as Place[]) : []),
-    // The desk reads the hotel's menus. Kitchen and bar have theirs along
-    // the bottom.
-    ...(hotel && !p.canEdit && p.job === 'front_desk' ? (['menu'] as Place[]) : []),
+    // The desk reads the hotel's menus. So does whoever has neither guests nor
+    // requests to look after: the storekeeper, to know what is sold. Kitchen
+    // and bar have theirs along the bottom.
+    ...(hotel && !p.canEdit && (p.job === 'front_desk' || (!guestSide && !serves))
+      ? (['menu'] as Place[])
+      : []),
     ...(hotel && p.canDesk && !(backOfHouse && p.canEdit) ? (['history'] as Place[]) : []),
     ...(guestSide ? (['opinions'] as Place[]) : []),
     // A plain supervisor reads Details and changes nothing (BUILD A.1).
@@ -105,5 +119,11 @@ export function placesFor(p: PlaceInput): Places {
     ...(!p.canEdit && p.seesAll ? (['team'] as Place[]) : []),
     ...(!p.canEdit && p.canDesk ? (['services'] as Place[]) : []),
   ]
-  return { keys, bottom, menu }
+
+  // ===== 4. Fewer than 4 along the bottom: fill it up ==========================
+  // A place taken from behind the menu icon leaves it; Lock stays there too.
+  const spare: Place[] = [...EVERYDAY.filter((place) => behind.includes(place)), ...keys, 'lock']
+  const fill = spare.slice(0, Math.max(0, BAR_LEAST - bottom.length))
+  bottom.splice(p.canEdit ? -1 : bottom.length, 0, ...fill)
+  return { keys, bottom, menu: behind.filter((place) => !fill.includes(place)) }
 }

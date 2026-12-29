@@ -31,7 +31,7 @@ import { WaitingProvider } from '@/lib/requests/waiting'
 import { Bell } from './Bell'
 import { MoreMenu } from './MoreMenu'
 import { RequestBanner } from './RequestBanner'
-import { mayOpen, navFor } from './nav'
+import { LOCK, mayOpen, navFor } from './nav'
 import styles from './shell.module.css'
 
 // ===== 0. Back (OPEN 59, Rhema's request 171b) ===============================
@@ -89,31 +89,47 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const jobWords = role === 'supervisor' && canEdit ? 'Supervisor, admin access' : JOB_WORDS[role]
   const initial = (email || venue.name).trim().charAt(0).toUpperCase()
 
-  // Home alone is no menu: a job with everything on Home's big buttons gets
-  // no bar, and Back in the top bar goes Home.
-  const nav = (where: 'rail' | 'tabs') =>
-    items.length > 1 && (
-      <nav
-        className={styles[where]}
-        aria-label="Screens"
-        style={{ '--places': items.length } as React.CSSProperties}
-      >
-        {items.map((item) => {
-          const here = path === item.href || path === item.href.slice(0, -1)
+  // 4 or 5 places, for every job (shared/places.ts). Lock is a button, not a
+  // screen.
+  const nav = (where: 'rail' | 'tabs') => (
+    <nav
+      className={styles[where]}
+      aria-label="Screens"
+      style={{ '--places': items.length } as React.CSSProperties}
+    >
+      {items.map((item) => {
+        const here = path === item.href || path === item.href.slice(0, -1)
+        const inside = (
+          <>
+            <Icon name={item.icon} size={where === 'rail' ? 22 : 21} />
+            <span>{item.label}</span>
+          </>
+        )
+        if (item.href === LOCK)
           return (
-            <Link
+            <button
               key={item.href}
-              href={item.href}
-              className={`${styles.navItem} ${here ? styles.navOn : ''}`}
-              aria-current={here ? 'page' : undefined}
+              type="button"
+              className={styles.navItem}
+              aria-label="Lock screen"
+              onClick={lock}
             >
-              <Icon name={item.icon} size={where === 'rail' ? 22 : 21} />
-              <span>{item.label}</span>
-            </Link>
+              {inside}
+            </button>
           )
-        })}
-      </nav>
-    )
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            className={`${styles.navItem} ${here ? styles.navOn : ''}`}
+            aria-current={here ? 'page' : undefined}
+          >
+            {inside}
+          </Link>
+        )
+      })}
+    </nav>
+  )
 
   const hotel = venue.kind === 'hotel'
   return (

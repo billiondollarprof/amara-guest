@@ -28,6 +28,11 @@ particular to Amara Guest. Where this file is stricter, this file wins.
 - **Feature names**: Private Opinions, Gold List, Concierge, Check-Ins,
   Signature Welcome (Anthony, 2026-12-15; the TV still says "Welcome, Mr
   Anthony"). Never "reviews". Use the names in `docs/product/PLAN.md`.
+- **The bar holds 4 or 5 buttons, for every job, always** (Anthony,
+  2026-12-29), at the bottom of a phone and down the side of a computer. The
+  job's own places first, then everyday ones from behind the menu icon, then
+  Home's quick buttons again. A new place for a job takes the spot of a
+  repeated one. `shared/src/places.ts` does it; its tests hold it.
 - **No hyphen as a dash in copy, no em dashes.** Amara's Rule 6-A carries
   over: a hyphen only where the word needs one.
 

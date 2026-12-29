@@ -82,7 +82,7 @@ await win.getByRole('button', { name: 'Save' }).click()
 await page.getByText('Saved. Amaka Nwosu is kitchen, admin access.').waitFor()
 const kitchen = await bar()
 check(
-  kitchen.join(',') === 'Home,Menu,Admin',
+  kitchen.join(',') === 'Home,Menu,Requests,Admin',
   `the bar is the kitchen's, with Admin (${kitchen.join(', ')})`,
 )
 await page.reload()

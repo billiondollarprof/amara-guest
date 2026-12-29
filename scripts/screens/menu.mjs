@@ -200,7 +200,10 @@ const eatsBottom = (
 )
   .map((t) => t.trim())
   .join(',')
-check(eatsBottom === 'Home,Admin', `a restaurant's bottom is Home and Admin (${eatsBottom})`)
+check(
+  eatsBottom === 'Home,Private Opinions,Menu,Admin',
+  `a restaurant's bottom has 4 (${eatsBottom})`,
+)
 await eats.close()
 
 // ===== 5. Back (OPEN 59): to the page you came from ===========================

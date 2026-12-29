@@ -23,7 +23,6 @@ import {
   check,
   chromium,
   finish,
-  fromMenu,
   json,
   serve,
   shotsFolder,
@@ -158,9 +157,12 @@ const shot = (name) => page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage:
 const panel = () => page.locator('section[aria-label="History"]')
 
 await page.goto(`${site.base}/home/`)
-await fromMenu(page, 'History')
+await page
+  .locator('nav[aria-label="Screens"]:visible')
+  .getByRole('link', { name: 'History' })
+  .click()
 await page.getByRole('heading', { level: 1, name: 'History' }).waitFor()
-check(page.url().endsWith('/history/'), 'front desk opens History from the menu')
+check(page.url().endsWith('/history/'), 'front desk opens History from the bar')
 await panel().getByText('₦168,456').first().waitFor()
 let text = await panel().innerText()
 check(

@@ -17,6 +17,9 @@ import { placesFor, type Place, type PlaceInput } from '@amara/shared'
 
 export type NavItem = { href: string; label: string; icon: string }
 
+// Lock's address: never one a person can type.
+export const LOCK = '#lock'
+
 // ===== 1. Every place, in words ==============================================
 const ITEM: Record<Place, NavItem> = {
   home: { href: '/home/', label: 'Home', icon: 'home' },
@@ -37,6 +40,8 @@ const ITEM: Record<Place, NavItem> = {
   services: { href: '/services/', label: 'Services', icon: 'briefcase' },
   admin: { href: '/admin/', label: 'Admin', icon: 'shield' },
   automations: { href: '/automations/', label: 'Automations', icon: 'bolt' },
+  // Not a screen: the shell locks the app when it is pressed.
+  lock: { href: LOCK, label: 'Lock', icon: 'lock' },
 }
 
 // ===== 2. Which places this person gets (shared/places.ts) ====================
@@ -51,7 +56,12 @@ export function navFor(input: PlaceInput): {
   const { keys, bottom, menu } = placesFor(input)
   return {
     keys: keys.map((place) => ({ place, ...ITEM[place] })),
-    bottom: bottom.map((k) => ITEM[k]),
+    // Kitchen and bar: the same words and picture as Home's button.
+    bottom: bottom.map((k) =>
+      k === 'in-house' && (input.job === 'kitchen' || input.job === 'bar')
+        ? { ...ITEM[k], label: 'Take an order', icon: 'plus' }
+        : ITEM[k],
+    ),
     menu: menu.map((k) => ITEM[k]),
   }
 }

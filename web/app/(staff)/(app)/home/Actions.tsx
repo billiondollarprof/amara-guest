@@ -53,7 +53,7 @@ export function Actions({
   // What the button does, where that says more than the place's name.
   const words: Partial<Record<Place, [string, string?]>> = {
     'check-ins': [canDesk ? 'Check a guest in' : 'Check-Ins'],
-    'in-house': sells ? ['Take an order', 'dish'] : ['Guests in house'],
+    'in-house': sells ? ['Take an order', 'plus'] : ['Guests in house'],
     rooms: [`See ${placeWord}`],
   }
   const alone = keys.length === 1

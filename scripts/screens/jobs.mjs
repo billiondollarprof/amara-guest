@@ -75,6 +75,26 @@ const STAY = {
   checked_out_at: null,
   guest: { name: 'Ada Test', phone: '+2348030000001', gold_since: null },
 }
+const dish = (n, section, name, price, department) => ({
+  id: `dish-${n}`,
+  venue_id: VENUE.id,
+  section,
+  name,
+  price_minor: price,
+  note: null,
+  sold_out: false,
+  sort_order: n,
+  archived_at: null,
+  department,
+})
+const DISHES = [
+  dish(1, 'Mains', 'Jollof rice', 650000, 'kitchen'),
+  dish(2, 'Drinks', 'Chapman', 300000, 'bar'),
+]
+const DEPARTMENTS = [
+  { job: 'bar', name: 'Bar', dial: null },
+  { job: 'kitchen', name: 'Kitchen', dial: '5' },
+]
 const who = { role: 'supervisor', admin: false }
 const seesGuests = () => ['admin', 'manager', 'supervisor', 'front_desk'].includes(who.role)
 const writes = []
@@ -83,7 +103,10 @@ async function supabase(route) {
   const req = route.request()
   const path = new URL(req.url()).pathname
   if (path === '/auth/v1/user') return json(route, USER)
-  if (path === '/rest/v1/rpc/my_pin_state') return json(route, 'set')
+  if (path === '/rest/v1/rpc/my_pin_state') {
+    if (who.slowPin) await new Promise((done) => setTimeout(done, 5000))
+    return json(route, 'set')
+  }
   if (path === '/rest/v1/venue_members')
     return json(route, [{ role: who.role, admin_access: who.admin, venue: VENUE }])
   if (path === '/rest/v1/rooms') return json(route, [room(101), room(102)])
@@ -96,8 +119,10 @@ async function supabase(route) {
   if (path === '/rest/v1/rpc/booking_states') return json(route, [])
   // Home's Arrivals chart only reads counts (guest_arrivals, sees_guests).
   if (path === '/rest/v1/rpc/guest_arrivals') return json(route, [])
+  // Any member reads the menus (dishes_read, is_member).
+  if (path === '/rest/v1/dishes') return json(route, DISHES)
   // The kitchen's own In house (20261222120000): read, never a change.
-  if (path === '/rest/v1/departments') return json(route, [])
+  if (path === '/rest/v1/departments') return json(route, DEPARTMENTS)
   if (path === '/rest/v1/rpc/department_guests')
     return json(route, [
       { stay_id: STAY.id, room: '101', guest: 'Ada Test', sold_minor: 0, owed_minor: 0 },
@@ -133,9 +158,9 @@ const errors = []
 page.on('pageerror', (e) => errors.push(e.message))
 const shot = (name) => page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true })
 const bottom = async () =>
-  (await page.locator('nav[aria-label="Screens"]:visible').getByRole('link').allInnerTexts()).map(
-    (t) => t.trim(),
-  )
+  (
+    await page.locator('nav[aria-label="Screens"]:visible').locator('a, button').allInnerTexts()
+  ).map((t) => t.trim())
 
 // ===== 2. A supervisor without admin access: sees, changes nothing ============
 await page.goto(`${site.base}/home/`)
@@ -198,8 +223,8 @@ await page.goto(`${site.base}/home/`)
 await page.getByRole('heading', { level: 1, name: HOME_HEADING }).waitFor()
 const kitchenBar = await bottom()
 check(
-  kitchenBar.join(',') === 'Home,Menu',
-  `kitchen has Home and Menu at the bottom, the rest on Home's big buttons (${kitchenBar.join(', ')})`,
+  kitchenBar.join(',') === 'Home,Menu,Requests,Take an order',
+  `kitchen has 4 at the bottom: Home, Menu and its two big buttons (${kitchenBar.join(', ')})`,
 )
 check(
   !(await page
@@ -210,7 +235,8 @@ check(
 )
 await shot('j3-kitchen-home-390')
 check(
-  (await page.getByRole('link', { name: 'Take an order' }).getAttribute('href')) === '/in-house/',
+  (await page.locator('main').getByRole('link', { name: 'Take an order' }).getAttribute('href')) ===
+    '/in-house/',
   'Home offers the kitchen Take an order, not rooms it has no screen for',
 )
 await page.goto(`${site.base}/in-house/`)
@@ -246,20 +272,20 @@ const SCOPES = [
   ],
   [
     'front_desk',
-    'Menu,History,Private Opinions,Details,Services',
+    'Private Opinions,Details,Services',
     '/team/',
-    'Home,Rooms',
+    'Home,Rooms,Menu,History',
     'Requests,Check a guest in,Guests in house,Gold List',
   ],
-  ['housekeeping', '', '/history/', 'Home,Rooms', 'Requests'],
-  ['kitchen', '', '/team/', 'Home,Menu', 'Requests,Take an order'],
-  ['bar', '', '/history/', 'Home,Menu', 'Requests,Take an order'],
-  ['storekeeper', '', '/menu/', '', 'See rooms'],
+  ['housekeeping', '', '/history/', 'Home,Rooms,Requests,Lock', 'Requests'],
+  ['kitchen', '', '/team/', 'Home,Menu,Requests,Take an order', 'Requests,Take an order'],
+  ['bar', '', '/history/', 'Home,Menu,Requests,Take an order', 'Requests,Take an order'],
+  ['storekeeper', '', '/team/', 'Home,Menu,Rooms,Lock', 'See rooms'],
   [
     'supervisor',
-    'Private Opinions,Details,Team',
+    'Details',
     '/history/',
-    'Home,Requests',
+    'Home,Requests,Private Opinions,Team',
     'Check-Ins,Guests in house,Gold List,See rooms',
   ],
 ]
@@ -269,7 +295,24 @@ for (const [role, expected, stray, bar, big] of SCOPES) {
   await page.goto(`${site.base}/home/`)
   await page.getByRole('heading', { level: 1, name: HOME_HEADING }).waitFor()
   const has = (await bottom()).join(',')
-  check(has === bar, `${role} has on the bar: ${bar || 'nothing, so no bar'} (${has})`)
+  check(has === bar, `${role} has on the bar: ${bar} (${has})`)
+  // On the smallest phone too: whole words, and the pictures on one line.
+  await page.setViewportSize({ width: 320, height: 640 })
+  const fit = await page
+    .locator('nav[aria-label="Screens"]:visible')
+    .locator('a, button')
+    .evaluateAll((all) => ({
+      cut: all.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent),
+      tops: new Set(
+        all.map((el) => Math.round(el.querySelector('svg').getBoundingClientRect().top)),
+      ).size,
+    }))
+  check(
+    fit.cut.length === 0 && fit.tops === 1,
+    `${role}: every word on the bar fits at 320, pictures on one line (${fit.cut}, ${fit.tops})`,
+  )
+  await page.screenshot({ path: `${SHOTS}/j7-bar-${role}-320.png` })
+  await page.setViewportSize({ width: 390, height: 844 })
   const keys = (
     await page
       .getByRole('navigation', { name: 'Quick actions' })
@@ -284,6 +327,37 @@ for (const [role, expected, stray, bar, big] of SCOPES) {
     await page.waitForURL('**/home/')
     check(true, `a typed ${stray} sends ${role} Home`)
   }
+}
+
+// The same places down the side of a computer, and Lock locks.
+who.role = 'storekeeper'
+for (const width of [390, 1280]) {
+  await page.setViewportSize({ width, height: 900 })
+  await page.goto(`${site.base}/home/`)
+  await page.getByRole('heading', { level: 1, name: HOME_HEADING }).waitFor()
+  const has = (await bottom()).join(',')
+  check(has === 'Home,Menu,Rooms,Lock', `the storekeeper has the same 4 at ${width} (${has})`)
+  await shot(`j5-storekeeper-home-${width}`)
+  await page.goto(`${site.base}/menu/`)
+  await page.getByRole('heading', { level: 1, name: 'Menu' }).waitFor()
+  await page.getByText('Jollof rice').first().waitFor()
+  check(
+    !(await page
+      .locator('main')
+      .getByRole('button', { name: /Add|Remove|Edit|Not available/ })
+      .count()),
+    `the storekeeper only reads the menu at ${width}`,
+  )
+  await shot(`j6-storekeeper-menu-${width}`)
+  // The network slow to answer: it locks at once all the same.
+  who.slowPin = true
+  await page
+    .locator('nav[aria-label="Screens"]:visible')
+    .getByRole('button', { name: 'Lock screen' })
+    .click()
+  await page.waitForURL('**/sign-in/', { timeout: 3000 })
+  who.slowPin = false
+  check(true, `Lock on the bar asks for the PIN at ${width}`)
 }
 
 // ===== 5. Widths =============================================================
