@@ -44,27 +44,31 @@ describe('placesFor', () => {
     expect(p.menu).toEqual(['opinions', 'details', 'services'])
   })
 
-  it('kitchen and bar: their Menu on the bar, filled up with their two big buttons', () => {
+  it('kitchen and bar: Requests, taking an order, their Menu, and Lock', () => {
     for (const job of ['kitchen', 'bar'] as Job[]) {
       expect(as(job)).toEqual({
-        keys: ['requests', 'in-house'],
+        keys: ['requests', 'in-house', 'menu', 'lock'],
         bottom: ['home', 'menu', 'requests', 'in-house'],
         menu: [],
       })
     }
   })
 
-  it('housekeeping and the storekeeper: Lock makes up the 4', () => {
+  it('housekeeping and the storekeeper: 4 big buttons and 4 on the bar', () => {
     expect(as('housekeeping')).toEqual({
-      keys: ['requests'],
-      bottom: ['home', 'rooms', 'requests', 'lock'],
+      keys: ['requests', 'rooms', 'menu', 'lock'],
+      bottom: ['home', 'rooms', 'requests', 'menu'],
       menu: [],
     })
     expect(as('storekeeper')).toEqual({
-      keys: ['rooms'],
-      bottom: ['home', 'menu', 'rooms', 'lock'],
+      keys: ['rooms', 'menu', 'requests', 'lock'],
+      bottom: ['home', 'rooms', 'menu', 'requests'],
       menu: [],
     })
+  })
+
+  it('restaurant staff without admin access have 4 too', () => {
+    expect(as('kitchen', 'restaurant').keys).toEqual(['menu', 'screens', 'details', 'lock'])
   })
 
   it('a supervisor looks, and sets nothing up; with admin access, as an admin', () => {
@@ -95,7 +99,7 @@ describe('placesFor', () => {
     }
   })
 
-  it('for every job and every set of ticks: 4 or 5 on the bar, and nothing repeated that need not be', () => {
+  it('for every job and every set of ticks: 4 big buttons, 4 or 5 on the bar', () => {
     const yesNo = [false, true]
     for (const kind of ['hotel', 'restaurant'] as const)
       for (const job of JOBS)
@@ -115,10 +119,6 @@ describe('placesFor', () => {
                 // Two buttons that open the same screen never sit together.
                 const rooms = p.bottom.filter((x) => ['rooms', 'tvs', 'screens'].includes(x))
                 expect(rooms.length, said).toBeLessThanOrEqual(1)
-                // A big button is repeated only to make up the 4.
-                const repeated = p.bottom.filter((x) => p.keys.includes(x))
-                if (repeated.length) expect(p.bottom.length, said).toBe(4)
-                expect(p.keys.length).toBeLessThanOrEqual(4)
               }
   })
 })

@@ -68,11 +68,8 @@ export default function HomePage() {
             </button>
           </p>
         )}
-        {restaurant ? (
-          <>
-            <RestaurantActions canEdit={canEdit} />
-            <RestaurantCounts today={today} />
-          </>
+        {restaurant && canEdit ? (
+          <RestaurantActions />
         ) : (
           <Actions
             keys={keys}
@@ -82,6 +79,7 @@ export default function HomePage() {
             waiting={waiting}
           />
         )}
+        {restaurant && <RestaurantCounts today={today} />}
         {!restaurant && seesGuests && (
           <div className={styles.panel}>
             <Counts today={today} word={word} />

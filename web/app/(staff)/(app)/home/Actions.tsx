@@ -12,23 +12,25 @@
  * Requests (with its count) is the first key for the jobs that do requests:
  * front desk, kitchen, bar, housekeeping (Anthony, 2026-12-21).
  *
- * Which places are here is in shared/places.ts, 4 at most, and a place here is
- * not on the bottom bar as well (Anthony, 2026-12-23).
+ * Always 4, for every job: they are part of the design (Anthony, 2026-12-29).
+ * Which ones is in shared/places.ts; the bar may repeat them.
  *
  * Never: put two buttons that go to the same place. Never offer what the
  * person cannot do: a supervisor without admin access gets Check-Ins, to look, in place of
- * Check a guest in; a job that never sees guests gets only its rooms;
- * the kitchen and the bar, who have no Rooms, get Take an order.
+ * Check a guest in; a job that never sees guests gets no guest's button; the
+ * kitchen and the bar get Take an order.
  */
 import Link from 'next/link'
 import type { Place } from '@amara/shared'
 import { Icon } from '@/lib/ui/Icon'
-import type { BigKey } from '../_shell/nav'
+import { useAuth } from '@/lib/auth/session'
+import { LOCK, type BigKey } from '../_shell/nav'
 import styles from './actions.module.css'
 
 // Each place keeps its own colour for every job: check in is always emerald and
 // the Gold List always gold (Anthony, 2026-12-26). Where there is no check in,
-// the first button is the emerald one.
+// the first button is the emerald one. The rest take the colours still free, so
+// the 4 are always emerald, onyx, gold and ivory.
 const TONES: Partial<Record<Place, string>> = {
   'in-house': styles.toneOnyx,
   screens: styles.toneOnyx,
@@ -55,19 +57,27 @@ export function Actions({
     'check-ins': [canDesk ? 'Check a guest in' : 'Check-Ins'],
     'in-house': sells ? ['Take an order', 'plus'] : ['Guests in house'],
     rooms: [`See ${placeWord}`],
+    menu: ['See the menu'],
+    screens: ['See the screens'],
+    lock: ['Lock screen'],
   }
-  const alone = keys.length === 1
+  const { lock } = useAuth()
   const emerald = keys.some((k) => k.place === 'check-ins') ? 'check-ins' : keys[0]?.place
+  const taken = keys.map((k) => k.place !== emerald && TONES[k.place])
+  const free = [styles.toneOnyx, styles.toneChampagne, styles.toneIvory].filter(
+    (tone) => !taken.includes(tone),
+  )
+  const toneOf = (place: Place) =>
+    place === emerald
+      ? styles.toneEmerald
+      : (TONES[place] ?? (free.length > 1 ? free.shift() : free[0]))
   return (
     <nav className={styles.actions} aria-label="Quick actions">
       {keys.map((k) => {
         const [label, icon] = words[k.place] ?? [k.label]
-        return (
-          <Link
-            key={k.place}
-            href={k.href}
-            className={`${styles.action} ${k.place === emerald ? styles.toneEmerald : (TONES[k.place] ?? styles.toneIvory)} ${alone ? styles.actionWide : ''}`}
-          >
+        const look = `${styles.action} ${toneOf(k.place)}`
+        const inside = (
+          <>
             <span className={styles.actionIcon}>
               <Icon name={icon ?? k.icon} size={22} />
             </span>
@@ -77,6 +87,16 @@ export function Actions({
                 {waiting}
               </span>
             )}
+          </>
+        )
+        // Lock is not a screen, so it is a button.
+        return k.href === LOCK ? (
+          <button key={k.place} type="button" className={look} onClick={lock}>
+            {inside}
+          </button>
+        ) : (
+          <Link key={k.place} href={k.href} className={look}>
+            {inside}
           </Link>
         )
       })}

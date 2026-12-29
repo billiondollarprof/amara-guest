@@ -2,8 +2,8 @@
 /*
  * menu/Departments.tsx: the hotel's Kitchen and Bar, each with its name
  * (the Bar may be called the Lounge) and the number a guest dials from the
- * room phone (BOOKINGS-AND-BILLS.md section 9). Admin access changes them;
- * everyone else sees them.
+ * room phone (BOOKINGS-AND-BILLS.md section 9). Admin access only:
+ * nobody else sees this panel (MenuBody).
  *
  * Why: the TV shows a tile for each, and its number at the top of its menu.
  *
@@ -24,17 +24,10 @@ type Props = {
   db: SupabaseClient
   venueId: string
   departments: Department[]
-  canEdit: boolean
   onSaved: (next: Department) => void
 }
 
-function Row({
-  db,
-  venueId,
-  dep,
-  canEdit,
-  onSaved,
-}: Omit<Props, 'departments'> & { dep: Department }) {
+function Row({ db, venueId, dep, onSaved }: Omit<Props, 'departments'> & { dep: Department }) {
   const [name, setName] = useState(dep.name)
   const [dial, setDial] = useState(dep.dial ?? '')
   const [busy, setBusy] = useState(false)
@@ -84,7 +77,6 @@ function Row({
             className={styles.field}
             value={name}
             maxLength={30}
-            disabled={!canEdit}
             onChange={(e) => {
               setSaved(false)
               setProblem(null)
@@ -103,7 +95,6 @@ function Row({
             inputMode="tel"
             maxLength={8}
             placeholder="2"
-            disabled={!canEdit}
             onChange={(e) => {
               setSaved(false)
               setProblem(null)
@@ -116,7 +107,7 @@ function Row({
         <input
           type="checkbox"
           checked={dep.takes_payment ?? false}
-          disabled={!canEdit || paying}
+          disabled={paying}
           onChange={(e) => void pays(e.target.checked)}
         />
         <span>Takes payment for what it sells</span>
@@ -131,7 +122,7 @@ function Row({
           Saved.
         </p>
       )}
-      {canEdit && changed && (
+      {changed && (
         <button className={styles.primary} type="submit" disabled={busy}>
           {busy ? 'Saving…' : 'Save'}
         </button>
@@ -140,7 +131,7 @@ function Row({
   )
 }
 
-export function Departments({ db, venueId, departments, canEdit, onSaved }: Props) {
+export function Departments({ db, venueId, departments, onSaved }: Props) {
   return (
     <section className={styles.panel} aria-label="Departments">
       <h2 className={styles.panelTitle}>Departments</h2>
@@ -148,20 +139,12 @@ export function Departments({ db, venueId, departments, canEdit, onSaved }: Prop
         Each has its own menu and its own tile on the TVs. Orders go to the one that sells it.
       </p>
       {departments.map((dep) => (
-        <Row
-          key={dep.job}
-          db={db}
-          venueId={venueId}
-          dep={dep}
-          canEdit={canEdit}
-          onSaved={onSaved}
-        />
+        <Row key={dep.job} db={db} venueId={venueId} dep={dep} onSaved={onSaved} />
       ))}
       <p className={`${styles.quiet} ${own.advice}`}>
         Letting every payment pass through the front desk is cleaner: one place holds the money.
         What a department does not collect, the front desk does.
       </p>
-      {!canEdit && <p className={styles.quiet}>Only someone with admin access can change these.</p>}
     </section>
   )
 }

@@ -89,3 +89,7 @@ with a guest at the desk. Every rule below serves that person.
   beside the first, never in a corner.
   A sent order shows itself back, with its total; an empty menu and one small
   line looks as if nothing happened. On a phone, one tap opens and a second asks.
+- 2026-12-29 (Anthony, on greyed out boxes only an admin may change): "if the
+  staff has no business with a particular button or a particular feature, they
+  have no reason to be seeing it." Leave it off their screen, never greyed out
+  with a line saying who may.

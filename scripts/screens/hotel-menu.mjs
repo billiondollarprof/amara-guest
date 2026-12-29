@@ -279,15 +279,13 @@ check(
 )
 await context.close()
 
-// ===== 5. Front desk sees, but does not change ===============================
+// ===== 5. Front desk reads the menu, and has no Departments ==================
 db.role = 'front_desk'
 ;({ context, page } = await open())
-const fd = page.getByRole('region', { name: 'Departments' })
+await page.getByText('Pepper soup').first().waitFor()
 check(
-  (await fd.getByRole('textbox', { disabled: true }).count()) === 4 &&
-    (await fd.getByRole('button', { name: 'Save' }).count()) === 0 &&
-    (await fd.innerText()).includes('Only someone with admin access can change these.'),
-  'front desk sees the names and numbers, read only',
+  (await page.getByRole('region', { name: 'Departments' }).count()) === 0,
+  'front desk does not see Departments, which only admin may change',
 )
 check(
   (await page.getByRole('heading', { name: 'Add a dish' }).count()) === 0,

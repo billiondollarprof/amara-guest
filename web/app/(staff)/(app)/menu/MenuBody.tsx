@@ -48,13 +48,13 @@ export function MenuBody() {
           departments={departments ?? undefined}
         />
       )}
-      {hotel && departments && (
+      {/* Only for whoever may change them (Anthony, 2026-12-29). */}
+      {hotel && departments && canEdit && (
         <Departments
           key={`dep-${venue.id}`}
           db={db}
           venueId={venue.id}
           departments={departments}
-          canEdit={canEdit}
           onSaved={(next) =>
             setDepartments((now) => (now ?? []).map((d) => (d.job === next.job ? next : d)))
           }

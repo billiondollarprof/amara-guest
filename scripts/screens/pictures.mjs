@@ -273,9 +273,11 @@ await context.close()
 // ===== 4. As front desk ======================================================
 db.role = 'front_desk'
 ;({ context, page } = await open())
-await panel().locator('img').first().waitFor()
-check(!(await panel().getByRole('button').count()), 'front desk sees the pictures, with no tools')
-check(!(await panel().locator('input').count()), 'and cannot add or retitle')
+await page.getByText('What guests are told').waitFor()
+check(
+  (await panel().count()) === 0,
+  'front desk does not see the pictures, which only admin changes',
+)
 await context.close()
 db.role = 'admin'
 

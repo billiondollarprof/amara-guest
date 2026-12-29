@@ -17,29 +17,25 @@ import counts from './counts.module.css'
 import styles from './home.module.css'
 
 // ===== 1. The four big buttons ==============================================
-export function RestaurantActions({ canEdit }: { canEdit: boolean }) {
+// With admin access. Everybody else gets the hotel's Actions.tsx, with their own 4.
+export function RestaurantActions() {
   // One button for each place (Anthony, 2026-12-14: no redundant buttons).
-  const tiles = canEdit
-    ? [
-        { href: '/menu/', label: 'The menu', icon: 'dish', tone: keys.toneEmerald },
-        { href: '/rooms/', label: 'Pair a screen', icon: 'tv', tone: keys.toneOnyx },
-        {
-          href: '/details/',
-          label: 'Thank-you timing',
-          icon: 'sliders',
-          tone: keys.toneChampagne,
-        },
-        {
-          href: '/services/',
-          label: 'Ordering website',
-          icon: 'briefcase',
-          tone: keys.toneIvory,
-        },
-      ]
-    : [
-        { href: '/menu/', label: 'See the menu', icon: 'dish', tone: keys.toneEmerald },
-        { href: '/rooms/', label: 'See the screens', icon: 'tv', tone: keys.toneOnyx },
-      ]
+  const tiles = [
+    { href: '/menu/', label: 'The menu', icon: 'dish', tone: keys.toneEmerald },
+    { href: '/rooms/', label: 'Pair a screen', icon: 'tv', tone: keys.toneOnyx },
+    {
+      href: '/details/',
+      label: 'Thank-you timing',
+      icon: 'sliders',
+      tone: keys.toneChampagne,
+    },
+    {
+      href: '/services/',
+      label: 'Ordering website',
+      icon: 'briefcase',
+      tone: keys.toneIvory,
+    },
+  ]
   return (
     <nav className={keys.actions} aria-label="Quick actions">
       {tiles.map((t) => (

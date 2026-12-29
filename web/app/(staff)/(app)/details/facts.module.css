@@ -1,0 +1,32 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/* DetailsFacts.tsx: a name on the left, what it is on the right, a fine line
+   between. Never: anything that looks like a box to type in. */
+.facts {
+  margin: 0;
+}
+.fact {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.fact:last-child {
+  border-bottom: 0;
+}
+.fact dt {
+  flex: none;
+  max-width: 45%;
+  font-size: 14px;
+  color: var(--soft);
+}
+.fact dd {
+  margin: 0;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}

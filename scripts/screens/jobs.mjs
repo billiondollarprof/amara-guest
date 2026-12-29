@@ -277,10 +277,34 @@ const SCOPES = [
     'Home,Rooms,Menu,History',
     'Requests,Check a guest in,Guests in house,Gold List',
   ],
-  ['housekeeping', '', '/history/', 'Home,Rooms,Requests,Lock', 'Requests'],
-  ['kitchen', '', '/team/', 'Home,Menu,Requests,Take an order', 'Requests,Take an order'],
-  ['bar', '', '/history/', 'Home,Menu,Requests,Take an order', 'Requests,Take an order'],
-  ['storekeeper', '', '/team/', 'Home,Menu,Rooms,Lock', 'See rooms'],
+  [
+    'housekeeping',
+    '',
+    '/history/',
+    'Home,Rooms,Requests,Menu',
+    'Requests,See rooms,See the menu,Lock screen',
+  ],
+  [
+    'kitchen',
+    '',
+    '/team/',
+    'Home,Menu,Requests,Take an order',
+    'Requests,Take an order,See the menu,Lock screen',
+  ],
+  [
+    'bar',
+    '',
+    '/history/',
+    'Home,Menu,Requests,Take an order',
+    'Requests,Take an order,See the menu,Lock screen',
+  ],
+  [
+    'storekeeper',
+    '',
+    '/team/',
+    'Home,Rooms,Menu,Requests',
+    'See rooms,See the menu,Requests,Lock screen',
+  ],
   [
     'supervisor',
     'Details',
@@ -316,10 +340,19 @@ for (const [role, expected, stray, bar, big] of SCOPES) {
   const keys = (
     await page
       .getByRole('navigation', { name: 'Quick actions' })
-      .locator('a > span:nth-child(2)')
+      .locator('> * > span:nth-child(2)')
       .allInnerTexts()
   ).join(',')
   check(keys === big, `${role} has the big buttons: ${big} (${keys})`)
+  // Always 4, each in its own colour (Anthony, 2026-12-29).
+  const colours = await page
+    .getByRole('navigation', { name: 'Quick actions' })
+    .locator('> *')
+    .evaluateAll((all) => all.map((el) => getComputedStyle(el).backgroundImage))
+  check(
+    colours.length === 4 && new Set(colours).size === 4,
+    `${role} has 4 big buttons in 4 colours (${colours.length}, ${new Set(colours).size})`,
+  )
   const words = await menuListed()
   check(words === expected, `${role} has behind the menu: ${expected || 'nothing'} (${words})`)
   if (stray) {
@@ -336,7 +369,7 @@ for (const width of [390, 1280]) {
   await page.goto(`${site.base}/home/`)
   await page.getByRole('heading', { level: 1, name: HOME_HEADING }).waitFor()
   const has = (await bottom()).join(',')
-  check(has === 'Home,Menu,Rooms,Lock', `the storekeeper has the same 4 at ${width} (${has})`)
+  check(has === 'Home,Rooms,Menu,Requests', `the storekeeper has the same 4 at ${width} (${has})`)
   await shot(`j5-storekeeper-home-${width}`)
   await page.goto(`${site.base}/menu/`)
   await page.getByRole('heading', { level: 1, name: 'Menu' }).waitFor()
@@ -348,17 +381,40 @@ for (const width of [390, 1280]) {
       .count()),
     `the storekeeper only reads the menu at ${width}`,
   )
+  check(
+    !(await page.getByRole('region', { name: 'Departments' }).count()),
+    `and sees no Departments, which only admin may change, at ${width}`,
+  )
   await shot(`j6-storekeeper-menu-${width}`)
   // The network slow to answer: it locks at once all the same.
+  await page.goto(`${site.base}/home/`)
+  await page.getByRole('heading', { level: 1, name: HOME_HEADING }).waitFor()
   who.slowPin = true
-  await page
-    .locator('nav[aria-label="Screens"]:visible')
-    .getByRole('button', { name: 'Lock screen' })
-    .click()
+  await page.getByRole('button', { name: 'Lock screen' }).click()
   await page.waitForURL('**/sign-in/', { timeout: 3000 })
   who.slowPin = false
-  check(true, `Lock on the bar asks for the PIN at ${width}`)
+  check(true, `Lock on Home asks for the PIN at ${width}`)
 }
+
+// Staff at a restaurant, without admin access: 4 big buttons and 4 on the bar.
+VENUE.kind = 'restaurant'
+who.role = 'kitchen'
+await page.setViewportSize({ width: 390, height: 844 })
+await page.goto(`${site.base}/home/`)
+await page.getByRole('heading', { level: 1, name: HOME_HEADING }).waitFor()
+const eats = await page.getByRole('navigation', { name: 'Quick actions' }).innerText()
+check(
+  eats.split('\n').join(',') === 'See the menu,See the screens,Details,Lock screen',
+  `restaurant staff have 4 big buttons (${eats.split('\n').join(',')})`,
+)
+const eatsBar = (await bottom()).join(',')
+check(eatsBar === 'Home,Menu,Screens,Details', `and 4 on the bar (${eatsBar})`)
+await shot('j8-restaurant-staff-390')
+await page.getByRole('navigation', { name: 'Quick actions' }).getByText('Details').click()
+await page.waitForURL('**/details/')
+await page.getByRole('heading', { level: 1 }).waitFor()
+await shot('j9-restaurant-staff-details-390')
+VENUE.kind = 'hotel'
 
 // ===== 5. Widths =============================================================
 who.role = 'supervisor'

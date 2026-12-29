@@ -16,7 +16,7 @@
  * this device only and offered at check in (lib/venues/meals.ts).
  *
  * Never: let front desk change the venue's own settings (the database
- * refuses; the screen shows them read only so nobody types for nothing).
+ * refuses). They read them as plain lines (DetailsFacts.tsx).
  */
 'use client'
 
@@ -34,6 +34,7 @@ import {
   rememberMeals,
   type MealTimes as Times,
 } from '@/lib/venues/meals'
+import { DetailsFacts } from './DetailsFacts'
 import { DialNumbers, readyDial } from './DialNumbers'
 import { MealTimes } from './MealTimes'
 import { TimePick } from './TimePick'
@@ -191,89 +192,87 @@ export function DetailsPanel({ db, venue, canEdit, onSaved }: Props) {
   return (
     <form className={styles.panel} onSubmit={save} noValidate>
       <h2 className={styles.panelTitle}>What guests are told</h2>
-      {!canEdit && <p className={styles.quiet}>Only someone with admin access can change these.</p>}
-      <label className={styles.label} htmlFor="venue-name">
-        Name
-      </label>
-      <input
-        id="venue-name"
-        className={styles.field}
-        value={name}
-        maxLength={120}
-        disabled={!canEdit}
-        onChange={(e) => setName(e.target.value)}
-      />
-      <label className={styles.label} htmlFor="venue-address">
-        Location (street and area)
-      </label>
-      <input
-        id="venue-address"
-        className={styles.field}
-        value={address}
-        maxLength={160}
-        autoComplete="street-address"
-        disabled={!canEdit}
-        onChange={(e) => setAddress(e.target.value)}
-      />
-      <div className={styles.row}>
-        <div>
-          <label className={styles.label} htmlFor="venue-city">
-            City
+      {!canEdit && <DetailsFacts venue={venue} />}
+      {canEdit && (
+        <>
+          <label className={styles.label} htmlFor="venue-name">
+            Name
           </label>
           <input
-            id="venue-city"
+            id="venue-name"
             className={styles.field}
-            value={city}
-            maxLength={80}
-            autoComplete="address-level2"
-            disabled={!canEdit}
-            onChange={(e) => setCity(e.target.value)}
+            value={name}
+            maxLength={120}
+            onChange={(e) => setName(e.target.value)}
           />
-        </div>
-        <div>
-          <label className={styles.label} htmlFor="venue-country">
-            Country
+          <label className={styles.label} htmlFor="venue-address">
+            Location (street and area)
           </label>
           <input
-            id="venue-country"
+            id="venue-address"
             className={styles.field}
-            value={country}
-            maxLength={60}
-            autoComplete="country-name"
-            disabled={!canEdit}
-            onChange={(e) => setCountry(e.target.value)}
+            value={address}
+            maxLength={160}
+            autoComplete="street-address"
+            onChange={(e) => setAddress(e.target.value)}
           />
-        </div>
-      </div>
-      <div className={styles.row}>
-        <div>
-          <label className={styles.label} htmlFor="wifi-name">
-            Wi-Fi name
-          </label>
-          <input
-            id="wifi-name"
-            className={styles.field}
-            value={wifiName}
-            maxLength={64}
-            disabled={!canEdit}
-            onChange={(e) => setWifiName(e.target.value)}
-          />
-        </div>
-        <div>
-          <label className={styles.label} htmlFor="wifi-password">
-            Wi-Fi password
-          </label>
-          <input
-            id="wifi-password"
-            className={styles.field}
-            value={wifiPassword}
-            maxLength={64}
-            autoComplete="off"
-            disabled={!canEdit}
-            onChange={(e) => setWifiPassword(e.target.value)}
-          />
-        </div>
-      </div>
+          <div className={styles.row}>
+            <div>
+              <label className={styles.label} htmlFor="venue-city">
+                City
+              </label>
+              <input
+                id="venue-city"
+                className={styles.field}
+                value={city}
+                maxLength={80}
+                autoComplete="address-level2"
+                onChange={(e) => setCity(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className={styles.label} htmlFor="venue-country">
+                Country
+              </label>
+              <input
+                id="venue-country"
+                className={styles.field}
+                value={country}
+                maxLength={60}
+                autoComplete="country-name"
+                onChange={(e) => setCountry(e.target.value)}
+              />
+            </div>
+          </div>
+          <div className={styles.row}>
+            <div>
+              <label className={styles.label} htmlFor="wifi-name">
+                Wi-Fi name
+              </label>
+              <input
+                id="wifi-name"
+                className={styles.field}
+                value={wifiName}
+                maxLength={64}
+                onChange={(e) => setWifiName(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className={styles.label} htmlFor="wifi-password">
+                Wi-Fi password
+              </label>
+              <input
+                id="wifi-password"
+                className={styles.field}
+                value={wifiPassword}
+                maxLength={64}
+                autoComplete="off"
+                onChange={(e) => setWifiPassword(e.target.value)}
+              />
+            </div>
+          </div>
+        </>
+      )}
       {isHotel && (
         <>
           <h3 className={styles.subTitle}>Meal times</h3>
@@ -289,18 +288,24 @@ export function DetailsPanel({ db, venue, canEdit, onSaved }: Props) {
             locked={canEdit ? [] : MEALS.filter((m) => adminMeal(venue, m.key)).map((m) => m.key)}
             onChange={setMeals}
           />
-          <TimePick
-            id="checkout"
-            label="Checkout"
-            value={checkout}
-            usual={['11:00', '12:00']}
-            disabled={!canEdit}
-            onChange={setCheckout}
-          />
-          <DialNumbers rows={dial} disabled={!canEdit} onChange={setDial} />
+          {canEdit && (
+            <>
+              <TimePick
+                id="checkout"
+                label="Checkout"
+                value={checkout}
+                usual={['11:00', '12:00']}
+                disabled={false}
+                onChange={setCheckout}
+              />
+              <DialNumbers rows={dial} disabled={false} onChange={setDial} />
+            </>
+          )}
         </>
       )}
-      {!isHotel && <ThankYouPick value={thankYou} disabled={!canEdit} onChange={setThankYou} />}
+      {!isHotel && canEdit && (
+        <ThankYouPick value={thankYou} disabled={false} onChange={setThankYou} />
+      )}
       {problem && (
         <p className={styles.problem} role="alert">
           {problem}

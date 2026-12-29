@@ -349,10 +349,10 @@ check(
 await fromMenu(page, 'Details')
 await page.getByRole('heading', { level: 1, name: 'Details' }).waitFor()
 check(
-  await page.getByText('Only someone with admin access can change these.').isVisible(),
-  'front desk is told who can change details',
+  (await page.getByRole('term').filter({ hasText: 'Wi-Fi name' }).isVisible()) &&
+    (await page.locator('main').getByRole('textbox').count()) === 0,
+  'front desk reads the Wi-Fi as a plain line, with no box to type in',
 )
-check(await page.getByLabel('Wi-Fi name').isDisabled(), 'front desk sees the Wi-Fi read only')
 check(
   (await page.getByText('Set by the admin', { exact: true }).count()) === 3 &&
     (await page.getByText('07:00 to 10:00', { exact: true }).isVisible()) &&
@@ -397,8 +397,8 @@ db.adminAccess = false
 await page.reload()
 await page.getByRole('heading', { level: 1, name: 'Details' }).waitFor()
 check(
-  (await page.getByLabel('Wi-Fi name').isDisabled()) &&
-    (await page.getByText('Only someone with admin access can change these.').isVisible()),
+  (await page.getByRole('term').filter({ hasText: 'Wi-Fi name' }).isVisible()) &&
+    (await page.locator('main').getByRole('textbox').count()) === 0,
   'a supervisor without admin access sees the details and changes nothing',
 )
 

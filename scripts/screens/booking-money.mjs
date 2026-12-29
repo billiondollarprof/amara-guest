@@ -271,15 +271,11 @@ check(
   'Expired is empty once released',
 )
 
-// Front desk sees the rule, and cannot change it.
+// Only admin may change the rule, so front desk does not see it.
 await page.goto(`${site.base}/details/`)
 const rule = page.locator('section[aria-label="Payment at booking"]')
-await rule.waitFor()
-check(
-  (await chosen(rule, 'Payment at booking')) === 'Part payment' &&
-    (await rule.locator('select, button').first().isDisabled()),
-  'front desk sees the rule, and cannot change it',
-)
+await page.getByText('What guests are told').waitFor()
+check((await rule.count()) === 0, 'front desk does not see the rule, which only admin may change')
 check(errors.length === 0, `no page errors (${errors.join(' | ')})`)
 
 // ===== 3. The owner sets the rule ============================================

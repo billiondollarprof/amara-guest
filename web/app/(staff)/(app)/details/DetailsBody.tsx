@@ -23,7 +23,9 @@ export function DetailsBody() {
   return (
     <>
       <DetailsPanel key={venue.id} db={db} venue={venue} canEdit={canEdit} onSaved={replace} />
-      {venue.kind === 'hotel' && (
+      {/* What only admin access may change is not shown to anybody else
+          (Anthony, 2026-12-29). They read the details above. */}
+      {canEdit && venue.kind === 'hotel' && (
         <ConciergeItems
           key={`concierge-${venue.id}`}
           db={db}
@@ -32,7 +34,7 @@ export function DetailsBody() {
           onSaved={replace}
         />
       )}
-      {venue.kind === 'hotel' && (
+      {canEdit && venue.kind === 'hotel' && (
         <BookingRule
           key={`rule-${venue.id}`}
           db={db}
@@ -41,7 +43,9 @@ export function DetailsBody() {
           onSaved={replace}
         />
       )}
-      <Pictures key={`pictures-${venue.id}`} db={db} venueId={venue.id} canEdit={canEdit} />
+      {canEdit && (
+        <Pictures key={`pictures-${venue.id}`} db={db} venueId={venue.id} canEdit={canEdit} />
+      )}
       {canEdit && venue.kind === 'hotel' && (
         <BookingSystem key={`hooks-${venue.id}`} db={db} venueId={venue.id} />
       )}

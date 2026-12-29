@@ -47,8 +47,8 @@ The one full copy. Other skills and CLAUDE.md point here.
   (2026-12-22).
 - **A count sits beside the name it counts**, on the same line (2026-12-22).
 - **The bar has 4 buttons at least and 5 at most**, Admin counted, for every
-  job, on a phone and on a computer (2026-12-29). One of Home's big buttons is
-  repeated on the bar only to make up the 4.
+  job, on a phone and on a computer (2026-12-29). **Home has 4 big
+  buttons, always**, in 4 colours; the bar may repeat them.
 - **Few buttons, clean lines, calm sections.** Calmer than Rhema.
 - **Nothing wraps or spills that should not** (2026-12-16; skill `align`
   checks it).

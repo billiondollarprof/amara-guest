@@ -16,11 +16,12 @@
  * person's job, so an admin who switches to the kitchen sees the kitchen's
  * screens and Admin.
  *
- * The bar (a rail on a computer) always holds 4 or 5, Admin counted, for every
- * job (Anthony, 2026-12-29). The job's own places come first. If they are not
- * 4, the bar takes the everyday ones from behind the menu icon, then repeats
- * Home's big buttons, then Lock. A new place for a job goes in OWN PLACES
- * below, and by itself pushes the repeated button off the bar.
+ * Home always has 4 big buttons, for every job: they are part of the design
+ * (Anthony, 2026-12-29). The bar (a rail on a computer) always holds 4 or 5, Admin counted, for every
+ * job (Anthony, 2026-12-29). The job's own places come first, on both.
+ * Where they are too few, both fill up, and the same place may be on Home and
+ * on the bar. A new place for a job goes in OWN PLACES
+ * below, and by itself pushes a filler off.
  *
  * Never: be the only guard. The database refuses what a job may not do; this
  * decides what is drawn, and the shell sends a job home from a place that is
@@ -60,12 +61,13 @@ export type PlaceInput = {
 
 export type Places = { keys: Place[]; bottom: Place[]; menu: Place[] }
 
-// The bar's size, for every job (Anthony, 2026-12-29).
+// Home's big buttons and the bar's size, for every job (Anthony, 2026-12-29).
+export const KEYS = 4
 export const BAR_LEAST = 4
 export const BAR_MOST = 5
-// What may come out from behind the menu icon to fill the bar, first one
+// What may come out from behind the menu icon to fill Home and the bar, first one
 // first. Details and Services are opened now and then, so they stay behind.
-const EVERYDAY: Place[] = ['requests', 'menu', 'history', 'opinions', 'team']
+const EVERYDAY: Place[] = ['menu', 'requests', 'history', 'opinions', 'team']
 
 export function placesFor(p: PlaceInput): Places {
   const hotel = p.kind === 'hotel'
@@ -75,11 +77,11 @@ export function placesFor(p: PlaceInput): Places {
   const backOfHouse = kitchenOrBar || p.job === 'housekeeping' || p.job === 'storekeeper'
   const guestSide = p.seesGuests && !(backOfHouse && p.canEdit)
 
-  // ===== 1. Home's big buttons, 4 at most =====================================
-  let keys: Place[]
-  if (!hotel) keys = p.canEdit ? ['menu', 'screens', 'details', 'services'] : ['menu', 'screens']
+  // ===== 1. Home's big buttons: the job's OWN, filled up to 4 in part 4 ========
+  let own: Place[]
+  if (!hotel) own = p.canEdit ? ['menu', 'screens', 'details', 'services'] : ['menu', 'screens']
   else if (guestSide)
-    keys = [
+    own = [
       ...(serves ? (['requests'] as Place[]) : []),
       'check-ins',
       'in-house',
@@ -89,8 +91,8 @@ export function placesFor(p: PlaceInput): Places {
   // Kitchen, bar, housekeeping and storekeeper never see guests' records.
   // Kitchen and bar get an In house of their own: the guest to order for,
   // and their own sales to that guest only (20261222120000).
-  else if (kitchenOrBar) keys = ['requests', 'in-house']
-  else keys = serves ? ['requests'] : ['rooms']
+  else if (kitchenOrBar) own = ['requests', 'in-house']
+  else own = serves ? ['requests'] : ['rooms']
 
   // ===== 2. Along the bottom: the job's OWN PLACES, 4 at most and Admin ========
   const all: Place[] = !hotel
@@ -98,20 +100,18 @@ export function placesFor(p: PlaceInput): Places {
     : guestSide
       ? ['home', 'requests', 'rooms', ...(kitchenOrBar ? (['menu'] as Place[]) : [])]
       : ['home', kitchenOrBar ? 'menu' : 'rooms']
-  const bottom = all.filter((place) => !keys.includes(place))
+  const bottom = all.filter((place) => !own.includes(place))
   bottom.splice(BAR_MOST - 1)
+  const ownBar = bottom.filter((place) => place !== 'home')
   if (p.canEdit) bottom.push('admin')
 
   // ===== 3. Behind the menu icon ===============================================
   // What only admin access may change is in Admin, never here as well.
   const behind: Place[] = [
     ...(hotel && !serves && !guestSide && p.seesAll ? (['requests'] as Place[]) : []),
-    // The desk reads the hotel's menus. So does whoever has neither guests nor
-    // requests to look after: the storekeeper, to know what is sold. Kitchen
-    // and bar have theirs along the bottom.
-    ...(hotel && !p.canEdit && (p.job === 'front_desk' || (!guestSide && !serves))
-      ? (['menu'] as Place[])
-      : []),
+    // The desk reads the hotel's menus. Kitchen and bar have theirs along the
+    // bottom.
+    ...(hotel && !p.canEdit && p.job === 'front_desk' ? (['menu'] as Place[]) : []),
     ...(hotel && p.canDesk && !(backOfHouse && p.canEdit) ? (['history'] as Place[]) : []),
     ...(guestSide ? (['opinions'] as Place[]) : []),
     // A plain supervisor reads Details and changes nothing (BUILD A.1).
@@ -120,10 +120,21 @@ export function placesFor(p: PlaceInput): Places {
     ...(!p.canEdit && p.canDesk ? (['services'] as Place[]) : []),
   ]
 
-  // ===== 4. Fewer than 4 along the bottom: fill it up ==========================
-  // A place taken from behind the menu icon leaves it; Lock stays there too.
-  const spare: Place[] = [...EVERYDAY.filter((place) => behind.includes(place)), ...keys, 'lock']
-  const fill = spare.slice(0, Math.max(0, BAR_LEAST - bottom.length))
-  bottom.splice(p.canEdit ? -1 : bottom.length, 0, ...fill)
-  return { keys, bottom, menu: behind.filter((place) => !fill.includes(place)) }
+  // ===== 4. Too few: fill them up ==============================================
+  // Last come the places anybody at the venue may read, then Lock. A place
+  // taken from behind the menu icon leaves it; Lock stays there too.
+  const everyday = EVERYDAY.filter((place) => behind.includes(place))
+  const anybody: Place[] = hotel ? ['menu', 'requests'] : ['details']
+  const daily = EVERYDAY.filter((place) => [...behind, ...anybody].includes(place))
+  const keys = fillUp(own, [...ownBar, ...daily, ...anybody, 'lock'], KEYS)
+  const added = fillUp(bottom, [...everyday, ...keys, 'lock'], BAR_LEAST).slice(bottom.length)
+  bottom.splice(p.canEdit ? -1 : bottom.length, 0, ...added)
+  return { keys, bottom, menu: behind.filter((x) => !keys.includes(x) && !bottom.includes(x)) }
+}
+
+// The list with fillers added until it holds `size`, no place twice.
+function fillUp(list: Place[], fillers: Place[], size: number): Place[] {
+  const full = [...list]
+  for (const place of fillers) if (full.length < size && !full.includes(place)) full.push(place)
+  return full
 }

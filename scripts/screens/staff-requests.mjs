@@ -288,17 +288,10 @@ await form.screenshot({ path: `${SHOTS}/rq-5-details-ticks.png` })
 await context.close()
 ;({ context, page } = await open('front_desk'))
 await page.goto(`${site.base}/details/`)
-await page.getByRole('form', { name: 'Concierge' }).waitFor()
+await page.getByText('What guests are told').waitFor()
 check(
-  (await page
-    .getByRole('form', { name: 'Concierge' })
-    .getByRole('checkbox', { disabled: true })
-    .count()) === 12 &&
-    (await page
-      .getByRole('form', { name: 'Concierge' })
-      .getByRole('button', { name: 'Save the Concierge' })
-      .count()) === 0,
-  'front desk sees the ticks read only, with no Save',
+  (await page.getByRole('form', { name: 'Concierge' }).count()) === 0,
+  'front desk does not see the Concierge ticks, which only admin may change',
 )
 await context.close()
 
