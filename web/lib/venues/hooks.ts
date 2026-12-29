@@ -31,10 +31,16 @@ export type HookState = { key: HookKey | null; events: HookEvent[] }
 
 type Answer<T> = { data: T; problem: null } | { data: null; problem: string }
 
-// 1. The address a booking system sends to: this site's own.
-export function hookAddress(): string {
-  const origin = typeof location === 'undefined' ? '' : location.origin
-  return `${origin}/api/hooks/bookings`
+// 1. The address a booking system sends to. On our own stellaxafe.com address
+// Cloudflare's robot protection turns other companies' computers away (seen
+// with GitHub's, 2026-12-29), so they are given the workers.dev one.
+const FOR_MACHINES: Record<string, string> = {
+  'https://amaraguest.stellaxafe.com': 'https://amara-guest.billiondollarprof.workers.dev',
+  'https://amaraguest-testing.stellaxafe.com':
+    'https://amara-guest-testing.billiondollarprof.workers.dev',
+}
+export function hookAddress(origin = typeof location === 'undefined' ? '' : location.origin) {
+  return `${FOR_MACHINES[origin] ?? origin}/api/hooks/bookings`
 }
 
 function problem(error: { message?: string; code?: string }): string {

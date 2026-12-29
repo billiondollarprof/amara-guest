@@ -174,8 +174,11 @@
   justify-content: center;
   width: 100%;
 }
+/* The new code line, then Use another email under it (Anthony, 2026-12-29). */
 .linksCentred {
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
 }
 .quiet {
   align-self: center;

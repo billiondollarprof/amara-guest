@@ -164,3 +164,6 @@ The one full copy. Other skills and CLAUDE.md point here.
   "too narrow" and not premium. Give a code a panel near square, in the screen's
   own dark and gold, golden corners like a camera's, a phone and three words. If
   a panel needs a second sentence to be understood, redraw it.
+- 2026-12-29 (Anthony, the sign in code): two quiet links squeezed side by side
+  under the boxes looked badly placed. Under centred content, small links go one
+  below the other, each centred, the one tied to the content first.

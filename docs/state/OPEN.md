@@ -429,10 +429,6 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 
 ## Waiting on Anthony
 
-- **RESEND_API_KEY as a GitHub secret** (asked 2026-12-13; 2026-12-29: "we are now
-  going to be using it to send the OTP ... no longer be using link to login").
-  Built: the next deploy after he adds it tries the key, then the email shows a
-  6 digit code from `no-reply@stellaxafe.com`, as in amaraMED. Until then: a link.
 - **Address, 2026-12-29**: "Make it amaraguest.stellaxafe.com". That is live;
   testing is amaraguest-testing.stellaxafe.com. Live waits for his word.
 
