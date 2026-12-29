@@ -155,9 +155,14 @@ jobs:
             -d '{"venueId":"11111111-2222-4333-8444-555555555555"}')
           [ "$code" = 401 ] || { echo "FAIL: a nudge without sign in answered $code"; exit 1; }
           # The build must carry this project's address, or sign in cannot work.
-          curl -fsS "$base/sign-in/" | grep -o '/_next/static/[^"]*\.js' | sort -u | while read -r f; do
-            curl -fsS "$base$f"; done | grep -q "$NEXT_PUBLIC_SUPABASE_URL" \
-            || { echo "FAIL: the build has no Supabase address"; exit 1; }
+          # For some seconds after the upload Cloudflare still hands out the old
+          # page, whose files are gone (2026-12-29), so it asks for up to a minute.
+          for i in 1 2 3 4 5 6 7; do
+            curl -fsS "$base/sign-in/" | grep -o '/_next/static/[^"]*\.js' | sort -u | while read -r f; do
+              curl -fsS "$base$f"; done | grep "$NEXT_PUBLIC_SUPABASE_URL" >/dev/null && break
+            [ $i = 7 ] && { echo "FAIL: the build has no Supabase address"; exit 1; }
+            sleep 10
+          done
           # The test booking system reaches the hook and the database: a made
           # up key goes all the way through and comes back unknown_key.
           if [ "${{ inputs.target }}" != live ]; then

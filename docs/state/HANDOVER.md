@@ -13,7 +13,7 @@ SETUP.md or SESSIONS.md. (This replaces the handover of 2026-12-15.)
   back what you will do, wait, then build. Things have confused him
   because he was not in the loop. His review of the app is in
   `docs/product/REVIEW-2026-12-21.md` (OPEN 67): read it before anything.
-- **Live** (`main`, 2f3512d, 2026-12-16): bookings with money, menus by
+- **Live since 2026-12-29: all that was on testing** (88a9212). Before (2f3512d, 2026-12-16): bookings with money, menus by
   department (Kitchen and Bar), Find a dish. No go live since.
 - **Testing** (c968c37, deployed to testing, green): live plus work from
   the session after the third one (session_01S8VxFMnCPRwDw3d83xCgLW),
