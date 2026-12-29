@@ -1,7 +1,7 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * tv/page.tsx: what a room's TV shows. Before pairing: a 6 letter code for
- * staff to type on the room. After: the room it belongs to, and when a
+ * tv/page.tsx: what a room's TV shows. Before pairing: a QR code staff scan
+ * with a phone, and the same 6 letters to type (staff tvs/). After: the room it belongs to, and when a
  * guest checks in, their welcome, once (Welcome.tsx). A restaurant's
  * screen shows its menu and the hourly thank-you (RestaurantShow.tsx).
  * A hotel's screen, between welcomes, plays its loop (HotelShow.tsx). A
@@ -35,7 +35,9 @@ import { LogoMark } from '@/lib/brand/Logo'
 import { Away } from './Away'
 import { backdrop, HotelShow } from './HotelShow'
 import { RestaurantShow } from './RestaurantShow'
+import { Qr } from './Qr'
 import { Welcome } from './Welcome'
+import { pairAddress } from '@/lib/venues/tvs'
 import styles from './tv.module.css'
 
 export default function TvPage() {
@@ -193,16 +195,23 @@ export default function TvPage() {
       {state.kind === 'code' && (
         <section className={styles.centre} aria-label="Pair this TV">
           <h1 className={styles.title}>Pair this TV</h1>
-          <p className={styles.code} aria-label={`Code ${state.code.split('').join(' ')}`}>
-            {state.code.split('').map((letter, i) => (
-              <span key={i} className={styles.letter}>
-                {letter}
-              </span>
-            ))}
-          </p>
-          <p className={styles.how}>
-            In AmaraGuest, open Rooms and tap this room. Type this code, then tap Pair a TV.
-          </p>
+          <div className={styles.ways}>
+            <span className={styles.plate}>
+              <Qr value={pairAddress(state.code)} label="Scan to pair this TV" />
+            </span>
+            <span className={styles.or}>or</span>
+            <p className={styles.code} aria-label={`Code ${state.code.split('').join(' ')}`}>
+              {state.code.split('').map((letter, i) => (
+                <span key={i} className={styles.letter}>
+                  {letter}
+                </span>
+              ))}
+            </p>
+            <p className={styles.scan}>Admins: scan with your phone, then pick where it is</p>
+            <p className={styles.type}>
+              In AmaraGuest, open Admin, then TVs, and type these letters
+            </p>
+          </div>
         </section>
       )}
       {state.kind === 'paired' && (

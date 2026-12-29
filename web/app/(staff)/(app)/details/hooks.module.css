@@ -61,3 +61,14 @@
   flex: 1 1 auto;
   min-width: 0;
 }
+
+/* The title with its "i" beside it. */
+.head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+.head h2 {
+  margin: 0;
+}

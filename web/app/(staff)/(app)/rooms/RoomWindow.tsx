@@ -235,7 +235,7 @@ export function RoomWindow({
             onCancel={() => setConfirming(false)}
           />
         )}
-        {!archived && (
+        {!archived && restaurant && (
           <TvSection
             db={db}
             venueId={venueId}

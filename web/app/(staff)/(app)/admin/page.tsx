@@ -1,7 +1,7 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
  * admin/page.tsx: Admin, everything a person with admin access sets up, in
- * one place: Staff, Invite, the activity log, rooms and prices, the menu, details, services,
+ * one place: Staff, Invite, the activity log, rooms and prices, the TVs, the menu, details, services,
  * what was removed, and automations.
  *
  * Why: Anthony, 2026-12-23: "there's a section that's supposed to be called
@@ -28,6 +28,7 @@ import { RemovedPanel } from '../removed/RemovedPanel'
 import { RoomsPanel } from '../rooms/RoomsPanel'
 import { ServicesPanel } from '../services/ServicesPanel'
 import { TeamPanel } from '../team/TeamPanel'
+import { TvsBody } from '../tvs/TvsBody'
 import panels from '@/lib/ui/panels.module.css'
 import styles from './admin.module.css'
 
@@ -37,6 +38,7 @@ const TABS = [
   'invite',
   'activity',
   'rooms',
+  'tvs',
   'menu',
   'details',
   'services',
@@ -50,6 +52,7 @@ function tabWords(tab: Tab, kind: 'hotel' | 'restaurant'): string {
     const word = placeWord(kind)
     return kind === 'hotel' ? 'Rooms and prices' : word.charAt(0).toUpperCase() + word.slice(1)
   }
+  if (tab === 'tvs') return 'TVs'
   return tab.charAt(0).toUpperCase() + tab.slice(1)
 }
 
@@ -122,6 +125,7 @@ function Admin() {
             canEdit={canEdit}
           />
         )}
+        {tab === 'tvs' && <TvsBody key={venue.id} />}
         {tab === 'menu' && <MenuBody key={venue.id} />}
         {tab === 'details' && <DetailsBody key={venue.id} />}
         {tab === 'services' && <ServicesPanel key={venue.id} {...common} />}

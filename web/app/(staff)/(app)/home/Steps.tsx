@@ -41,8 +41,8 @@ function restaurantSteps(today: Today, canEdit: boolean): Step[] {
     {
       done: today.tvs.length > 0,
       title: 'Pair a screen',
-      line: 'Open AmaraGuest on the TV, then type its 6 letters on the screen.',
-      href: '/rooms/',
+      line: 'Open AmaraGuest on the TV, scan it with your phone, then pick its place.',
+      href: '/tvs/',
       show: canEdit,
     },
     {
@@ -67,8 +67,8 @@ function hotelSteps(today: Today, canEdit: boolean, word: string): Step[] {
     {
       done: today.tvs.length > 0,
       title: 'Pair a TV',
-      line: 'Open AmaraGuest on the TV, then type its 6 letters on the room.',
-      href: '/rooms/',
+      line: 'Open AmaraGuest on the TV, scan it with your phone, then pick the room.',
+      href: '/tvs/',
       show: canEdit,
     },
     {

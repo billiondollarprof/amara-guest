@@ -246,7 +246,7 @@ for (const width of [320, 768, 1160, 1280]) {
   check(faults.length === 0, `nothing wraps or spills at ${width} (${faults.join(' | ')})`)
   const tabs = await page.getByRole('tab').filter({ visible: true }).count()
   check(
-    width < 1160 ? tabs === 0 && (await show().isVisible()) : tabs === 9,
+    width < 1160 ? tabs === 0 && (await show().isVisible()) : tabs === 10,
     `${width}: ${tabs ? 'a row of tabs' : 'one drop down'}`,
   )
   await shot(`a3-activity-${width}`)

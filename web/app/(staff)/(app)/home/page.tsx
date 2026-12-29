@@ -82,7 +82,7 @@ export default function HomePage() {
         {restaurant && <RestaurantCounts today={today} />}
         {!restaurant && seesGuests && (
           <div className={styles.panel}>
-            <Counts today={today} word={word} />
+            <Counts canEdit={canEdit} today={today} word={word} />
             <TrendCard key={venue.id} db={db} venueId={venue.id} timezone={venue.timezone} />
           </div>
         )}

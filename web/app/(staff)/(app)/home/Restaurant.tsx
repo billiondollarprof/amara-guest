@@ -22,7 +22,7 @@ export function RestaurantActions() {
   // One button for each place (Anthony, 2026-12-14: no redundant buttons).
   const tiles = [
     { href: '/menu/', label: 'The menu', icon: 'dish', tone: keys.toneEmerald },
-    { href: '/rooms/', label: 'Pair a screen', icon: 'tv', tone: keys.toneOnyx },
+    { href: '/tvs/', label: 'Pair a screen', icon: 'tv', tone: keys.toneOnyx },
     {
       href: '/details/',
       label: 'Thank-you timing',

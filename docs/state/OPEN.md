@@ -226,8 +226,9 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
       who bring their own drinks (a security matter; logging makes theft
       harder, which is the aim). Scanning a QR code is enough later.
     - Later stages (not now): recipes, reorder levels, scanners, POS.
-    Open question from him: how to position it (hotel operations system,
-    or luxury first). Status: recorded; build after the work in hand.
+    Status, 2026-12-29: he asked for the TVs page first (built), then a
+    thorough search with samples, then the plan. Search, samples and the plan:
+    `docs/product/INVENTORY.md`. **Build nothing before his yes.**
 37. **2026-12-14. Access that suits any hotel or restaurant.** "Just the
     way access is in Rhema." Staff are invited by job: front desk,
     kitchen, storekeeper, bar, housekeeping, supervisor, manager, general

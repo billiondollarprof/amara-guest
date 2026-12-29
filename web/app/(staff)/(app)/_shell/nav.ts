@@ -26,8 +26,7 @@ const ITEM: Record<Place, NavItem> = {
   'check-ins': { href: '/check-ins/', label: 'Check-Ins', icon: 'key' },
   'in-house': { href: '/in-house/', label: 'In house', icon: 'users' },
   rooms: { href: '/rooms/', label: 'Rooms', icon: 'bed' },
-  // Pairing a TV, on the rooms until TVs has a page of its own.
-  tvs: { href: '/rooms/', label: 'Pair a TV', icon: 'tv' },
+  tvs: { href: '/tvs/', label: 'Pair a TV', icon: 'tv' },
   'gold-list': { href: '/gold-list/', label: 'Gold List', icon: 'crown' },
   requests: { href: '/requests/', label: 'Requests', icon: 'bell' },
   menu: { href: '/menu/', label: 'Menu', icon: 'dish' },
@@ -78,6 +77,7 @@ export function mayOpen(path: string, input: PlaceInput): boolean {
   if (input.canEdit)
     hrefs.push(
       '/rooms/',
+      '/tvs/',
       '/menu/',
       '/details/',
       '/team/',

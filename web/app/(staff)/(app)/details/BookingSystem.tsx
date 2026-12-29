@@ -29,6 +29,7 @@ import {
 } from '@/lib/venues/hooks'
 import { PinWindow } from '@/lib/ui/PinWindow'
 import { HookWindow } from './HookWindow'
+import { Info } from '@/lib/ui/Info'
 import styles from '@/lib/ui/panels.module.css'
 import own from './hooks.module.css'
 
@@ -94,7 +95,20 @@ export function BookingSystem({ db, venueId }: Props) {
   const key = state?.key ?? null
   return (
     <section className={styles.panel} aria-label="Booking system">
-      <h2 className={styles.panelTitle}>Booking system</h2>
+      <div className={own.head}>
+        <h2 className={styles.panelTitle}>Booking system</h2>
+        <Info title="The address and the key">
+          <p>
+            They let the booking system you already use talk to AmaraGuest. Give both to the company
+            that looks after it.
+          </p>
+          <p>
+            The address is where it sends each booking. The key is its password, so only your own
+            booking system is let in.
+          </p>
+          <p>No booking system? Leave this alone. Check guests in here as usual.</p>
+        </Info>
+      </div>
       <p className={styles.quiet}>
         Your booking system can send new, changed and cancelled bookings, check ins and check outs
         here. Rooms and TVs are then ready without typing.

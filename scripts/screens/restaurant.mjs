@@ -194,7 +194,7 @@ check(
 )
 for (const [label, where] of [
   ['The menu', '/menu/'],
-  ['Pair a screen', '/rooms/'],
+  ['Pair a screen', '/tvs/'],
   ['Thank-you timing', '/details/'],
   ['Ordering website', '/services/'],
 ]) {

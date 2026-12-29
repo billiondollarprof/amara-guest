@@ -2,8 +2,8 @@
 /*
  * lib/venues/tvs.ts: which rooms have a TV, and pairing or freeing one.
  *
- * Why: the room window shows its TV; these are the only three calls it
- * needs. The database decides who may pair (admin access) and counts
+ * Why: the TVs screen shows them; these are the only three calls it
+ * need. The database decides who may pair (admin access) and counts
  * wrong codes, so a screen cannot get round either.
  *
  * Never: read the TV table itself. Staff only ever see room, paired time
@@ -14,6 +14,29 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { keepAnswer } from '@/lib/early/kept'
 
 export type RoomTv = { room_id: string; paired_at: string; last_seen_at: string | null }
+
+// "a moment ago", "12 minutes ago", "3 hours ago", or the date.
+export function ago(iso: string | null): string {
+  if (!iso) return 'never'
+  const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60000)
+  if (minutes < 2) return 'a moment ago'
+  if (minutes < 60) return `${minutes} minutes ago`
+  if (minutes < 90) return '1 hour ago'
+  if (minutes < 48 * 60) return `${Math.round(minutes / 60)} hours ago`
+  return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(new Date(iso))
+}
+
+// A TV asks at least every 5 minutes (tv/link.ts), so 10 without a word means
+// it is off or has no internet.
+// Judged against when the list was fetched, so a phone that loses its own
+// internet never calls the hotel's TVs off.
+export function isOn(tv: RoomTv, asOf: number): boolean {
+  return !!tv.last_seen_at && asOf - new Date(tv.last_seen_at).getTime() < 10 * 60_000
+}
+
+// What to type on the TV, and what the TV's QR code opens on the phone.
+export const tvAddress = () => `${location.host}/tv`
+export const pairAddress = (code: string) => `${location.origin}/tvs/?code=${code}`
 
 type Answer<T> = { data: T; problem: null } | { data: null; problem: string }
 

@@ -57,22 +57,59 @@
   color: rgba(246, 241, 231, 0.85);
 }
 
-/* 3. The code: six letters in hairline boxes. */
+/* 3. Two ways to pair: scan on the left, six letters on the right. */
+.ways {
+  display: grid;
+  grid-template-columns: 32vw auto auto;
+  align-items: center;
+  justify-content: center;
+  justify-items: center;
+  column-gap: 3vw;
+  row-gap: 4vh;
+}
+.plate {
+  display: block;
+  width: max(180px, 21vw);
+  padding: 1.5vw;
+  border-radius: 1.2vw;
+  background: #f6f1e7;
+  box-shadow: 0 0 0 0.15vw #c9a84c;
+}
+.plate svg {
+  display: block;
+  width: 100%;
+}
+.scan,
+.type {
+  margin: 0;
+  font-size: max(16px, 1.6vw);
+  line-height: 1.4;
+  text-wrap: balance;
+  color: #f6f1e7;
+}
+.type {
+  grid-column: 3;
+}
+.or {
+  font-family: var(--font-serif), serif;
+  font-size: max(18px, 2vw);
+  color: #c9a84c;
+}
 .code {
   display: flex;
   justify-content: center;
-  gap: 1.2vw;
+  gap: 0.7vw;
   margin: 0;
 }
 .letter {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: max(40px, 7vw);
-  height: max(56px, 9.5vw);
+  width: max(34px, 5.4vw);
+  height: max(48px, 8vw);
   border: 1px solid rgba(201, 168, 76, 0.7);
-  border-top-width: 2px;
-  font-size: max(32px, 6vw);
+  border-radius: 0.6vw;
+  font-size: max(28px, 4.6vw);
   font-weight: 600;
   color: #f6f1e7;
 }

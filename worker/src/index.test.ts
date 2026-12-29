@@ -22,6 +22,7 @@ function makeEnv(max = 100): Env {
     LIMIT_PAIRING: limiter(max),
     LIMIT_OPINIONS: limiter(max),
     LIMIT_GUEST: limiter(max),
+    LIMIT_TV: limiter(max),
     LIVE: undefined as unknown as DurableObjectNamespace,
   }
 }
@@ -54,6 +55,9 @@ describe('worker routes', () => {
 describe('rate limits', () => {
   it('sends each route to its own limiter', () => {
     expect(limitKindFor('/api/tv/pair/start')).toBe('pairing')
+    expect(limitKindFor('/api/tv/me')).toBe('tv')
+    expect(limitKindFor('/api/tv/live')).toBe('tv')
+    expect(limitKindFor('/api/tv/nudge', 'POST')).toBe('general')
     expect(limitKindFor('/api/opinions', 'POST')).toBe('opinions')
     expect(limitKindFor('/api/opinions', 'GET')).toBe('guest')
     expect(limitKindFor('/api/guest')).toBe('guest')

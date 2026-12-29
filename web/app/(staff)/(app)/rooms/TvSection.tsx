@@ -1,6 +1,7 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * TvSection.tsx: the TV part of a room's window. No TV: type the 6 letters
+ * TvSection.tsx: the TV part of a restaurant screen's window. (A hotel's
+ * TVs have a screen of their own, tvs/.) No TV: type the 6 letters
  * the TV shows. A TV: when it was paired, when it last called, and Unpair
  * (which asks first).
  *
@@ -14,7 +15,7 @@
 
 import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { pairTv, unpairTv, type RoomTv } from '@/lib/venues/tvs'
+import { ago, pairTv, unpairTv, type RoomTv } from '@/lib/venues/tvs'
 import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
 import styles from '@/lib/ui/panels.module.css'
 
@@ -27,16 +28,6 @@ type Props = {
   // A restaurant's TV shows the menu, not a room.
   restaurant: boolean
   onChanged: () => void
-}
-
-// "a moment ago", "12 minutes ago", "3 hours ago", or the date.
-function ago(iso: string | null): string {
-  if (!iso) return 'not yet'
-  const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60000)
-  if (minutes < 2) return 'a moment ago'
-  if (minutes < 60) return `${minutes} minutes ago`
-  if (minutes < 48 * 60) return `${Math.round(minutes / 60)} hours ago`
-  return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(new Date(iso))
 }
 
 export function TvSection({ db, venueId, roomId, tv, canEdit, restaurant, onChanged }: Props) {

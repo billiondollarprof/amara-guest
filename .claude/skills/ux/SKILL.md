@@ -93,3 +93,7 @@ with a guest at the desk. Every rule below serves that person.
   staff has no business with a particular button or a particular feature, they
   have no reason to be seeing it." Leave it off their screen, never greyed out
   with a line saying who may.
+- 2026-12-29 (reviewer, the TVs page): a list of what is on or off is judged against
+  when it was last fetched, so a phone with no internet never calls the TVs off.
+  When the answer to a save is lost, look at what was saved before saying it failed.
+  A code brought by a scan always has a way to type another.

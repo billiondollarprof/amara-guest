@@ -86,7 +86,7 @@ await shot('h1-home-phone')
 for (const [label, where] of [
   ['Check a guest in', '/check-ins/'],
   ['Guests in house', '/in-house/'],
-  ['Pair a TV', '/rooms/'],
+  ['Pair a TV', '/tvs/'],
 ]) {
   await page.goto(`${site.base}/home/`)
   await page

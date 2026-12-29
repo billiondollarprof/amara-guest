@@ -4,7 +4,7 @@
  * to change it. Admin access also sees Add rooms; a hotel also sees its
  * room types and their prices.
  *
- * Why: Rooms is where a TV is paired later (BUILD 2.4), so every room the
+ * Why: guests, TVs and requests all belong to a room, so every room the
  * hotel has must be here, named the way the hotel names it.
  *
  * Never: show another venue's rooms (RLS), or hide that a room is archived.
@@ -176,7 +176,7 @@ export function RoomsPanel({ db, venueId, kind, currency, canEdit }: Props) {
                   {room.room_type_id && typeName.has(room.room_type_id) && (
                     <Cut className={styles.roomName}>{typeName.get(room.room_type_id)}</Cut>
                   )}
-                  {tvs.has(room.id) && <Cut className={styles.roomName}>TV paired</Cut>}
+                  {!hotel && tvs.has(room.id) && <Cut className={styles.roomName}>TV paired</Cut>}
                 </button>
               ))}
             </div>

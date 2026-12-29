@@ -22,8 +22,10 @@ import { cleanRoomNumber, parsePrice, placeWord, roomRange } from '@amara/shared
 import { addRooms, type Room, type VenueKind } from '@/lib/venues/data'
 import { addRoomType, type RoomType } from '@/lib/venues/roomTypes'
 import { TypeChoice, type TypePicked } from './TypeChoice'
+import { Info } from '@/lib/ui/Info'
 import { Pick } from '@/lib/ui/Pick'
 import styles from '@/lib/ui/panels.module.css'
+import own from './rooms.module.css'
 
 const OTHER = '__other__'
 
@@ -132,16 +134,26 @@ export function AddRooms({
     <form className={styles.panel} onSubmit={save} noValidate>
       <h2 className={styles.panelTitle}>Add {word}</h2>
       {!restaurant && (
-        <Pick
-          kind="radio"
-          label={`How many ${word}`}
-          options={[
-            { value: 'run', label: `A run of ${word}` },
-            { value: 'one', label: `One ${one}` },
-          ]}
-          value={run ? 'run' : 'one'}
-          onPick={(how) => setRun(how === 'run')}
-        />
+        <div className={own.how}>
+          <Pick
+            kind="radio"
+            label={`How many ${word}`}
+            options={[
+              { value: 'run', label: `A run of ${word}` },
+              { value: 'one', label: `One ${one}` },
+            ]}
+            value={run ? 'run' : 'one'}
+            onPick={(how) => setRun(how === 'run')}
+          />
+          <Info title={`A run of ${word}`}>
+            <p>Many {word} at once, when their numbers follow each other.</p>
+            <p>
+              Type 101 in From and 120 in To, and all 20 {word} from 101 to 120 are added together.
+              They all get the room type and price you pick below.
+            </p>
+            <p>If some of them are another type, add those as a run of their own.</p>
+          </Info>
+        </div>
       )}
 
       <div className={styles.row}>

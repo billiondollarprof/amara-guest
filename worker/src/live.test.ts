@@ -35,6 +35,7 @@ function makeEnv() {
     LIMIT_PAIRING: open,
     LIMIT_OPINIONS: open,
     LIMIT_GUEST: open,
+    LIMIT_TV: open,
     LIVE,
     SUPABASE_URL: 'https://db.test',
     SUPABASE_SECRET_KEY: 'sb_secret_test',
