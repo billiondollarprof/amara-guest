@@ -9,7 +9,7 @@
 
 import { useEffect, useState } from 'react'
 import { cleanEmail } from '@amara/shared'
-import { CODE_LENGTH } from '@/lib/auth/config'
+import { CODE_LENGTH, EMAIL_HAS_CODE } from '@/lib/auth/config'
 import { useAuth } from '@/lib/auth/session'
 import { DigitBoxes } from '@/lib/ui/DigitBoxes'
 import styles from './sign-in.module.css'
@@ -110,8 +110,16 @@ export function EmailStep({ intro }: { intro: string }) {
   return (
     <div className={styles.form}>
       <p className={`${styles.lead} ${styles.centred}`}>
-        We sent a code to <strong>{sentTo}</strong>. Type it here, or open the link in that email on
-        this device.
+        {EMAIL_HAS_CODE ? (
+          <>
+            We sent a code to <strong>{sentTo}</strong>. Type it here.
+          </>
+        ) : (
+          <>
+            We sent a code to <strong>{sentTo}</strong>. Type it here, or open the link in that
+            email on this device.
+          </>
+        )}
       </p>
       <div className={styles.boxes}>
         <DigitBoxes

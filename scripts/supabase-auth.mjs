@@ -24,14 +24,20 @@ import { readFileSync } from 'node:fs'
 const PROJECTS = {
   testing: {
     ref: 'nohdmnlvvadxcrfmyomi',
-    site: 'https://amara-guest-testing.billiondollarprof.workers.dev',
+    site: 'https://amaraguest-testing.stellaxafe.com',
+    // The first address keeps working: the paired TVs are on it.
+    first: 'https://amara-guest-testing.billiondollarprof.workers.dev',
   },
-  live: { ref: 'vsfrgbvcqcuhljdlwjze', site: 'https://amara-guest.billiondollarprof.workers.dev' },
+  live: {
+    ref: 'vsfrgbvcqcuhljdlwjze',
+    site: 'https://amaraguest.stellaxafe.com',
+    first: 'https://amara-guest.billiondollarprof.workers.dev',
+  },
 }
 const target = process.argv[2]
 if (!(target in PROJECTS)) fail('Say testing or live.')
 if (target === 'live' && !process.argv.includes('--live')) fail('Live needs --live as well.')
-const { ref, site } = PROJECTS[target]
+const { ref, site, first } = PROJECTS[target]
 const TOKEN = process.env.SUPABASE_ACCESS_TOKEN || 'proxy-injected'
 
 function fail(message) {
@@ -43,7 +49,7 @@ function fail(message) {
 const email = readFileSync(new URL('../supabase/templates/code.html', import.meta.url), 'utf8')
 const settings = {
   site_url: site,
-  uri_allow_list: `${site}/**,http://localhost:3000/**`,
+  uri_allow_list: `${site}/**,${first}/**,http://localhost:3000/**`,
   mailer_otp_length: 6,
   mailer_otp_exp: 900,
   external_email_enabled: true,
@@ -51,12 +57,30 @@ const settings = {
   external_google_enabled: false,
 }
 const RESEND = process.env.RESEND_API_KEY
+const SENDER = 'no-reply@stellaxafe.com'
 if (RESEND) {
+  // Can this key send? Asked before anything changes, to Resend's own test
+  // address, so nobody gets it (the pharmacy's email-code.sh does the same).
+  const sent = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${RESEND}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: `Amara Guest <${SENDER}>`,
+      to: ['delivered@resend.dev'],
+      subject: 'Amara Guest key check',
+      text: 'The key can send.',
+    }),
+  })
+  if (!sent.ok) {
+    const why = (await sent.json().catch(() => null))?.message ?? `answered ${sent.status}`
+    fail(`Resend refused the key: ${why}. Nothing was changed.`)
+  }
+  console.log('The Resend key can send.')
   Object.assign(settings, {
     smtp_host: 'smtp.resend.com',
     smtp_port: '465',
     smtp_user: 'resend',
-    smtp_admin_email: 'noreply@mail.stellaxafe.com',
+    smtp_admin_email: SENDER,
     smtp_sender_name: 'Amara Guest',
     rate_limit_email_sent: 60,
     mailer_subjects_magic_link: 'Your Amara Guest sign in code',

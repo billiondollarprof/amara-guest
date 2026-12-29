@@ -54,6 +54,15 @@ jobs:
           case "$key" in sb_publishable_*) ;; *) echo "FAIL: no publishable key"; exit 1;; esac
           echo "NEXT_PUBLIC_SUPABASE_URL=https://$ref.supabase.co" >> "$GITHUB_ENV"
           echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$key" >> "$GITHUB_ENV"
+      - name: Does the sign in email carry a code, or still a link?
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: |
+          if [ -n "$RESEND_API_KEY" ]; then
+            echo "NEXT_PUBLIC_EMAIL_CODE=yes" >> "$GITHUB_ENV"
+          else
+            echo "::warning title=No Resend key::RESEND_API_KEY is not in GitHub yet, so the sign in email keeps its link."
+          fi
       - run: npm run verify
       - name: Database changes (live refuses anything testing does not have)
         env:
@@ -160,3 +169,16 @@ jobs:
               | grep -q '"result":"unknown_key"' || { echo "FAIL: the test booking system cannot reach the hook"; exit 1; }
           fi
           echo "Smoke test passed on $base"
+      - name: The site's own address answers
+        run: |
+          own=$([ "${{ inputs.target }}" = live ] && echo amaraguest || echo amaraguest-testing)
+          own="https://$own.stellaxafe.com"
+          for i in $(seq 1 12); do
+            code=$(curl -4 -s -o /tmp/health -w '%{http_code}' "$own/api/health" || true)
+            [ "$code" = 200 ] && grep -q '"ok":true' /tmp/health && { echo "$own answers"; exit 0; }
+            [ "$code" = 403 ] && {
+              echo "::warning title=Not checked from GitHub::Cloudflare turns GitHub's computers away from $own. Check it from another computer."
+              exit 0; }
+            sleep 10
+          done
+          echo "FAIL: $own answered $code"; exit 1

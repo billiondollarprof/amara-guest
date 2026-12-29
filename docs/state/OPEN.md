@@ -429,13 +429,12 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 
 ## Waiting on Anthony
 
-- **RESEND_API_KEY as a GitHub secret** (2026-12-13). Supabase's free plan
-  only lets the sign in email show the code when it is sent through our own
-  sender. With the key, the deploy points Supabase at StellaXafe's Resend
-  (`noreply@mail.stellaxafe.com`). Until then the email carries a sign in
-  link (which works), is limited to 2 an hour, and reaches only emails on
-  the Supabase account's team.
-
+- **RESEND_API_KEY as a GitHub secret** (asked 2026-12-13; 2026-12-29: "we are now
+  going to be using it to send the OTP ... no longer be using link to login").
+  Built: the next deploy after he adds it tries the key, then the email shows a
+  6 digit code from `no-reply@stellaxafe.com`, as in amaraMED. Until then: a link.
+- **Address, 2026-12-29**: "Make it amaraguest.stellaxafe.com". That is live;
+  testing is amaraguest-testing.stellaxafe.com. Live waits for his word.
 
 1. **The address of the TV display on Vercel** he designed (asked again
    2026-12-14: "The one I designed there is actually fine. Making an
@@ -445,7 +444,7 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
    Drive. The TV's look waits for it. Also from him: each venue's TV uses
    that venue's own pictures, or a unique, clean, premium default, never
    another venue's name or picture.
-2. Buying amaraguest.com when ready. Real sign in emails need the domain.
+2. Buying amaraguest.com when ready.
 3. Requests (BUILD 4.2, 2026-12-16) and Private Opinions sit behind the
    menu icon; a new request also chimes and shows a banner on any screen.
    Asked: menu, or the bottom bar? And should a guest's name show on

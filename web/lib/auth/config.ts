@@ -29,3 +29,6 @@ export const EXPIRE_AFTER_MS = 24 * 60 * 60 * 1000
 export const PIN_LENGTH = 4
 // Must match mailer_otp_length in scripts/supabase-auth.mjs.
 export const CODE_LENGTH = 6
+// The deploy sets this once our own sender is in place: the email then shows
+// the code alone. Without it the email holds a link, and the page says so.
+export const EMAIL_HAS_CODE = process.env.NEXT_PUBLIC_EMAIL_CODE === 'yes'
