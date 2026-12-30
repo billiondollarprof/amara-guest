@@ -206,7 +206,7 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     hidden from everyone else.
     Status 2026-12-14: built and on testing. The Inventory Tracker joins
     the bottom for admin access when it is built.
-36. **2026-12-14. Inventory Tracker (stage 1 only, for now).** Toward a
+36. **2026-12-14. Inventory Tracker (stage 1 only, for now).** **2026-12-30: "We are still going to build it even before we deploy it for the customer." So Inventory and the automatic thank you messages are part of what the first customer gets, never "coming soon". A booking website is on request.** Toward a
     full hotel operations system, gradually. Decided 2026-12-14 (his
     reply): record it, finish the work in hand first, then build stage 1
     only and perfect it before anything more.
