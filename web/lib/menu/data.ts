@@ -26,13 +26,17 @@ export type Dish = {
   archived_at: string | null
   // Who sells it: the kitchen or the bar (20261216190000_departments).
   department?: 'kitchen' | 'bar'
+  // Its picture on the TVs (20261231090100_picture_labels.sql).
+  photo_id?: string | null
+  photo?: { object_key: string; archived_at: string | null } | null
 }
 
-export type DishChanges = Partial<Omit<Dish, 'id'>>
+export type DishChanges = Partial<Omit<Dish, 'id' | 'photo'>>
 
 type Answer<T> = { data: T; problem: null } | { data: null; problem: string }
 
-const FIELDS = 'id, section, name, price_minor, note, sold_out, sort_order, archived_at, department'
+const FIELDS =
+  'id, section, name, price_minor, note, sold_out, sort_order, archived_at, department, photo_id, photo:venue_photos!dishes_photo_same_venue(object_key, archived_at)'
 
 function problem(error: { message?: string; code?: string }): string {
   const m = (error.message ?? '').toLowerCase()
@@ -52,7 +56,14 @@ export async function listDishes(db: SupabaseClient, venueId: string): Promise<A
     .eq('venue_id', venueId)
     .order('sort_order')
   if (error) return { data: null, problem: problem(error) }
-  return keepAnswer('dishes', venueId, { data: (data ?? []) as Dish[], problem: null })
+  return keepAnswer('dishes', venueId, { data: (data ?? []) as unknown as Dish[], problem: null })
+}
+
+// One dish again, after its picture changed.
+export async function readDish(db: SupabaseClient, id: string): Promise<Answer<Dish>> {
+  const { data, error } = await db.from('dishes').select(FIELDS).eq('id', id).single()
+  if (error) return { data: null, problem: problem(error) }
+  return { data: data as unknown as Dish, problem: null }
 }
 
 // ===== 3. Write ==============================================================
@@ -67,7 +78,7 @@ export async function addDish(
     .select(FIELDS)
     .single()
   if (error) return { data: null, problem: problem(error) }
-  return { data: data as Dish, problem: null }
+  return { data: data as unknown as Dish, problem: null }
 }
 
 export async function saveDish(
@@ -82,5 +93,5 @@ export async function saveDish(
     .select(FIELDS)
     .single()
   if (error) return { data: null, problem: problem(error) }
-  return { data: data as Dish, problem: null }
+  return { data: data as unknown as Dish, problem: null }
 }

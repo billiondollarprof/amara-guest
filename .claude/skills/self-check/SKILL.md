@@ -66,3 +66,9 @@ Each time this skill is improved, add one dated line: what went wrong, and what 
   of it is on the screen, and its words are still cut. Check
   `scrollWidth > clientWidth` on the window, with the longest choices in it
   (tv-rooms.mjs, a room with 2 TVs and one with 6).
+- 2026-12-30: two boxes can lie over each other while the page has no spill at
+  all. The Pictures cards did on a computer, and only the picture showed it.
+  Measure each card against the next (pictures.mjs).
+- 2026-12-30: a window that stays open after a save must show what was saved.
+  The dish's window kept its old copy, so a new picture seemed lost
+  (dish-picture.mjs).

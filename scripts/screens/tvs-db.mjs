@@ -34,7 +34,7 @@ export const VENUE = {
   currency: 'NGN',
   dial_numbers: [],
 }
-export const staff = { role: 'admin', tvs: [], pairCalls: 0, sent: null, ahead: 0 }
+export const staff = { role: 'admin', tvs: [], pairCalls: 0, sent: null, ahead: 0, areas: [] }
 export const made = (room_id, name = null) => ({
   tv_id: `tv-${++staff.pairCalls}`,
   room_id,
@@ -52,7 +52,23 @@ export async function supabase(route) {
   if (path === '/auth/v1/user') return json(route, USER)
   if (path === '/rest/v1/rpc/my_pin_state') return json(route, 'set')
   if (path === '/rest/v1/venue_members') return json(route, [{ role: staff.role, venue: VENUE }])
-  if (path === '/rest/v1/rooms') return json(route, ROOMS)
+  if (path === '/rest/v1/rooms' && req.method() === 'PATCH') {
+    const id = new URL(req.url()).searchParams.get('id').replace('eq.', '')
+    const row = staff.areas.find((a) => a.id === id)
+    Object.assign(row, body)
+    return json(route, [row])
+  }
+  if (path === '/rest/v1/rpc/tv_area') {
+    staff.wanted = body
+    if (body.p_name && staff.areas.some((a) => a.number === body.p_name))
+      return json(route, { code: '23505', message: 'name_taken' }, 409)
+    const usual = { gym: 'Gym', restaurant: 'Restaurant', adverts: 'Adverts' }
+    const id = `00000000-0000-0000-0000-0000000000a${staff.areas.length + 1}`
+    const number = body.p_name ?? usual[body.p_area]
+    staff.areas.push({ ...room, id, number, floor: null, area: body.p_area })
+    return json(route, id)
+  }
+  if (path === '/rest/v1/rooms') return json(route, [...ROOMS, ...staff.areas])
   if (path === '/rest/v1/stays') return json(route, [])
   if (path === '/rest/v1/rpc/room_tvs') return json(route, staff.tvs)
   if (path === '/rest/v1/rpc/tv_pair_room') {
@@ -79,6 +95,11 @@ export async function supabase(route) {
     staff.tvs = staff.tvs.filter((t) => t.tv_id !== body.p_tv_id)
     return json(route, null)
   }
-  if (path === '/rest/v1/venue_photos') return json(route, [])
+  // What else Check-Ins and Removed read.
+  if (
+    /venue_photos|room_types|payments|charges|guests|bookings/.test(path) &&
+    req.method() === 'GET'
+  )
+    return json(route, [])
   return json(route, { message: `not stood in: ${req.method()} ${path}` }, 404)
 }

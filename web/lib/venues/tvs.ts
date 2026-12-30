@@ -9,7 +9,7 @@
  * Never: read the TV table itself. Staff only ever see the room, the name,
  * paired time and last seen, through room_tvs.
  */
-import { TVS_IN_A_ROOM } from '@amara/shared'
+import { TVS_IN_AN_AREA, TVS_IN_A_ROOM } from '@amara/shared'
 import { NO_CONNECTION, noConnection } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { keepAnswer } from '@/lib/early/kept'
@@ -85,6 +85,7 @@ export async function pairTv(
   roomId: string,
   code: string,
   how: HowToPair,
+  area = false,
 ): Promise<Answer<true>> {
   const { data, error } = await db.rpc('tv_pair_room', {
     p_venue_id: venueId,
@@ -95,6 +96,8 @@ export async function pairTv(
   })
   if (error) return { data: null, problem: problem(error) }
   if (data === 'ok') return { data: true, problem: null }
+  if (data === 'room_full' && area)
+    return { data: null, problem: `An area can have ${TVS_IN_AN_AREA} TVs. Unpair one first.` }
   return {
     data: null,
     problem:

@@ -142,3 +142,61 @@
 .advice {
   margin: 18px 0 0;
 }
+
+/* A dish's picture: as a TV shows it, with its buttons beside or under it. */
+.dishPicture {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+}
+.dishPicture img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--fill-deep);
+}
+.dishTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dishPicture p.dishProblem {
+  margin: 0 0 6px;
+}
+.pickFile {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  margin: 12px 0;
+  cursor: pointer;
+}
+.dishTools .pickFile {
+  margin: 0;
+}
+.pickFile:focus-within {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.pickFile input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.fileName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* On the narrowest phones: taking it off on its own line, Close and Save under. */
+@media (max-width: 359px) {
+  .takeOff.takeOff {
+    flex: 1 0 100%;
+    text-align: left;
+  }
+}

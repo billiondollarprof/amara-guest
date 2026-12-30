@@ -17,3 +17,4 @@ next-env.d.ts
 .DS_Store
 web/public/version.json
 web/public/_headers
+web/public/webp/

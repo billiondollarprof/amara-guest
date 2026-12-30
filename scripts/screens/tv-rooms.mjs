@@ -46,9 +46,7 @@ const choose = async (name) => {
 }
 await choose('102 (has a TV)')
 check(
-  await window2
-    .getByText('Is this one more TV for the room, or does it replace another?')
-    .isVisible(),
+  await window2.getByText('Is this one more TV there, or does it replace another?').isVisible(),
   'a room with a TV asks first: one more, or replace it',
 )
 const before = staff.pairCalls

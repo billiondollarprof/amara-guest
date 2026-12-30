@@ -16,12 +16,15 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { priceForEditing } from '@amara/shared'
 import { saveDish, type Dish, type DishChanges } from '@/lib/menu/data'
 import type { Department } from '@/lib/menu/departments'
+import { DishPicture } from './DishPicture'
 import { DishFields, readyDish, type DishTyped } from './DishFields'
 import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
 import styles from '@/lib/ui/panels.module.css'
+import own from './menu.module.css'
 
 type Props = {
   db: SupabaseClient
+  venueId: string
   dish: Dish
   currency: string
   known: string[]
@@ -32,7 +35,7 @@ type Props = {
 }
 
 export function DishWindow(props: Props) {
-  const { db, dish, currency, known, canEdit, departments, onSaved, onClose } = props
+  const { db, venueId, dish, currency, known, canEdit, departments, onSaved, onClose } = props
   const [typed, setTyped] = useState<DishTyped>({
     section: dish.section,
     name: dish.name,
@@ -93,6 +96,9 @@ export function DishWindow(props: Props) {
               {dish.sold_out ? 'Sold out: tap when it is back' : 'Mark sold out for now'}
             </button>
           )}
+          {canEdit && !archived && (
+            <DishPicture db={db} venueId={venueId} dish={dish} onSaved={onSaved} />
+          )}
           <DishFields
             typed={typed}
             known={known}
@@ -108,7 +114,11 @@ export function DishWindow(props: Props) {
           )}
           <div className={styles.windowActions}>
             {canEdit && !archived && (
-              <button type="button" className={styles.link} onClick={() => setConfirming(true)}>
+              <button
+                type="button"
+                className={`${styles.link} ${own.takeOff}`}
+                onClick={() => setConfirming(true)}
+              >
                 Take off the menu
               </button>
             )}

@@ -172,6 +172,18 @@
   color: var(--charcoal);
   resize: vertical;
 }
+/* Room numbers are short, so the box is too. */
+.room {
+  width: 9rem;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fffdf8;
+  font: inherit;
+  font-size: 16px;
+  color: var(--charcoal);
+}
 .problem {
   margin: 0;
   color: #8a2a1f;

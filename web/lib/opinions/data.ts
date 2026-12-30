@@ -19,7 +19,9 @@ export type Opinion = {
   note: string | null
   created_at: string
   attended_at: string | null
-  room: { number: string; name: string | null } | null
+  room: { number: string; name: string | null; area?: string | null } | null
+  // The room a guest typed on a code in the restaurant or the gym. Not proof.
+  said_room?: string | null
   // A hotel stay's guest; null for a restaurant's screen.
   stay: { guest: { name: string; phone: string | null } | null } | null
 }
@@ -40,7 +42,7 @@ export async function listOpinions(
   const { data, error } = await db
     .from('opinions')
     .select(
-      'id, mood, note, created_at, attended_at, room:rooms(number, name), stay:stays(guest:guests(name, phone))',
+      'id, mood, note, created_at, attended_at, said_room, room:rooms(number, name, area), stay:stays(guest:guests(name, phone))',
     )
     .eq('venue_id', venueId)
     .order('created_at', { ascending: false })

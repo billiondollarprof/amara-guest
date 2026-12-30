@@ -20,6 +20,8 @@ const site = serve()
 const HOTEL = '0123456789abcdef0123456789abcdef'
 const ASKS = 'How are you doing so far? We would love to hear from you.'
 const CAFE = 'fedcba9876543210fedcba9876543210'
+// The restaurant inside the hotel: its code does not know who is scanning.
+const AREA = 'aaaabbbbccccddddeeeeffff00001111'
 
 // ===== 1. A stand-in Worker ==================================================
 // get: what GET answers (status). post: what POST answers next. sent: bodies.
@@ -35,6 +37,13 @@ async function worker(route) {
       return json(route, { venue: 'The Palm Court', kind: 'hotel', already: api.already })
     if (code === CAFE)
       return json(route, { venue: 'Café Lagos', kind: 'restaurant', already: false })
+    if (code === AREA)
+      return json(route, {
+        venue: 'The Palm Court',
+        kind: 'restaurant',
+        already: false,
+        asksRoom: true,
+      })
     return json(route, { error: 'unknown' }, 404)
   }
   api.sent.push(req.postDataJSON())
@@ -188,6 +197,32 @@ check(
   'a diner is pointed to the staff, not a front desk',
 )
 await context.close()
+
+// ===== 4b. In the hotel's restaurant: the room number, only if they wish ======
+const ROOM = 'Your room number, if you are staying with us'
+for (const [typed, sent] of [
+  ['', undefined],
+  [' 204 ', '204'],
+]) {
+  ;({ context, page } = await open(`/o/?c=${AREA}`, 320, 800))
+  await page.getByRole('button', { name: 'Excellent' }).click()
+  await page.getByLabel(ROOM).fill(typed)
+  if (typed) await page.screenshot({ path: `${SHOTS}/p6-opinions-room-320.png`, fullPage: true })
+  const faults = await layoutWordFaults(page)
+  check(faults.length === 0, `nothing wraps or spills with the room (${faults.join(' | ')})`)
+  await page.getByRole('button', { name: 'Send' }).click()
+  await page.getByText('Thank you', { exact: false }).first().waitFor()
+  check(api.sent.at(-1).room === sent, `the room goes as ${sent}, typed as "${typed}"`)
+  await context.close()
+}
+for (const code of [HOTEL, CAFE]) {
+  api.already = false
+  ;({ context, page } = await open(`/o/?c=${code}`))
+  await page.getByRole('button', { name: 'Excellent' }).click()
+  await page.getByRole('button', { name: 'Send' }).waitFor()
+  check(!(await page.getByLabel(ROOM).count()), 'a room, or a restaurant alone, is not asked')
+  await context.close()
+}
 
 // ===== 5. Nothing spills sideways ============================================
 api.already = false

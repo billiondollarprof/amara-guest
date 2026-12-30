@@ -1,6 +1,6 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * team/PositionPick.tsx: a manager's title, or a supervisor's areas, under
+ * team/PositionPick.tsx: a manager's or an admin's title, or a supervisor's areas, under
  * the role (OPEN.md 48). Shared by the invite form and the person's window.
  *
  * Why: Anthony, 2026-12-15, "On the manager design, yes": several managers
@@ -15,7 +15,16 @@
 'use client'
 
 import { useId, useState } from 'react'
-import { MANAGER_TITLES, areaWord, areasFor, toggleArea, type Area, type Job } from '@amara/shared'
+import {
+  ADMIN_TITLES,
+  MANAGER_TITLES,
+  areaWord,
+  areasFor,
+  mayHaveTitle,
+  toggleArea,
+  type Area,
+  type Job,
+} from '@amara/shared'
 import styles from '@/lib/ui/panels.module.css'
 import own from './team.module.css'
 
@@ -34,11 +43,10 @@ type Props = {
 export function PositionPick({ job, kind, title, onTitle, areas, onAreas }: Props) {
   const id = useId()
   // A title not on the list opens Other, already typed.
-  const [other, setOther] = useState(
-    title !== '' && !(MANAGER_TITLES as readonly string[]).includes(title),
-  )
+  const titles: readonly string[] = job === 'admin' ? ADMIN_TITLES : MANAGER_TITLES
+  const [other, setOther] = useState(title !== '' && !titles.includes(title))
 
-  if (job === 'manager')
+  if (mayHaveTitle(job))
     return (
       <div>
         <label className={styles.label} htmlFor={id}>
@@ -54,8 +62,8 @@ export function PositionPick({ job, kind, title, onTitle, areas, onAreas }: Prop
             onTitle(next === OTHER ? '' : next)
           }}
         >
-          <option value="">Manager, no title</option>
-          {MANAGER_TITLES.map((t) => (
+          <option value="">{job === 'admin' ? 'Admin' : 'Manager'}, no title</option>
+          {titles.map((t) => (
             <option key={t} value={t}>
               {t}
             </option>
@@ -69,7 +77,7 @@ export function PositionPick({ job, kind, title, onTitle, areas, onAreas }: Prop
             autoComplete="off"
             autoFocus
             maxLength={60}
-            placeholder="For example, Managing Director"
+            placeholder={job === 'admin' ? 'For example, Chairman' : 'For example, Duty Manager'}
             value={title}
             onChange={(e) => onTitle(e.target.value)}
           />

@@ -22,7 +22,7 @@ import { formatPrice } from '@amara/shared'
 import { listDishes, saveDish, type Dish } from '@/lib/menu/data'
 import { removedPayments, restorePayment, type RemovedPayment } from '@/lib/stays/payments'
 import { removedCharges, restoreCharge, type RemovedCharge } from '@/lib/stays/charges'
-import { listRooms, saveRoom, type Room, type Venue } from '@/lib/venues/data'
+import { listAreas, listRooms, saveRoom, type Room, type Venue } from '@/lib/venues/data'
 import { listRoomTypes, saveRoomType, type RoomType } from '@/lib/venues/roomTypes'
 import { listPhotos, savePhoto, type Photo } from '@/lib/venues/photos'
 import { daysLeft, daysLeftWords, KEEP_DAYS } from '@/lib/venues/removed'
@@ -62,17 +62,18 @@ export function RemovedPanel({ db, venue, canEdit }: Props) {
   const [busy, setBusy] = useState<string | null>(null)
 
   const load = useCallback(async () => {
-    const [r, t, d, p, ph, c] = await Promise.all([
+    const [r, t, d, p, ph, c, a] = await Promise.all([
       listRooms(db, venue.id),
       hotel ? listRoomTypes(db, venue.id) : null,
       hotel ? null : listDishes(db, venue.id),
       hotel ? removedPayments(db, venue.id) : null,
       listPhotos(db, venue.id),
       hotel ? removedCharges(db, venue.id) : null,
+      hotel ? listAreas(db, venue.id) : null,
     ])
-    const first = [r, t, d, p, ph, c].find((a) => a && a.problem !== null)
+    const first = [r, t, d, p, ph, c, a].find((a) => a && a.problem !== null)
     if (first?.problem) return setProblem(first.problem)
-    setRooms(r.data ?? [])
+    setRooms([...(r.data ?? []), ...(a?.data ?? [])])
     setTypes(t?.data ?? [])
     setDishes(d?.data ?? [])
     setPayments(p?.data ?? [])
@@ -138,7 +139,7 @@ export function RemovedPanel({ db, venue, canEdit }: Props) {
       })),
     })
   groups.push({
-    title: hotel ? 'Rooms' : 'Screens',
+    title: hotel ? 'Rooms and areas' : 'Screens',
     lines: newestFirst(rooms).map((r) => ({
       key: r.id,
       what: r.number,
@@ -175,13 +176,15 @@ export function RemovedPanel({ db, venue, canEdit }: Props) {
 
   groups.push({
     title: 'Pictures',
-    lines: newestFirst(photos.filter((ph) => ph.state === 'ready')).map((ph) => ({
-      key: ph.id,
-      what: ph.title ?? 'A picture',
-      detail: 'On the TVs',
-      when: when(ph.archived_at!),
-      back: async () => answerOf(await savePhoto(db, ph.id, { archived_at: null })),
-    })),
+    lines: newestFirst(photos.filter((ph) => ph.state === 'ready' && ph.label !== 'dish')).map(
+      (ph) => ({
+        key: ph.id,
+        what: ph.title ?? 'A picture',
+        detail: 'On the TVs',
+        when: when(ph.archived_at!),
+        back: async () => answerOf(await savePhoto(db, ph.id, { archived_at: null })),
+      }),
+    ),
   })
 
   async function putBack(line: Line) {

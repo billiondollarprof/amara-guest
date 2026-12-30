@@ -27,6 +27,7 @@ import {
   type Area,
   type Job,
   type Ticks,
+  mayHaveTitle,
 } from '@amara/shared'
 import {
   changeMember,
@@ -100,7 +101,7 @@ export function MemberWindow({ db, venueId, venueName, myJob, member, onDone, on
     // A name may stay empty (people from before names); a typed one is checked.
     if (name.trim() && !tidyName(name)) return setProblem('Please type their full name.')
     const tidyT = tidyTitle(title)
-    if (job === 'manager' && tidyT !== null && tidyT.length < 2)
+    if (mayHaveTitle(job) && tidyT !== null && tidyT.length < 2)
       return setProblem('Please type the title, or pick one.')
     setBusy(true)
     setProblem(null)
@@ -121,7 +122,7 @@ export function MemberWindow({ db, venueId, venueName, myJob, member, onDone, on
       venue.kind,
     )
     // A title stays as typed; a job reads in the sentence: "is front desk".
-    const said = job === 'manager' && tidyT ? line : line.charAt(0).toLowerCase() + line.slice(1)
+    const said = mayHaveTitle(job) && tidyT ? line : line.charAt(0).toLowerCase() + line.slice(1)
     onDone(`Saved. ${who} is ${said}.`)
   }
 

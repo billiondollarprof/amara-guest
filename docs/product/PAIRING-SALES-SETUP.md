@@ -106,10 +106,11 @@ Anthony, 2026-12-30: "you can't use room number for the restaurant"; "it can be
 gym TV"; "cinema TV"; "advert areas... they can decide what to upload there";
 "all restaurant TV displays the same thing"; "a general greeting... the food
 items... scan to order. And when the person scans to order, they can see private
-opinion." **Not built. The first
-screen was shown to him 2026-12-30.**
+opinion." **Built 2026-12-30,
+migrations 20261231090000 and 20261231090100. Not built: scan to order at a
+table, which comes with walk-in sales (section 2), and short videos.**
 
-**Today, checked in the code.** A hotel's TV can only be paired with a room. Only
+**Before this, checked in the code.** A hotel's TV could only be paired with a room. Only
 a venue set up as a restaurant gets the menu screen, and its QR code opens
 Private Opinions, not an order. An order needs a guest who is staying
 (`room_order`). A hotel can upload pictures, not videos.
@@ -155,8 +156,9 @@ bytes and refused with "You have this picture already".
 shrunk to the TV's size (1920 by 1080) and made WebP on the phone
 (`photos.ts`, shrink), but Safari cannot make WebP, so an iPhone's are saved as
 JPEG (https://raw.githubusercontent.com/mdn/browser-compat-data/main/api/HTMLCanvasElement.json).
-The fix is a free converter in the app, https://github.com/jamsinclair/jSquash;
-its size and what it needs of our security policy are to be checked.
+Fixed with a free converter served from our own address
+(https://github.com/jamsinclair/jSquash, `web/lib/venues/webp.ts`), loaded only by
+a browser that needs it.
 
 There is no owner job since 2026-12-21, his word. So Owner / CEO and Managing
 Director are **titles** on the admin job, as a manager has titles.
@@ -164,3 +166,35 @@ Director are **titles** on the admin job, as a manager has titles.
 Scan to order at a table needs the table's number and a sale that is not on a
 room's bill, so it comes with section 2. Until then the code opens Private
 Opinions.
+
+## 6. A guest's own phone, and their room number
+
+Anthony, 2026-12-30: "if they decide to scan QR code to use their phone, I
+believe the system used to ask them for their room number, right? ... it's also
+easy for our system to track when they drop their opinion, so we don't send them
+a message asking them to drop opinion again."
+
+**What the code does.**
+
+- The code on a room's TV belongs to that guest's stay. It knows the room, so it
+  asks nothing: an order goes to the right room, and an opinion is tied to the
+  stay, which stops the TV (and later the thank you message) asking again.
+- The code on an area's TV does not know who is scanning. Built 2026-12-30: with a
+  Private Opinion it asks "Your room number, if you are staying with us". It may
+  be left empty. Staff read "Restaurant, says room 204", and that room's TV does
+  not ask again.
+- What they type is not proof. So it never uses up the stay's own opinion, never
+  shows a guest's name, and the phone is never told whether a room is taken.
+- **Next, with scan to order at a table (section 2):** the same question. An order
+  that says a room is only put on that room's bill after the staff confirm it
+  with the guest. Otherwise anybody could charge a stranger's room.
+- **For the thank you message (REVIEW-2026-12-23.md section 17), when it is
+  built:** no reminder to a stay with an opinion or with `opinion_said_at`.
+
+## 7. Sharp pictures
+
+Anthony, 2026-12-30, of another project's pictures: "it makes it a bit clearer and
+a bit cleaner". Built 2026-12-30, on the phone, with no AI and no key: the photo is
+made smaller by halves, its edges are made crisp again, then it becomes WebP
+(shared/src/sharpen.ts, web/lib/venues/photos.ts). Flat areas are left alone, so
+grain does not grow. Pictures uploaded before this stay as they are.

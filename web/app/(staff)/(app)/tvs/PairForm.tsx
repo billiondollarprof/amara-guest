@@ -14,9 +14,9 @@
 'use client'
 
 import { Fragment, useState } from 'react'
-import { placeWord } from '@amara/shared'
+import { USUAL_AREAS, placeWord } from '@amara/shared'
 import { useVenue } from '@/lib/venues/context'
-import type { Room } from '@/lib/venues/data'
+import { saveRoom, wantArea, type Room } from '@/lib/venues/data'
 import { nudgeTvs } from '@/lib/stays/nudge'
 import { pairTv, roomTvs, tvAddress, type HowToPair, type RoomTv } from '@/lib/venues/tvs'
 import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
@@ -30,6 +30,8 @@ import { ScanWindow } from './ScanWindow'
 import own from './tvs.module.css'
 
 type Props = {
+  // The hotel's areas, not its rooms.
+  areas: boolean
   rooms: Room[]
   tvs: Map<string, RoomTv[]>
   // The letters from the QR code, or ''.
@@ -41,10 +43,12 @@ type Props = {
   onPaired: () => void
 }
 
-export function PairForm({ rooms, tvs, scanned, picked, adding, onPick, onPaired }: Props) {
-  const { db, venue } = useVenue()
+export function PairForm(props: Props) {
+  const { areas, rooms, tvs, scanned, picked, adding, onPick, onPaired } = props
+  const { db, venue, canEdit } = useVenue()
+  const [removing, setRemoving] = useState(false)
   const restaurant = venue.kind === 'restaurant'
-  const one = placeWord(venue.kind, false)
+  const one = areas ? 'area' : placeWord(venue.kind, false)
   const [code, setCode] = useState(scanned.length === 6 ? scanned : '')
   const [fromTv, setFromTv] = useState(scanned.length === 6)
   const [busy, setBusy] = useState(false)
@@ -55,12 +59,19 @@ export function PairForm({ rooms, tvs, scanned, picked, adding, onPick, onPaired
   const room = rooms.find((r) => r.id === picked) ?? null
   const there = (room && tvs.get(room.id)) ?? []
   const letters = code.toUpperCase().replace(/[^A-Z]/g, '')
-  const named = (r: Room) => (restaurant ? r.number : `Room ${r.number}`)
+  const named = (r: Room) => (restaurant || areas ? r.number : `Room ${r.number}`)
 
   // ===== 1. Pair ==============================================================
   async function pair(how: HowToPair): Promise<string | null> {
     if (!room) return `Please pick the ${one}.`
-    const answer = await pairTv(db, venue.id, room.id, letters, how)
+    // A usual area gets its row now, with its first TV.
+    let id = room.id
+    if (room.area && id.startsWith('usual-')) {
+      const made = await wantArea(db, venue.id, room.area)
+      if (made.problem !== null) return made.problem
+      id = made.data
+    }
+    const answer = await pairTv(db, venue.id, id, letters, how, areas)
     if (answer.problem !== null) {
       // A plain no is a no: a colleague may have paired another TV meanwhile.
       if (answer.problem !== NO_CONNECTION) {
@@ -71,7 +82,7 @@ export function PairForm({ rooms, tvs, scanned, picked, adding, onPick, onPaired
       // look at the room before saying it failed.
       const now = await roomTvs(db, venue.id)
       const known = there.map((t) => t.tv_id)
-      const arrived = now.data?.some((t) => t.room_id === room.id && !known.includes(t.tv_id))
+      const arrived = now.data?.some((t) => t.room_id === id && !known.includes(t.tv_id))
       onPaired()
       if (!arrived) return answer.problem
     }
@@ -106,8 +117,12 @@ export function PairForm({ rooms, tvs, scanned, picked, adding, onPick, onPaired
     setProblem(await pair({ name: null, replaces: null }))
     setBusy(false)
   }
-  // Rooms still without a TV first.
-  const order = [...rooms.filter((r) => !tvs.has(r.id)), ...rooms.filter((r) => tvs.has(r.id))]
+  // An area the hotel named itself can go again. The usual ones stay.
+  const ownArea = room?.area && !USUAL_AREAS.some((u) => u.name === room.number) ? room : null
+  // Rooms still without a TV first. Areas keep the order of their tiles.
+  const order = areas
+    ? rooms
+    : [...rooms.filter((r) => !tvs.has(r.id)), ...rooms.filter((r) => tvs.has(r.id))]
   return (
     <form className={styles.panel} aria-label="Pair a TV" onSubmit={press} noValidate>
       <div className={own.head}>
@@ -121,11 +136,18 @@ export function PairForm({ rooms, tvs, scanned, picked, adding, onPick, onPaired
             The TV shows a square code and 6 letters. Press Scan the TV and point your phone at the
             square code, or type the letters. Then pick the {one}.
           </p>
-          {!restaurant && (
+          {areas ? (
             <p>
-              A room can have more than one TV. Pair each one with the same room, and every one
-              shows the same guest.
+              An area can have many TVs. Pair each one with the same area, and they all show the
+              same thing. A TV in an area never shows a guest’s name.
             </p>
+          ) : (
+            !restaurant && (
+              <p>
+                A room can have more than one TV. Pair each one with the same room, and every one
+                shows the same guest.
+              </p>
+            )
           )}
           <p>The letters change every 15 minutes, until the TV is paired.</p>
         </Info>
@@ -235,6 +257,11 @@ export function PairForm({ rooms, tvs, scanned, picked, adding, onPick, onPaired
           <button className={styles.primary} type="submit" disabled={busy}>
             {busy ? 'Pairing…' : room ? `Pair with ${named(room)}` : 'Pair the TV'}
           </button>
+          {ownArea && canEdit && !tvs.has(ownArea.id) && (
+            <button type="button" className={styles.link} onClick={() => setRemoving(true)}>
+              Remove {ownArea.number}
+            </button>
+          )}
         </div>
       </div>
       {scanning && (
@@ -250,11 +277,31 @@ export function PairForm({ rooms, tvs, scanned, picked, adding, onPick, onPaired
       {asking && room && !restaurant && (
         <PlaceWindow
           room={named(room)}
+          area={areas}
           there={there}
           tvs={[...tvs.values()].flat()}
           adding={adding}
           run={pair}
           onClose={() => setAsking(false)}
+        />
+      )}
+      {removing && ownArea && (
+        <ConfirmWindow
+          title={`Remove ${ownArea.number}?`}
+          why="It stays in Removed for 30 days, where you can put it back."
+          action="Remove"
+          doing="Removing…"
+          danger
+          run={async () => {
+            const answer = await saveRoom(db, ownArea.id, { archived_at: new Date().toISOString() })
+            if (answer.problem === null) {
+              onPick(null)
+              onPaired()
+            }
+            return answer.problem
+          }}
+          onDone={() => setRemoving(false)}
+          onCancel={() => setRemoving(false)}
         />
       )}
       {asking && room && restaurant && (

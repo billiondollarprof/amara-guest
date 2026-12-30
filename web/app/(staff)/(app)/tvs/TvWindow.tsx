@@ -9,7 +9,7 @@
 'use client'
 
 import { useState } from 'react'
-import { TVS_IN_A_ROOM, tvLabels } from '@amara/shared'
+import { TVS_IN_AN_AREA, TVS_IN_A_ROOM, tvLabels } from '@amara/shared'
 import { useVenue } from '@/lib/venues/context'
 import type { Room } from '@/lib/venues/data'
 import { nudgeTvs } from '@/lib/stays/nudge'
@@ -42,11 +42,12 @@ export function TvWindow({ room, here, tvs, asOf, onChanged, onAdd, onClose }: P
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const labels = tvLabels(here.map((t) => t.name))
-  const place = restaurant ? room.number : `Room ${room.number}`
+  const area = Boolean(room.area)
+  const place = restaurant || area ? room.number : `Room ${room.number}`
   const at = here.length === 1 ? 0 : here.findIndex((t) => t.tv_id === picked)
   const tv = here[at]
   const state = (t: RoomTv) => (asOf === null ? 'wait' : isOn(t, asOf) ? 'on' : 'off')
-  const add = !restaurant && here.length < TVS_IN_A_ROOM && (
+  const add = !restaurant && here.length < (area ? TVS_IN_AN_AREA : TVS_IN_A_ROOM) && (
     <button type="button" className={styles.button} onClick={onAdd}>
       Add another TV
     </button>
@@ -55,7 +56,7 @@ export function TvWindow({ room, here, tvs, asOf, onChanged, onAdd, onClose }: P
   // ===== 1. More than one: which TV? ==========================================
   if (!tv)
     return (
-      <FloatingWindow title={`The TVs in ${place}`} onClose={onClose}>
+      <FloatingWindow title={area ? `${place} TVs` : `The TVs in ${place}`} onClose={onClose}>
         <div className={own.list}>
           {here.map((t, i) => (
             <button key={t.tv_id} type="button" onClick={() => setPicked(t.tv_id)}>
@@ -76,14 +77,21 @@ export function TvWindow({ room, here, tvs, asOf, onChanged, onAdd, onClose }: P
       </FloatingWindow>
     )
 
-  const called = tv.name || here.length > 1 ? `${labels[at]}, ${place}` : `The TV in ${place}`
+  // "Restaurant TV 2"; "Bedroom, Room 101"; "The TV in Room 102".
+  const called = area
+    ? `${place} ${labels[at]}`
+    : tv.name || here.length > 1
+      ? `${labels[at]}, ${place}`
+      : `The TV in ${place}`
 
   // ===== 2. Unpair, asked first ===============================================
   if (step === 'unpair')
     return (
       <ConfirmWindow
-        title={tv.name || here.length > 1 ? `Unpair ${called}?` : `Unpair the TV in ${place}?`}
-        why={`It stops showing ${restaurant ? 'your menu' : 'this room'} and shows a new code instead.`}
+        title={
+          area || tv.name || here.length > 1 ? `Unpair ${called}?` : `Unpair the TV in ${place}?`
+        }
+        why={`It stops showing ${restaurant ? 'your menu' : area ? 'this area' : 'this room'} and shows a new code instead.`}
         action="Unpair TV"
         doing="Unpairing…"
         danger
@@ -173,7 +181,14 @@ export function TvWindow({ room, here, tvs, asOf, onChanged, onAdd, onClose }: P
       onClose={onClose}
     >
       <div className={styles.buttons}>
-        {!restaurant && (
+        <button
+          type="button"
+          className={styles.button}
+          onClick={here.length > 1 ? () => setPicked(null) : onClose}
+        >
+          {here.length > 1 ? 'Back' : 'Close'}
+        </button>
+        {!restaurant && !area && (
           <button
             type="button"
             className={styles.button}
@@ -192,13 +207,6 @@ export function TvWindow({ room, here, tvs, asOf, onChanged, onAdd, onClose }: P
             Unpair TV
           </button>
         )}
-        <button
-          type="button"
-          className={styles.button}
-          onClick={here.length > 1 ? () => setPicked(null) : onClose}
-        >
-          {here.length > 1 ? 'Back' : 'Close'}
-        </button>
       </div>
     </FloatingWindow>
   )

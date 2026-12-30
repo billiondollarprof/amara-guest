@@ -53,6 +53,8 @@ export function Chat({
   const [stage, setStage] = useState<Stage>({ kind: 'loading' })
   const [mood, setMood] = useState<Mood | null>(null)
   const [note, setNote] = useState('')
+  // Only asked where the code does not know the room (the restaurant, the gym).
+  const [room, setRoom] = useState('')
   const [sending, setSending] = useState(false)
   const [problem, setProblem] = useState('')
   // True from the first tap until the answer, before the screen redraws, so
@@ -91,7 +93,7 @@ export function Chat({
     inFlight.current = true
     setSending(true)
     setProblem('')
-    const answer = await sendOpinion(code, mood, note)
+    const answer = await sendOpinion(code, mood, note, room)
     inFlight.current = false
     setSending(false)
     if (answer === 'ok') {
@@ -240,6 +242,22 @@ export function Chat({
               />
               {note.length > NOTE_MAX - 100 && (
                 <p className={styles.small}>{NOTE_MAX - note.length} characters left</p>
+              )}
+              {place.asksRoom && (
+                <>
+                  <label className={styles.label} htmlFor="room">
+                    Your room number, if you are staying with us
+                  </label>
+                  <input
+                    id="room"
+                    className={styles.room}
+                    value={room}
+                    maxLength={20}
+                    disabled={sending}
+                    autoComplete="off"
+                    onChange={(e) => setRoom(e.target.value)}
+                  />
+                </>
               )}
               {problem && (
                 <p className={styles.problem} role="alert">

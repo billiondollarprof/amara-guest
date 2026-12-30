@@ -8,7 +8,8 @@
  * most 1920 by 1080 before it leaves the phone, and it shows; a file that
  * is not a picture is refused in plain words, with no ticket asked; titles
  * save; Earlier and Later reorder; Remove takes it off and Removed lists
- * it, with Put back; at 12 there is no Add. As front desk: the pictures,
+ * it, with Put back; a label takes 4 and a picture goes in once; an iPhone's
+ * picture becomes WebP too. As front desk: the pictures,
  * no tools. The hotel TV plays the venue's own pictures with their titles.
  * Nothing spills sideways at 320 to 1280.
  *
@@ -31,7 +32,8 @@ import {
 } from './lib.mjs'
 
 const SHOTS = shotsFolder()
-const site = serve()
+// The real site's headers: the converter must be allowed to run.
+const site = serve({ headers: true })
 const VENUE_ID = '00000000-0000-4000-8000-0000000000b1'
 
 // ===== 1. Test files: a large PNG, and a text file called a picture ==========
@@ -70,6 +72,12 @@ function png(width, height, [r, g, b]) {
 const BIG = `${SHOTS}/test-big.png`
 const FAKE = `${SHOTS}/test-fake.png`
 writeFileSync(BIG, png(3000, 2000, [15, 59, 46]))
+// Four more, each its own picture.
+const MORE = [1, 2, 3, 4].map((n) => {
+  const file = `${SHOTS}/test-${n}.png`
+  writeFileSync(file, png(640, 360, [40 * n, 90, 60]))
+  return file
+})
 writeFileSync(FAKE, 'this is not a picture')
 
 // ===== 2. A stand-in database and Worker =====================================
@@ -103,13 +111,18 @@ async function supabase(route) {
   if (path === '/auth/v1/user') return json(route, USER)
   if (path === '/rest/v1/rpc/my_pin_state') return json(route, 'set')
   if (path === '/rest/v1/venue_members') return json(route, [{ role: db.role, venue: VENUE }])
-  if (path === '/rest/v1/rpc/photo_ticket') {
+  if (path === '/rest/v1/rpc/picture_ticket') {
+    const { p_label: label, p_print: print } = req.postDataJSON()
+    const same = db.photos.find((p) => p.print === print && !p.archived_at)
+    if (same) return json(route, { already: same.label, id: same.id })
     db.tickets++
     const id = uuid(100 + db.tickets)
     db.photos.push({
       id,
       object_key: `venues/${VENUE_ID}/${id}`,
       title: null,
+      label,
+      print,
       sort_order: db.photos.length,
       state: 'waiting',
       added_at: new Date().toISOString(),
@@ -154,11 +167,19 @@ async function worker(route) {
 // ===== 3. As the owner =======================================================
 const browser = await chromium.launch()
 const errors = []
-async function open(width = 390, height = 844) {
+async function open(width = 390, height = 844, iphone = false) {
   const context = await browser.newContext({ viewport: { width, height } })
   await signedIn(context, site.base)
   await context.route(`${SUPA}/**`, supabase)
   await context.route(`${site.base}/api/**`, worker)
+  // As Safari does: asked for WebP, it hands back a PNG.
+  if (iphone)
+    await context.addInitScript(() => {
+      const real = HTMLCanvasElement.prototype.toBlob
+      HTMLCanvasElement.prototype.toBlob = function (done, type, q) {
+        return real.call(this, done, type === 'image/webp' ? 'image/png' : type, q)
+      }
+    })
   const page = await context.newPage()
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto(`${site.base}/details/`)
@@ -171,6 +192,12 @@ check(
   (await panel().innerText()).includes('Until you add some, AmaraGuest’s pictures play.'),
   'with none, it says AmaraGuest’s pictures play',
 )
+
+// Nothing goes in without its label.
+check(await panel().locator('input[type=file]').isDisabled(), 'no picture before a label')
+const into = (label) =>
+  panel().getByLabel('Add pictures to', { exact: true }).selectOption({ label })
+await into('Pool')
 
 // A file that is not a picture: refused, no ticket asked.
 await panel().locator('input[type=file]').setInputFiles(FAKE)
@@ -194,11 +221,18 @@ const shown = panel().locator('img').first()
 await shown.waitFor()
 check(await shown.evaluate((i) => i.complete && i.naturalWidth > 0), 'the picture shows')
 
-// Two more, then titles and order.
+// The same picture again: told, and not sent.
 await panel().locator('input[type=file]').setInputFiles(BIG)
-await panel().getByText('2 of 12').waitFor()
-await panel().locator('input[type=file]').setInputFiles(BIG)
-await panel().getByText('3 of 12').waitFor()
+await panel().getByText('You have this picture already, under Pool.').waitFor()
+check(db.uploads.length === 1, 'the same picture is not uploaded twice')
+
+// Two more at once, then titles and order.
+await panel().locator('input[type=file]').setInputFiles(MORE.slice(0, 2))
+await panel().getByText('3 of 4').waitFor()
+check(
+  db.photos.every((p) => p.label === 'pool'),
+  'two at once, both under the label',
+)
 const titles = panel().getByLabel('Title on the TV')
 await titles.nth(0).fill('  The pool at dusk ')
 await titles.nth(1).fill('Breakfast terrace')
@@ -214,11 +248,8 @@ check(
   `Earlier reorders (${order.join(', ')})`,
 )
 check(
-  await panel()
-    .getByRole('button', { name: /earlier$/ })
-    .first()
-    .isDisabled(),
-  'the first picture cannot go earlier',
+  !(await panel().getByRole('button', { name: 'Move Breakfast terrace earlier' }).count()),
+  'the first picture is not offered Earlier',
 )
 await page.waitForTimeout(500)
 await page.screenshot({ path: `${SHOTS}/q1-pictures-390.png`, fullPage: true })
@@ -230,16 +261,16 @@ check(
   'Remove asks first, in the middle',
 )
 await asking(page).getByRole('button', { name: 'Cancel' }).click()
-check((await panel().innerText()).includes('3 of 12'), 'Cancel keeps the picture')
+check((await panel().innerText()).includes('3 of 4'), 'Cancel keeps the picture')
 await panel().getByRole('button', { name: 'Remove' }).first().click()
 await asking(page).getByRole('button', { name: 'Remove', exact: true }).click()
 await panel().getByText('Removed. It is in Removed for 30 days.').waitFor()
 // The words come a moment before the fresh list.
 await panel()
-  .getByText('2 of 12')
+  .getByText('2 of 4')
   .waitFor({ timeout: 5000 })
   .catch(() => {})
-check((await panel().innerText()).includes('2 of 12'), 'Remove takes it off')
+check((await panel().innerText()).includes('2 of 4'), 'Remove takes it off')
 await page.goto(`${site.base}/removed/`)
 const removed = page.locator('section[aria-label="Removed"]')
 await removed.getByText('Breakfast terrace').waitFor()
@@ -255,19 +286,28 @@ await page.waitForTimeout(500)
 check(!db.photos.find((p) => p.title === 'Breakfast terrace').archived_at, 'Put back returns it')
 await context.close()
 
-// At 12: no Add.
-for (let i = db.photos.length; i < 12; i++)
-  db.photos.push({
-    ...db.photos[0],
-    id: uuid(500 + i),
-    object_key: db.photos[0].object_key,
-    sort_order: i,
-    title: null,
-  })
-;({ context, page } = await open())
-await panel().getByText('12 of 12').waitFor()
-check(!(await panel().locator('input[type=file]').count()), 'at 12 there is no Add')
+// Four under a label: no Add, and it says why. Another label still takes one.
+;({ context, page } = await open(390, 844, true))
+await into('Pool (3)')
+await panel().locator('input[type=file]').setInputFiles(MORE[2])
+await panel().getByText('4 of 4').waitFor()
+check(!(await panel().locator('input[type=file]').count()), 'at 4 a label takes no more')
 check((await panel().innerText()).includes('Remove one to add another.'), 'and it says why')
+check(
+  db.uploads.at(-1).type === 'image/webp' &&
+    db.uploads.at(-1).bytes.subarray(8, 12).toString() === 'WEBP',
+  `an iPhone’s picture leaves as WebP too (${db.uploads.at(-1).type})`,
+)
+await into('Gym')
+await panel().locator('input[type=file]').setInputFiles(MORE[3])
+await panel().getByText('1 of 4').waitFor()
+check(db.photos.at(-1).label === 'gym', 'another label still takes one')
+// Its label can be changed.
+await panel().getByLabel('Label of picture 1').last().selectOption({ label: 'Lobby' })
+await panel().getByText('Moved to Lobby.').waitFor()
+check(db.photos.at(-1).label === 'lobby', 'a picture moves to another label')
+await page.waitForTimeout(400)
+await page.screenshot({ path: `${SHOTS}/q3-labels-390.png`, fullPage: true })
 await context.close()
 
 // ===== 4. As front desk ======================================================
@@ -287,6 +327,20 @@ for (const width of [320, 768, 1280]) {
   await panel().locator('img').first().waitFor()
   const spill = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
   check(spill <= 0, `nothing spills sideways at ${width} (${spill})`)
+  const over = await panel().evaluate((p) =>
+    [...p.querySelectorAll('li')].some((li) => {
+      const next = li.nextElementSibling?.getBoundingClientRect()
+      const me = li.getBoundingClientRect()
+      const wide = [...li.querySelectorAll('*')].some(
+        (e) =>
+          e.checkVisibility() &&
+          !e.closest('[aria-hidden]') &&
+          e.getBoundingClientRect().right > me.right + 1,
+      )
+      return wide || (next && next.top < me.bottom && next.left < me.right)
+    }),
+  )
+  check(!over, `no picture lies over the next one at ${width}`)
   if (width === 1280) {
     await page.waitForTimeout(500)
     await panel().screenshot({ path: `${SHOTS}/q2-pictures-1280.png` })

@@ -12,7 +12,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { TVS_IN_A_ROOM, tvLabels } from '@amara/shared'
+import { TVS_IN_AN_AREA, TVS_IN_A_ROOM, tvLabels } from '@amara/shared'
 import type { HowToPair, RoomTv } from '@/lib/venues/tvs'
 import { FloatingWindow, floatingStyles as styles } from '@/lib/ui/FloatingWindow'
 import { Cut } from '@/lib/ui/Cut'
@@ -26,6 +26,8 @@ const [ADD, REPLACE] = ['add', 'replace']
 type Props = {
   // "Room 101".
   room: string
+  // An area's TVs number themselves; a room's are named.
+  area: boolean
   there: RoomTv[]
   // Every TV at the hotel, for the names in use.
   tvs: RoomTv[]
@@ -36,8 +38,9 @@ type Props = {
   onClose: () => void
 }
 
-export function PlaceWindow({ room, there, tvs, adding, run, onClose }: Props) {
-  const full = there.length >= TVS_IN_A_ROOM
+export function PlaceWindow({ room, area, there, tvs, adding, run, onClose }: Props) {
+  const most = area ? TVS_IN_AN_AREA : TVS_IN_A_ROOM
+  const full = there.length >= most
   const [choice, setChoice] = useState<string | null>(adding ? ADD : null)
   const [old, setOld] = useState<string | null>(null)
   const [name, setName] = useState('')
@@ -67,14 +70,16 @@ export function PlaceWindow({ room, there, tvs, adding, run, onClose }: Props) {
   async function go() {
     if (running.current) return
     if (!what) return setProblem('Please pick one.')
-    const wrong = what === ADD ? nameProblem(name, labels) : null
+    const wrong = what === ADD && !area ? nameProblem(name, labels) : null
     if (wrong) return setProblem(wrong)
     if (what === REPLACE && !replaced) return setProblem('Please pick the TV to replace.')
     running.current = true
     setBusy(true)
     setProblem(null)
     const answer = await run(
-      replaced ? { name: null, replaces: replaced.tv_id } : { name: name.trim(), replaces: null },
+      replaced
+        ? { name: null, replaces: replaced.tv_id }
+        : { name: name.trim() || null, replaces: null },
     )
     running.current = false
     setBusy(false)
@@ -86,8 +91,8 @@ export function PlaceWindow({ room, there, tvs, adding, run, onClose }: Props) {
       title={`${room} has ${there.length === 1 ? 'a TV' : `${there.length} TVs`} already`}
       why={
         full
-          ? `A room can have ${TVS_IN_A_ROOM}. This one takes the place of another.`
-          : 'Is this one more TV for the room, or does it replace another?'
+          ? `${area ? 'An area' : 'A room'} can have ${most}. This one takes the place of another.`
+          : 'Is this one more TV there, or does it replace another?'
       }
       busy={busy}
       onClose={onClose}
@@ -112,7 +117,7 @@ export function PlaceWindow({ room, there, tvs, adding, run, onClose }: Props) {
             ))}
           </div>
         )}
-        {what === ADD && (
+        {what === ADD && !area && (
           <TvName
             value={name}
             onChange={(next) => {
@@ -138,7 +143,7 @@ export function PlaceWindow({ room, there, tvs, adding, run, onClose }: Props) {
         {replaced && (
           <p className={styles.why}>
             {there.length === 1 && !replaced.name ? 'The TV there now' : `The TV “${labels[at]}”`}{' '}
-            stops showing this room and shows a new code.
+            stops showing {area ? 'this area' : 'this room'} and shows a new code.
           </p>
         )}
         {problem && (

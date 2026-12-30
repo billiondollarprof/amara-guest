@@ -188,6 +188,11 @@
   display: grid;
   gap: 14px;
 }
+/* Two questions, one under the other; panels' own spaces between them. */
+.ask {
+  margin-bottom: 22px;
+  text-align: left;
+}
 .list {
   display: grid;
   gap: 8px;
@@ -217,4 +222,50 @@
   flex: none;
   margin: 0;
   font-weight: 400;
+}
+
+/* 6. Rooms, or the hotel's other areas; and what an area's TVs show. */
+.parts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 420px;
+  margin-bottom: 16px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+}
+.parts button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.parts button[aria-selected='true'] {
+  background: var(--deep, #0f3d2e);
+  color: #fff;
+}
+.shows {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--soft-strong);
+}
+/* Twice, so it wins over a room's own tile. */
+.more.more {
+  /* A whole row, so it is never left alone beside a gap. */
+  grid-column: 1 / -1;
+  min-height: 56px;
+  display: grid;
+  place-items: center;
+  border-style: dashed;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--title);
 }

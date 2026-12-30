@@ -1,6 +1,7 @@
 node_modules
 web/.next
 web/out
+web/public/webp
 .wrangler
 .claude/skills
 package-lock.json

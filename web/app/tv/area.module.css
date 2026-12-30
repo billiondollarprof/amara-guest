@@ -1,0 +1,100 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * area.module.css: what only a TV in one of the hotel's areas has, and the
+ * dishes' pictures: the code in the corner, a whole advert, the lit dish.
+ * The rest is show.module.css. Sized from the screen (vw, vh).
+ */
+.code {
+  position: absolute;
+  right: 4vw;
+  bottom: 5vh;
+  display: grid;
+  justify-items: center;
+  gap: 1.5vw;
+  padding: 1.7vw 1.7vw 1.2vw;
+  border: 1px solid rgba(201, 168, 76, 0.45);
+  border-radius: 1vw;
+  background: rgba(20, 16, 12, 0.88);
+  color: #f6f1e7;
+  text-align: center;
+}
+/* The code on ivory, held in four golden corners, as beside the Concierge. */
+.plate {
+  position: relative;
+  padding: 0.9vw;
+  border-radius: 0.6vw;
+  background: #fbf7ee;
+}
+.plate::before {
+  content: '';
+  position: absolute;
+  inset: -0.65vw;
+  border: 0.22vw solid #e6c878;
+  border-radius: 1vw;
+  mask: conic-gradient(from 0deg at 2.6vw 2.6vw, transparent 270deg, #000 0) 0 0 /
+    calc(100% - 2.6vw) calc(100% - 2.6vw);
+}
+.plate svg {
+  display: block;
+  width: 15vw;
+  height: 15vw;
+}
+.code p {
+  margin: 0;
+  font-size: max(15px, 1.3vw);
+  line-height: 1.3;
+  color: #e8c97a;
+}
+.code b {
+  display: block;
+  font-family: var(--tv-serif), serif;
+  font-weight: 500;
+  font-size: max(20px, 1.9vw);
+  color: #f6f1e7;
+}
+/* Still and whole: an advert has writing on it. The light behind it moves. */
+.advert {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: show 1.6s ease-out both;
+}
+/* The dish whose picture is showing. */
+.lit {
+  color: #f6dc8e;
+}
+.dishPhoto {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 50vw;
+  height: 100vh;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 26%);
+  animation: show 1.2s ease-out both;
+}
+.dishPhoto div {
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
+  animation: closer 24s ease-out both;
+}
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes closer {
+  to {
+    transform: scale(1.08);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .advert,
+  .dishPhoto,
+  .dishPhoto div {
+    animation: none;
+  }
+}

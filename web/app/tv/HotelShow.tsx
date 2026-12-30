@@ -45,23 +45,16 @@ import { hasDetails, InfoStrip } from './InfoStrip'
 import { Monogram } from './Monogram'
 import { ExitButton } from './ExitButton'
 import { Qr } from './Qr'
-import { opinionsAddress } from './RestaurantShow'
+import {
+  DEFAULT_SLIDES,
+  backdrop,
+  opinionsAddress,
+  ownSlides,
+  type Slide,
+  type TvPhoto,
+} from './slides'
 import { tvFonts } from './fonts'
 import styles from './show.module.css'
-
-// Amara's own pictures, until the hotel has its own.
-export const DEFAULT_SLIDES = [
-  { picture: '/img/arrival.webp', eyebrow: 'Welcome', title: 'Make yourself at home' },
-  { picture: '/img/lamp.webp', eyebrow: 'Rest', title: 'Take your time' },
-  { picture: '/img/reception.webp', eyebrow: 'At your service', title: 'We are here for you' },
-]
-
-// Behind the welcome and the hotel's name: the hotel's own first picture, or
-// a hotel at dusk with no name on it.
-export const DEFAULT_BACKDROP = '/img/hotel-dusk.webp'
-export function backdrop(photos: { key: string }[] = []): string {
-  return photos[0] ? `/api/photos/${photos[0].key}` : DEFAULT_BACKDROP
-}
 
 // Long enough to find a phone and scan the code.
 const CARD_SECONDS = 25
@@ -77,13 +70,11 @@ type Props = {
   opinionsDue?: boolean
   opinionsCode?: string | null
   // The hotel's own pictures (BUILD 3.2); empty plays Amara's.
-  photos?: { key: string; title: string | null }[]
+  photos?: TvPhoto[]
   // The welcome was closed with a press: open on the Concierge.
   startOpen?: boolean
   onExit: () => void
 }
-
-type Slide = { picture: string; eyebrow: string; title: string }
 
 export function HotelShow({
   venue,
@@ -97,9 +88,7 @@ export function HotelShow({
   onExit,
 }: Props) {
   // The hotel's own pictures with their titles, else Amara's.
-  const slides: Slide[] = photos.length
-    ? photos.map((p) => ({ picture: `/api/photos/${p.key}`, eyebrow: '', title: p.title ?? '' }))
-    : DEFAULT_SLIDES
+  const slides: Slide[] = photos.length ? ownSlides(photos) : DEFAULT_SLIDES
   // 0 is the name; then each picture; the last page is "Good to know",
   // when the hotel has told guests anything.
   const pages = slides.length + (hasDetails(details) ? 2 : 1)

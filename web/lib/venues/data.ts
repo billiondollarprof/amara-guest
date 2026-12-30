@@ -11,7 +11,7 @@
  */
 import { NO_CONNECTION, noConnection } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import type { Job } from '@amara/shared'
+import type { AreaKind, Job } from '@amara/shared'
 import { keepAnswer } from '@/lib/early/kept'
 import { TOO_LATE } from './removed'
 
@@ -78,6 +78,8 @@ export type Room = {
   // Which room type it is, for its price a night (lib/venues/roomTypes.ts).
   room_type_id: string | null
   archived_at: string | null
+  // One of the hotel's areas (20261231090000_areas.sql), not a guest's room.
+  area?: AreaKind | null
 }
 
 type Answer<T> = { data: T; problem: null } | { data: null; problem: string }
@@ -162,12 +164,43 @@ export async function saveVenue(
 }
 
 // ===== 3. Rooms ==============================================================
-const ROOM_FIELDS = 'id, number, floor, name, room_type_id, archived_at'
+const ROOM_FIELDS = 'id, number, floor, name, room_type_id, archived_at, area'
 
 export async function listRooms(db: SupabaseClient, venueId: string): Promise<Answer<Room[]>> {
   const { data, error } = await db.from('rooms').select(ROOM_FIELDS).eq('venue_id', venueId)
   if (error) return { data: null, problem: problem(error) }
-  return keepAnswer('rooms', venueId, { data: (data ?? []) as Room[], problem: null })
+  // The hotel's areas are kept apart: nobody checks in to the Restaurant.
+  const all = (data ?? []) as Room[]
+  keepAnswer('areas', venueId, { data: all.filter((r) => r.area), problem: null })
+  return keepAnswer('rooms', venueId, { data: all.filter((r) => !r.area), problem: null })
+}
+
+export async function listAreas(db: SupabaseClient, venueId: string): Promise<Answer<Room[]>> {
+  const { data, error } = await db.from('rooms').select(ROOM_FIELDS).eq('venue_id', venueId)
+  if (error) return { data: null, problem: problem(error) }
+  const areas = ((data ?? []) as Room[]).filter((r) => r.area)
+  return keepAnswer('areas', venueId, { data: areas, problem: null })
+}
+
+// The area's own row, made the first time. A name makes one of the hotel's own.
+export async function wantArea(
+  db: SupabaseClient,
+  venueId: string,
+  kind: AreaKind,
+  name: string | null = null,
+): Promise<Answer<string>> {
+  const { data, error } = await db.rpc('tv_area', {
+    p_venue_id: venueId,
+    p_area: kind,
+    p_name: name,
+  })
+  if (!error) return { data: data as string, problem: null }
+  const m = (error.message ?? '').toLowerCase()
+  if (m.includes('name_taken'))
+    return { data: null, problem: 'A room or an area has that name already.' }
+  if (m.includes('too_many_areas'))
+    return { data: null, problem: 'That is the most areas a hotel can have. Remove one first.' }
+  return { data: null, problem: problem(error) }
 }
 
 export async function addRooms(
