@@ -60,6 +60,9 @@ class WatchActivity : Activity() {
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
         list += getString(R.string.settings) to settings
+        // Shown to whoever sets the TV up, and gone once it is done.
+        if (!HomeButton.isOurs(this))
+            list += getString(R.string.make_home) to Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
         return list
     }
 

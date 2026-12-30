@@ -430,7 +430,7 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 68. **2026-12-21. No owner job: only admin** (REVIEW J). On testing
     (migration 20261221100000, test 040); last admin guard, 3 managers.
 69. **2026-12-21. Role scoped places** (REVIEW J6): on testing.
-70. **2026-12-30. The Android TV app next, launcher and screensaver in one.** "The success of this project depends on it a lot." Built (`tv-app/`), download at amaraguest-testing.stellaxafe.com/tv.apk. Home screen, screensaver and undo work on a pretend TV; our page inside it needs a real TV, which is next. `TV-APP.md` section 3. **Same day: a premium card for every code on the TV, and skill `premium`** (his words are in it).
+70. **2026-12-30. The Android TV app next, launcher and screensaver in one.** "The success of this project depends on it a lot." Built (`tv-app/`), download at amaraguest-testing.stellaxafe.com/tv.apk. He wants it with no Projectivy, and no Play Store account until a client pays: Exit app has Set as home, the switch Projectivy uses. Home screen, screensaver, restart and undo work on a pretend TV; our page inside it needs a real TV, which is next. `TV-APP.md` section 3. **Same day: a premium card for every code on the TV, and skill `premium`** (his words are in it).
 
 ## Waiting on Anthony
 

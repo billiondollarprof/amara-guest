@@ -198,7 +198,7 @@ check(
 )
 await context.close()
 
-// ===== 4b. In the hotel's restaurant: the room number, only if they wish ======
+// ===== 4b. In the hotel's gym: the room number, only if they wish ======
 const ROOM = 'Your room number, if you are staying with us'
 for (const [typed, sent] of [
   ['', undefined],

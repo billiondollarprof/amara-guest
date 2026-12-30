@@ -8,7 +8,7 @@ description: Put the Amara Guest app on an Android TV or Google TV, make it the 
 TV menus change between makes and versions. Read the names on the screen in
 front of you, and write a new TV's model and what it did in the log below.
 
-## Without a laptop: a normal app
+## Without a laptop, and without Projectivy
 
 1. On the TV, open the Play Store and install **Downloader** (by AFTVnews).
 2. Open it, type `amaraguest-testing.stellaxafe.com/tv.apk` and
@@ -16,8 +16,23 @@ front of you, and write a new TV's model and what it did in the log below.
 3. The TV asks to allow apps from Downloader. Allow it, go back, press Install.
 4. Open Amara Guest and pair it: in AmaraGuest, TVs, Scan the TV.
 
-This gives an icon that opens the display. It is not yet the home screen. On
-Android TV 11 and older the screensaver can be picked in the TV's settings.
+Then make it the home screen, the way Projectivy does it:
+
+5. In Amara Guest press Exit app (or OK, when it is still connecting), then
+   **Set as home**. The TV's Accessibility page opens.
+6. Go to the bottom, under Services: **Amara Guest home screen**, Enable, OK.
+   The TV's warning is the same for every such app. Ours cannot read the screen.
+7. Press Home. Amara Guest opens. Restart the TV and press Home again.
+
+**If the switch turns itself off:** Android 13 and newer block it for an app that
+did not come from a store. On some TVs: Settings, Apps, Amara Guest, **Allow
+restricted settings**, then step 5 again. Others hide that line (the Google TV
+Streamer does). Those need the laptop once, below.
+Sources: https://support.google.com/android/answer/12623953 ,
+https://github.com/bernhardberger/tvheadend-player/issues/52 (Bravia 8, Android 14).
+
+On Android TV 11 and older the screensaver can be picked in the TV's settings.
+On newer ones it needs the laptop once.
 
 ## With a laptop: home screen and screensaver
 
@@ -71,3 +86,4 @@ Leave out `trial` for the live app.
 - 2026-12-30: a pretend Android TV 16 did the same, and `home` fixed it. "Stay
   awake" in the developer options stops the screensaver: the script turns it off.
   With no internet, OK opens the TV's channels and settings.
+- 2026-12-30: Set as home added. On a pretend Android TV 16 it held after a restart. That app came from a laptop, so the store block was not tried.

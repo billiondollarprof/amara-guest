@@ -179,15 +179,18 @@ a message asking them to drop opinion again."
 - The code on a room's TV belongs to that guest's stay. It knows the room, so it
   asks nothing: an order goes to the right room, and an opinion is tied to the
   stay, which stops the TV (and later the thank you message) asking again.
-- The code on an area's TV does not know who is scanning. Built 2026-12-30: with a
+- **A restaurant's or a bar's code asks no room number** (Anthony, 2026-12-30, on
+  second thought: "it's a restaurant so it just takes their opinion"). Orders
+  there go by the table's number. A restaurant with no hotel never asked.
+- The code on another area's TV (gym, cinema, lobby) does not know who is scanning. With a
   Private Opinion it asks "Your room number, if you are staying with us". It may
-  be left empty. Staff read "Restaurant, says room 204", and that room's TV does
+  be left empty. Staff read "Gym, says room 204", and that room's TV does
   not ask again.
 - What they type is not proof. So it never uses up the stay's own opinion, never
   shows a guest's name, and the phone is never told whether a room is taken.
-- **Next, with scan to order at a table (section 2):** the same question. An order
-  that says a room is only put on that room's bill after the staff confirm it
-  with the guest. Otherwise anybody could charge a stranger's room.
+- **Next, with scan to order (section 2):** in a restaurant or bar the order is for
+  a table number. A guest who wants it on their room's bill tells the staff, who
+  confirm it. Otherwise anybody could charge a stranger's room.
 - **For the thank you message (REVIEW-2026-12-23.md section 17), when it is
   built:** no reminder to a stay with an opinion or with `opinion_said_at`.
 

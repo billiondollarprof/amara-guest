@@ -147,7 +147,8 @@ begin
   values (pg_temp.a(), v_guest, v_room, 1, now() - interval '2 days') returning id into v_stay;
   insert into private.tv_devices (token_hash, venue_id, room_id, paired_at) values (h, pg_temp.a(), v_room, now());
   if not (private.tv_show(h) ->> 'opinionsDue')::boolean then raise exception 'FAIL 6: the card was not due'; end if;
-  if not (private.opinion_where(code) ->> 'asksRoom')::boolean then raise exception 'FAIL 6: the room is not asked'; end if;
+  -- A restaurant or a bar asks no room; every other area does (052).
+  if (private.opinion_where(code) ->> 'asksRoom')::boolean then raise exception 'FAIL 6: the restaurant asks the room'; end if;
   -- An empty room, one that is not there, and none at all, answer the same.
   foreach w in array array['999', '   ', null, repeat('9', 60)] loop
     if public.opinion_drop(code, 4, null, w) <> 'ok' then raise exception 'FAIL 6: % told something', w; end if;
@@ -177,5 +178,5 @@ begin
      or has_function_privilege('anon', 'public.opinion_drop(text, int, text, text)', 'execute') then
     raise exception 'FAIL 6: open to too many'; end if;
 end $$;
-\echo 'PASS 6: a room number said in the restaurant stops the TV asking, and nothing else'
+\echo 'PASS 6: a room number said in an area stops the TV asking, and nothing else'
 rollback;

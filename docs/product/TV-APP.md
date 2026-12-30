@@ -72,6 +72,24 @@ answered Success to "make this the home screen" and kept their own. So the setup
 step, `home`, that puts the TV's own home screen to sleep, written down first
 so `undo` can wake it. Which real TVs need it is not known yet: section 5.
 
+**Without a laptop, like Projectivy (built 2026-12-30, `HomeButton.kt`).** One
+switch in the TV's Accessibility settings makes the Home button open Amara Guest,
+and puts it in front whenever the TV's own home screen comes up. Exit app has a
+button, Set as home, until it is done. It hears of the TV's home screen
+only and cannot read the screen. Android 13 and newer may refuse the switch to an
+app that did not come from a store; then the laptop, once. An update from Google
+can also switch it off, as some Projectivy users reported in March 2026
+(https://cleanyourtv.org/blog/projectivy-launcher-default and
+https://www.cloudspress.com/how-to-replace-the-google-tv-home-screen-with-a-free-launcher/).
+So the laptop's `home` step stays the stronger way.
+
+**Google's developer check, from 2027.** Google will ask every maker of an Android
+app to prove who they are, on certified devices, whatever the app came from. It
+starts worldwide in January 2027 and other sources follow over some months. No date
+is given for TVs. An install from a laptop with adb stays free of it
+(https://support.google.com/android-developer-console/answer/16561738). So the
+developer account, or its free limited kind, is wanted before the first hotels.
+
 **Tested on a pretend Android TV 16, 2026-12-30:** install, `home`, the Home
 button, the screensaver starting by itself and closing on a press, Exit app,
 Back, and `undo` leaving every setting as it was. "Stay awake" in the

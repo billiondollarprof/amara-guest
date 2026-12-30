@@ -13,6 +13,7 @@ Why it is built this way: `docs/product/TV-APP.md`.
 | `AmaraView.kt` | The page, filling the screen. Tries again when there is no internet, passes the remote's buttons on, and opens only our address. |
 | `MainActivity.kt` | The home screen, and the ordinary app icon. |
 | `Screensaver.kt` | The screensaver, showing the same page. |
+| `HomeButton.kt` | One switch in the TV's Accessibility settings that makes Home open Amara Guest, with no laptop. |
 | `Start.kt` | Comes forward when the TV starts or wakes, on a TV that allows it. |
 | `WatchActivity.kt` | Exit app: TV channels, HDMI, every app on the TV, TV settings. Back returns. |
 | `setup-tv.sh` | Sets one TV up from a laptop, and puts it back with `undo`. |
