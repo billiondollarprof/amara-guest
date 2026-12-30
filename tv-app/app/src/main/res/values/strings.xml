@@ -2,12 +2,13 @@
 <!-- Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. -->
 <resources>
     <dimen name="gap">8dp</dimen>
-    <string name="waiting">Connecting to the internet…\n\nPress OK for TV channels and settings</string>
+    <string name="waiting">Connecting to the internet…\n\nPress OK for TV channels</string>
     <!-- The screensaver: any button closes it, so it promises none. -->
     <string name="waiting_quiet">Connecting to the internet…</string>
-    <string name="watch">What would you like to watch?</string>
-    <string name="line">Press Back or Home to return.</string>
+    <string name="watch">TV channels and apps</string>
+    <string name="line">Choose one and press OK. Press Back to return.</string>
     <string name="channels">TV channels</string>
+    <string name="staff">For hotel staff</string>
     <string name="settings">TV settings</string>
     <string name="make_home">Set as home</string>
     <string name="home_button">Amara Guest home screen</string>

@@ -15,7 +15,7 @@ Why it is built this way: `docs/product/TV-APP.md`.
 | `Screensaver.kt` | The screensaver, showing the same page. |
 | `HomeButton.kt` | One switch in the TV's Accessibility settings that makes Home open Amara Guest, with no laptop. |
 | `Start.kt` | Comes forward when the TV starts or wakes, on a TV that allows it. |
-| `WatchActivity.kt` | Exit app: TV channels, HDMI, every app on the TV, TV settings. Back returns. |
+| `WatchActivity.kt` | Exit app: TV channels, HDMI and the TV's apps. For hotel staff: TV settings, Play Store, Set as home. Back returns. |
 | `setup-tv.sh` | Sets one TV up from a laptop, and puts it back with `undo`. |
 
 ## Two copies

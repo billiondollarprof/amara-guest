@@ -75,7 +75,7 @@ so `undo` can wake it. Which real TVs need it is not known yet: section 5.
 **Without a laptop, like Projectivy (built 2026-12-30, `HomeButton.kt`).** One
 switch in the TV's Accessibility settings makes the Home button open Amara Guest,
 and puts it in front whenever the TV's own home screen comes up. Exit app has a
-button, Set as home, until it is done. It hears of the TV's home screen
+button, For hotel staff, and Set as home is in it until it is done. It hears of the TV's home screen
 only and cannot read the screen. Android 13 and newer may refuse the switch to an
 app that did not come from a store; then the laptop, once. An update from Google
 can also switch it off, as some Projectivy users reported in March 2026

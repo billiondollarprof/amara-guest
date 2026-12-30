@@ -22,8 +22,8 @@ android {
         // Android 7: the oldest TV whose web view still gets updates.
         minSdk = 24
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
     }
     buildFeatures { buildConfig = true }
 

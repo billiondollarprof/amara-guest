@@ -19,7 +19,7 @@ front of you, and write a new TV's model and what it did in the log below.
 Then make it the home screen, the way Projectivy does it:
 
 5. In Amara Guest press Exit app (or OK, when it is still connecting), then
-   **Set as home**. The TV's Accessibility page opens.
+   **For hotel staff**, **Set as home**. The TV's Accessibility page opens.
 6. Go to the bottom, under Services: **Amara Guest home screen**, Enable, OK.
    The TV's warning is the same for every such app. Ours cannot read the screen.
 7. Press Home. Amara Guest opens. Restart the TV and press Home again.
