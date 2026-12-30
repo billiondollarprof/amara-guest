@@ -26,7 +26,7 @@ yourself." And for Amara Guest, 2026-12-14: "You visualize everything."
    lines (skill `align`, step 4a).
 4. **Look at the screenshots** the checks save (pass a folder as the first
    argument) at 320, 390 and 1280, and the TV at 1920 by 1080. Judge them
-   with skills `beauty` (its look rules first) and `ux`. A passing check
+   with skills `beauty` (its look rules first), `ux` and `premium`. A passing check
    proves a value, not a look. Then a fresh subagent that did not build it
    judges them the same way, two rounds at most (CLAUDE.md section 4A).
 5. **Use it by hand as the person**: type the wrong thing, cancel and check

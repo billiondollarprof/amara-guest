@@ -56,7 +56,12 @@ export default function TvPage() {
   // chose Exit app: get out of the way.
   const [open, setOpen] = useState(false)
   const [away, setAway] = useState(false)
-  const leave = useCallback(() => setAway(true), [])
+  // In our own Android app (tv-app/) that address is never fetched: the app
+  // sees it and opens the list of what this TV can play.
+  const leave = useCallback(() => {
+    if (navigator.userAgent.includes('AmaraGuestTV/')) location.assign('/tv/leave')
+    else setAway(true)
+  }, [])
   const comeBack = useCallback(() => {
     setOpen(false)
     setAway(false)
@@ -161,7 +166,7 @@ export default function TvPage() {
         picture={show?.kind === 'hotel' ? backdrop(show.photos) : undefined}
         onDone={(next) => {
           setOpen(next === 'concierge')
-          setAway(next === 'exit')
+          if (next === 'exit') leave()
           setClosed(due.stayId)
           void markSeen(due.stayId)
         }}

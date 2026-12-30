@@ -70,7 +70,7 @@
 .plate {
   display: block;
   width: max(180px, 21vw);
-  padding: 1.5vw;
+  padding: 0.3vw;
   border-radius: 1.2vw;
   background: #f6f1e7;
   box-shadow: 0 0 0 0.15vw #c9a84c;

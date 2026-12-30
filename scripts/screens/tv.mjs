@@ -23,6 +23,7 @@ import {
   shotsFolder,
   signedIn,
 } from './lib.mjs'
+import { scan } from './scan-code.mjs'
 import { ROOMS, made, room, staff, supabase } from './tvs-db.mjs'
 
 const SHOTS = shotsFolder()
@@ -86,6 +87,10 @@ check(
   'a reload keeps the same secret',
 )
 
+check(
+  (await scan(screen.locator('[data-qr]'))) === `${site.base}/tvs/?code=KMRTXH`,
+  'a phone reads it off the screen',
+)
 for (const [w, h, name] of [
   [1280, 720, '720p'],
   [3840, 2160, '4K'],
@@ -94,9 +99,9 @@ for (const [w, h, name] of [
   const box = await screen.locator('[aria-label^="Code"]').boundingBox()
   const wide = await screen.evaluate(() => document.documentElement.scrollWidth)
   check(box && box.x >= 0 && box.x + box.width <= w && wide <= w, `the code fits a ${name} TV`)
-  const scan = await screen.locator('[data-qr]').boundingBox()
+  const drawn = await screen.locator('[data-qr]').boundingBox()
   check(
-    scan && scan.width > h * 0.3 && scan.x >= 0 && scan.x + scan.width < box.x,
+    drawn && drawn.width > h * 0.3 && drawn.x >= 0 && drawn.x + drawn.width < box.x,
     `the code to scan is big, and beside the letters at ${name}`,
   )
   check(box && box.height > h * 0.07, `the code is large enough to read across a room at ${name}`)

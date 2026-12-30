@@ -93,7 +93,7 @@ export function AreaShow({ venue, area, show }: { venue: string; area: string; s
         </section>
       )}
 
-      {slide && show.area !== 'adverts' && <AreaCode code={show.opinionsCode} />}
+      {slide && show.area !== 'adverts' && <AreaCode venue={venue} code={show.opinionsCode} />}
       {!adverts && (
         <p className={styles.dashes} aria-hidden="true">
           {Array.from({ length: count }, (_, i) => (

@@ -88,7 +88,8 @@ The one full copy. Other skills and CLAUDE.md point here.
    - Is the one thing a person came to do the most visible thing?
    - Does it keep every look rule above?
 4. **Rework and screenshot again** until every answer is right. Then run
-   skill `align`, because a restyle moves things.
+   skill `align`, because a restyle moves things, then skill `premium`, the last
+   judge: is it intentional, premium, elegant and well made?
 5. **Write what you learned below**, dated, so the next screen starts
    from it.
 
@@ -168,3 +169,6 @@ The one full copy. Other skills and CLAUDE.md point here.
 - 2026-12-29 (Anthony, the sign in code): two quiet links squeezed side by side
   under the boxes looked badly placed. Under centred content, small links go one
   below the other, each centred, the one tied to the content first.
+- 2026-12-30 (Anthony, the TV): he likes the QR code in the corner while the
+  pictures play, and asked for it more premium, with gold. Every code on the TV
+  now sits on one card: gold edge, the hotel's letter as a seal, soft dots.

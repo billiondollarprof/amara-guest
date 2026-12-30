@@ -231,7 +231,7 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     `docs/product/INVENTORY.md`. **Build nothing before his yes.**
     2026-12-30, `PAIRING-SALES-SETUP.md`: front desk pairs, Scan the TV, more TVs
     in a room (built, on testing). TVs in a hotel's areas, sharper pictures
-    and the guest's room number (sections 5 to 7, built, on testing). Next: the TV app (70),
+    and the guest's room number (sections 5 to 7, built, on testing). The TV app (70) is built,
     then the setup code, then walk-in sales.
 37. **2026-12-14. Access that suits any hotel or restaurant.** "Just the
     way access is in Rhema." Staff are invited by job: front desk,
@@ -430,7 +430,7 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 68. **2026-12-21. No owner job: only admin** (REVIEW J). On testing
     (migration 20261221100000, test 040); last admin guard, 3 managers.
 69. **2026-12-21. Role scoped places** (REVIEW J6): on testing.
-70. **2026-12-30. The Android TV app next, launcher and screensaver in one.** "The success of this project depends on it a lot." After areas (on testing). `TV-APP.md` section 3.
+70. **2026-12-30. The Android TV app next, launcher and screensaver in one.** "The success of this project depends on it a lot." Built (`tv-app/`), tried on a pretend TV only; a real TV is next. `TV-APP.md` section 3. **Same day: a premium card for every code on the TV, and skill `premium`** (his words are in it).
 
 ## Waiting on Anthony
 

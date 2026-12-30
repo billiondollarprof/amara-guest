@@ -12,11 +12,12 @@
 
 import { useEffect, useState } from 'react'
 import { AREA_CODE_WORDS } from '@amara/shared'
-import { Qr } from './Qr'
+import { Monogram } from './Monogram'
+import { QrCard } from './QrCard'
 import { opinionsAddress } from './slides'
 import styles from './area.module.css'
 
-export function AreaCode({ code }: { code: string | null | undefined }) {
+export function AreaCode({ venue, code }: { venue: string; code: string | null | undefined }) {
   const [url, setUrl] = useState('')
   useEffect(() => {
     void Promise.resolve().then(() => setUrl(opinionsAddress(location.origin, code)))
@@ -24,13 +25,13 @@ export function AreaCode({ code }: { code: string | null | undefined }) {
   if (!code || !url) return null
   return (
     <aside className={styles.code} aria-label="Private Opinions">
-      <div className={styles.plate}>
-        <Qr value={url} label="QR code for Private Opinions" />
-      </div>
-      <p>
-        <b>{AREA_CODE_WORDS.title}</b>
-        {AREA_CODE_WORDS.line}
-      </p>
+      <QrCard
+        value={url}
+        label="QR code for Private Opinions"
+        title={AREA_CODE_WORDS.title}
+        line={AREA_CODE_WORDS.line}
+        seal={<Monogram venue={venue} />}
+      />
     </aside>
   )
 }

@@ -7,6 +7,7 @@
  * the adverts, whole, and nothing over them.
  */
 import { check, chromium, finish, json, layoutWordFaults, serve, shotsFolder } from './lib.mjs'
+import { photograph, readPicture } from './scan-code.mjs'
 import { readFileSync } from 'node:fs'
 
 const SHOTS = shotsFolder()
@@ -92,8 +93,8 @@ check(!(await code(page).count()), 'the opening name stands alone')
 await seconds(page, 8.5)
 await region(page, 'Menu, Mains').waitFor()
 check((await code(page).getAttribute('data-qr')) === `${site.base}/o/?c=${CODE}`, 'its own code')
-const size = await page.locator('main aside > div').boundingBox()
-check(size.width >= 1920 * 0.165, `big enough to scan from a table (${Math.round(size.width)})`)
+const size = await code(page).locator('xpath=..').boundingBox()
+check(size.width >= 1920 * 0.2, `big enough to scan from a table (${Math.round(size.width)})`)
 const showing = () =>
   page.locator('main > div[class*="dishPhoto"] div').last().getAttribute('style')
 const lit = () => page.locator('[class*="lit"]').innerText()
@@ -102,10 +103,22 @@ check(
   'the first dish’s picture, its name lit',
 )
 await shot(page, 'ta1-menu-1080')
+// Once the card has faded in; read below, as the pictures' clock runs on.
+const picture = await photograph(code(page))
 await clear(page, 'the menu')
 const price = await page.getByText('₦9,000').boundingBox()
 const corner = await page.getByRole('complementary').boundingBox()
 check(price.x + price.width < corner.x, 'the code covers no price')
+const name = await page.locator('main > p[class*="room"]').boundingBox()
+const dashes = await page.locator('main > p[class*="dashes"]').boundingBox()
+check(
+  Math.abs(corner.x + corner.width - 0.94 * 1920) < 2 && name.x < corner.x + corner.width,
+  'its right edge is on the screen’s own margin',
+)
+check(
+  Math.abs(corner.y + corner.height - dashes.y - dashes.height) < 2,
+  'and it stands on the same line as the dashes',
+)
 await seconds(page, 6)
 check(
   (await showing()).includes('/reception') && (await lit()) === 'Grilled croaker',
@@ -119,6 +132,10 @@ await page.keyboard.press('Enter')
 await page.waitForTimeout(300)
 check(!(await page.getByText('Concierge').count()), 'no key opens a Concierge')
 await context.close()
+check(
+  (await readPicture(browser, picture)) === `${site.base}/o/?c=${CODE}`,
+  'a phone reads the code, small, tilted and a little soft',
+)
 
 // ===== 2. No menu and no pictures yet ========================================
 for (const [area, room] of [

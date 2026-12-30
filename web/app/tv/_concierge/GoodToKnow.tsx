@@ -11,8 +11,12 @@
  */
 import type { Details } from '../link'
 import { InfoStrip } from '../InfoStrip'
-import { Qr } from '../Qr'
+import { Monogram } from '../Monogram'
+import { QrCard } from '../QrCard'
 import styles from './concierge.module.css'
+
+const WIFI_SIGN =
+  'M3 9.5a13 13 0 0 1 18 0M6.2 13a8.3 8.3 0 0 1 11.6 0M9.3 16.3a3.9 3.9 0 0 1 5.4 0M12 19.4h.01'
 
 // The text a phone camera reads as "join this Wi-Fi" (the WIFI: QR form,
 // with \ ; , : and " escaped).
@@ -29,13 +33,12 @@ export function GoodToKnow({ details }: { details: Details | undefined }) {
     <div className={styles.panel} aria-label="Good to know">
       {details.wifiName && (
         <div className={styles.wifi}>
-          <figure className={styles.card}>
-            <Qr
-              value={wifiCode(details.wifiName, details.wifiPassword)}
-              label="QR code to join the Wi-Fi"
-            />
-            <figcaption>Scan to join the Wi-Fi</figcaption>
-          </figure>
+          <QrCard
+            value={wifiCode(details.wifiName, details.wifiPassword)}
+            label="QR code to join the Wi-Fi"
+            title="Scan to join"
+            seal={<Monogram sign={WIFI_SIGN} />}
+          />
           <dl className={styles.wifiWords}>
             <dt>Wi-Fi</dt>
             <dd>{details.wifiName}</dd>

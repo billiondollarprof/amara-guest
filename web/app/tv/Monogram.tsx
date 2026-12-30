@@ -6,7 +6,24 @@
  *
  * Never: speak to a screen reader; the venue's name is always beside it.
  */
-export function Monogram({ venue, className }: { venue: string; className?: string }) {
+// The Palm Court is P: half the hotels in a town start with The.
+const initial = (venue: string) =>
+  venue
+    .trim()
+    .replace(/^the\s+(?=\S)/i, '')
+    .charAt(0)
+    .toUpperCase()
+
+// sign: a drawing on a 24 by 24 square, in the letter's place (the Wi-Fi seal).
+export function Monogram({
+  venue = '',
+  sign,
+  className,
+}: {
+  venue?: string
+  sign?: string
+  className?: string
+}) {
   const gold = '#d9bd6a'
   const points = [
     [60, 4],
@@ -21,19 +38,32 @@ export function Monogram({ venue, className }: { venue: string; className?: stri
       {points.map(([x, y]) => (
         <path key={`${x}-${y}`} d={`M${x} ${y! - 4}l4 4-4 4-4-4z`} fill="#f0d98c" />
       ))}
-      <text
-        x="60"
-        y="76"
-        textAnchor="middle"
-        fontSize="54"
-        fontWeight="600"
-        fill="#f3dd93"
-        style={{ fontFamily: 'var(--tv-serif), serif' }}
-      >
-        {venue.trim().charAt(0).toUpperCase()}
-      </text>
-      <path d="M42 90h13M65 90h13" stroke={gold} strokeWidth="0.9" />
-      <path d="M60 87.4l2.6 2.6-2.6 2.6-2.6-2.6z" fill="#f0d98c" />
+      {sign ? (
+        <path
+          d={sign}
+          transform="translate(33 32) scale(2.25)"
+          fill="none"
+          stroke="#f3dd93"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+      ) : (
+        <>
+          <text
+            x="60"
+            y="76"
+            textAnchor="middle"
+            fontSize="54"
+            fontWeight="600"
+            fill="#f3dd93"
+            style={{ fontFamily: 'var(--tv-serif), serif' }}
+          >
+            {initial(venue)}
+          </text>
+          <path d="M42 90h13M65 90h13" stroke={gold} strokeWidth="0.9" />
+          <path d="M60 87.4l2.6 2.6-2.6 2.6-2.6-2.6z" fill="#f0d98c" />
+        </>
+      )}
     </svg>
   )
 }

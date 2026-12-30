@@ -44,7 +44,7 @@ import type { Details } from './link'
 import { hasDetails, InfoStrip } from './InfoStrip'
 import { Monogram } from './Monogram'
 import { ExitButton } from './ExitButton'
-import { Qr } from './Qr'
+import { QrCard } from './QrCard'
 import {
   DEFAULT_SLIDES,
   backdrop,
@@ -117,7 +117,7 @@ export function HotelShow({
         if (!isOk(e.key) && !isBack(e.key) && !isArrow(e.key)) return
         e.preventDefault()
         if (isOk(e.key)) onExit()
-        else if (e.key !== 'ArrowUp') setLit(false)
+        if (e.key !== 'ArrowUp') setLit(false)
         return
       }
       if (helping || !isPress(e.key)) return
@@ -270,10 +270,15 @@ export function HotelShow({
               </li>
             </ul>
           </div>
-          <figure className={styles.card}>
-            {url && <Qr value={url} label="QR code for Private Opinions and ordering" />}
-            <figcaption>{STAY_CARD_WORDS.scan}</figcaption>
-          </figure>
+          {url && (
+            <QrCard
+              size="large"
+              value={url}
+              label="QR code for Private Opinions and ordering"
+              title={STAY_CARD_WORDS.scan}
+              seal={<Monogram venue={venue} />}
+            />
+          )}
         </section>
       )}
 

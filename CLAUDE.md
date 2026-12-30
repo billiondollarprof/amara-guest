@@ -105,7 +105,7 @@ How Anthony builds Rhema, and the rule here (2026-12-13):
 
 - **Critique before done.** For any new or changed screen, a fresh subagent
   that did not build it looks at the phone and desktop screenshots and
-  judges them against the look rules (skill `beauty`). Fix what it finds. Two rounds
+  judges them against the look rules (skill `beauty`) and skill `premium`. Fix what it finds. Two rounds
   at most. Weigh what it says: Anthony's word wins over any reviewer.
 - **Full checks once.** While building, run only the checks for what
   changed. Run every screen check and `npm run verify` once at the end,

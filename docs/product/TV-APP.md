@@ -51,9 +51,10 @@ screen app that opens when the TV starts.
 
 ## 3. The plan
 
-One small Android TV app (Kotlin), about 5 files. It shows
-tv.amaraguest.com inside it, so every change to the display ships from the
-website, with no Play Store update.
+**Built 2026-12-30: `tv-app/`.** One small Android app (Kotlin), home screen
+and screensaver in one, showing our own page `/tv`, so every change to the
+display ships from the website with nothing to install again. What each file
+does and how to build it: `tv-app/README.md`. Setting a TV up: skill `tv-setup`.
 
 | Part | What it does |
 |---|---|
@@ -63,11 +64,13 @@ website, with no Play Store update.
 | Screen on | When the screen turns on, it asks for the room's state at once. |
 | Sound | Inside our app the welcome sound plays without a press. A plain browser blocks it. |
 
-**Setting a TV up, once, at the hotel** (the ₦30,000 setup per room in the
-2026-12-04 Amara TV document covers this): install the app, pair the room
-with the 6 letter code, then from a laptop on the hotel's network use adb
-to make ours the launcher and the screensaver. A skill will do these steps
-so the installer only plugs in and runs one command.
+**Exit app** opens a page with the TV's channels, its HDMI inputs, every app
+on it and its settings. Back returns to the display.
+
+**The home screen is the hard part.** A pretend Android TV 11 answered Success
+to "make this the home screen" and kept its own. So the setup has a second
+step, `home`, that puts the TV's own home screen to sleep, written down first
+so `undo` can wake it. Which real TVs need it is not known yet: section 5.
 
 ## 4. Device owner, for new TVs and sticks
 

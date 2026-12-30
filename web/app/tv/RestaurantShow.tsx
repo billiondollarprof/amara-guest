@@ -32,7 +32,7 @@ import {
 } from '@amara/shared'
 import type { Show } from './link'
 import { Monogram } from './Monogram'
-import { Qr } from './Qr'
+import { QrCard } from './QrCard'
 import { AreaCode } from './AreaCode'
 import { DEFAULT_FOOD, DINING, opinionsAddress, ownSlides, photoOf } from './slides'
 import { tvFonts } from './fonts'
@@ -212,14 +212,19 @@ export function RestaurantShow({ venue, show, area }: Props) {
             <p className={styles.thanksLine}>{THANK_YOU_WORDS.line}</p>
             <p className={styles.small}>{THANK_YOU_WORDS.small}</p>
           </div>
-          <figure className={styles.card}>
-            {url && <Qr value={url} label="QR code for Private Opinions" />}
-            <figcaption>Scan with your phone camera</figcaption>
-          </figure>
+          {url && (
+            <QrCard
+              size="large"
+              value={url}
+              label="QR code for Private Opinions"
+              title="Scan with your phone"
+              seal={<Monogram venue={venue} />}
+            />
+          )}
         </section>
       )}
 
-      {area && here > 0 && <AreaCode code={show.opinionsCode} />}
+      {area && here > 0 && <AreaCode venue={venue} code={show.opinionsCode} />}
       {all > 0 && here !== -1 && all < MAX_DASHES && (
         <p className={styles.dashes} aria-hidden="true">
           {Array.from({ length: all + 1 }, (_, i) => (
