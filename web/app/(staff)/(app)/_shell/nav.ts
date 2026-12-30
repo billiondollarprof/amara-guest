@@ -28,6 +28,7 @@ const ITEM: Record<Place, NavItem> = {
   rooms: { href: '/rooms/', label: 'Rooms', icon: 'bed' },
   tvs: { href: '/tvs/', label: 'Pair a TV', icon: 'tv' },
   'gold-list': { href: '/gold-list/', label: 'Gold List', icon: 'crown' },
+  inventory: { href: '/inventory/', label: 'Inventory', icon: 'box' },
   requests: { href: '/requests/', label: 'Requests', icon: 'bell' },
   menu: { href: '/menu/', label: 'Menu', icon: 'dish' },
   screens: { href: '/rooms/', label: 'Screens', icon: 'tv' },

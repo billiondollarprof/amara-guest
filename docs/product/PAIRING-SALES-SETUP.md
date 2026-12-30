@@ -202,7 +202,10 @@ made smaller by halves, its edges are made crisp again, then it becomes WebP
 (shared/src/sharpen.ts, web/lib/venues/photos.ts). Flat areas are left alone, so
 grain does not grow. Pictures uploaded before this stay as they are.
 
-## Key cards (Anthony asked, 2026-12-30; nothing decided, nothing built)
+## Key cards (parked by Anthony, 2026-12-30)
+
+"It doesn't stop our software from launching ... Maybe in future we might consider
+that." Most hotels have the lock software already. Nothing to build now.
 
 "Is there a different software they use to activate key card, or this platform can
 also do the activation?" The lock maker's own software writes the card through a

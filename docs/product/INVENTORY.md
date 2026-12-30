@@ -3,7 +3,9 @@
 
 Asked for by Anthony, 2026-12-14 (OPEN 36) and 2026-12-29: "do your research
 for the best name and the best decisions to make. I need to see samples of the
-platforms you searched." **Nothing here is built. Wait for his yes.**
+platforms you searched." **His yes: 2026-12-30.** The look of the
+bar's screen is built (`web/app/(staff)/(app)/inventory/`); the database, Count,
+Waste, Receive and the storekeeper's side are not.
 
 ## 1. Who was studied (pages opened 2026-12-29)
 

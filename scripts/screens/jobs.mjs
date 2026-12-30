@@ -295,8 +295,8 @@ const SCOPES = [
     'bar',
     '',
     '/history/',
-    'Home,Menu,Requests,Take an order',
-    'Requests,Take an order,See the menu,Lock screen',
+    'Home,Menu,Requests,Take an order,Inventory',
+    'Requests,Take an order,Inventory,See the menu',
   ],
   [
     'storekeeper',

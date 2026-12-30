@@ -1,0 +1,154 @@
+// Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
+/*
+ * inventory/InventoryPanel.tsx: what the bar holds. What is running low comes
+ * first with one button to ask the store, then every drink with how many are
+ * left. Tap one for its sum: started with, received, sold, wasted.
+ *
+ * Why: Anthony, 2026-12-14 (OPEN 36): before supplying, the storekeeper sees
+ * what was sold and what should be left, and gives only the difference.
+ *
+ * Never: let a number be typed over here. Stock changes by a sale, a
+ * delivery, waste or a count, each with a name on it.
+ */
+'use client'
+
+import { useCallback, useEffect, useState } from 'react'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { stockState, toUsual } from '@amara/shared'
+import { listStock, type StockItem } from '@/lib/inventory/data'
+import { Cut } from '@/lib/ui/Cut'
+import panels from '@/lib/ui/panels.module.css'
+import { ItemWindow } from './ItemWindow'
+import { RestockWindow } from './RestockWindow'
+import styles from './inventory.module.css'
+
+export function InventoryPanel({ db, venueId }: { db: SupabaseClient; venueId: string }) {
+  const [items, setItems] = useState<StockItem[] | null>(null)
+  const [problem, setProblem] = useState<string | null>(null)
+  const [open, setOpen] = useState<StockItem | null>(null)
+  const [asking, setAsking] = useState(false)
+  const [said, setSaid] = useState<string | null>(null)
+
+  // ===== 1. Load =============================================================
+  const load = useCallback(async () => {
+    const answer = await listStock(db, venueId)
+    setProblem(answer.problem)
+    if (answer.data) setItems(answer.data)
+  }, [db, venueId])
+  useEffect(() => {
+    void Promise.resolve().then(load)
+  }, [load])
+
+  if (!items)
+    return problem ? (
+      <p className={panels.problem} role="alert">
+        {problem}{' '}
+        <button type="button" className={panels.link} onClick={() => void load()}>
+          Try again
+        </button>
+      </p>
+    ) : (
+      <p className={panels.quiet}>Loading the stock…</p>
+    )
+
+  // ===== 2. What is short ====================================================
+  const short = items.filter((i) => toUsual(i.here, i.usual, i) > 0)
+  const low = items.filter((i) => stockState(i.here, i.usual) !== 'fine')
+  const sections = [...new Set(items.map((i) => i.section))]
+  return (
+    <>
+      <section className={panels.panel} aria-label="Restock">
+        <h2 className={panels.panelTitle}>
+          {low.length ? `${low.length} running low` : 'Nothing is running low'}
+        </h2>
+        {low.length > 0 && <p className={panels.lead}>{low.map((i) => i.name).join(', ')}.</p>}
+        <div className={styles.jobs}>
+          <button
+            type="button"
+            className={`${panels.primary} ${styles.main}`}
+            disabled={short.length === 0}
+            onClick={() => setAsking(true)}
+          >
+            Restock
+          </button>
+          <button type="button" className={panels.choice}>
+            Count
+          </button>
+          <button type="button" className={panels.choice}>
+            Waste
+          </button>
+        </div>
+        {said && (
+          <p className={panels.saved} role="status">
+            {said}
+          </p>
+        )}
+      </section>
+
+      {/* ===== 3. Everything here ============================================ */}
+      <section className={panels.panel} aria-label="In the bar">
+        <h2 className={panels.panelTitle}>In the bar ({items.length})</h2>
+        {sections.map((section) => (
+          <div key={section}>
+            <p className={panels.floor}>{section}</p>
+            <ul className={styles.list}>
+              {items
+                .filter((i) => i.section === section)
+                .map((i) => (
+                  <li key={i.id}>
+                    <button type="button" className={styles.item} onClick={() => setOpen(i)}>
+                      <Level item={i} />
+                    </button>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        ))}
+      </section>
+      {open && <ItemWindow item={open} onClose={() => setOpen(null)} />}
+      {asking && (
+        <RestockWindow
+          db={db}
+          venueId={venueId}
+          items={short}
+          onClose={() => setAsking(false)}
+          onSent={(n) => {
+            setAsking(false)
+            setSaid(`Sent to the store: ${n} ${n === 1 ? 'drink' : 'drinks'}.`)
+          }}
+        />
+      )}
+    </>
+  )
+}
+
+// ===== 4. One drink: its name, how full it is, and how many are left =========
+function Level({ item }: { item: StockItem }) {
+  const state = stockState(item.here, item.usual)
+  const full = Math.min(100, Math.max(0, (item.here / item.usual) * 100))
+  return (
+    <>
+      <span className={styles.main}>
+        <Cut className={styles.name}>{item.name}</Cut>
+        <span className={styles.track} aria-hidden="true">
+          <span
+            className={`${styles.fill} ${state === 'fine' ? '' : styles.fillLow}`}
+            style={{ width: `${full}%` }}
+          />
+        </span>
+        <span className={styles.note}>
+          Sold {item.sold}
+          {state !== 'fine' && (
+            <strong className={styles.low}>{state === 'low' ? 'Low' : 'Finished'}</strong>
+          )}
+        </span>
+      </span>
+      <span className={styles.left}>
+        <span className={styles.number}>{Math.max(0, item.here)}</span>
+        <span className={styles.of}>
+          of {item.usual} {item.unit}s
+        </span>
+      </span>
+    </>
+  )
+}

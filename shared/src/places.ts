@@ -37,6 +37,7 @@ export type Place =
   | 'rooms'
   | 'tvs'
   | 'gold-list'
+  | 'inventory'
   | 'requests'
   | 'menu'
   | 'screens'
@@ -95,7 +96,8 @@ export function placesFor(p: PlaceInput): Places {
   // Kitchen, bar, housekeeping and storekeeper never see guests' records.
   // Kitchen and bar get an In house of their own: the guest to order for,
   // and their own sales to that guest only (20261222120000).
-  else if (kitchenOrBar) own = ['requests', 'in-house']
+  else if (kitchenOrBar)
+    own = ['requests', 'in-house', ...(p.job === 'bar' ? (['inventory'] as Place[]) : [])]
   else own = serves ? ['requests'] : ['rooms']
 
   // ===== 2. Along the bottom: the job's OWN PLACES, 4 at most and Admin ========
@@ -142,6 +144,9 @@ export function placesFor(p: PlaceInput): Places {
     BAR_LEAST,
   ).slice(bottom.length)
   bottom.splice(p.canEdit ? -1 : bottom.length, 0, ...added)
+  // Stock is looked at all day by whoever holds it, so it is on the bar as well.
+  if (own.includes('inventory') && !bottom.includes('inventory') && bottom.length < BAR_MOST)
+    bottom.splice(p.canEdit ? -1 : bottom.length, 0, 'inventory')
   return { keys, bottom, menu: behind.filter((x) => !keys.includes(x) && !bottom.includes(x)) }
 }
 

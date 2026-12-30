@@ -228,7 +228,7 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     - Later stages (not now): recipes, reorder levels, scanners, POS.
     Status, 2026-12-29: he asked for the TVs page first (built), then a
     thorough search with samples, then the plan. Search, samples and the plan:
-    `docs/product/INVENTORY.md`. **Build nothing before his yes.**
+    `docs/product/INVENTORY.md`. **His yes: 2026-12-30.** First screen (the bar) on the feature branch, shown to him.
     2026-12-30, `PAIRING-SALES-SETUP.md`: front desk pairs, Scan the TV, more TVs
     in a room (built, on testing). TVs in a hotel's areas, sharper pictures
     and the guest's room number (sections 5 to 7, built, on testing). The TV app (70) is built,

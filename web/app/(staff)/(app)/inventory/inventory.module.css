@@ -1,0 +1,191 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * inventory.module.css: the stock lines. The name and how full it is on the
+ * left, how many are left on the right, as the Menu shows a dish and its price.
+ */
+
+/* 1. The three jobs: Restock leads, Count and Waste beside it. */
+.jobs {
+  display: flex;
+  gap: 8px;
+}
+.jobs button {
+  margin: 0;
+  white-space: nowrap;
+}
+.jobs .main {
+  flex: 1 1 auto;
+  max-width: 240px;
+  padding: 0 16px;
+}
+.main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* 2. One drink. */
+.list,
+.ask {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.item:hover {
+  border-color: var(--gold);
+  box-shadow: 0 4px 14px rgba(var(--shade-rgb), 0.08);
+}
+.item .main {
+  display: grid;
+  gap: 8px;
+}
+.name {
+  font-weight: 600;
+}
+.note {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--soft);
+}
+.note,
+.low {
+  white-space: nowrap;
+}
+.low {
+  color: var(--owes);
+}
+.track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--track);
+  box-shadow: inset 0 1px 1px rgba(var(--shade-rgb), 0.1);
+  overflow: hidden;
+}
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--fill), var(--switch-on));
+}
+.fillLow {
+  background: linear-gradient(90deg, var(--gold), var(--gold-ink));
+}
+.left {
+  flex: none;
+  width: 96px;
+  display: grid;
+  justify-items: end;
+}
+.number {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 28px;
+  line-height: 1.1;
+  color: var(--title);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.of {
+  font-size: 13px;
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+/* 3. The list for the store. */
+.ask {
+  margin-top: 16px;
+  /* Ends in the middle of a line, so it is plain that there is more. */
+  max-height: min(49dvh, 460px);
+  overflow: auto;
+}
+.ask li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--line);
+}
+.ask label {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  text-align: left;
+}
+.ask input {
+  flex: none;
+  width: 84px;
+  text-align: center;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* 4. One drink's sum. */
+.sum {
+  margin: 16px 0 0;
+  text-align: left;
+}
+.sum > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--line);
+}
+.sum dd {
+  margin: 0;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.sum .total {
+  border-bottom: 0;
+  font-weight: 600;
+}
+.total small {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--soft);
+}
+.total dd {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 32px;
+  color: var(--title);
+}
+
+/* 5. A computer: two drinks side by side, so a line is not stretched. */
+@media (min-width: 900px) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+/* 6. The smallest phones. */
+@media (max-width: 359px) {
+  .item {
+    gap: 10px;
+    padding: 14px 12px;
+  }
+  .left {
+    width: 88px;
+  }
+  .jobs button,
+  .jobs .main {
+    padding: 0 13px;
+  }
+}

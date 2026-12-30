@@ -45,14 +45,20 @@ describe('placesFor', () => {
     expect(p.menu).toEqual(['opinions', 'details', 'services', 'tvs'])
   })
 
-  it('kitchen and bar: Requests, taking an order, their Menu, and Lock', () => {
-    for (const job of ['kitchen', 'bar'] as Job[]) {
-      expect(as(job)).toEqual({
-        keys: ['requests', 'in-house', 'menu', 'lock'],
-        bottom: ['home', 'menu', 'requests', 'in-house'],
-        menu: [],
-      })
-    }
+  it('kitchen: Requests, taking an order, its Menu, and Lock', () => {
+    expect(as('kitchen')).toEqual({
+      keys: ['requests', 'in-house', 'menu', 'lock'],
+      bottom: ['home', 'menu', 'requests', 'in-house'],
+      menu: [],
+    })
+  })
+
+  it('bar: the same, with Inventory on Home and on the bar', () => {
+    expect(as('bar')).toEqual({
+      keys: ['requests', 'in-house', 'inventory', 'menu'],
+      bottom: ['home', 'menu', 'requests', 'in-house', 'inventory'],
+      menu: [],
+    })
   })
 
   it('housekeeping and the storekeeper: 4 big buttons and 4 on the bar', () => {
