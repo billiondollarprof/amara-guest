@@ -2,7 +2,8 @@
 /*
  * tvs/TvsBody.tsx: the TVs screen's insides, also the TVs tab in Admin. The
  * form to pair one, then every room by floor: its TV on, its TV quiet, or
- * no TV. Tap a room with no TV to give it one; tap a TV to see or unpair it.
+ * no TV. Tap a room with no TV to give it one; tap a TV to see, name or unpair
+ * it. A room may have more than one.
  *
  * Why: one look answers "which rooms still need a TV, and which TVs are off".
  *
@@ -19,7 +20,7 @@ import { useNews, worthSaying } from '@/lib/net'
 import { keptNow } from '@/lib/early/kept'
 import { useVenue } from '@/lib/venues/context'
 import { listRooms, type Room } from '@/lib/venues/data'
-import { ago, isOn, roomTvs, type RoomTv } from '@/lib/venues/tvs'
+import { ago, isOn, roomTvs, tvsByRoom, type RoomTv } from '@/lib/venues/tvs'
 import { Cut } from '@/lib/ui/Cut'
 import { Pick } from '@/lib/ui/Pick'
 import styles from '@/lib/ui/panels.module.css'
@@ -29,14 +30,30 @@ import own from './tvs.module.css'
 
 type Shown = 'all' | 'on' | 'off' | 'none'
 
+// What a room's tile says about its TVs.
+function tileWords(here: RoomTv[], state: Shown | 'wait', asOf: number | null): string {
+  if (state === 'none') return 'No TV'
+  if (state === 'wait' || asOf === null) return 'Checking…'
+  const off = here.filter((t) => !isOn(t, asOf))
+  if (here.length > 1)
+    return off.length === 0
+      ? `${here.length} TVs, on`
+      : off.length === here.length
+        ? `${here.length} TVs, off`
+        : `${here.length} TVs, ${off.length} off`
+  if (off.length === 0) return 'On'
+  return off[0]!.last_seen_at ? `Off, ${ago(off[0]!.last_seen_at)}` : 'Not on yet'
+}
+
 export function TvsBody() {
-  const { db, venue, canEdit } = useVenue()
+  const { db, venue, canEdit, canPair } = useVenue()
   const restaurant = venue.kind === 'restaurant'
   const words = placeWord(venue.kind)
   const [rooms, setRooms] = useState<Room[] | null>(() => keptNow<Room[]>('rooms', venue.id))
   const [tvs, setTvs] = useState<RoomTv[] | null>(() => keptNow<RoomTv[]>('tvs', venue.id))
   const [problem, setProblem] = useState<string | null>(null)
   const [picked, setPicked] = useState<string | null>(null)
+  const [adding, setAdding] = useState(false)
   const [open, setOpen] = useState<Room | null>(null)
   const [shown, setShown] = useState<Shown>('all')
   const form = useRef<HTMLDivElement | null>(null)
@@ -58,7 +75,7 @@ export function TvsBody() {
   useNews(load, 60_000)
 
   // ===== 2. By floor, in corridor order =======================================
-  const byRoom = useMemo(() => new Map((tvs ?? []).map((t) => [t.room_id, t])), [tvs])
+  const byRoom = useMemo(() => tvsByRoom(tvs ?? []), [tvs])
   const live = useMemo(
     () =>
       (rooms ?? []).filter((r) => !r.archived_at).sort((a, b) => compareRooms(a.number, b.number)),
@@ -66,9 +83,10 @@ export function TvsBody() {
   )
   const stateOf = useCallback(
     (r: Room): Shown | 'wait' => {
-      const tv = byRoom.get(r.id)
-      if (!tv) return 'none'
-      return asOf === null ? 'wait' : isOn(tv, asOf) ? 'on' : 'off'
+      const here = byRoom.get(r.id)
+      if (!here) return 'none'
+      // One TV that is off is worth seeing, so the room then says off.
+      return asOf === null ? 'wait' : here.every((t) => isOn(t, asOf)) ? 'on' : 'off'
     },
     [byRoom, asOf],
   )
@@ -80,7 +98,20 @@ export function TvsBody() {
     return [...groups].sort(([a], [b]) => (a === '' ? 1 : b === '' ? -1 : compareRooms(a, b)))
   }, [live, shown, stateOf])
 
-  if (!canEdit) return null
+  // The TV's square code opens this page for whoever scans it.
+  if (!canPair)
+    return (
+      <section className={styles.panel} aria-label="Pair a TV">
+        <h2 className={styles.panelTitle}>Pairing a TV is not in your access</h2>
+        <p className={styles.quiet}>
+          The front desk or an admin can pair it. An admin can also turn on Pair TVs for you, in
+          Team.
+        </p>
+        <Link className={styles.goTo} href="/home/">
+          Go to Home
+        </Link>
+      </section>
+    )
   if (!rooms || !tvs)
     return problem ? (
       <p className={styles.problem} role="alert">
@@ -95,11 +126,14 @@ export function TvsBody() {
       <section className={styles.panel} aria-label="Pair a TV">
         <h2 className={styles.panelTitle}>First, your {words}</h2>
         <p className={styles.quiet}>
-          Each TV belongs to {restaurant ? 'a screen' : 'a room'}, so add your {words} first.
+          Each TV belongs to {restaurant ? 'a screen' : 'a room'}, so{' '}
+          {canEdit ? `add your ${words} first.` : `an admin adds your ${words} first.`}
         </p>
-        <Link className={styles.goTo} href="/rooms/">
-          Add {words}
-        </Link>
+        {canEdit && (
+          <Link className={styles.goTo} href="/rooms/">
+            Add {words}
+          </Link>
+        )}
       </section>
     )
 
@@ -114,7 +148,11 @@ export function TvsBody() {
 
   function tap(room: Room) {
     if (byRoom.has(room.id)) return setOpen(room)
+    pick(room)
+  }
+  function pick(room: Room, another = false) {
     setPicked(room.id)
+    setAdding(another)
     form.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
   }
 
@@ -127,13 +165,18 @@ export function TvsBody() {
           tvs={byRoom}
           scanned={scanned}
           picked={picked}
-          onPick={setPicked}
+          adding={adding}
+          onPick={(id) => {
+            setPicked(id)
+            setAdding(false)
+          }}
           onPaired={() => void load()}
         />
       </div>
       <section className={styles.panel} aria-label="Your TVs">
         <h2 className={styles.panelTitle}>
-          Your TVs ({live.length - count('none')} of {live.length})
+          {restaurant ? 'Screens' : 'Rooms'} with a TV ({live.length - count('none')} of{' '}
+          {live.length})
         </h2>
         {trouble && (
           <p className={styles.problem} role="alert">
@@ -172,7 +215,6 @@ export function TvsBody() {
             </p>
             <div className={`${styles.grid} ${own.tiles}`}>
               {list.map((room) => {
-                const tv = byRoom.get(room.id)
                 const state = stateOf(room)
                 return (
                   <button
@@ -184,13 +226,7 @@ export function TvsBody() {
                     <Cut className={styles.roomNumber}>{room.number}</Cut>
                     <span className={own.state}>
                       <span className={own.dot} data-on={state} />
-                      <Cut>
-                        {state === 'off'
-                          ? tv?.last_seen_at
-                            ? `Off, ${ago(tv.last_seen_at)}`
-                            : 'Not on yet'
-                          : { on: 'On', wait: 'Checking…', none: 'No TV', all: '' }[state]}
-                      </Cut>
+                      <Cut>{tileWords(byRoom.get(room.id) ?? [], state, asOf)}</Cut>
                     </span>
                   </button>
                 )
@@ -202,8 +238,13 @@ export function TvsBody() {
       {open && byRoom.get(open.id) && (
         <TvWindow
           room={open}
-          tv={byRoom.get(open.id)!}
-          on={stateOf(open) === 'on'}
+          here={byRoom.get(open.id)!}
+          tvs={tvs}
+          asOf={asOf}
+          onAdd={() => {
+            setOpen(null)
+            pick(open, true)
+          }}
           onChanged={() => void load()}
           onClose={() => setOpen(null)}
         />

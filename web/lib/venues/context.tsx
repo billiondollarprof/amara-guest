@@ -40,6 +40,7 @@ type VenueState = {
   canDesk: boolean
   seesGuests: boolean
   seesAll: boolean
+  canPair: boolean
   choose: (venueId: string) => void
   replace: (venue: Venue) => void
   reload: () => Promise<void>
@@ -133,6 +134,7 @@ export function useVenueLoad(): VenueLoad {
           desk: mine.can_desk ?? jobTicks(mine.role).desk,
           guests: mine.can_guests ?? jobTicks(mine.role).guests,
           all: mine.can_all ?? jobTicks(mine.role).all,
+          pair: mine.can_pair ?? jobTicks(mine.role).pair,
           admin: mine.admin_access === true || jobTicks(mine.role).admin,
         }),
         choose,

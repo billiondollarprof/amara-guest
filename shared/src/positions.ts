@@ -81,7 +81,7 @@ export function toggleArea(now: Area[], area: Area): Area[] {
 export function areaTicks(areas: Area[]): Ticks {
   if (areas.length === 0 || areas.includes('whole')) return jobTicks('supervisor')
   const guests = areas.includes('front_desk') || areas.includes('restaurant')
-  return { desk: false, guests, all: false, admin: false }
+  return { desk: false, guests, all: false, pair: areas.includes('front_desk'), admin: false }
 }
 
 // ===== 3. How a person's position reads ======================================

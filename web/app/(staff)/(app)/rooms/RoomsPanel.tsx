@@ -30,9 +30,10 @@ type Props = {
   kind: VenueKind
   currency: string
   canEdit: boolean
+  canPair: boolean
 }
 
-export function RoomsPanel({ db, venueId, kind, currency, canEdit }: Props) {
+export function RoomsPanel({ db, venueId, kind, currency, canEdit, canPair }: Props) {
   const word = placeWord(kind)
   const [rooms, setRooms] = useState<Room[] | null>(() => keptNow<Room[]>('rooms', venueId))
   const [problem, setProblem] = useState<string | null>(null)
@@ -203,6 +204,7 @@ export function RoomsPanel({ db, venueId, kind, currency, canEdit }: Props) {
           kind={kind}
           types={types}
           canEdit={canEdit}
+          canPair={canPair}
           onSaved={saved}
           onClose={() => setOpen(null)}
         />

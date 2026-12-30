@@ -34,6 +34,7 @@ type Props = {
   // The hotel's room types; empty at a restaurant.
   types: RoomType[]
   canEdit: boolean
+  canPair: boolean
   onSaved: (room: Room) => void
   onClose: () => void
 }
@@ -87,6 +88,7 @@ export function RoomWindow({
   kind,
   types,
   canEdit,
+  canPair,
   onSaved,
   onClose,
 }: Props) {
@@ -242,6 +244,7 @@ export function RoomWindow({
             roomId={room.id}
             tv={tv}
             canEdit={canEdit}
+            canPair={canPair}
             restaurant={restaurant}
             onChanged={onTvChanged}
           />

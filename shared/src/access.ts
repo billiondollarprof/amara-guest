@@ -46,21 +46,30 @@ export type Access = {
   seesGuests: boolean
   // See everything, the team included: admin, manager, supervisor.
   seesAll: boolean
+  // Pair and name the TVs. Taking one off needs admin access.
+  canPair: boolean
 }
 
-// ===== 2a. The four access ticks, each person's own (OPEN.md 45) ============
+// ===== 2a. The five access ticks, each person's own (OPEN.md 45) ============
 // Rhema's AccessTicks, studied: a job sets them, an admin may change each.
-// The database keeps them and checks them (20261215090000_invite_ticks.sql).
-export type Ticks = { desk: boolean; guests: boolean; all: boolean; admin: boolean }
+// The database keeps them and checks them (20261215090000_invite_ticks.sql, 20261230090000_pair_tick.sql).
+export type Ticks = {
+  desk: boolean
+  guests: boolean
+  all: boolean
+  pair: boolean
+  admin: boolean
+}
 
 export const TICK_WORDS: [keyof Ticks, string][] = [
   ['desk', 'Check guests in and out, and take payments'],
   ['guests', 'See guests, their stays and Private Opinions'],
   ['all', 'See everything, the team and the activity log too'],
+  ['pair', 'Pair TVs'],
   ['admin', 'Admin: set up the venue, invite staff, remove things'],
 ]
 
-// The jobs that always have all four ticks (20261215110000_register.sql).
+// The jobs that always have every tick (20261215110000_register.sql).
 export function hasEverything(job: Job): boolean {
   return job === 'manager' || job === 'admin'
 }
@@ -72,6 +81,7 @@ export function jobTicks(job: Job): Ticks {
     desk: full || job === 'front_desk',
     guests: full || job === 'supervisor' || job === 'front_desk',
     all: full || job === 'supervisor',
+    pair: full || job === 'front_desk',
     admin: full,
   }
 }
@@ -87,6 +97,7 @@ export function accessFromTicks(job: Job, ticks: Ticks): Access {
     canDesk: canEdit || ticks.desk,
     seesGuests: seesAll || ticks.guests,
     seesAll,
+    canPair: canEdit || ticks.pair,
   }
 }
 

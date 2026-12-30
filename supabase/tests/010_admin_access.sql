@@ -176,7 +176,10 @@ end $$;
 reset role;
 \echo 'PASS 5: the TV shows the admin''s time, else the time typed for that room'
 
--- ===== 6. A supervisor pairs a TV; front desk still cannot =====================
+-- ===== 6. A supervisor pairs a TV; the kitchen cannot =========================
+-- (Front desk may, since 20261230090000: 048_pair_tick.sql.)
+update public.venue_members set role = 'kitchen'
+where venue_id = current_setting('test.a')::uuid and user_id = '00000000-0000-0000-0000-0000000000a2';
 set local role service_role;
 select set_config('test.c3', (select code from public.tv_start(repeat('3', 64))), true);
 reset role;
@@ -187,11 +190,11 @@ begin
   begin
     perform public.pair_tv(current_setting('test.a')::uuid,
       (select id from public.rooms where venue_id in (select id from public.venues where created_at = now()) and number = '103'), current_setting('test.c3'));
-    raise exception 'FAIL 6: front desk paired a TV';
+    raise exception 'FAIL 6: the kitchen paired a TV';
   exception when insufficient_privilege then null;
   end;
 end $$;
 reset role;
-\echo 'PASS 6: front desk cannot pair a TV (the supervisor paired two in check 5)'
+\echo 'PASS 6: the kitchen cannot pair a TV (the supervisor paired two in check 5)'
 
 rollback;

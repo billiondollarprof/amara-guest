@@ -57,6 +57,7 @@ export type PlaceInput = {
   canDesk: boolean
   seesGuests: boolean
   seesAll: boolean
+  canPair: boolean
 }
 
 export type Places = { keys: Place[]; bottom: Place[]; menu: Place[] }
@@ -68,6 +69,9 @@ export const BAR_MOST = 5
 // What may come out from behind the menu icon to fill Home and the bar, first one
 // first. Details and Services are opened now and then, so they stay behind.
 const EVERYDAY: Place[] = ['menu', 'requests', 'history', 'opinions', 'team']
+// Pairing a TV is not everyday work, so it never takes a spot on the bar. It
+// does fill Home, before Lock, for somebody given the tick whose job has few
+// places of its own (Anthony, 2026-12-30).
 
 export function placesFor(p: PlaceInput): Places {
   const hotel = p.kind === 'hotel'
@@ -118,6 +122,7 @@ export function placesFor(p: PlaceInput): Places {
     ...(!p.canEdit && (p.canDesk || p.job === 'supervisor') ? (['details'] as Place[]) : []),
     ...(!p.canEdit && p.seesAll ? (['team'] as Place[]) : []),
     ...(!p.canEdit && p.canDesk ? (['services'] as Place[]) : []),
+    ...(!p.canEdit && p.canPair ? (['tvs'] as Place[]) : []),
   ]
 
   // ===== 4. Too few: fill them up ==============================================
@@ -126,8 +131,16 @@ export function placesFor(p: PlaceInput): Places {
   const everyday = EVERYDAY.filter((place) => behind.includes(place))
   const anybody: Place[] = hotel ? ['menu', 'requests'] : ['details']
   const daily = EVERYDAY.filter((place) => [...behind, ...anybody].includes(place))
-  const keys = fillUp(own, [...ownBar, ...daily, ...anybody, 'lock'], KEYS)
-  const added = fillUp(bottom, [...everyday, ...keys, 'lock'], BAR_LEAST).slice(bottom.length)
+  const keys = fillUp(
+    own,
+    [...ownBar, ...daily, ...anybody, ...behind.filter((x) => x === 'tvs'), 'lock'],
+    KEYS,
+  )
+  const added = fillUp(
+    bottom,
+    [...everyday, ...keys.filter((x) => x !== 'tvs'), 'lock'],
+    BAR_LEAST,
+  ).slice(bottom.length)
   bottom.splice(p.canEdit ? -1 : bottom.length, 0, ...added)
   return { keys, bottom, menu: behind.filter((x) => !keys.includes(x) && !bottom.includes(x)) }
 }

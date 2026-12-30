@@ -99,6 +99,8 @@ const WORDS: Record<string, string> = {
   room_type_deleted: 'Deleted a room type removed 30 days ago',
   tv_paired: 'Connected a TV',
   tv_unpaired: 'Disconnected a TV',
+  tv_replaced: 'Swapped a TV for another',
+  tv_named: 'Named a TV',
   // The venue
   venue_created: 'Set up the venue',
   photo_added: 'Added a photo',

@@ -40,20 +40,30 @@ import { useToday } from './useToday'
 import styles from './home.module.css'
 
 export default function HomePage() {
-  const { db, venue, canEdit, canDesk, seesGuests, seesAll, role, myName } = useVenue()
+  const { db, venue, canEdit, canDesk, seesGuests, seesAll, canPair, role, myName } = useVenue()
   const { userId } = useAuth()
   const restaurant = venue.kind === 'restaurant'
   const { today, problem, reload } = useToday(db, venue.id, restaurant)
   const word = placeWord(venue.kind)
   const waiting = useWaiting().mine.length
-  const { keys } = navFor({ kind: venue.kind, job: role, canEdit, canDesk, seesGuests, seesAll })
+  const { keys } = navFor({
+    kind: venue.kind,
+    job: role,
+    canEdit,
+    canDesk,
+    seesGuests,
+    seesAll,
+    canPair,
+  })
 
   return (
     <div className={styles.home}>
       <div className={seesGuests && !restaurant ? styles.fold : styles.top}>
         <Hero
           venue={venue}
-          inUse={restaurant ? (today?.tvs.length ?? 0) : (today?.stays.length ?? 0)}
+          inUse={
+            restaurant ? new Set(today?.tvs.map((t) => t.room_id)).size : (today?.stays.length ?? 0)
+          }
           total={today?.rooms.length ?? 0}
           showUse={restaurant || seesGuests}
           waiting={!restaurant && !seesGuests && servesRequests(role) ? waiting : null}
@@ -82,13 +92,19 @@ export default function HomePage() {
         {restaurant && <RestaurantCounts today={today} />}
         {!restaurant && seesGuests && (
           <div className={styles.panel}>
-            <Counts canEdit={canEdit} today={today} word={word} />
+            <Counts canPair={canPair} today={today} word={word} />
             <TrendCard key={venue.id} db={db} venueId={venue.id} timezone={venue.timezone} />
           </div>
         )}
       </div>
       {today && (restaurant ? canEdit : canDesk) && (
-        <Steps today={today} canEdit={canEdit} word={word} restaurant={restaurant} />
+        <Steps
+          today={today}
+          canEdit={canEdit}
+          canPair={canPair}
+          word={word}
+          restaurant={restaurant}
+        />
       )}
       {today && !restaurant && seesGuests && <InHouse today={today} />}
     </div>

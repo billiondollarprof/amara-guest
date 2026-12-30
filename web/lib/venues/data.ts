@@ -64,6 +64,7 @@ export type MyVenue = {
   can_desk?: boolean
   can_guests?: boolean
   can_all?: boolean
+  can_pair?: boolean
   // The person's own name at this venue, as the team list has it.
   full_name?: string | null
   venue: Venue
@@ -106,7 +107,7 @@ export async function myVenues(db: SupabaseClient, userId: string): Promise<Answ
   const { data, error } = await db
     .from('venue_members')
     .select(
-      `role, admin_access, home_role, can_desk, can_guests, can_all, full_name, venue:venues(${VENUE_FIELDS})`,
+      `role, admin_access, home_role, can_desk, can_guests, can_all, can_pair, full_name, venue:venues(${VENUE_FIELDS})`,
     )
     .eq('user_id', userId)
     .order('created_at')

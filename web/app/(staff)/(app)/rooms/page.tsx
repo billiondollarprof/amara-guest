@@ -13,7 +13,7 @@ import { useVenue } from '@/lib/venues/context'
 import { RoomsPanel } from './RoomsPanel'
 
 export default function RoomsPage() {
-  const { db, venue, canEdit } = useVenue()
+  const { db, venue, canEdit, canPair } = useVenue()
   const word = placeWord(venue.kind)
   return (
     <>
@@ -34,6 +34,7 @@ export default function RoomsPage() {
         kind={venue.kind}
         currency={venue.currency}
         canEdit={canEdit}
+        canPair={canPair}
       />
     </>
   )

@@ -123,6 +123,7 @@ function Admin() {
             kind={venue.kind}
             currency={venue.currency}
             canEdit={canEdit}
+            canPair={canEdit}
           />
         )}
         {tab === 'tvs' && <TvsBody key={venue.id} />}

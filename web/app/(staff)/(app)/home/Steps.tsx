@@ -7,7 +7,8 @@
  *
  * Why: a new owner should never wonder what to do next.
  *
- * Never: show steps the person cannot do (front desk sees no Pair a TV).
+ * Never: show steps the person cannot do (Add your rooms needs admin access,
+ * Pair a TV its tick).
  */
 import Link from 'next/link'
 import { Icon } from '@/lib/ui/Icon'
@@ -15,10 +16,18 @@ import type { Today } from './useToday'
 import styles from './home.module.css'
 import { Cut } from '@/lib/ui/Cut'
 
-type Props = { today: Today; canEdit: boolean; word: string; restaurant?: boolean }
+type Props = {
+  today: Today
+  canEdit: boolean
+  canPair: boolean
+  word: string
+  restaurant?: boolean
+}
 
-export function Steps({ today, canEdit, word, restaurant = false }: Props) {
-  const all = restaurant ? restaurantSteps(today, canEdit) : hotelSteps(today, canEdit, word)
+export function Steps({ today, canEdit, canPair, word, restaurant = false }: Props) {
+  const all = restaurant
+    ? restaurantSteps(today, canEdit)
+    : hotelSteps(today, canEdit, canPair, word)
   const steps = all.filter((s) => s.show)
   const done = steps.filter((s) => s.done).length
   if (steps.length === 0 || done === steps.length) return null
@@ -55,7 +64,7 @@ function restaurantSteps(today: Today, canEdit: boolean): Step[] {
   ]
 }
 
-function hotelSteps(today: Today, canEdit: boolean, word: string): Step[] {
+function hotelSteps(today: Today, canEdit: boolean, canPair: boolean, word: string): Step[] {
   return [
     {
       done: today.rooms.length > 0,
@@ -69,7 +78,7 @@ function hotelSteps(today: Today, canEdit: boolean, word: string): Step[] {
       title: 'Pair a TV',
       line: 'Open AmaraGuest on the TV, scan it with your phone, then pick the room.',
       href: '/tvs/',
-      show: canEdit,
+      show: canPair,
     },
     {
       done: today.stays.length > 0 || today.gold.length > 0,

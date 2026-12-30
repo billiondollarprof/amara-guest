@@ -51,7 +51,7 @@ export function useWeakNet(): boolean {
 // ===== 3. A read, asked for up to three times ================================
 // The functions that only read, by name; every other one may change something.
 const READS =
-  /\/rpc\/(\w+_list|takings|takings_people|guest_arrivals|my_shift_start|rooms_free|room_tvs|booking_states|department_bill|department_guests|my_pin_state|tv_\w+)$/
+  /\/rpc\/(\w+_list|takings|takings_people|guest_arrivals|my_shift_start|rooms_free|room_tvs|booking_states|department_bill|department_guests|my_pin_state)$/
 const WAITS = [700, 2000]
 
 export function isRead(url: string, method: string): boolean {

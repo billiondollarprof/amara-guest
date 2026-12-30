@@ -52,13 +52,31 @@ const TYPES = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
 }
-export function serve() {
+// headers: send the same security headers as the real site, for a check that
+// must prove the browser allows something (the camera).
+export function serve({ headers = false } = {}) {
   const out = new URL('../../web/out/', import.meta.url).pathname
+  const extra = headers
+    ? Object.fromEntries(
+        readFileSync(join(out, '_headers'), 'utf8')
+          .split('\n')
+          .filter((line) => /^\s+[\w-]+: /.test(line))
+          .map((line) =>
+            line
+              .trim()
+              .split(/: (.*)/s)
+              .slice(0, 2),
+          ),
+      )
+    : {}
   const server = createServer((req, res) => {
     let path = join(out, decodeURIComponent(req.url.split('?')[0]))
     if (existsSync(path) && statSync(path).isDirectory()) path = join(path, 'index.html')
     if (!existsSync(path)) path = join(out, '404.html')
-    res.writeHead(200, { 'content-type': TYPES[extname(path)] || 'application/octet-stream' })
+    res.writeHead(200, {
+      ...extra,
+      'content-type': TYPES[extname(path)] || 'application/octet-stream',
+    })
     res.end(readFileSync(path))
   }).listen(0)
   return { base: `http://127.0.0.1:${server.address().port}`, close: () => server.close() }

@@ -24,14 +24,20 @@ export const VENUE = {
 const day = '2026-12-01T09:00:00Z'
 export const ago = (days) => new Date(Date.now() - days * 86_400_000).toISOString()
 export const TICKS = {
-  admin: [true, true, true, true],
-  manager: [true, true, true, true],
-  supervisor: [false, true, true, false],
-  front_desk: [true, true, false, false],
+  admin: [true, true, true, true, true],
+  manager: [true, true, true, true, true],
+  supervisor: [false, true, true, false, false],
+  front_desk: [true, true, false, true, false],
 }
 export const ticks = (role) => {
-  const [can_desk, can_guests, can_all, admin_access] = TICKS[role] ?? [false, false, false, false]
-  return { can_desk, can_guests, can_all, admin_access }
+  const [can_desk, can_guests, can_all, can_pair, admin_access] = TICKS[role] ?? [
+    false,
+    false,
+    false,
+    false,
+    false,
+  ]
+  return { can_desk, can_guests, can_all, can_pair, admin_access }
 }
 export const person = (user_id, email, role, full_name = null) => ({
   user_id,
@@ -160,6 +166,7 @@ export async function supabase(route) {
       can_desk: body.p_desk,
       can_guests: body.p_guests,
       can_all: body.p_all,
+      can_pair: body.p_pair,
       invited_at: new Date().toISOString(),
       cancelled_at: null,
       title: body.p_title,
@@ -202,12 +209,13 @@ export async function supabase(route) {
         can_desk: body.p_desk,
         can_guests: body.p_guests,
         can_all: body.p_all,
+        can_pair: body.p_pair,
         admin_access: body.p_admin,
       })
       // Your own row is what your own screens are drawn from.
       if (mine) {
-        const { role, home_role, can_desk, can_guests, can_all, admin_access } = m
-        db.me = { ...db.me, role, home_role, can_desk, can_guests, can_all, admin_access }
+        const { role, home_role, can_desk, can_guests, can_all, can_pair, admin_access } = m
+        db.me = { ...db.me, role, home_role, can_desk, can_guests, can_all, can_pair, admin_access }
       }
     }
     if (path.endsWith('team_remove')) {

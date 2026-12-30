@@ -74,7 +74,7 @@ check(
   'nobody is offered to take themselves off',
 )
 check(
-  await win.getByText('4 of 4 on').isVisible(),
+  await win.getByText('5 of 5 on').isVisible(),
   'admin access brings the other three with it, so all 4 show on',
 )
 await shot('a1-switch-390')

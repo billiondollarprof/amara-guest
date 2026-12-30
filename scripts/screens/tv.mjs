@@ -9,12 +9,12 @@
  *
  * The staff end, on TVs: a short code never leaves the phone, a wrong one is
  * said plainly, a right one pairs; the TV's QR code brings its letters, and
- * nothing pairs by itself; a second TV for a room and unpairing ask first.
+ * nothing pairs by itself; unpairing asks first. Rooms with more than one TV, and
+ * who may pair: tv-rooms.mjs. The camera: scan.mjs.
  */
 import {
   asking,
   SUPA,
-  USER,
   check,
   chromium,
   finish,
@@ -23,42 +23,13 @@ import {
   shotsFolder,
   signedIn,
 } from './lib.mjs'
+import { ROOMS, made, room, staff, supabase } from './tvs-db.mjs'
 
 const SHOTS = shotsFolder()
 const site = serve()
 
 // ===== 1. A stand-in Worker and database =====================================
 const tv = { tokens: [], code: 'KMRTXH', paired: false, status: 200, starts: 0 }
-const room = {
-  id: '00000000-0000-0000-0000-0000000000r1'.slice(0, 36),
-  venue_id: '00000000-0000-0000-0000-0000000000b1',
-  number: '101',
-  floor: '1',
-  name: null,
-  archived_at: null,
-}
-const ROOMS = [
-  room,
-  { ...room, id: '00000000-0000-0000-0000-0000000000c2', number: '102' },
-  { ...room, id: '00000000-0000-0000-0000-0000000000c3', number: '201', floor: '2' },
-  { ...room, id: '00000000-0000-0000-0000-0000000000c4', number: '202', floor: '2' },
-]
-const VENUE = {
-  id: room.venue_id,
-  name: 'The Palm Court',
-  kind: 'hotel',
-  timezone: 'Africa/Lagos',
-  wifi_name: null,
-  wifi_password: null,
-  breakfast_from: null,
-  breakfast_to: null,
-  checkout_time: '12:00:00',
-  thank_you_minutes: 60,
-  currency: 'NGN',
-  dial_numbers: [],
-}
-const staff = { role: 'admin', tv: null, pairCalls: 0 }
-
 async function worker(route) {
   const req = route.request()
   const path = new URL(req.url()).pathname
@@ -82,39 +53,6 @@ async function worker(route) {
     return json(route, { paired: false, code: tv.code, expiresAt: '2099-01-01T00:00:00Z' })
   }
   return json(route, { error: 'not_found' }, 404)
-}
-
-async function supabase(route) {
-  if (staff.dead) return route.abort()
-  const req = route.request()
-  const path = new URL(req.url()).pathname
-  const body = req.postDataJSON?.() ?? null
-  if (path === '/auth/v1/user') return json(route, USER)
-  if (path === '/rest/v1/rpc/my_pin_state') return json(route, 'set')
-  if (path === '/rest/v1/venue_members') return json(route, [{ role: staff.role, venue: VENUE }])
-  if (path === '/rest/v1/rooms') return json(route, ROOMS)
-  if (path === '/rest/v1/stays') return json(route, [])
-  if (path === '/rest/v1/rpc/room_tvs') return json(route, staff.tv ? [staff.tv] : [])
-  if (path === '/rest/v1/rpc/pair_tv') {
-    staff.pairCalls++
-    if (body.p_code !== 'KMRTXH') return json(route, 'wrong_code')
-    staff.tv = {
-      room_id: body.p_room_id,
-      paired_at: new Date().toISOString(),
-      last_seen_at: new Date().toISOString(),
-    }
-    if (staff.lose) {
-      staff.lose = false
-      return route.abort()
-    }
-    return json(route, 'ok')
-  }
-  if (path === '/rest/v1/rpc/unpair_tv') {
-    staff.tv = null
-    return json(route, null)
-  }
-  if (path === '/rest/v1/venue_photos') return json(route, [])
-  return json(route, { message: `not stood in: ${req.method()} ${path}` }, 404)
 }
 
 const browser = await chromium.launch()
@@ -262,7 +200,7 @@ check(true, 'tapping a room picks it, and a wrong code is refused in plain words
 await form.getByLabel('Code on the TV').fill('kmr txh')
 await form.getByLabel('Code on the TV').press('Enter')
 await form.getByText('Room 101 has its TV').waitFor()
-check(!!staff.tv, 'the right code pairs, typed loosely, with Enter')
+check(staff.tvs.length === 1, 'the right code pairs, typed loosely, with Enter')
 await tile(101).getByText('On', { exact: true }).waitFor()
 check((await list.innerText()).includes('On (1)'), 'the list says the TV is on')
 
@@ -304,30 +242,16 @@ check(
 await page.clock.install()
 staff.dead = true
 await page.clock.runFor(12 * 60_000)
+staff.ahead = 12 * 60_000
 check(
   (await tile(201).innerText()).includes('On') && !(await list.getByRole('alert').count()),
   'a phone with no internet does not call the TVs off',
 )
 staff.dead = false
-staff.tv = { ...staff.tv, room_id: ROOMS[1].id }
-
-// A room that has a TV already is asked about first.
-await page.goto(`${site.base}/tvs/?code=KMRTXH`)
-await form.getByLabel('Which room is the TV in?').selectOption({ label: '102 (has a TV)' })
-await press('Pair with Room 102')
-check(
-  await asking(page).getByText('takes its place').isVisible(),
-  'a second TV for a room asks first',
-)
-const before = staff.pairCalls
-await asking(page).getByRole('button', { name: 'Cancel' }).click()
-check(staff.pairCalls === before, 'Cancel changes nothing')
-await press('Pair with Room 102')
-await asking(page).getByRole('button', { name: 'Use this TV' }).click()
-await form.getByText('Room 102 has its TV').waitFor()
-check(staff.pairCalls === before + 1 && nudges.length === 1, 'Use this TV swaps them')
+staff.tvs = [made(ROOMS[1].id)]
 
 // Only the rooms still without one.
+await page.goto(`${site.base}/tvs/`)
 await list.getByLabel('Show').selectOption({ label: 'No TV (3)' })
 check(
   (await tile(101).count()) === 1 && (await tile(102).count()) === 0,
@@ -343,7 +267,7 @@ check(
 )
 
 // ===== 5. A TV that is off, unpairing, and the "i" ============================
-staff.tv.last_seen_at = new Date(Date.now() - 3 * 3600_000).toISOString()
+staff.tvs[0].last_seen_at = new Date(Date.now() - 3 * 3600_000).toISOString()
 await page.reload()
 await tile(102).getByText('Off, 3 hours ago').waitFor()
 check((await list.innerText()).includes('Off (1)'), 'a TV quiet for 3 hours says it is off')
@@ -355,11 +279,14 @@ check(
   'unpairing asks first, in the middle, and says what happens',
 )
 await asking(page).getByRole('button', { name: 'Cancel' }).click()
-check(!!staff.tv, 'Cancel keeps it')
+check(staff.tvs.length === 1, 'Cancel keeps it')
 await asking(page).getByRole('button', { name: 'Unpair TV' }).click()
 await asking(page).getByRole('button', { name: 'Unpair TV' }).click()
 await tile(102).getByText('No TV').waitFor()
-check(!staff.tv && nudges.length === 2, 'Unpair TV frees the room, and the TV is told at once')
+check(
+  !staff.tvs.length && nudges.length === 1,
+  'Unpair TV frees the room, and the TV is told at once',
+)
 await page.getByRole('button', { name: 'About: Pairing a TV' }).click()
 check(await asking(page).getByText('every 15 minutes').isVisible(), 'the "i" explains pairing')
 await page.screenshot({ path: `${SHOTS}/t6-tvs-info-390.png` })
@@ -375,13 +302,6 @@ check(
   'the room window is about the room only',
 )
 
-// Front desk pairs no TVs, so the address sends them Home.
-staff.role = 'front_desk'
-await page.goto(`${site.base}/tvs/?code=KMRTXH`)
-await page.waitForURL('**/home/')
-check(true, 'front desk is sent Home')
-staff.role = 'admin'
-
 // A phone that is not signed in keeps the code through signing in.
 const out = await browser.newContext({ viewport: { width: 390, height: 844 } })
 await out.route(`${SUPA}/**`, supabase)
@@ -394,11 +314,7 @@ check(
 )
 
 // ===== 6. Widths ==============================================================
-staff.tv = {
-  room_id: room.id,
-  paired_at: new Date().toISOString(),
-  last_seen_at: new Date().toISOString(),
-}
+staff.tvs = [made(room.id), made(ROOMS[1].id, 'Bedroom'), made(ROOMS[1].id, 'Sitting room')]
 for (const width of [320, 390, 768, 1280]) {
   await page.setViewportSize({ width, height: 844 })
   await page.goto(`${site.base}/tvs/`)

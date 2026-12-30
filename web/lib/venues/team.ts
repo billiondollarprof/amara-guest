@@ -26,6 +26,7 @@ export type Member = {
   can_desk: boolean
   can_guests: boolean
   can_all: boolean
+  can_pair: boolean
   joined_at: string
   removed_at: string | null
   is_me: boolean
@@ -45,6 +46,7 @@ export type Invite = {
   can_desk: boolean | null
   can_guests: boolean | null
   can_all: boolean | null
+  can_pair: boolean | null
   invited_at: string
   cancelled_at: string | null
   title: string | null
@@ -76,11 +78,13 @@ export function ticksOf(row: {
   can_desk: boolean | null
   can_guests: boolean | null
   can_all: boolean | null
+  can_pair: boolean | null
 }): Ticks {
   return {
     desk: row.can_desk === true,
     guests: row.can_guests === true,
     all: row.can_all === true,
+    pair: row.can_pair === true,
     admin: row.admin_access,
   }
 }
@@ -147,7 +151,7 @@ export async function listInvites(db: SupabaseClient, venueId: string): Promise<
   const { data, error } = await db
     .from('venue_invites')
     .select(
-      'id, email, full_name, role, admin_access, can_desk, can_guests, can_all, invited_at, cancelled_at, title, areas',
+      'id, email, full_name, role, admin_access, can_desk, can_guests, can_all, can_pair, invited_at, cancelled_at, title, areas',
     )
     .eq('venue_id', venueId)
     .is('accepted_at', null)
@@ -190,6 +194,7 @@ export async function invite(
     p_admin: person.ticks.admin,
     p_title: person.role === 'manager' ? (person.title ?? null) : null,
     p_areas: person.role === 'supervisor' ? (person.areas ?? []) : [],
+    p_pair: person.ticks.pair,
   })
   return done(error)
 }
@@ -217,6 +222,7 @@ export async function changeMember(
     p_admin: change.ticks.admin,
     p_title: change.role === 'manager' ? (change.title ?? null) : null,
     p_areas: change.role === 'supervisor' ? (change.areas ?? []) : [],
+    p_pair: change.ticks.pair,
   })
   return done(error)
 }

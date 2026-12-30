@@ -17,12 +17,14 @@ describe('accessFor', () => {
       canDesk: true,
       seesGuests: true,
       seesAll: true,
+      canPair: true,
     })
     expect(accessFor('manager', false)).toEqual({
       canEdit: true,
       canDesk: true,
       seesGuests: true,
       seesAll: true,
+      canPair: true,
     })
   })
   it('a plain supervisor sees everything and changes nothing', () => {
@@ -31,6 +33,7 @@ describe('accessFor', () => {
       canDesk: false,
       seesGuests: true,
       seesAll: true,
+      canPair: false,
     })
   })
   it('a supervisor given admin access can', () => {
@@ -39,6 +42,7 @@ describe('accessFor', () => {
       canDesk: true,
       seesGuests: true,
       seesAll: true,
+      canPair: true,
     })
   })
   it('front desk works the desk, no set up', () => {
@@ -47,6 +51,7 @@ describe('accessFor', () => {
       canDesk: true,
       seesGuests: true,
       seesAll: false,
+      canPair: true,
     })
   })
   it('kitchen, bar, storekeeper and housekeeping never see a guest', () => {
@@ -56,6 +61,7 @@ describe('accessFor', () => {
         canDesk: false,
         seesGuests: false,
         seesAll: false,
+        canPair: false,
       })
   })
 })
@@ -104,19 +110,50 @@ describe('the team', () => {
 
 describe('the access ticks (OPEN.md 45)', () => {
   it('each job starts with the same ticks as the database gives it', () => {
-    expect(jobTicks('front_desk')).toEqual({ desk: true, guests: true, all: false, admin: false })
-    expect(jobTicks('supervisor')).toEqual({ desk: false, guests: true, all: true, admin: false })
-    expect(jobTicks('kitchen')).toEqual({ desk: false, guests: false, all: false, admin: false })
-    expect(jobTicks('manager')).toEqual({ desk: true, guests: true, all: true, admin: true })
-    expect(jobTicks('admin')).toEqual({ desk: true, guests: true, all: true, admin: true })
+    expect(jobTicks('front_desk')).toEqual({
+      desk: true,
+      guests: true,
+      all: false,
+      pair: true,
+      admin: false,
+    })
+    expect(jobTicks('supervisor')).toEqual({
+      desk: false,
+      guests: true,
+      all: true,
+      pair: false,
+      admin: false,
+    })
+    expect(jobTicks('kitchen')).toEqual({
+      desk: false,
+      guests: false,
+      all: false,
+      pair: false,
+      admin: false,
+    })
+    expect(jobTicks('manager')).toEqual({
+      desk: true,
+      guests: true,
+      all: true,
+      pair: true,
+      admin: true,
+    })
+    expect(jobTicks('admin')).toEqual({
+      desk: true,
+      guests: true,
+      all: true,
+      pair: true,
+      admin: true,
+    })
   })
   it('access follows the ticks', () => {
-    const none = { desk: false, guests: false, all: false, admin: false }
+    const none = { desk: false, guests: false, all: false, pair: false, admin: false }
     expect(accessFromTicks('kitchen', { ...none, desk: true })).toEqual({
       canEdit: false,
       canDesk: true,
       seesGuests: false,
       seesAll: false,
+      canPair: false,
     })
     expect(accessFromTicks('front_desk', { ...none, all: true }).seesGuests).toBe(true)
     expect(accessFromTicks('bar', { ...none, admin: true })).toEqual({
@@ -124,10 +161,21 @@ describe('the access ticks (OPEN.md 45)', () => {
       canDesk: true,
       seesGuests: true,
       seesAll: true,
+      canPair: true,
+    })
+  })
+  it('Pair TVs gives pairing and nothing else', () => {
+    const none = { desk: false, guests: false, all: false, pair: false, admin: false }
+    expect(accessFromTicks('housekeeping', { ...none, pair: true })).toEqual({
+      canEdit: false,
+      canDesk: false,
+      seesGuests: false,
+      seesAll: false,
+      canPair: true,
     })
   })
   it('admins and managers always have everything', () => {
-    const none = { desk: false, guests: false, all: false, admin: false }
+    const none = { desk: false, guests: false, all: false, pair: false, admin: false }
     expect(accessFromTicks('manager', none).canEdit).toBe(true)
     expect(accessFromTicks('admin', none).canDesk).toBe(true)
     expect(accessFromTicks('admin', none)).toEqual({
@@ -135,6 +183,7 @@ describe('the access ticks (OPEN.md 45)', () => {
       canDesk: true,
       seesGuests: true,
       seesAll: true,
+      canPair: true,
     })
   })
 })

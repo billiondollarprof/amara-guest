@@ -62,7 +62,7 @@ const access = (where) => where.locator('details').filter({ hasText: 'Access' })
 const ticked = async (where) => {
   if (!(await access(where).count())) return 'everything'
   const out = []
-  for (let n = 0; n < 4; n++)
+  for (let n = 0; n < 5; n++)
     out.push(await access(where).locator('input[type=checkbox]').nth(n).isChecked())
   return out.join(',')
 }
@@ -132,13 +132,13 @@ check(
   `an admin may give 8 roles, manager and admin among them, never owner (${jobs.join(', ')})`,
 )
 check(
-  (await ticked(form())) === 'true,true,false,false' &&
-    (await access(form()).getByText('2 of 4 on').isVisible()) &&
+  (await ticked(form())) === 'true,true,false,true,false' &&
+    (await access(form()).getByText('3 of 5 on').isVisible()) &&
     !(await access(form()).evaluate((d) => d.open)),
-  'the form starts as front desk: desk and guests, the list folded, 2 of 4 on',
+  'the form starts as front desk: desk, guests and pairing, the list folded, 3 of 5 on',
 )
 await pick(form(), 'Bar')
-check((await ticked(form())) === 'false,false,false,false', 'bar ticks nothing')
+check((await ticked(form())) === 'false,false,false,false,false', 'bar ticks nothing')
 await pick(form(), 'Manager')
 check(
   (await ticked(form())) === 'everything' &&
@@ -146,7 +146,7 @@ check(
   'a manager has everything, and the form says so',
 )
 await pick(form(), 'Supervisor')
-check((await ticked(form())) === 'false,true,true,false', 'a supervisor sees everything')
+check((await ticked(form())) === 'false,true,true,false,false', 'a supervisor sees everything')
 await unfold(form())
 await form().getByText('Admin: set up the venue').click()
 await shot('t2-invite-form-390')
@@ -264,7 +264,7 @@ await team()
   .click()
 await win.getByRole('heading', { name: 'desk@palm.test' }).waitFor()
 check(await win.getByRole('button', { name: 'Save' }).isDisabled(), 'Save waits for a change')
-check((await ticked(win)) === 'true,true,false,false', 'their window shows their ticks')
+check((await ticked(win)) === 'true,true,false,true,false', 'their window shows their ticks')
 await win.getByLabel('Full name').fill('Ada Obi')
 await win.getByText('Check guests in and out').click()
 await shot('t6-person-390')
@@ -275,7 +275,7 @@ await team()
   .getByRole('button', { name: /Ada Obi/ })
   .click()
 check(
-  (await ticked(win)) === 'false,true,false,false' &&
+  (await ticked(win)) === 'false,true,false,true,false' &&
     (await win.getByLabel('Full name').inputValue()) === 'Ada Obi',
   'after a refresh the name and the unticked desk are kept',
 )

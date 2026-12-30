@@ -188,7 +188,15 @@ export function newHotel() {
     rooms,
     stays,
     gold,
-    tvs: [{ room_id: rooms[0].id, paired_at: ago(50), last_seen_at: ago(0.1) }],
+    tvs: [
+      {
+        tv_id: 'tv-1',
+        name: null,
+        room_id: rooms[0].id,
+        paired_at: ago(50),
+        last_seen_at: ago(0.1),
+      },
+    ],
   }
   db.answer = async (route) => {
     const req = route.request()
@@ -306,7 +314,15 @@ export function newRestaurant() {
     dish(2, 'Mains', 'Jollof rice and chicken', 450000, { note: 'Smoky party jollof' }),
     dish(3, 'Drinks', 'Chapman', 250000),
   ]
-  const tvs = [{ room_id: screens[0].id, paired_at: ago(50), last_seen_at: ago(0.1) }]
+  const tvs = [
+    {
+      tv_id: 'tv-1',
+      name: null,
+      room_id: screens[0].id,
+      paired_at: ago(50),
+      last_seen_at: ago(0.1),
+    },
+  ]
   return {
     answer: async (route) => {
       const path = new URL(route.request().url()).pathname

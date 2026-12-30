@@ -72,12 +72,14 @@ export function mayOpen(path: string, input: PlaceInput): boolean {
   const { keys, bottom, menu } = navFor(input)
   const hrefs = [...keys, ...bottom, ...menu].map((i) => i.href)
   if (input.kind === 'hotel') hrefs.push('/requests/')
+  // A TV's square code opens TVs for whoever scans it. Somebody who may not
+  // pair is told who can (tvs/TvsBody.tsx), not sent Home without a word.
+  hrefs.push('/tvs/')
   // The addresses that Admin holds still open by themselves, for Home's
   // steps and links people saved.
   if (input.canEdit)
     hrefs.push(
       '/rooms/',
-      '/tvs/',
       '/menu/',
       '/details/',
       '/team/',

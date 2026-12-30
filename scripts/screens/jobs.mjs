@@ -272,7 +272,7 @@ const SCOPES = [
   ],
   [
     'front_desk',
-    'Private Opinions,Details,Services',
+    'Private Opinions,Details,Services,Pair a TV',
     '/team/',
     'Home,Rooms,Menu,History',
     'Requests,Check a guest in,Guests in house,Gold List',

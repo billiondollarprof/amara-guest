@@ -207,10 +207,8 @@ export default function TvPage() {
                 </span>
               ))}
             </p>
-            <p className={styles.scan}>Admins: scan with your phone, then pick where it is</p>
-            <p className={styles.type}>
-              In AmaraGuest, open Admin, then TVs, and type these letters
-            </p>
+            <p className={styles.scan}>Staff: open AmaraGuest, press Pair a TV, then Scan the TV</p>
+            <p className={styles.type}>Or type these letters there</p>
           </div>
         </section>
       )}

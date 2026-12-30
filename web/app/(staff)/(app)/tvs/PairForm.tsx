@@ -2,14 +2,14 @@
 /*
  * tvs/PairForm.tsx: give a TV its room. Opened from the TV's own QR code, the
  * letters are already in and only the room is asked. Otherwise it says how
- * to open the TV's page, takes the 6 letters, then the room.
+ * to open the TV's page, scans the TV or takes its 6 letters, then the room.
  *
  * Why: Anthony, 2026-12-28: "make sure it's a very simple process." Scan,
  * tap the room, done.
  *
  * Never: pair by itself when the page opens. A QR code can be anybody's, so a
  * person looks at the letters, picks the room and presses Pair. A room that
- * has a TV already is asked about first.
+ * has a TV already is asked about first (PlaceWindow.tsx).
  */
 'use client'
 
@@ -18,24 +18,30 @@ import { placeWord } from '@amara/shared'
 import { useVenue } from '@/lib/venues/context'
 import type { Room } from '@/lib/venues/data'
 import { nudgeTvs } from '@/lib/stays/nudge'
-import { pairTv, roomTvs, tvAddress, type RoomTv } from '@/lib/venues/tvs'
+import { pairTv, roomTvs, tvAddress, type HowToPair, type RoomTv } from '@/lib/venues/tvs'
 import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
+import { NO_CONNECTION } from '@/lib/net'
+import { Icon } from '@/lib/ui/Icon'
 import { Info } from '@/lib/ui/Info'
 import { Pick } from '@/lib/ui/Pick'
 import styles from '@/lib/ui/panels.module.css'
+import { PlaceWindow } from './PlaceWindow'
+import { ScanWindow } from './ScanWindow'
 import own from './tvs.module.css'
 
 type Props = {
   rooms: Room[]
-  tvs: Map<string, RoomTv>
+  tvs: Map<string, RoomTv[]>
   // The letters from the QR code, or ''.
   scanned: string
   picked: string | null
+  // Add another TV was pressed for the picked room: one more, not a swap.
+  adding: boolean
   onPick: (roomId: string | null) => void
   onPaired: () => void
 }
 
-export function PairForm({ rooms, tvs, scanned, picked, onPick, onPaired }: Props) {
+export function PairForm({ rooms, tvs, scanned, picked, adding, onPick, onPaired }: Props) {
   const { db, venue } = useVenue()
   const restaurant = venue.kind === 'restaurant'
   const one = placeWord(venue.kind, false)
@@ -43,28 +49,37 @@ export function PairForm({ rooms, tvs, scanned, picked, onPick, onPaired }: Prop
   const [fromTv, setFromTv] = useState(scanned.length === 6)
   const [busy, setBusy] = useState(false)
   const [asking, setAsking] = useState(false)
+  const [scanning, setScanning] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const [saved, setSaved] = useState<string | null>(null)
   const room = rooms.find((r) => r.id === picked) ?? null
+  const there = (room && tvs.get(room.id)) ?? []
   const letters = code.toUpperCase().replace(/[^A-Z]/g, '')
   const named = (r: Room) => (restaurant ? r.number : `Room ${r.number}`)
 
   // ===== 1. Pair ==============================================================
-  async function pair(): Promise<string | null> {
+  async function pair(how: HowToPair): Promise<string | null> {
     if (!room) return `Please pick the ${one}.`
-    const answer = await pairTv(db, venue.id, room.id, letters)
+    const answer = await pairTv(db, venue.id, room.id, letters, how)
     if (answer.problem !== null) {
+      // A plain no is a no: a colleague may have paired another TV meanwhile.
+      if (answer.problem !== NO_CONNECTION) {
+        onPaired()
+        return answer.problem
+      }
       // On a weak network the TV may be paired and only the answer lost. So
       // look at the room before saying it failed.
       const now = await roomTvs(db, venue.id)
-      const had = tvs.get(room.id)?.paired_at
-      const has = now.data?.find((t) => t.room_id === room.id)?.paired_at
+      const known = there.map((t) => t.tv_id)
+      const arrived = now.data?.some((t) => t.room_id === room.id && !known.includes(t.tv_id))
       onPaired()
-      if (!has || has === had) return answer.problem
+      if (!arrived) return answer.problem
     }
-    setSaved(`${named(room)} has its TV. It is ready within a few seconds.`)
+    setSaved(
+      `${named(room)} has its ${how.name ? `${how.name} TV` : 'TV'}. It is ready within a few seconds.`,
+    )
     // A TV that was there before lets go at once.
-    if (tvs.has(room.id)) nudgeTvs(db, venue.id)
+    if (how.replaces) nudgeTvs(db, venue.id)
     setCode('')
     setFromTv(false)
     setAsking(false)
@@ -88,7 +103,7 @@ export function PairForm({ rooms, tvs, scanned, picked, onPick, onPaired }: Prop
     if (!room) return setProblem(`Please pick the ${one}.`)
     if (tvs.has(room.id)) return setAsking(true)
     setBusy(true)
-    setProblem(await pair())
+    setProblem(await pair({ name: null, replaces: null }))
     setBusy(false)
   }
   // Rooms still without a TV first.
@@ -103,9 +118,15 @@ export function PairForm({ rooms, tvs, scanned, picked, onPick, onPaired }: Prop
             of it.
           </p>
           <p>
-            The TV shows a square code and 6 letters. Point your phone’s camera at the square code
-            and this page opens with the letters already in. Then pick the {one}.
+            The TV shows a square code and 6 letters. Press Scan the TV and point your phone at the
+            square code, or type the letters. Then pick the {one}.
           </p>
+          {!restaurant && (
+            <p>
+              A room can have more than one TV. Pair each one with the same room, and every one
+              shows the same guest.
+            </p>
+          )}
           <p>The letters change every 15 minutes, until the TV is paired.</p>
         </Info>
       </div>
@@ -149,8 +170,21 @@ export function PairForm({ rooms, tvs, scanned, picked, onPick, onPaired }: Prop
                 </b>
               </li>
               <li>
-                <label className={own.stepWords} htmlFor="tv-code">
-                  Scan the TV with your phone, or type its 6 letters
+                <span className={own.stepWords}>Scan the square code on the TV</span>
+                <button
+                  type="button"
+                  className={`${styles.primary} ${own.scan}`}
+                  onClick={() => {
+                    setProblem(null)
+                    setSaved(null)
+                    setScanning(true)
+                  }}
+                >
+                  <Icon name="scan" size={20} />
+                  Scan the TV
+                </button>
+                <label className={own.or} htmlFor="tv-code">
+                  Or type its 6 letters
                 </label>
                 <input
                   id="tv-code"
@@ -169,14 +203,16 @@ export function PairForm({ rooms, tvs, scanned, picked, onPick, onPaired }: Prop
           )}
         </div>
         {/* ===== 3. The room ===== */}
-        <div>
-          <span className={`${styles.label} ${own.which}`} id="tv-room">
+        <div className={fromTv ? undefined : own.third}>
+          <span className={fromTv ? styles.label : own.stepWords} id="tv-room">
             Which {one} is the TV in?
           </span>
           <Pick
             options={order.map((r) => ({
               value: r.id,
-              label: tvs.has(r.id) ? `${r.number} (has a TV)` : r.number,
+              label: tvs.has(r.id)
+                ? `${r.number} (${tvs.get(r.id)!.length === 1 ? 'has a TV' : `${tvs.get(r.id)!.length} TVs`})`
+                : r.number,
             }))}
             value={picked}
             labelledBy="tv-room"
@@ -201,13 +237,33 @@ export function PairForm({ rooms, tvs, scanned, picked, onPick, onPaired }: Prop
           </button>
         </div>
       </div>
-      {asking && room && (
+      {scanning && (
+        <ScanWindow
+          onLetters={(found) => {
+            setCode(found)
+            setFromTv(true)
+            setScanning(false)
+          }}
+          onClose={() => setScanning(false)}
+        />
+      )}
+      {asking && room && !restaurant && (
+        <PlaceWindow
+          room={named(room)}
+          there={there}
+          tvs={[...tvs.values()].flat()}
+          adding={adding}
+          run={pair}
+          onClose={() => setAsking(false)}
+        />
+      )}
+      {asking && room && restaurant && (
         <ConfirmWindow
           title={`${named(room)} already has a TV`}
           why="This TV takes its place. The other one stops showing anything and shows a new code."
           action="Use this TV"
           doing="Pairing…"
-          run={pair}
+          run={() => pair({ name: null, replaces: there[0]?.tv_id ?? null })}
           onDone={() => setAsking(false)}
           onCancel={() => setAsking(false)}
         />

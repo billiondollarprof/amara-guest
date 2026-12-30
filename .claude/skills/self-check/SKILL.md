@@ -62,3 +62,7 @@ Each time this skill is improved, add one dated line: what went wrong, and what 
 - 2026-12-28: a thing that opens inside a card can poke out of the card and
   still be inside the screen, where the drift check says nothing. Measure it
   against its card (staff-opinions.mjs), and look at the desktop picture.
+- 2026-12-30: a floating window can scroll sideways inside itself: every edge
+  of it is on the screen, and its words are still cut. Check
+  `scrollWidth > clientWidth` on the window, with the longest choices in it
+  (tv-rooms.mjs, a room with 2 TVs and one with 6).

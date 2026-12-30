@@ -1,7 +1,8 @@
 <!-- Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. -->
 # Pairing, sales to walk-ins, and opening a place
 
-Anthony, 2026-12-30, after the TVs page. **A plan. Nothing here is built.**
+Anthony, 2026-12-30, after the TVs page. **Section 1 is built, 2026-12-30. Sections
+2 and 3 are a plan.**
 Inventory itself is in `INVENTORY.md`, which depends on section 2.
 
 ## 1. Pairing a TV
@@ -9,9 +10,9 @@ Inventory itself is in `INVENTORY.md`, which depends on section 2.
 His words: "it's also good that the front desk can pair a TV"; "is there no
 button that says scan to pair TV"; "Can a room have 2 TVs?"
 
-**Today, checked in the code.** Only admin access can pair. Each TV has its own
-6 letters. One TV to a room: a second one takes the first one's place. The app
-has no scan button, and our own security setting switches the camera off.
+**Before, checked in the code.** Only admin access could pair. Each TV has its own
+6 letters. One TV to a room: a second one took the first one's place. The app
+had no scan button, and our own security setting switched the camera off.
 
 **After scanning with the phone's own camera.** On Android the installed app
 opens, already signed in. On an iPhone the link opens in the browser, which does
@@ -29,16 +30,25 @@ the app avoids this.
 | SONIFI | Typed with a master remote | 1234_A and 1234_B. https://www.sonifi.com/wp-content/uploads/sites/3/2025/01/SONIFI-Set-Top-Box-RF-Install-Setup.pdf |
 | Philips | A room ID on each TV | The same ID on each; both show the guest's name. https://www.datocms-assets.com/112519/1726687654-installation_manual_hfl4518-u-v1-0_en-pdf.pdf |
 
-**To build.**
+**Built, 2026-12-30.**
 
-1. **Who:** admin access and the front desk. A tick, "Pair TVs", lets admin give
-   it to anybody else, a housekeeper for example. Only admin may unpair.
-2. **Scan the TV:** a button in the app that opens the camera. AmaraMed's reader
-   (`web/lib/find/camera.ts`) works on iPhone and Android; ours reads QR codes.
-   The camera is allowed for our own pages only.
-3. **More than one TV in a room:** each with its own letters and a name
-   (Bedroom, Sitting room). Pairing to a room that has one asks: add a second
-   TV, or replace this one? Every TV in the room shows the same guest.
+1. **Who:** admin access and the front desk. The tick "Pair TVs" in Team lets
+   admin give it to anybody else. Only admin may unpair. Front desk finds it
+   under the menu icon; somebody given the tick finds it on Home too. Anybody
+   else who scans a TV is told who can pair it. (`20261230090000_pair_tick.sql`)
+2. **Scan the TV:** a button on the TVs page that opens the camera in the app.
+   Modelled on AmaraMed's reader; ours is `web/lib/scan/camera.ts`. The camera
+   is allowed for our own pages only, and no picture is kept or sent.
+3. **More than one TV in a room:** up to 6, each with a name. Pairing with a
+   room that has one asks: one more TV, or replace this one? A replaced TV's
+   name passes to the new one. Every TV shows the same guest, and each one
+   welcomes them once. (`20261230100000_many_tvs.sql`)
+
+A swap frees the old TV, and front desk may do it. A restaurant screen still has
+one TV. Checks: `scripts/screens/tv.mjs`,
+`tv-rooms.mjs` and `scan.mjs`.
+
+**Never checked:** a real TV with a real phone's camera.
 
 ## 2. Selling to somebody who is not staying
 

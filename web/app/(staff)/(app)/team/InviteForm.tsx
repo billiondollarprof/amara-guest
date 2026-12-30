@@ -213,6 +213,7 @@ export function InviteForm({ db, venueId, myJob, members, day, onInvited }: Prop
                 desk: before.can_desk,
                 guests: before.can_guests,
                 all: before.can_all,
+                pair: before.can_pair,
                 admin: before.admin_access,
               },
               before.title,

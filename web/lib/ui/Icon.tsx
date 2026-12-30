@@ -28,6 +28,8 @@ const PATHS: Record<string, string> = {
   crown: '<path d="m2 7 5 5 5-7 5 7 5-5-2 12H4z"/><path d="M4 19h16"/>',
   // A television: TVs.
   tv: '<rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 22h8M12 18v4"/>',
+  // Four corners of a frame: scan.
+  scan: '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/>',
   // Three sliders: details guests are told.
   sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
   users:
