@@ -4,8 +4,9 @@
 Asked for by Anthony, 2026-12-14 (OPEN 36) and 2026-12-29: "do your research
 for the best name and the best decisions to make. I need to see samples of the
 platforms you searched." **His yes: 2026-12-30.** The look of the
-bar's screen is built (`web/app/(staff)/(app)/inventory/`); the database, Count,
-Waste, Receive and the storekeeper's side are not.
+bar's screen, and the storekeeper's Receive stock, is built
+(`web/app/(staff)/(app)/inventory/`); the database, Count, Waste and giving out
+are not.
 
 ## 1. Who was studied (pages opened 2026-12-29)
 
@@ -84,6 +85,43 @@ sold. Linen is left out, because it comes back.
 
 **Not now:** suppliers and purchase orders, cost prices, recipes, scanning,
 selling to stop by itself at 0, expiry dates except where a hotel asks.
+
+## 5A. Bottles, shots, glasses and plates (Anthony, 2026-12-30)
+
+His words: the system asks "how many glass make one bottle", as the pharmacy
+app asks how many are in a card, and "can still suggest". Food is "very
+nuanced": count that a plate was sold, and estimate the plates in a bag.
+
+**What the others do (pages opened 2026-12-30)**
+
+- Loyverse: one stock for the liquid; each shot or glass sold takes its size off
+  it. https://help.loyverse.com/help/how-sell-liquids
+- Odoo bar add on: the bottle's size in ml, and shots linked to it; "2 Bottles +
+  350ml". https://apps.odoo.com/apps/modules/19.0/cb_bar_liquor_inventory
+- Square: one item sold as a bottle, a glass or a serving. A landlord there: 700
+  ml is about 23 shots of 30 ml, and 750 ml of wine is 5 glasses of 150 ml.
+  https://community.squareup.com/online-store-6/bar-inventory-129641
+- UK law: spirits in 25 or 35 ml, wine in 125 or 175 ml.
+  https://www.gov.uk/weights-measures-and-packaging-the-law/specified-quantities
+- Food: Toast and Restaurant365 use a recipe and a yield (what is left after
+  cooking). https://support.toasttab.com/en/article/xtraCHEF-Recipe-Yield-and-Usable-Yield
+- Rice, Nigeria: one guide says a 50 kg bag feeds 150 (rice alone) or 300 (with
+  sides), another says 500. https://naijatipsland.com/cost-of-jollof-rice-for-party/
+  https://www.addme.ng/blogs/news/how-much-rice-per-person-a-party-guide-for-nigerian-events-cups-mudu-and-bags
+
+Not found: the size of a shot in Nigerian bars. Ask the first hotel.
+
+**Drinks (screen built, stage 1).** A new spirit or wine asks the size on the
+label and the shot or glass, and suggests how many one bottle gives. The person
+can change it. Asked once. Sold by the bottle, the shot or both, from one stock:
+a bottle sold takes all its shots.
+
+**Food (stage 2, not built).** No standard number is safe, as the rice shows. So
+the kitchen says how many plates it expects from one bag, each plate sold counts
+down, and when the bag is finished the kitchen taps Finished. The app then knows
+the true number (plates sold from that bag) and offers it for the next one. A bag
+that gives far fewer plates than usual is shown to admin. Pieces (chicken, fish,
+eggs) are counted exactly.
 
 ## 6. Rules for the build
 

@@ -98,6 +98,7 @@ export function placesFor(p: PlaceInput): Places {
   // and their own sales to that guest only (20261222120000).
   else if (kitchenOrBar)
     own = ['requests', 'in-house', ...(p.job === 'bar' ? (['inventory'] as Place[]) : [])]
+  else if (p.job === 'storekeeper') own = ['inventory', 'rooms']
   else own = serves ? ['requests'] : ['rooms']
 
   // ===== 2. Along the bottom: the job's OWN PLACES, 4 at most and Admin ========

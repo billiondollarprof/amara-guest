@@ -302,8 +302,8 @@ const SCOPES = [
     'storekeeper',
     '',
     '/team/',
-    'Home,Rooms,Menu,Requests',
-    'See rooms,See the menu,Requests,Lock screen',
+    'Home,Inventory,Rooms,Menu',
+    'Inventory,See rooms,See the menu,Requests',
   ],
   [
     'supervisor',
@@ -369,7 +369,7 @@ for (const width of [390, 1280]) {
   await page.goto(`${site.base}/home/`)
   await page.getByRole('heading', { level: 1, name: HOME_HEADING }).waitFor()
   const has = (await bottom()).join(',')
-  check(has === 'Home,Rooms,Menu,Requests', `the storekeeper has the same 4 at ${width} (${has})`)
+  check(has === 'Home,Inventory,Rooms,Menu', `the storekeeper has the same 4 at ${width} (${has})`)
   await shot(`j5-storekeeper-home-${width}`)
   await page.goto(`${site.base}/menu/`)
   await page.getByRole('heading', { level: 1, name: 'Menu' }).waitFor()
@@ -386,13 +386,16 @@ for (const width of [390, 1280]) {
     `and sees no Departments, which only admin may change, at ${width}`,
   )
   await shot(`j6-storekeeper-menu-${width}`)
-  // The network slow to answer: it locks at once all the same.
+  // Lock is a big button for housekeeping. The network slow to answer: it
+  // locks at once all the same.
+  who.role = 'housekeeping'
   await page.goto(`${site.base}/home/`)
   await page.getByRole('heading', { level: 1, name: HOME_HEADING }).waitFor()
   who.slowPin = true
   await page.getByRole('button', { name: 'Lock screen' }).click()
   await page.waitForURL('**/sign-in/', { timeout: 3000 })
   who.slowPin = false
+  who.role = 'storekeeper'
   check(true, `Lock on Home asks for the PIN at ${width}`)
 }
 

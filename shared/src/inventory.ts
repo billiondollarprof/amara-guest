@@ -19,8 +19,10 @@ export type StockUnit = {
   pack: string
 }
 
+// Bottles, glasses, boxes.
+export const plural = (word: string) => `${word}${/(s|x)$/.test(word) ? 'es' : 's'}`
 const many = (n: number, word: string) =>
-  `${n.toLocaleString('en-GB')} ${word}${n === 1 ? '' : 's'}`
+  `${n.toLocaleString('en-GB')} ${n === 1 ? word : plural(word)}`
 
 // 38 bottles.
 export const unitWords = (n: number, u: StockUnit) => many(n, u.unit)
@@ -33,9 +35,12 @@ export function packWords(n: number, u: StockUnit): string {
   return loose ? `${many(packs, u.pack)} and ${many(loose, u.unit)}` : many(packs, u.pack)
 }
 
-// The store hands out bottles and cans one by one, but a spirit only as a whole
-// bottle, never as shots.
-export const givenBy = (u: StockUnit) => (u.unit === 'shot' ? u.pack_size : 1)
+// Sold by the shot or the glass, out of a bottle.
+export const isPoured = (u: StockUnit) => u.unit === 'shot' || u.unit === 'glass'
+
+// The store hands out bottles and cans one by one, but what is poured only as a
+// whole bottle, never as shots or glasses.
+export const givenBy = (u: StockUnit) => (isPoured(u) ? u.pack_size : 1)
 
 // What to ask the store for: the usual level less what is there, in what the
 // store hands out. Less than a whole bottle of spirits short asks for none.

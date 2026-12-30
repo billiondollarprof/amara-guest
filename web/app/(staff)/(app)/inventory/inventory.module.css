@@ -189,3 +189,83 @@
     padding: 0 13px;
   }
 }
+
+/* 7. Receive stock, and a new drink. */
+.form {
+  text-align: left;
+}
+.form > :first-child {
+  margin-top: 0;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+  align-items: start;
+}
+.pair > :only-child {
+  grid-column: 1 / -1;
+}
+.under {
+  margin-top: 8px;
+}
+.gives {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  background: var(--gold-soft);
+}
+.gives label {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.gives input {
+  flex: none;
+  width: 64px;
+  padding: 0 6px;
+  text-align: center;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.hint {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--soft-strong);
+}
+.coming {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin: 16px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.coming strong {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 22px;
+  color: var(--title);
+}
+.coming > *,
+.gives .name,
+.gives .hint {
+  white-space: nowrap;
+}
+@media (max-width: 359px) {
+  .gives {
+    gap: 8px;
+    padding: 12px 10px;
+  }
+  .gives input {
+    width: 48px;
+  }
+  .gives .name,
+  .gives > span {
+    font-size: 14px;
+  }
+}

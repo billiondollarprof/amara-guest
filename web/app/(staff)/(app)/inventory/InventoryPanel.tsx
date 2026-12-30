@@ -1,6 +1,6 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * inventory/InventoryPanel.tsx: what the bar holds. What is running low comes
+ * inventory/InventoryPanel.tsx: what the bar, or the store, holds. What is running low comes
  * first with one button to ask the store, then every drink with how many are
  * left. Tap one for its sum: started with, received, sold, wasted.
  *
@@ -14,15 +14,19 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { stockState, toUsual } from '@amara/shared'
-import { listStock, type StockItem } from '@/lib/inventory/data'
+import { plural, stockState, toUsual } from '@amara/shared'
+import { listStock, type StockItem, type StockPlace } from '@/lib/inventory/data'
 import { Cut } from '@/lib/ui/Cut'
 import panels from '@/lib/ui/panels.module.css'
 import { ItemWindow } from './ItemWindow'
+import { ReceiveWindow } from './ReceiveWindow'
 import { RestockWindow } from './RestockWindow'
 import styles from './inventory.module.css'
 
-export function InventoryPanel({ db, venueId }: { db: SupabaseClient; venueId: string }) {
+type Props = { db: SupabaseClient; venueId: string; place: StockPlace }
+
+export function InventoryPanel({ db, venueId, place }: Props) {
+  const store = place === 'store'
   const [items, setItems] = useState<StockItem[] | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   const [open, setOpen] = useState<StockItem | null>(null)
@@ -31,10 +35,10 @@ export function InventoryPanel({ db, venueId }: { db: SupabaseClient; venueId: s
 
   // ===== 1. Load =============================================================
   const load = useCallback(async () => {
-    const answer = await listStock(db, venueId)
+    const answer = await listStock(db, venueId, place)
     setProblem(answer.problem)
     if (answer.data) setItems(answer.data)
-  }, [db, venueId])
+  }, [db, venueId, place])
   useEffect(() => {
     void Promise.resolve().then(load)
   }, [load])
@@ -57,7 +61,7 @@ export function InventoryPanel({ db, venueId }: { db: SupabaseClient; venueId: s
   const sections = [...new Set(items.map((i) => i.section))]
   return (
     <>
-      <section className={panels.panel} aria-label="Restock">
+      <section className={panels.panel} aria-label={store ? 'Receive' : 'Restock'}>
         <h2 className={panels.panelTitle}>
           {low.length ? `${low.length} running low` : 'Nothing is running low'}
         </h2>
@@ -66,10 +70,10 @@ export function InventoryPanel({ db, venueId }: { db: SupabaseClient; venueId: s
           <button
             type="button"
             className={`${panels.primary} ${styles.main}`}
-            disabled={short.length === 0}
+            disabled={!store && short.length === 0}
             onClick={() => setAsking(true)}
           >
-            Restock
+            {store ? 'Receive stock' : 'Restock'}
           </button>
           <button type="button" className={panels.choice}>
             Count
@@ -86,8 +90,10 @@ export function InventoryPanel({ db, venueId }: { db: SupabaseClient; venueId: s
       </section>
 
       {/* ===== 3. Everything here ============================================ */}
-      <section className={panels.panel} aria-label="In the bar">
-        <h2 className={panels.panelTitle}>In the bar ({items.length})</h2>
+      <section className={panels.panel} aria-label={`In the ${place}`}>
+        <h2 className={panels.panelTitle}>
+          In the {place} ({items.length})
+        </h2>
         {sections.map((section) => (
           <div key={section}>
             <p className={panels.floor}>{section}</p>
@@ -97,7 +103,7 @@ export function InventoryPanel({ db, venueId }: { db: SupabaseClient; venueId: s
                 .map((i) => (
                   <li key={i.id}>
                     <button type="button" className={styles.item} onClick={() => setOpen(i)}>
-                      <Level item={i} />
+                      <Level item={i} gone={store ? 'Given out' : 'Sold'} />
                     </button>
                   </li>
                 ))}
@@ -105,8 +111,21 @@ export function InventoryPanel({ db, venueId }: { db: SupabaseClient; venueId: s
           </div>
         ))}
       </section>
-      {open && <ItemWindow item={open} onClose={() => setOpen(null)} />}
-      {asking && (
+      {open && <ItemWindow item={open} place={place} onClose={() => setOpen(null)} />}
+      {asking && store && (
+        <ReceiveWindow
+          db={db}
+          venueId={venueId}
+          items={items}
+          onClose={() => setAsking(false)}
+          onSaved={(words) => {
+            setAsking(false)
+            setSaid(words)
+            void load()
+          }}
+        />
+      )}
+      {asking && !store && (
         <RestockWindow
           db={db}
           venueId={venueId}
@@ -123,7 +142,7 @@ export function InventoryPanel({ db, venueId }: { db: SupabaseClient; venueId: s
 }
 
 // ===== 4. One drink: its name, how full it is, and how many are left =========
-function Level({ item }: { item: StockItem }) {
+function Level({ item, gone }: { item: StockItem; gone: string }) {
   const state = stockState(item.here, item.usual)
   const full = Math.min(100, Math.max(0, (item.here / item.usual) * 100))
   return (
@@ -137,7 +156,7 @@ function Level({ item }: { item: StockItem }) {
           />
         </span>
         <span className={styles.note}>
-          Sold {item.sold}
+          {gone} {item.sold}
           {state !== 'fine' && (
             <strong className={styles.low}>{state === 'low' ? 'Low' : 'Finished'}</strong>
           )}
@@ -146,7 +165,7 @@ function Level({ item }: { item: StockItem }) {
       <span className={styles.left}>
         <span className={styles.number}>{Math.max(0, item.here)}</span>
         <span className={styles.of}>
-          of {item.usual} {item.unit}s
+          of {item.usual} {plural(item.unit)}
         </span>
       </span>
     </>

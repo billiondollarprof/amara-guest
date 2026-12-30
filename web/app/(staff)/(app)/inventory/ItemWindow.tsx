@@ -12,17 +12,19 @@
 'use client'
 
 import { packWords, shouldBe } from '@amara/shared'
-import type { StockItem } from '@/lib/inventory/data'
+import type { StockItem, StockPlace } from '@/lib/inventory/data'
 import { FloatingWindow } from '@/lib/ui/FloatingWindow'
 import panels from '@/lib/ui/panels.module.css'
 import styles from './inventory.module.css'
 
-export function ItemWindow({ item, onClose }: { item: StockItem; onClose: () => void }) {
+type Props = { item: StockItem; place: StockPlace; onClose: () => void }
+
+export function ItemWindow({ item, place, onClose }: Props) {
   const left = shouldBe(item)
   const rows: [string, string][] = [
     ['Last count', String(item.start)],
     ['Received', item.received ? `+ ${item.received}` : '0'],
-    ['Sold', item.sold ? `− ${item.sold}` : '0'],
+    [place === 'store' ? 'Given out' : 'Sold', item.sold ? `− ${item.sold}` : '0'],
     ['Wasted', item.wasted ? `− ${item.wasted}` : '0'],
   ]
   return (

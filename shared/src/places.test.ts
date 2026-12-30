@@ -68,8 +68,8 @@ describe('placesFor', () => {
       menu: [],
     })
     expect(as('storekeeper')).toEqual({
-      keys: ['rooms', 'menu', 'requests', 'lock'],
-      bottom: ['home', 'rooms', 'menu', 'requests'],
+      keys: ['inventory', 'rooms', 'menu', 'requests'],
+      bottom: ['home', 'inventory', 'rooms', 'menu'],
       menu: [],
     })
   })
