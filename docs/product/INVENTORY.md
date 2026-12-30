@@ -53,8 +53,9 @@ shorter word fits the bar along the bottom and is the one the others use.
 Every order in Amara Guest belongs to a hotel guest in house
 (`stay_charges.stay_id` is required). A drink sold to somebody who is not
 staying is recorded nowhere, and a restaurant takes no orders in the app. So
-sales alone cannot give the true number at a bar. The bar needs a quick **Sold**
-list for everybody else, and a count at the end of the day.
+sales alone cannot give the true number at a bar. Sales to walk-ins come first
+(`PAIRING-SALES-SETUP.md` section 2, Anthony, 2026-12-30), then stock can come
+off by itself for every sale.
 
 ## 5. The plan
 
@@ -66,15 +67,17 @@ list for everybody else, and a count at the end of the day.
 3. **Restock.** The bar opens a list already filled: usual level less what is
    there. The storekeeper gives all or part. The bar taps Received, with the
    number that arrived. Short is recorded, with both names.
-4. **Sold.** An order served to a guest in house comes off by itself. The bar
-   taps in what it sold to everybody else.
+4. **Sold.** Every sale comes off by itself, to a guest in house or a walk-in.
 5. **Count and Waste.** The bar counts; waste has a reason. Admin sees what
    should be there, what is there, and the gap.
 6. **Home.** Restock and Count take the repeated buttons of the bar and the
    storekeeper: still 4 big buttons. Admin sees every place from any phone.
 
-**Stage 2, the kitchen,** lighter: what it was given, wasted and has left. No
-recipes. **Stage 3, housekeeping:** soap, water and tissue, given out and not
+**Stage 2, the kitchen.** Given, **sold**, wasted, what should be left, and what
+was counted. Sold and wasted are two different lines (Anthony, 2026-12-30: "it
+didn't show me what was sold"). Given 50 pieces of chicken, sold 40, wasted 2:
+8 should be left; count 6, and the gap is 2. This works for what is counted in
+pieces, one to a plate. Rice and oil have no sold line until there are recipes. **Stage 3, housekeeping:** soap, water and tissue, given out and not
 sold. Linen is left out, because it comes back.
 
 **Not now:** suppliers and purchase orders, cost prices, recipes, scanning,

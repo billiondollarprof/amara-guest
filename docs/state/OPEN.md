@@ -229,6 +229,8 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     Status, 2026-12-29: he asked for the TVs page first (built), then a
     thorough search with samples, then the plan. Search, samples and the plan:
     `docs/product/INVENTORY.md`. **Build nothing before his yes.**
+    2026-12-30: front desk pairs too, a scan button, 2 TVs in a room, walk-in
+    sales, the setup code: `docs/product/PAIRING-SALES-SETUP.md`.
 37. **2026-12-14. Access that suits any hotel or restaurant.** "Just the
     way access is in Rhema." Staff are invited by job: front desk,
     kitchen, storekeeper, bar, housekeeping, supervisor, manager, general
