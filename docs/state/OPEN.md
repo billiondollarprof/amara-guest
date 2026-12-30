@@ -128,8 +128,8 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     allowance (answered in chat: billing moves the project to the paid
     tier, no upfront charge, pay per use with a monthly cap; whether any
     free allowance remains is not clear from Google's pages). Analytics is
-    complete analytics in our own code; AI only on top. Status: decided,
-    built with Phase 4.
+    complete analytics in our own code; AI only on top. 2026-12-30: DeepSeek; on
+    the flyer, so built before the first customer. Plan and costs: `docs/product/AI.md`.
 
 28. **2026-12-14. Meal times: the admin's are locked; otherwise the app
     remembers.** Decided 2026-12-14: anybody with admin access (owner,
