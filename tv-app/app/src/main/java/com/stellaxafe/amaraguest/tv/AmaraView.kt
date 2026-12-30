@@ -7,7 +7,8 @@
  * Why: everything a guest sees is the web page /tv, so a change to the display
  * reaches every TV with no new app to install.
  *
- * Never: open any address but ours; show the TV's own "page not found".
+ * Never: open any address but ours; show the TV's own "page not found"; leave
+ * a TV with no internet and no way to its channels.
  */
 package com.stellaxafe.amaraguest.tv
 
@@ -33,18 +34,24 @@ import android.widget.TextView
 
 private const val PAGE = BuildConfig.SITE + "/tv/"
 private const val RETRY_MS = 10_000L
+private val LEAVE =
+    setOf(KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER)
 private const val BACK =
     "(document.activeElement||document.body).dispatchEvent(" +
         "new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}))"
 
 @SuppressLint("ViewConstructor", "SetJavaScriptEnabled")
-class AmaraView(context: Context, private val onLeave: () -> Unit) : FrameLayout(context) {
+class AmaraView(
+    context: Context,
+    words: Int,
+    private val onLeave: () -> Unit,
+) : FrameLayout(context) {
     private val timer = Handler(Looper.getMainLooper())
     private val host = Uri.parse(BuildConfig.SITE).host
     private var web: WebView? = null
     private var failed = false
     private val waiting = TextView(context).apply {
-        setText(R.string.waiting)
+        setText(words)
         setTextColor(context.getColor(R.color.ivory))
         textSize = 24f
         gravity = Gravity.CENTER
@@ -136,9 +143,15 @@ class AmaraView(context: Context, private val onLeave: () -> Unit) : FrameLayout
     // ===== 3. The remote ======================================================
     // The page hears the arrows by itself. The middle button is sent as Enter, and
     // Back, which a web view never passes on, as Escape (shared/src/remote.ts).
-    // Before the page is open, no button does anything.
+    // Before the page is open, OK and Back both leave: with no internet, a TV must
+    // still reach its channels and its own Wi-Fi settings.
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        val view = web ?: return event.keyCode == KeyEvent.KEYCODE_BACK
+        val view = web
+        if (view == null || view.visibility != View.VISIBLE) {
+            val leave = event.keyCode in LEAVE
+            if (leave && event.action == KeyEvent.ACTION_UP) onLeave()
+            return leave
+        }
         return when (event.keyCode) {
             KeyEvent.KEYCODE_BACK -> {
                 if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0)

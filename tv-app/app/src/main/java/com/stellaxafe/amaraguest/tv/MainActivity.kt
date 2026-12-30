@@ -22,7 +22,7 @@ class MainActivity : Activity() {
     override fun onCreate(saved: Bundle?) {
         super.onCreate(saved)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        page = AmaraView(this) { startActivity(Intent(this, WatchActivity::class.java)) }
+        page = AmaraView(this, R.string.waiting) { startActivity(Intent(this, WatchActivity::class.java)) }
         setContentView(page)
     }
 

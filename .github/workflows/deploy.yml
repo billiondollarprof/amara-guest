@@ -98,6 +98,9 @@ jobs:
             npx wrangler r2 bucket create "$name" --location weur \
               || { echo "FAIL: could not make $name. The Cloudflare key needs Workers R2 Storage: Edit"; exit 1; }
           fi
+      - name: The trial TV app, at /tv.apk on testing only
+        if: inputs.target == 'testing'
+        run: cp tv-app/trial/tv.apk web/out/tv.apk
       - name: Deploy the Worker and the screens
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

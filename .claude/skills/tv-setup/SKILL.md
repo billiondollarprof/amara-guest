@@ -11,7 +11,8 @@ front of you, and write a new TV's model and what it did in the log below.
 ## Without a laptop: a normal app
 
 1. On the TV, open the Play Store and install **Downloader** (by AFTVnews).
-2. Open it, type the app's address and press Go.
+2. Open it, type `amaraguest-testing.stellaxafe.com/tv.apk` and
+   press Go. (That is the testing app. There is no live one yet.)
 3. The TV asks to allow apps from Downloader. Allow it, go back, press Install.
 4. Open Amara Guest and pair it: in AmaraGuest, TVs, Scan the TV.
 
@@ -67,3 +68,6 @@ Leave out `trial` for the live app.
 
 - 2026-12-30: written. On a pretend Android TV 11, `set-home-activity` said
   Success and the TV kept its own home screen, so `home` was added.
+- 2026-12-30: a pretend Android TV 16 did the same, and `home` fixed it. "Stay
+  awake" in the developer options stops the screensaver: the script turns it off.
+  With no internet, OK opens the TV's channels and settings.

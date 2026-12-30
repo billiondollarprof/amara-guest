@@ -46,9 +46,12 @@ class WatchActivity : Activity() {
             val uri = TvContract.buildChannelUriForPassthroughInput(it.id)
             list += it.loadLabel(this).toString() to Intent(Intent.ACTION_VIEW, uri)
         }
+        // The TV's settings are the last button, so they are not listed twice.
+        val settings = Intent(Settings.ACTION_SETTINGS)
+        val theirs = settings.resolveActivity(packageManager)?.packageName
         val shown = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER)
         packageManager.queryIntentActivities(shown, 0)
-            .filter { it.activityInfo.packageName != packageName }
+            .filter { it.activityInfo.packageName !in listOf(packageName, theirs) }
             .map { it.loadLabel(packageManager).toString() to it.activityInfo }
             .sortedBy { it.first.lowercase() }
             .forEach { (name, app) ->
@@ -56,7 +59,7 @@ class WatchActivity : Activity() {
                     .setClassName(app.packageName, app.name)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
-        list += getString(R.string.settings) to Intent(Settings.ACTION_SETTINGS)
+        list += getString(R.string.settings) to settings
         return list
     }
 

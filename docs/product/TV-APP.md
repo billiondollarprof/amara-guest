@@ -67,10 +67,18 @@ does and how to build it: `tv-app/README.md`. Setting a TV up: skill `tv-setup`.
 **Exit app** opens a page with the TV's channels, its HDMI inputs, every app
 on it and its settings. Back returns to the display.
 
-**The home screen is the hard part.** A pretend Android TV 11 answered Success
-to "make this the home screen" and kept its own. So the setup has a second
+**The home screen is the hard part.** Pretend Android TVs 11 and 16 both
+answered Success to "make this the home screen" and kept their own. So the setup has a second
 step, `home`, that puts the TV's own home screen to sleep, written down first
 so `undo` can wake it. Which real TVs need it is not known yet: section 5.
+
+**Tested on a pretend Android TV 16, 2026-12-30:** install, `home`, the Home
+button, the screensaver starting by itself and closing on a press, Exit app,
+Back, and `undo` leaving every setting as it was. "Stay awake" in the
+developer options blocks every screensaver, so the setup turns it off.
+**Not tested:** our page inside the app. The pretend TVs' own web engine
+(three versions) crashed on this machine before drawing anything. The page is
+checked in Chrome only. Also not tested: a restart at the wall, HDMI, a real TV.
 
 ## 4. Device owner, for new TVs and sticks
 

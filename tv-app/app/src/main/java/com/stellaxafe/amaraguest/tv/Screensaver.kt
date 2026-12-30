@@ -19,7 +19,7 @@ class Screensaver : DreamService() {
         isInteractive = false
         isFullscreen = true
         isScreenBright = true
-        page = AmaraView(this) { finish() }.also { setContentView(it) }
+        page = AmaraView(this, R.string.waiting_quiet) { finish() }.also { setContentView(it) }
     }
 
     override fun onDetachedFromWindow() {

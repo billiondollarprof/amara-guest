@@ -40,6 +40,12 @@ repository, and a TV takes an update only when it is signed with the same key.
 TV_KEY_FILE=/path/to/key.jks TV_KEY_PASSWORD=... gradle assembleTrialRelease lintTrialRelease
 ```
 
+## The download
+
+`trial/tv.apk` is the signed trial copy. The testing deploy puts it at
+`amaraguest-testing.stellaxafe.com/tv.apk`; live never has it. After a change
+here, build it again, copy it there and raise `versionCode`.
+
 ## Put it on a TV
 
 Skill `tv-setup` has the steps, with a laptop and without one.

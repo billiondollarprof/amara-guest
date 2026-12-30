@@ -2,7 +2,9 @@
 <!-- Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. -->
 <resources>
     <dimen name="gap">8dp</dimen>
-    <string name="waiting">Connecting to the internet…</string>
+    <string name="waiting">Connecting to the internet…\n\nPress OK for TV channels and settings</string>
+    <!-- The screensaver: any button closes it, so it promises none. -->
+    <string name="waiting_quiet">Connecting to the internet…</string>
     <string name="watch">What would you like to watch?</string>
     <string name="line">Press Back or Home to return.</string>
     <string name="channels">TV channels</string>

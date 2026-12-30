@@ -51,7 +51,8 @@ if [ "$2" = undo ]; then
     on settings delete global amara_slept_home >/dev/null
   fi
   for one in "secure screensaver_components" "secure screensaver_enabled" \
-    "secure screensaver_activate_on_sleep" "system screen_off_timeout"; do
+    "secure screensaver_activate_on_sleep" "system screen_off_timeout" \
+    "global stay_on_while_plugged_in"; do
     was=$(on settings get global "amara_was_${one#* }" | tr -d '\r')
     if [ -z "$was" ] || [ "$was" = null ]; then on settings delete $one >/dev/null
     else on settings put $one "$was"; fi
@@ -67,7 +68,8 @@ adb -s "$tv" install -r "$2"
 on appops set "$app" SYSTEM_ALERT_WINDOW allow
 # What the TV had, kept on the TV for undo, the first time only.
 for one in "secure screensaver_components" "secure screensaver_enabled" \
-  "secure screensaver_activate_on_sleep" "system screen_off_timeout"; do
+  "secure screensaver_activate_on_sleep" "system screen_off_timeout" \
+  "global stay_on_while_plugged_in"; do
   [ "$(on settings get global "amara_was_${one#* }" | tr -d '\r')" = null ] || continue
   was=$(on settings get $one | tr -d '\r')
   [ "$was" = null ] || on settings put global "amara_was_${one#* }" "$was"
@@ -78,6 +80,8 @@ on settings put secure screensaver_components "$app/$class.Screensaver"
 on settings put secure screensaver_activate_on_sleep 1
 # Six minutes idle: the shortest Google TV accepts.
 on settings put system screen_off_timeout 360000
+# "Stay awake" in the developer options stops every screensaver.
+on settings put global stay_on_while_plugged_in 0
 
 # ===== Read back what the TV kept =============================================
 home=$(top)
