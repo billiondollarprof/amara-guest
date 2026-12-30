@@ -99,3 +99,31 @@ no extra price. Name, address and phone stay editable in Admin.
 2. Opening a place, with the setup code.
 3. Sales to walk-ins.
 4. Inventory: bar and main store, then the kitchen, then housekeeping.
+
+## 5. TVs that are not in a room
+
+Anthony, 2026-12-30: "you can't use room number for the restaurant"; "it can be
+gym TV"; "cinema TV"; "advert areas... they can decide what to upload there";
+"all restaurant TV displays the same thing"; "a general greeting... the food
+items... scan to order. And when the person scans to order, they can see private
+opinion." **Proposed, not built. Waits for his yes.**
+
+**Today, checked in the code.** A hotel's TV can only be paired with a room. Only
+a venue set up as a restaurant gets the menu screen, and its QR code opens
+Private Opinions, not an order. An order needs a guest who is staying
+(`room_order`). A hotel can upload pictures, not videos.
+
+**Proposed.**
+
+1. A hotel adds an area as it adds a room: Restaurant, Bar, Gym, Cinema, Lobby
+   or Other, with its own name. Two restaurants are two areas. Its TVs are
+   "Restaurant TV 1", "Restaurant TV 2", numbered by themselves.
+2. An area shows one of two things, and every TV in it shows the same:
+   **Menu** (a general greeting, the dishes with prices, the QR code) or **Our
+   pictures** (what the hotel uploads for that area). Never a guest's name.
+3. Pairing asks: a room, or an area?
+4. Scan to order at a table needs the table's number and a sale that is not on a
+   room's bill, so it comes with section 2. Until then the code opens Private
+   Opinions.
+
+Later, if he wants it: videos.
