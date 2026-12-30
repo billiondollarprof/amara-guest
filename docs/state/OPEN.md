@@ -231,7 +231,8 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     `docs/product/INVENTORY.md`. **Build nothing before his yes.**
     2026-12-30, `PAIRING-SALES-SETUP.md`: front desk pairs, Scan the TV, more TVs
     in a room (built, on testing). Asked the same day: TVs in a hotel's
-    restaurant, gym, cinema and advert areas (section 5, **waits for his yes**).
+    restaurant, gym, cinema and advert areas (section 5, his rules in it, first
+    screen shown, **waits for his yes**).
     Then the setup code, then walk-in sales.
 37. **2026-12-14. Access that suits any hotel or restaurant.** "Just the
     way access is in Rhema." Staff are invited by job: front desk,

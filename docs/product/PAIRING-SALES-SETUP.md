@@ -106,24 +106,61 @@ Anthony, 2026-12-30: "you can't use room number for the restaurant"; "it can be
 gym TV"; "cinema TV"; "advert areas... they can decide what to upload there";
 "all restaurant TV displays the same thing"; "a general greeting... the food
 items... scan to order. And when the person scans to order, they can see private
-opinion." **Proposed, not built. Waits for his yes.**
+opinion." **Not built. The first
+screen was shown to him 2026-12-30.**
 
 **Today, checked in the code.** A hotel's TV can only be paired with a room. Only
 a venue set up as a restaurant gets the menu screen, and its QR code opens
 Private Opinions, not an order. An order needs a guest who is staying
 (`room_order`). A hotel can upload pictures, not videos.
 
-**Proposed.**
+**Decided by him, 2026-12-30.**
 
-1. A hotel adds an area as it adds a room: Restaurant, Bar, Gym, Cinema, Lobby
-   or Other, with its own name. Two restaurants are two areas. Its TVs are
-   "Restaurant TV 1", "Restaurant TV 2", numbered by themselves.
-2. An area shows one of two things, and every TV in it shows the same:
-   **Menu** (a general greeting, the dishes with prices, the QR code) or **Our
-   pictures** (what the hotel uploads for that area). Never a guest's name.
-3. Pairing asks: a room, or an area?
-4. Scan to order at a table needs the table's number and a sale that is not on a
-   room's bill, so it comes with section 2. Until then the code opens Private
-   Opinions.
+- The app never asks "a room or an area?". TVs has two sections, **Rooms** and
+  **Areas**. The usual areas are there by default: Restaurant, Bar, Gym, Cinema,
+  Lobby, Advert TVs. Tap one and pair.
+- A room's TV stays as it is: welcome, Concierge, QR code, pictures when idle.
+- An area's TV is not personal: no guest's name, no welcome by name, no
+  Concierge for the remote. The QR code only.
+- Restaurant: scan to order, and the food. Until the restaurant adds its own,
+  our own food pictures play, with no price. Its own replace ours.
+- Gym, cinema: the hotel's pictures. Nothing is uploaded twice for them.
+- Every picture moves with the slow zoom we have, becomes WebP by itself, and
+  still looks good.
+- A picture already uploaded is not uploaded again: the TVs draw from the one
+  there. Not too many pictures for one hotel.
+- Later, perhaps: short videos, for the restaurant and the advert TVs only.
+- An owner / CEO and an MD have admin access by default, as managers do. A
+  supervisor stays as designed.
 
-Later, if he wants it: videos.
+**How, proposed.** Two places hold pictures, and the TVs draw from them:
+
+1. **Details, Pictures** (there today, up to 12). Each new picture gets a label
+   from a list: Rooms, Restaurant, Bar, Gym, Pool, Cinema, Lobby, Outside,
+   Adverts.
+2. **Menu**: a dish may carry its own picture. Shown on the TV, the Concierge and
+   the phone (this is OPEN.md item 12's dish photo).
+
+| TV | Plays |
+|---|---|
+| Room | Every picture but Adverts, as today |
+| Restaurant, Bar | The menu with its pictures, the QR code |
+| Gym, Cinema, Lobby | Its own label first, then the rest but Adverts, the QR code |
+| Advert TVs | Adverts; with none, the hotel's pictures |
+
+Limits: 4 pictures a label. The same picture sent twice is recognised by its
+bytes and refused with "You have this picture already".
+
+**Checked.** The slow zoom is there (`show.module.css`, drift). A picture is
+shrunk to the TV's size (1920 by 1080) and made WebP on the phone
+(`photos.ts`, shrink), but Safari cannot make WebP, so an iPhone's are saved as
+JPEG (https://raw.githubusercontent.com/mdn/browser-compat-data/main/api/HTMLCanvasElement.json).
+The fix is a free converter in the app, https://github.com/jamsinclair/jSquash;
+its size and what it needs of our security policy are to be checked.
+
+There is no owner job since 2026-12-21, his word. So Owner / CEO and Managing
+Director are **titles** on the admin job, as a manager has titles.
+
+Scan to order at a table needs the table's number and a sale that is not on a
+room's bill, so it comes with section 2. Until then the code opens Private
+Opinions.
