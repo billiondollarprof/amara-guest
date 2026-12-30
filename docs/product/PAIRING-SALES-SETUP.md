@@ -201,3 +201,19 @@ a bit cleaner". Built 2026-12-30, on the phone, with no AI and no key: the photo
 made smaller by halves, its edges are made crisp again, then it becomes WebP
 (shared/src/sharpen.ts, web/lib/venues/photos.ts). Flat areas are left alone, so
 grain does not grow. Pictures uploaded before this stay as they are.
+
+## Key cards (Anthony asked, 2026-12-30; nothing decided, nothing built)
+
+"Is there a different software they use to activate key card, or this platform can
+also do the activation?" The lock maker's own software writes the card through a
+USB box (an encoder). Our platform can do it from our check in only when that lock
+maker allows it: a small program of ours on the front desk computer passes the room
+and dates to the lock software. WebRezPro and Exely work this way. One connection
+for each make of lock. Until then the desk does both: check in here, card there.
+
+To learn from the first hotel: the make of the lock, the name of the software, a
+photo of the box, and whether the supplier gives an SDK (the maker's kit for
+connecting other software).
+
+Sources, read 2026-12-30: https://webrezpro.com/integration-types/lock-integrations-explained/ ,
+https://exely.com/help/333170/ .
