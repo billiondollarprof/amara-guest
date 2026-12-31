@@ -13,7 +13,7 @@
 import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { givenBy, packWords, toUsual } from '@amara/shared'
-import { askStore, type StockItem } from '@/lib/inventory/data'
+import { askStore, WAITS, type StockItem } from '@/lib/inventory/data'
 import { FloatingWindow } from '@/lib/ui/FloatingWindow'
 import panels from '@/lib/ui/panels.module.css'
 import styles from './inventory.module.css'
@@ -23,7 +23,7 @@ type Props = {
   venueId: string
   items: StockItem[]
   onClose: () => void
-  onSent: (drinks: number) => void
+  onSent: (words: string) => void
 }
 
 export function RestockWindow({ db, venueId, items, onClose, onSent }: Props) {
@@ -43,7 +43,11 @@ export function RestockWindow({ db, venueId, items, onClose, onSent }: Props) {
     const answer = await askStore(db, venueId, lines)
     setBusy(false)
     if (answer.problem !== null) return setProblem(answer.problem)
-    onSent(lines.length)
+    onSent(
+      answer.data.waits
+        ? WAITS.ask
+        : `Sent to the store: ${lines.length} ${lines.length === 1 ? 'drink' : 'drinks'}.`,
+    )
   }
 
   return (

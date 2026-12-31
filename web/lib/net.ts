@@ -1,8 +1,9 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
  * lib/net.ts: a weak connection. What each browser says when the internet
- * drops; a fetch that quietly asks again for a list; whether we are waiting
- * for the network now; and the one rule for a screen that checks for news.
+ * drops; a fetch that quietly asks again for a list, then gives back the copy
+ * kept on this device; whether we are waiting for the network now; and the one
+ * rule for a screen that checks for news.
  *
  * Why: Anthony, 2026-12-28, on a poor network: "whatever it is currently
  * showing on the screen remains there ... let any refresh be happening in the
@@ -11,9 +12,11 @@
  *
  * Never: send anything that changes something a second time (only a read is
  * asked again); take a good list off the screen because a check failed; hide
- * that the network is gone (useWeakNet: the top bar says so, calmly).
+ * that the network is gone, or that a list is a copy (useWeakNet: the top bar
+ * says so, calmly, with the copy's time).
  */
 import { useEffect, useRef, useSyncExternalStore } from 'react'
+import { copyName, giveCopy, keepCopy, markSaved } from './offline/copies'
 
 // ===== 1. Was it the connection? =============================================
 export const NO_CONNECTION = 'No connection. Check the internet, then try again.'
@@ -30,28 +33,34 @@ export function worthSaying(problem: string | null, hasList: boolean): string | 
 }
 
 // ===== 2. Are we waiting for the network now? ================================
-let weak = false
+// copyFrom: when the oldest copy on the screen was read, or null.
+export type WeakNet = { copyFrom: number | null }
+let weak: WeakNet | null = null
 const watching = new Set<() => void>()
-function setWeak(next: boolean) {
-  if (weak === next) return
+function setWeak(next: WeakNet | null) {
+  if (weak === next || (weak && next && weak.copyFrom === next.copyFrom)) return
   weak = next
   watching.forEach((tell) => tell())
 }
-export function useWeakNet(): boolean {
+// No network that we know of, right now.
+export function netGone(): boolean {
+  return weak !== null || (typeof navigator !== 'undefined' && navigator.onLine === false)
+}
+export function useWeakNet(): WeakNet | null {
   return useSyncExternalStore(
     (tell) => {
       watching.add(tell)
       return () => watching.delete(tell)
     },
     () => weak,
-    () => false,
+    () => null,
   )
 }
 
 // ===== 3. A read, asked for up to three times ================================
 // The functions that only read, by name; every other one may change something.
 const READS =
-  /\/rpc\/(\w+_list|takings|takings_people|guest_arrivals|my_shift_start|rooms_free|room_tvs|booking_states|department_bill|department_guests|my_pin_state)$/
+  /\/rpc\/(\w+_list|takings|takings_people|guest_arrivals|my_shift_start|rooms_free|room_tvs|booking_states|department_bill|department_guests|my_pin_state|inventory_asks)$/
 const WAITS = [700, 2000]
 
 export function isRead(url: string, method: string): boolean {
@@ -59,23 +68,59 @@ export function isRead(url: string, method: string): boolean {
   return method === 'POST' && READS.test(url.split('?')[0] ?? '')
 }
 
-export async function steadyFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
-  const url = input instanceof Request ? input.url : String(input)
-  const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase()
+async function ask(input: RequestInfo | URL, init: RequestInit | undefined, read: boolean) {
   for (let tries = 0; ; tries++) {
     try {
       const answer = await fetch(input, init)
-      setWeak(false)
+      setWeak(null)
       return answer
     } catch (error) {
       if (init?.signal?.aborted) throw error
-      if (tries >= WAITS.length || !isRead(url, method)) {
-        setWeak(true)
+      // Known to be gone already: straight to the copy.
+      if (tries >= WAITS.length || !read || netGone()) {
+        setWeak(weak ?? { copyFrom: null })
         throw error
       }
       await new Promise((done) => setTimeout(done, WAITS[tries]))
     }
   }
+}
+
+// A slow network gets this long before the copy is shown. Its answer is
+// still kept when it comes, so the next look has it.
+const PATIENCE_MS = 6000
+
+export async function steadyFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const url = input instanceof Request ? input.url : String(input)
+  const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase()
+  const read = isRead(url, method)
+  const name = read ? copyName(url, method, init?.body) : null
+  const asked = ask(input, init, read)
+  if (!name) {
+    const answer = await asked
+    if (!read && answer.ok && url.includes('/rest/')) markSaved()
+    return answer
+  }
+  const kept = asked.then((answer) => {
+    void keepCopy(name, init?.headers, answer.clone())
+    return answer
+  })
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const slow = new Promise<null>((done) => (timer = setTimeout(() => done(null), PATIENCE_MS)))
+  try {
+    const answer = await Promise.race([kept, slow])
+    if (answer) return answer
+  } catch (error) {
+    if (init?.signal?.aborted) throw error
+  } finally {
+    clearTimeout(timer)
+  }
+  const copy = await giveCopy(name)
+  if (!copy) return kept
+  // Nobody waits for the answer itself any more.
+  kept.catch(() => {})
+  setWeak({ copyFrom: Math.min(weak?.copyFrom ?? copy.at, copy.at) })
+  return copy.answer
 }
 
 // ===== 4. Checking for news, in the background ===============================

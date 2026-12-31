@@ -16,7 +16,7 @@
  */
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useAuth } from '@/lib/auth/session'
@@ -29,6 +29,10 @@ import { Icon } from '@/lib/ui/Icon'
 import { useWeakNet } from '@/lib/net'
 import { WaitingProvider } from '@/lib/requests/waiting'
 import { Bell } from './Bell'
+import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
+import { keepAppHere } from '@/lib/offline/register'
+import { waitingNow } from '@/lib/offline/waiting'
+import { WaitingToSend } from './WaitingToSend'
 import { MoreMenu } from './MoreMenu'
 import { RequestBanner } from './RequestBanner'
 import { LOCK, mayOpen, navFor } from './nav'
@@ -40,6 +44,11 @@ import styles from './shell.module.css'
 // finding, 2026-11-10).
 let lastSeenPath: string | null = null
 let movedInApp = false
+
+const clock = (at: number, zone: string) =>
+  new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: '2-digit', minute: '2-digit' }).format(
+    at,
+  )
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const { lock, signOut, email, userId } = useAuth()
@@ -85,10 +94,19 @@ export function Shell({ children }: { children: React.ReactNode }) {
     }
   }, [userId])
 
-  // Load what staff need once they are in a venue (request 30).
+  // Load what staff need once they are in a venue (request 30), and keep the
+  // app itself on the device, so it opens with no network.
   useEffect(() => {
-    void warm(db, venue)
-  }, [db, venue])
+    void warm(db, venue, role)
+  }, [db, venue, role])
+  useEffect(keepAppHere, [])
+  // Signing out with saves still waiting: say so first.
+  const [leaving, setLeaving] = useState(0)
+  function askSignOut() {
+    const left = waitingNow(userId).length
+    if (left) setLeaving(left)
+    else void signOut()
+  }
   const places = { kind: venue.kind, job: role, canEdit, canDesk, seesGuests, seesAll, canPair }
   const { bottom: items, menu: menuItems } = navFor(places)
   // A place that is not this job's goes Home (the database refuses it too).
@@ -178,11 +196,20 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   (Anthony, 2026-12-21). */}
               {/* No internet: said here, so nothing on the screen moves. */}
               <span className={styles.who} role="status">
-                {weakNet
-                  ? 'Weak internet, still trying…'
-                  : myName
-                    ? `${myName} · ${jobWords}`
-                    : jobWords}
+                {weakNet?.copyFrom ? (
+                  <>
+                    <span className={styles.roomy}>Weak internet, </span>
+                    <span className={styles.updated}>
+                      updated {clock(weakNet.copyFrom, venue.timezone)}
+                    </span>
+                  </>
+                ) : weakNet ? (
+                  'Weak internet, still trying…'
+                ) : myName ? (
+                  `${myName} · ${jobWords}`
+                ) : (
+                  jobWords
+                )}
               </span>
             </div>
           </div>
@@ -207,7 +234,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               email={email ?? ''}
               roleWords={jobWords}
               onLock={lock}
-              onSignOut={() => void signOut()}
+              onSignOut={askSignOut}
             />
           </div>
         </header>
@@ -219,10 +246,26 @@ export function Shell({ children }: { children: React.ReactNode }) {
             {/* Requests waiting for this person, on every screen, above every
               other banner (REVIEW B1), beside the rail and never over it. */}
             {hotel && <RequestBanner role={role} here={path.startsWith('/requests')} />}
+            <WaitingToSend db={db} userId={userId} zone={venue.timezone} />
             <main className={styles.main}>{allowed ? children : null}</main>
           </div>
         </div>
         {nav('tabs')}
+        {leaving > 0 && (
+          <ConfirmWindow
+            title="Sign out?"
+            why={`${leaving} ${leaving === 1 ? 'save is' : 'saves are'} still waiting on this device. Nobody else will see ${
+              leaving === 1 ? 'it' : 'them'
+            } until you sign in here again with internet.`}
+            action="Sign out"
+            run={async () => {
+              await signOut()
+              return null
+            }}
+            onDone={() => setLeaving(0)}
+            onCancel={() => setLeaving(0)}
+          />
+        )}
       </div>
     </WaitingProvider>
   )

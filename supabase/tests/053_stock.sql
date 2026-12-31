@@ -78,7 +78,8 @@ select pg_temp.same('a drink we have already', pg_temp.try(format($q$select publ
 select pg_temp.same('part of a bottle', pg_temp.try(format('select public.inventory_receive(%L, %L, null, 30, null, null)', pg_temp.v(), pg_temp.item('Gin'))), 'bad_amount');
 select pg_temp.same('beer sold in shots', pg_temp.try(format($q$select public.inventory_receive(%L, null,
   '{"name":"Beer","kind":"plain","sells":"both","unit":"shot","pack_size":28,"pack":"bottle"}', 28, null, null)$q$, pg_temp.v())), 'bad_item');
-select pg_temp.same('another hotel''s drink', pg_temp.try(format('select public.inventory_receive(%L, %L, null, 5, null, null)', pg_temp.v(), current_setting('test.theirs'))), 'bad_item');
+-- With a wrong case too: it is refused before anything of it is looked at.
+select pg_temp.same('another hotel''s drink', pg_temp.try(format('select public.inventory_receive(%L, %L, null, 5, ''sack'', 0)', pg_temp.v(), current_setting('test.theirs'))), 'bad_item');
 select pg_temp.same('water comes in', pg_temp.try(format($q$select public.inventory_receive(%L, null,
   '{"name":"Water","kind":"plain","sells":"bottle","unit":"bottle","pack_size":1,"pack":"bottle"}', 100, null, null)$q$, pg_temp.v())), 'ok');
 

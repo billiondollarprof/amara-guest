@@ -56,6 +56,9 @@ insert into public.stay_charges (venue_id, stay_id, what, area, amount_minor)
 select venue_id, id, 'Dinner B', 'kitchen', 1500000 from public.stays where venue_id = current_setting('test.venue_b')::uuid;
 insert into public.refunds (venue_id, booking_id, amount_minor, method)
 select venue_id, id, 500000, 'cash' from public.bookings where venue_id = current_setting('test.venue_b')::uuid;
+insert into public.saved_once (key, by_user, venue_id, action, saved_at)
+select gen_random_uuid(), user_id, venue_id, 'count', now() from public.venue_members
+where venue_id = current_setting('test.venue_b')::uuid limit 1;
 insert into public.stock_items (venue_id, name, kind, sells, unit, pack_size, pack)
 values (current_setting('test.venue_b')::uuid, 'Beer B', 'plain', 'bottle', 'bottle', 1, 'bottle');
 insert into public.stock_levels (venue_id, item_id, place, here)

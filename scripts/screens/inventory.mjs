@@ -10,7 +10,18 @@
  *
  * Usage: build web/, then: node scripts/screens/inventory.mjs [folder for shots]
  */
-import { check, chromium, finish, json, serve, shotsFolder, signedIn, SUPA, USER } from './lib.mjs'
+import {
+  check,
+  chromium,
+  finish,
+  json,
+  savedOnce,
+  serve,
+  shotsFolder,
+  signedIn,
+  SUPA,
+  USER,
+} from './lib.mjs'
 
 const SHOTS = shotsFolder()
 const site = serve()
@@ -62,10 +73,10 @@ async function supabase(route) {
   if (path === '/rest/v1/rpc/my_pin_state') return json(route, 'set')
   if (path === '/rest/v1/venue_members') return json(route, [{ role: 'bar', venue: VENUE }])
   if (path === '/rest/v1/rpc/inventory_list') return json(route, ITEMS)
-  if (path === '/rest/v1/rpc/inventory_ask') {
-    sent.push(JSON.parse(req.postData()))
+  if (path === '/rest/v1/rpc/save_once') {
+    sent.push(savedOnce(req))
     await new Promise((r) => setTimeout(r, 300))
-    return json(route, null)
+    return json(route, true)
   }
   return json(route, [])
 }

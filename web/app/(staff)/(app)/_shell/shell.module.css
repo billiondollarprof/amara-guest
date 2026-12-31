@@ -107,6 +107,18 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* A phone has room for the time only. */
+@media (max-width: 479px) {
+  .roomy {
+    display: none;
+  }
+  .updated {
+    display: inline-block;
+  }
+  .updated::first-letter {
+    text-transform: uppercase;
+  }
+}
 .actions {
   display: flex;
   align-items: center;

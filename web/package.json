@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "node ../scripts/copy-webp.mjs && next dev",
-    "build": "node ../scripts/write-headers.mjs && node ../scripts/copy-webp.mjs && NEXT_TELEMETRY_DISABLED=1 next build",
+    "build": "node ../scripts/write-headers.mjs && node ../scripts/copy-webp.mjs && NEXT_TELEMETRY_DISABLED=1 next build && node ../scripts/write-offline.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },

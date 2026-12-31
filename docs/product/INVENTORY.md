@@ -145,3 +145,14 @@ and glasses, it is the difference growing over time that means an error.
   twice refused, and a save refused if the number moved since it was read.
 - One venue never sees another's. Staff who do not handle stock do not see it.
 - Shown to him one screen first, then built.
+
+## Weak or no network (2026-12-31)
+
+- A save is written on the device first, then sent. With no network it waits,
+  and goes in by itself, oldest first. The database does each one once.
+- The stock on the screen already has what waits in it.
+- A count that waited is judged against the stock at the time it was made. If
+  something moved while they were counting, it comes back as a draft: Count again.
+- After 7 days a waiting save is refused, and the person is told.
+- Two phones both without a network can disagree. The next count puts it right.
+- New saves (Waste, giving out, Received) use `saveOrWait` from the start.

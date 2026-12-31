@@ -14,9 +14,17 @@ import { faintSeen, watched } from './words.mjs'
 const playwright = createRequire(import.meta.url)('playwright')
 // LOOK=dark (or light) before any check runs it in that look and measures
 // every word it passes (words.mjs).
-export const chromium = process.env.LOOK
-  ? watched(playwright.chromium, process.env.LOOK)
-  : playwright.chromium
+// The background script (web/offline-sw.js) stays out, so every check sees the
+// build it was given, unless it asks: { serviceWorkers: 'allow' }.
+const plain = {
+  async launch(options) {
+    const browser = await playwright.chromium.launch(options)
+    const fresh = browser.newContext.bind(browser)
+    browser.newContext = (o = {}) => fresh({ serviceWorkers: 'block', ...o })
+    return browser
+  },
+}
+export const chromium = process.env.LOOK ? watched(plain, process.env.LOOK) : plain
 export const SUPA = 'https://nohdmnlvvadxcrfmyomi.supabase.co'
 export const USER = {
   id: '00000000-0000-0000-0000-0000000000a1',
@@ -69,7 +77,10 @@ export function serve({ headers = false } = {}) {
           ),
       )
     : {}
+  let down = false
   const server = createServer((req, res) => {
+    // No network: the line drops, as it does on a phone.
+    if (down) return req.socket.destroy()
     let path = join(out, decodeURIComponent(req.url.split('?')[0]))
     if (existsSync(path) && statSync(path).isDirectory()) path = join(path, 'index.html')
     if (!existsSync(path)) path = join(out, '404.html')
@@ -79,7 +90,11 @@ export function serve({ headers = false } = {}) {
     })
     res.end(readFileSync(path))
   }).listen(0)
-  return { base: `http://127.0.0.1:${server.address().port}`, close: () => server.close() }
+  return {
+    base: `http://127.0.0.1:${server.address().port}`,
+    close: () => server.close(),
+    cut: (now) => (down = now),
+  }
 }
 
 // ===== 3. A made up session ==================================================
@@ -115,6 +130,14 @@ export async function signedIn(context, base, user = USER) {
 
 export function json(route, data, status = 200) {
   return route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(data) })
+}
+
+// A save as it reaches the database (save_once), with the names its own
+// function has: { p_action, p_key, p_waited, p_lines, p_new, ... }.
+export function savedOnce(request) {
+  const { p_args, ...rest } = JSON.parse(request.postData())
+  const args = Object.entries(p_args).map(([k, v]) => [k === 'fresh' ? 'p_new' : `p_${k}`, v])
+  return { ...rest, ...Object.fromEntries(args) }
 }
 
 // Opens the menu icon at the top right and presses one item in it

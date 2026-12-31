@@ -5,13 +5,25 @@
  *
  * Checks: every box starts empty; an empty box is not a 0 and a typed 0 is;
  * bottles and shots add up; the gaps are shown before saving and going back
- * keeps what was typed; a double tap saves once; a refresh loses nothing (the draft); a drink sold while counting is
- * asked for again and nothing else is lost; one drink can be counted by itself;
+ * keeps what was typed; a double tap saves once; a refresh loses nothing (the
+ * draft); a drink sold while counting is asked for again and nothing else is
+ * lost; one drink can be counted by itself;
  * nothing spills from 320 to 1920.
  *
  * Usage: build web/, then: node scripts/screens/inventory-count.mjs [folder for shots]
  */
-import { check, chromium, finish, json, serve, shotsFolder, signedIn, SUPA, USER } from './lib.mjs'
+import {
+  check,
+  chromium,
+  finish,
+  json,
+  savedOnce,
+  serve,
+  shotsFolder,
+  signedIn,
+  SUPA,
+  USER,
+} from './lib.mjs'
 
 const SHOTS = shotsFolder()
 const site = serve()
@@ -76,8 +88,8 @@ async function supabase(route) {
   if (path === '/rest/v1/rpc/my_pin_state') return json(route, 'set')
   if (path === '/rest/v1/venue_members') return json(route, [{ role: 'bar', venue: VENUE }])
   if (path === '/rest/v1/rpc/inventory_list') return json(route, items)
-  if (path === '/rest/v1/rpc/inventory_count') {
-    const body = JSON.parse(req.postData())
+  if (path === '/rest/v1/rpc/save_once') {
+    const body = savedOnce(req)
     sent.push(body)
     await new Promise((r) => setTimeout(r, 300))
     // As the database does: a number that has moved since is refused.
@@ -88,7 +100,7 @@ async function supabase(route) {
         headers: { 'access-control-allow-origin': '*' },
         body: JSON.stringify({ code: '40001', message: 'moved' }),
       })
-    return json(route, 1)
+    return json(route, true)
   }
   return json(route, [])
 }

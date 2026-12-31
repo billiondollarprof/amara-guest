@@ -20,6 +20,7 @@ import { Cut } from '@/lib/ui/Cut'
 import panels from '@/lib/ui/panels.module.css'
 import { useAuth } from '@/lib/auth/session'
 import { clearCount, readCount, type Count, type CountOwner } from '@/lib/inventory/count-draft'
+import { onSent, onWaiting } from '@/lib/offline/waiting'
 import type { Draft } from '@/lib/drafts/drafts'
 import { CountPanel } from './CountPanel'
 import { DraftWindow } from './DraftWindow'
@@ -54,12 +55,16 @@ export function InventoryPanel({ db, venueId, zone, place }: Props) {
   useEffect(() => {
     void Promise.resolve().then(load)
   }, [load])
+  // Something that waited for the network went in, or came back.
+  useEffect(() => onSent(() => void load()), [load])
   const findDraft = useCallback(
     () => setDraft(readCount({ userId: userId ?? '', venueId, place })),
     [userId, venueId, place],
   )
   useEffect(() => {
     void Promise.resolve().then(findDraft)
+    // A count that was not taken comes back as a draft.
+    return onWaiting(findDraft)
   }, [findDraft])
 
   if (!items)
@@ -215,9 +220,9 @@ export function InventoryPanel({ db, venueId, zone, place }: Props) {
           venueId={venueId}
           items={short}
           onClose={() => setAsking(false)}
-          onSent={(n) => {
+          onSent={(words) => {
             setAsking(false)
-            setSaid(`Sent to the store: ${n} ${n === 1 ? 'drink' : 'drinks'}.`)
+            setSaid(words)
           }}
         />
       )}

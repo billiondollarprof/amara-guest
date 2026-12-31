@@ -36,7 +36,7 @@ known-emails.ts), `web/app/lock/page.tsx`, migrations `pin_lock`,
 | 18 | Secrets only in GitHub or Cloudflare; a check for secrets in commits | Has it (`check-secrets.yml`) |
 | 19 | Security headers on every page (no framing, HTTPS only) | Has it (`worker/src/headers.ts`) |
 | 20 | The workers.dev addresses switched off once the real domain works (request 331) | Waits for amaraguest.com |
-| 21 | Saved copies on the phone for a weak network, wiped at sign out; encrypted (request 329, in progress there) | Not yet |
+| 21 | Saved copies on the device for a weak network, wiped at sign out, encrypted, 24 hours at most (`web/lib/offline/`) | Built 2026-12-31, feature branch |
 | 22 | Monthly backup to Drive, with a password per month for admins (request 329b) | Waits (HOTEL-OPS item 10) |
 
 ## 2. The PIN and a weak network

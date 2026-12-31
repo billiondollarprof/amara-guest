@@ -29,6 +29,8 @@ export type ActivityLine = {
   own: boolean
   // How much, for a payment or something on a bill.
   amount_minor: number | null
+  // When it was made, if it then waited on a device for the network.
+  saved_at?: string | null
 }
 
 // ===== 1. What was done ========================================================

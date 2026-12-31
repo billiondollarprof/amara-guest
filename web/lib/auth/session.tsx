@@ -33,6 +33,9 @@ import {
   setUnlocked,
 } from './use-times'
 import { forgetKept } from '@/lib/early/kept'
+import { forgetCopies } from '@/lib/offline/copies'
+import { personHere } from '@/lib/offline/person'
+import { wipeAll } from '@/lib/offline/store'
 import { markLeft } from '@/lib/home/greeting'
 
 // ===== 1. Shapes =============================================================
@@ -108,6 +111,14 @@ function isNewAccount(user: User): boolean {
   return age < 24 * 60 * 60 * 1000 && user.user_metadata?.welcomed !== true
 }
 
+// Every list on this device, in memory and scrambled. Saves still waiting for
+// the network stay: they go when their person signs in here again.
+function forgetAll() {
+  forgetKept()
+  forgetCopies()
+  void wipeAll()
+}
+
 // ===== 3. The provider =======================================================
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const client = supabase()
@@ -129,10 +140,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!client) return
     const { data, error: unread } = await client.auth.getSession()
     // The network failed: stay where they are, but an idle screen still
-    // locks, and a page just opened waits at the PIN.
+    // locks, and an app just opened waits at the PIN. A page only refreshed,
+    // in a tab where the PIN was typed and still in use, carries on with the
+    // copies on this device (Anthony, 2026-12-31).
     const stay = (why: { message?: string; status?: number }) => {
+      const open = isUnlocked() && Date.now() - lastUse() < LOCK_AFTER_MS
+      const person = personHere()
+      if (person) {
+        setUserId(person.id)
+        setEmail(person.email || rememberedEmail())
+      }
       setNotice(say(why))
-      setStatus((now) => (now === 'loading' || (now === 'ready' && !isUnlocked()) ? 'locked' : now))
+      setStatus((now) => {
+        if (now !== 'loading' && now !== 'ready') return now
+        return open && person ? 'ready' : 'locked'
+      })
     }
     if (unread && noConnection(`${unread.name} ${unread.message}`)) return stay(unread)
     const session = data.session
@@ -165,7 +187,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (next === 'expired') {
       await client.auth.signOut({ scope: 'local' })
       forgetDevice()
-      forgetKept()
+      forgetAll()
       setNotice('You were signed out after a day away. Sign in again with your email.')
       setStatus('signed-out')
       return
@@ -304,7 +326,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (userId) markLeft(userId)
     if (client) await client.auth.signOut({ scope: 'local' })
     forgetDevice()
-    forgetKept()
+    forgetAll()
     forgetting.current = false
     setForgot(false)
     setNotice(null)

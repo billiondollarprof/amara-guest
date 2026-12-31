@@ -62,7 +62,9 @@ button.type:hover {
   align-items: center;
   gap: 4px;
 }
+/* A width of its own: sized by what is in it, once it was a drop down it never
+   had room to be two buttons again. */
 .how > :first-child {
-  flex: 0 1 auto;
+  flex: 0 1 290px;
   min-width: 0;
 }

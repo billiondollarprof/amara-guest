@@ -20,7 +20,7 @@ const SHOTS = shotsFolder()
 const site = serve()
 const browser = await chromium.launch()
 const errors = []
-const WEAK = 'Weak internet, still trying…'
+const WEAK = /^Weak internet, (still trying…|updated \d\d:\d\d)$/
 
 // ===== 1. A hotel whose network can be cut ===================================
 async function open(path, down = false) {

@@ -22,7 +22,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { bundle, countOf, gapWords, isPoured, packWords, plural, type Typed } from '@amara/shared'
 import { keepCount, readCount, type Count, type CountOwner } from '@/lib/inventory/count-draft'
-import { MOVED, saveCount, type StockItem } from '@/lib/inventory/data'
+import { MOVED, saveCount, WAITS, type StockItem } from '@/lib/inventory/data'
 import { Cut } from '@/lib/ui/Cut'
 import { FloatingWindow } from '@/lib/ui/FloatingWindow'
 import panels from '@/lib/ui/panels.module.css'
@@ -97,12 +97,14 @@ export function CountPanel({ db, owner, items, onClose, onReload, onSaved }: Pro
       venueId,
       place,
       lines.map((l) => ({ item_id: l.item.id, seen: l.seen, counted: l.counted })),
+      Object.fromEntries(lines.map((l) => [l.item.id, typed[l.item.id]])),
     )
     if (answer.problem === MOVED) await onReload()
     setBusy(false)
     if (answer.problem === MOVED) return setChecking(false)
     if (answer.problem !== null) return setProblem(answer.problem)
     clear()
+    if (answer.data.waits) return onSaved(WAITS.count)
     onSaved(
       `Count saved: ${lines.length} ${lines.length === 1 ? 'drink' : 'drinks'}, ${
         gaps.length ? `${gaps.length} not as expected` : 'all as expected'

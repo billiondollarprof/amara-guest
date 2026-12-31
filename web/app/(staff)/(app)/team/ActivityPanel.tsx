@@ -16,7 +16,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { worthSaying } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { activityActor, activityWords, type ActivityLine } from '@amara/shared'
+import { activityActor, activityWords, countedWhen, type ActivityLine } from '@amara/shared'
 import { ACTIVITY_PAGE, loadActivity } from '@/lib/venues/activity'
 import type { Venue } from '@/lib/venues/data'
 import { listTeam, nameOf, type Member } from '@/lib/venues/team'
@@ -163,6 +163,11 @@ export function ActivityPanel({ db, venue, startWith = null }: Props) {
                   <span className={own.logWhat}>
                     {activityWords(line, venue.kind, venue.currency)}
                   </span>
+                  {line.saved_at && (
+                    <span className={own.logWho}>
+                      Made {countedWhen(line.saved_at, venue.timezone)}, with no internet
+                    </span>
+                  )}
                   {!person && <Cut className={own.logWho}>{activityActor(line)}</Cut>}
                 </span>
               </li>

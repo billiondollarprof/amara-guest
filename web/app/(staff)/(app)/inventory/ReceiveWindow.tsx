@@ -13,7 +13,7 @@
 import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { isPoured, packWords, plural, unitWords } from '@amara/shared'
-import { receiveStock, type StockItem } from '@/lib/inventory/data'
+import { receiveStock, WAITS, type StockItem } from '@/lib/inventory/data'
 import { FloatingWindow } from '@/lib/ui/FloatingWindow'
 import panels from '@/lib/ui/panels.module.css'
 import { Pick } from '@/lib/ui/Pick'
@@ -79,16 +79,21 @@ export function ReceiveWindow({ db, venueId, items, onClose, onSaved }: Props) {
     if (busy || !drink || amount < 1) return
     setBusy(true)
     setProblem(null)
-    const answer = await receiveStock(db, venueId, {
-      item_id: known?.id ?? null,
-      fresh,
-      amount,
-      case_word: way === 'one' ? null : way,
-      case_size: way === 'one' ? null : caseSize,
-    })
+    const answer = await receiveStock(
+      db,
+      venueId,
+      {
+        item_id: known?.id ?? null,
+        fresh,
+        amount,
+        case_word: way === 'one' ? null : way,
+        case_size: way === 'one' ? null : caseSize,
+      },
+      `${drink.name}, ${inWords()}`,
+    )
     setBusy(false)
     if (answer.problem !== null) return setProblem(answer.problem)
-    onSaved(`${drink.name}: ${inWords()} received.`)
+    onSaved(answer.data.waits ? WAITS.receive : `${drink.name}: ${inWords()} received.`)
   }
   const inWords = () =>
     drink ? (poured ? packWords(amount, drink) : unitWords(amount, drink)) : ''

@@ -69,6 +69,8 @@ create table public.stock_lines (
   reason   text check (reason in ('broken', 'spilled', 'expired', 'other')),
   by_user  uuid references auth.users on delete set null,
   at       timestamptz not null default now(),
+  -- When it was really done: earlier than at, if it waited for the network.
+  done_at  timestamptz not null default private.saved_at(),
   check ((why = 'wasted') = (reason is not null)),
   foreign key (item_id, venue_id) references public.stock_items (id, venue_id) on delete cascade
 );
@@ -193,11 +195,11 @@ begin
          i.kind, i.sells, i.unit, i.pack_size, i.pack, i.pour_ml, i.case_word, i.case_size,
          l.here, l.usual, coalesce(c.now_is, 0),
          coalesce(m.come, 0)::integer, coalesce(m.gone, 0)::integer, coalesce(m.waste, 0)::integer,
-         c.change, p.full_name, c.at
+         c.change, p.full_name, c.done_at
   from public.stock_levels l
   join public.stock_items i on i.id = l.item_id
   left join lateral (
-    select s.id, s.now_is, s.change, s.by_user, s.at from public.stock_lines s
+    select s.id, s.now_is, s.change, s.by_user, s.done_at from public.stock_lines s
     where s.item_id = l.item_id and s.place = l.place and s.why = 'counted'
     order by s.id desc limit 1) c on true
   left join lateral (
@@ -290,6 +292,8 @@ $$;
 
 -- ===== 6. A count, and waste =================================================
 -- p_lines: [{item_id, seen, counted}]. seen is the number the person was shown.
+-- A count that waited for the network (save_once) is judged by what should have
+-- been there when it was made: what was sold after it is not a gap.
 -- Answers how many were not what they should have been.
 create function private.inventory_count(p_venue_id uuid, p_place text, p_lines jsonb)
 returns integer
@@ -300,6 +304,7 @@ as $$
 declare
   v_line record;
   v_here integer;
+  v_then integer;
   v_gaps integer := 0;
 begin
   perform private.stock_begin(p_venue_id, p_place);
@@ -307,12 +312,18 @@ begin
     select here into v_here from public.stock_levels
     where item_id = v_line.item_id and place = p_place and venue_id = p_venue_id;
     if v_here is null then raise exception 'bad_item' using errcode = '22023'; end if;
-    -- Something was sold or came in while they counted.
-    if v_line.seen is distinct from v_here then
+    select v_here - coalesce(sum(s.change), 0) into v_then from public.stock_lines s
+    where s.item_id = v_line.item_id and s.place = p_place and s.done_at > private.saved_at();
+    -- Something was sold or came in while they counted, or it was counted
+    -- again since. What is exactly right needs no second look.
+    if (v_line.seen is distinct from v_then and v_line.n <> v_then)
+       or exists (select 1 from public.stock_lines s
+                  where s.item_id = v_line.item_id and s.place = p_place
+                    and s.why = 'counted' and s.done_at > private.saved_at()) then
       raise exception 'moved' using errcode = '40001';
     end if;
-    perform private.stock_move(p_venue_id, v_line.item_id, p_place, 'counted', v_line.n - v_here);
-    if v_line.n <> v_here then v_gaps := v_gaps + 1; end if;
+    perform private.stock_move(p_venue_id, v_line.item_id, p_place, 'counted', v_line.n - v_then);
+    if v_line.n <> v_then then v_gaps := v_gaps + 1; end if;
   end loop;
   insert into public.activity_log (venue_id, actor_id, action, detail)
   values (p_venue_id, (select auth.uid()), 'stock_counted', p_place);
