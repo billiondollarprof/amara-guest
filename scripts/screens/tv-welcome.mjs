@@ -79,6 +79,24 @@ check(
 )
 check(!first.toLowerCase().includes('gold list'), 'a first visit has no Gold List line')
 check(!first.includes('back'), 'a first visit is never "welcome back"')
+// It fades in over the page, so what is behind it is dark: no pale flash in a
+// dark room. Measured on the picture itself with the welcome hidden, because the
+// page's colour setting can be right while the screen is still pale.
+const sees = async () => {
+  const png = (
+    await page.screenshot({ style: 'main, [aria-label="Welcome"] { opacity: 0 !important }' })
+  ).toString('base64')
+  return page.evaluate(async (data) => {
+    const img = new Image()
+    img.src = `data:image/png;base64,${data}`
+    await img.decode()
+    const pen = new OffscreenCanvas(1, 1).getContext('2d')
+    pen.drawImage(img, img.width / 2, img.height / 2, 1, 1, 0, 0, 1, 1)
+    return [...pen.getImageData(0, 0, 1, 1).data].slice(0, 3)
+  }, png)
+}
+const seen = await sees()
+check(Math.max(...seen) < 40, `behind the welcome the screen is dark (${seen})`)
 await page.waitForTimeout(2900)
 // Anthony, 2026-12-28: "the name looks too small". An ordinary name fills more
 // than half the screen's width.

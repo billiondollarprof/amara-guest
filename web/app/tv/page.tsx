@@ -67,6 +67,15 @@ export default function TvPage() {
     setAway(false)
   }, [])
 
+  // The welcome and the pictures fade in, so what is behind them is dark too: the
+  // staff app's ivory would flash in a dark room.
+  useEffect(() => {
+    document.documentElement.style.background = '#14100c'
+    return () => {
+      document.documentElement.style.background = ''
+    }
+  }, [])
+
   // Only the first opening after the welcome: not again after a lost network.
   useEffect(() => {
     if (!open) return

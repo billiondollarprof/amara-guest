@@ -120,8 +120,15 @@ a bottle sold takes all its shots.
 the kitchen says how many plates it expects from one bag, each plate sold counts
 down, and when the bag is finished the kitchen taps Finished. The app then knows
 the true number (plates sold from that bag) and offers it for the next one. A bag
-that gives far fewer plates than usual is shown to admin. Pieces (chicken, fish,
-eggs) are counted exactly.
+that gives far more or far fewer plates than usual is shown for review. Pieces
+(chicken, fish, eggs) are counted exactly.
+
+**It learns (Anthony, 2026-12-31: "your suggestion is the best").** Food is
+always a rough estimate, and so are poured drinks. The first 2 to 3 bags teach
+the app what is usual, and it stays quiet while it learns. After that a big jump
+up or a big drop down is noted, and somebody reviews what happened. A small
+difference is normal and says nothing. The same goes for other foods. For shots
+and glasses, it is the difference growing over time that means an error.
 
 ## 6. Rules for the build
 
