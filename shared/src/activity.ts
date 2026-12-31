@@ -75,6 +75,12 @@ const WORDS: Record<string, string> = {
   concierge_stage: 'Moved a request on',
   concierge_cant: 'Could not supply part of an order',
   concierge_done: 'Finished a request',
+  stock_asked: 'Asked the store for stock',
+  stock_given: 'Gave out stock from the store',
+  stock_arrived: 'Received stock at the bar',
+  stock_counted: 'Counted the stock',
+  stock_wasted: 'Recorded waste',
+  stock_usual: 'Changed a usual stock level',
   phone_order: 'Took an order by phone',
   // The menu
   dish_added: 'Added {about} to the menu',

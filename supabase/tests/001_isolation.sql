@@ -56,6 +56,19 @@ insert into public.stay_charges (venue_id, stay_id, what, area, amount_minor)
 select venue_id, id, 'Dinner B', 'kitchen', 1500000 from public.stays where venue_id = current_setting('test.venue_b')::uuid;
 insert into public.refunds (venue_id, booking_id, amount_minor, method)
 select venue_id, id, 500000, 'cash' from public.bookings where venue_id = current_setting('test.venue_b')::uuid;
+insert into public.stock_items (venue_id, name, kind, sells, unit, pack_size, pack)
+values (current_setting('test.venue_b')::uuid, 'Beer B', 'plain', 'bottle', 'bottle', 1, 'bottle');
+insert into public.stock_levels (venue_id, item_id, place, here)
+select venue_id, id, 'store', 5 from public.stock_items where venue_id = current_setting('test.venue_b')::uuid;
+insert into public.stock_lines (venue_id, item_id, place, why, was, change)
+select venue_id, id, 'store', 'received', 0, 5 from public.stock_items where venue_id = current_setting('test.venue_b')::uuid;
+insert into public.stock_asks (venue_id, place, asked_at) values (current_setting('test.venue_b')::uuid, 'bar', now());
+insert into public.stock_ask_items (ask_id, venue_id, item_id, asked)
+select a.id, a.venue_id, i.id, 2 from public.stock_asks a join public.stock_items i on i.venue_id = a.venue_id
+where a.venue_id = current_setting('test.venue_b')::uuid;
+insert into public.stock_dishes (dish_id, venue_id, item_id, takes)
+select d.id, d.venue_id, i.id, 1 from public.dishes d join public.stock_items i on i.venue_id = d.venue_id
+where d.venue_id = current_setting('test.venue_b')::uuid;
 
 -- ===== The check, on every table =============================================
 do $$
