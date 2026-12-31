@@ -97,3 +97,6 @@ with a guest at the desk. Every rule below serves that person.
   when it was last fetched, so a phone with no internet never calls the TVs off.
   When the answer to a save is lost, look at what was saved before saying it failed.
   A code brought by a scan always has a way to type another.
+- 2026-12-31 (Count, by a fresh reviewer): a window that asks never sounds as if
+  it has already happened ("Your count is saved" stood above the Save button).
+  What a person left out is named, not only what they did.

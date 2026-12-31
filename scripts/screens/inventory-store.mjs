@@ -42,7 +42,7 @@ const item = (n, section, name, unit, pack, pack_size, start, sold, usual, more 
   usual,
   here: start - sold,
   counted_by: 'Ada',
-  counted_at: 'yesterday at 18:00',
+  counted_at: '2026-12-28T17:00:00Z',
   ...more,
 })
 const BEER = item(10, 'Beer', 'Heineken', 'bottle', 'crate', 12, 480, 38, 480, {

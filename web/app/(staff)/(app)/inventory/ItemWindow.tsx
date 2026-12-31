@@ -11,15 +11,21 @@
  */
 'use client'
 
-import { packWords, shouldBe } from '@amara/shared'
+import { countedWhen, packWords, shouldBe } from '@amara/shared'
 import type { StockItem, StockPlace } from '@/lib/inventory/data'
 import { FloatingWindow } from '@/lib/ui/FloatingWindow'
 import panels from '@/lib/ui/panels.module.css'
 import styles from './inventory.module.css'
 
-type Props = { item: StockItem; place: StockPlace; onClose: () => void }
+type Props = {
+  item: StockItem
+  place: StockPlace
+  zone: string
+  onClose: () => void
+  onCount: () => void
+}
 
-export function ItemWindow({ item, place, onClose }: Props) {
+export function ItemWindow({ item, place, zone, onClose, onCount }: Props) {
   const left = shouldBe(item)
   const rows: [string, string][] = [
     ['Last count', String(item.start)],
@@ -30,7 +36,11 @@ export function ItemWindow({ item, place, onClose }: Props) {
   return (
     <FloatingWindow
       title={item.name}
-      why={item.counted_by ? `Counted by ${item.counted_by}, ${item.counted_at}.` : undefined}
+      why={
+        item.counted_at
+          ? `Counted${item.counted_by ? ` by ${item.counted_by}` : ''} ${countedWhen(item.counted_at, zone)}.`
+          : undefined
+      }
       onClose={onClose}
     >
       <dl className={styles.sum}>
@@ -52,7 +62,7 @@ export function ItemWindow({ item, place, onClose }: Props) {
         <button type="button" className={panels.link} onClick={onClose}>
           Close
         </button>
-        <button type="button" className={panels.primary}>
+        <button type="button" className={panels.primary} onClick={onCount}>
           Count it now
         </button>
       </div>

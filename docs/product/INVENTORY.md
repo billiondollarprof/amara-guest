@@ -6,10 +6,11 @@ for the best name and the best decisions to make. I need to see samples of the
 platforms you searched." **His yes: 2026-12-30.** Built: the look
 of the bar's screen and Receive stock (`web/app/(staff)/(app)/inventory/`), and
 the database (2026-12-31: `20261231150000_stock`, `160000_stock_moves`,
-`170000_stock_sales`, test 053). On the feature branch only. Left for stage 1:
-the Count and Waste windows, giving out in the store, Received at the bar, which
-stock a drink on the menu comes from, admin's view of the gaps, the time of the
-last count in words (`counted_at` is now a real time), the front desk's bill
+`170000_stock_sales`, test 053). On the feature branch only. The Count screen
+(2026-12-31, `CountPanel.tsx`, shown to Anthony, his word awaited): boxes start
+empty, gaps are shown before saving, a drink sold meanwhile is counted again.
+Left for stage 1: the Waste window, giving out in the store, Received at the bar, which
+stock a drink on the menu comes from, admin's view of the gaps, the front desk's bill
 form sending the dish it picked, and walk-in sales.
 
 ## 1. Who was studied (pages opened 2026-12-29)

@@ -25,7 +25,13 @@ export default function InventoryPage() {
             : 'What is in the bar now, and what to ask the store for.'
         }
       />
-      <InventoryPanel key={`${venue.id} ${place}`} db={db} venueId={venue.id} place={place} />
+      <InventoryPanel
+        key={`${venue.id} ${place}`}
+        db={db}
+        venueId={venue.id}
+        zone={venue.timezone}
+        place={place}
+      />
     </>
   )
 }

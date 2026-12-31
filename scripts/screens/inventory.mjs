@@ -33,8 +33,9 @@ const drink = (section, name, unit, pack, size, start, received, sold, wasted, u
   section,
   name,
   unit,
-  pack,
-  pack_size: size,
+  ...(unit === 'shot'
+    ? { pack, pack_size: size }
+    : { pack: unit, pack_size: 1, case_word: pack, case_size: size }),
   start,
   received,
   sold,
@@ -42,15 +43,15 @@ const drink = (section, name, unit, pack, size, start, received, sold, wasted, u
   usual,
   here: start + received - sold - wasted,
   counted_by: 'Tunde',
-  counted_at: 'last night at 23:40',
+  counted_at: '2026-12-28T22:40:00Z',
 })
 const ITEMS = [
-  drink('Beer', 'Heineken', 'bottle', 'crate', 12, 48, 0, 38, 0, 48),
-  drink('Beer', 'Star', 'bottle', 'crate', 12, 60, 0, 21, 1, 60),
-  drink('Beer', 'Guinness', 'bottle', 'crate', 12, 30, 12, 9, 0, 36),
-  drink('Soft drinks', 'Coca-Cola', 'bottle', 'crate', 24, 72, 0, 25, 0, 72),
-  drink('Soft drinks', 'Maltina', 'can', 'carton', 24, 24, 0, 24, 0, 48),
-  drink('Soft drinks', 'Table water', 'bottle', 'pack', 12, 96, 0, 31, 0, 96),
+  drink('Beer and soft', 'Heineken', 'bottle', 'crate', 12, 48, 0, 38, 0, 48),
+  drink('Beer and soft', 'Star', 'bottle', 'crate', 12, 60, 0, 21, 1, 60),
+  drink('Beer and soft', 'Guinness', 'bottle', 'crate', 12, 30, 12, 9, 0, 36),
+  drink('Beer and soft', 'Coca-Cola', 'bottle', 'crate', 24, 72, 0, 25, 0, 72),
+  drink('Beer and soft', 'Maltina', 'can', 'carton', 24, 24, 0, 24, 0, 48),
+  drink('Beer and soft', 'Table water', 'bottle', 'carton', 12, 96, 0, 31, 0, 96),
   drink('Spirits', 'Hennessy VS', 'shot', 'bottle', 25, 75, 0, 36, 0, 75),
 ]
 const sent = []

@@ -7,7 +7,13 @@ import { givenBy, packWords } from './inventory'
 import { saleTakes, sizeWords, suggestPours } from './stock-setup'
 
 const wine = { unit: 'glass', pack_size: 5, pack: 'bottle' }
-const beer = { unit: 'bottle', pack_size: 12, pack: 'crate' }
+const beer = {
+  unit: 'bottle',
+  pack_size: 1,
+  pack: 'bottle',
+  case_word: 'crate' as const,
+  case_size: 12,
+}
 
 describe('one bottle', () => {
   it('suggests whole pours from the label', () => {

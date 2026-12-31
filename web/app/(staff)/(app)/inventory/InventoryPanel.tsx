@@ -18,19 +18,22 @@ import { plural, stockState, toUsual } from '@amara/shared'
 import { listStock, type StockItem, type StockPlace } from '@/lib/inventory/data'
 import { Cut } from '@/lib/ui/Cut'
 import panels from '@/lib/ui/panels.module.css'
+import { CountPanel } from './CountPanel'
 import { ItemWindow } from './ItemWindow'
 import { ReceiveWindow } from './ReceiveWindow'
 import { RestockWindow } from './RestockWindow'
 import styles from './inventory.module.css'
 
-type Props = { db: SupabaseClient; venueId: string; place: StockPlace }
+type Props = { db: SupabaseClient; venueId: string; zone: string; place: StockPlace }
 
-export function InventoryPanel({ db, venueId, place }: Props) {
+export function InventoryPanel({ db, venueId, zone, place }: Props) {
   const store = place === 'store'
   const [items, setItems] = useState<StockItem[] | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   const [open, setOpen] = useState<StockItem | null>(null)
   const [asking, setAsking] = useState(false)
+  // What is being counted now: everything here, or the one drink tapped.
+  const [counting, setCounting] = useState<string[] | null>(null)
   const [said, setSaid] = useState<string | null>(null)
 
   // ===== 1. Load =============================================================
@@ -55,7 +58,25 @@ export function InventoryPanel({ db, venueId, place }: Props) {
       <p className={panels.quiet}>Loading the stock…</p>
     )
 
-  // ===== 2. What is short ====================================================
+  // ===== 2. Counting takes the whole screen ==================================
+  if (counting)
+    return (
+      <CountPanel
+        db={db}
+        venueId={venueId}
+        place={place}
+        items={items.filter((i) => counting.includes(i.id))}
+        onClose={() => setCounting(null)}
+        onReload={load}
+        onSaved={(words) => {
+          setCounting(null)
+          setSaid(words)
+          void load()
+        }}
+      />
+    )
+
+  // ===== 3. What is short ====================================================
   const short = items.filter((i) => toUsual(i.here, i.usual, i) > 0)
   const low = items.filter((i) => stockState(i.here, i.usual) !== 'fine')
   const sections = [...new Set(items.map((i) => i.section))]
@@ -75,7 +96,15 @@ export function InventoryPanel({ db, venueId, place }: Props) {
           >
             {store ? 'Receive stock' : 'Restock'}
           </button>
-          <button type="button" className={panels.choice}>
+          <button
+            type="button"
+            className={panels.choice}
+            disabled={items.length === 0}
+            onClick={() => {
+              setSaid(null)
+              setCounting(items.map((i) => i.id))
+            }}
+          >
             Count
           </button>
           <button type="button" className={panels.choice}>
@@ -89,7 +118,7 @@ export function InventoryPanel({ db, venueId, place }: Props) {
         )}
       </section>
 
-      {/* ===== 3. Everything here ============================================ */}
+      {/* ===== 4. Everything here ============================================ */}
       <section className={panels.panel} aria-label={`In the ${place}`}>
         <h2 className={panels.panelTitle}>
           In the {place} ({items.length})
@@ -111,7 +140,19 @@ export function InventoryPanel({ db, venueId, place }: Props) {
           </div>
         ))}
       </section>
-      {open && <ItemWindow item={open} place={place} onClose={() => setOpen(null)} />}
+      {open && (
+        <ItemWindow
+          item={open}
+          place={place}
+          zone={zone}
+          onClose={() => setOpen(null)}
+          onCount={() => {
+            setSaid(null)
+            setCounting([open.id])
+            setOpen(null)
+          }}
+        />
+      )}
       {asking && store && (
         <ReceiveWindow
           db={db}
@@ -141,10 +182,10 @@ export function InventoryPanel({ db, venueId, place }: Props) {
   )
 }
 
-// ===== 4. One drink: its name, how full it is, and how many are left =========
+// ===== 5. One drink: its name, how full it is, and how many are left =========
 function Level({ item, gone }: { item: StockItem; gone: string }) {
   const state = stockState(item.here, item.usual)
-  const full = Math.min(100, Math.max(0, (item.here / item.usual) * 100))
+  const full = Math.min(100, Math.max(0, item.usual ? (item.here / item.usual) * 100 : 0))
   return (
     <>
       <span className={styles.main}>

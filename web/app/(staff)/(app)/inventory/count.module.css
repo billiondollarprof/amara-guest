@@ -1,0 +1,143 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * count.module.css: the count. A drink on the left, its boxes on the right,
+ * each box in the same column down the whole list.
+ */
+
+/* 1. The list. */
+.count {
+  scroll-margin-top: 80px;
+}
+.rows,
+.gaps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rows li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.about {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.rows .about {
+  min-height: 44px;
+  align-content: center;
+}
+.name {
+  font-weight: 600;
+}
+.hint {
+  font-size: 13px;
+  color: var(--soft-strong);
+}
+.again {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--owes);
+}
+.recount input {
+  border-color: var(--owes);
+}
+.box {
+  flex: none;
+  width: 68px;
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  font-size: 13px;
+  color: var(--soft-strong);
+}
+.box input {
+  padding: 0 4px;
+  text-align: center;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* 2. How far it has got, and the way on. */
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+}
+.foot button {
+  margin-top: 0;
+}
+/* Its words start on the line everything else starts on. */
+.foot button:first-child,
+.go button:first-child {
+  padding-left: 0;
+}
+.done {
+  font-size: 14px;
+  color: var(--soft-strong);
+  white-space: nowrap;
+}
+
+/* 3. The gaps. */
+.gaps {
+  max-height: min(46dvh, 420px);
+  overflow: auto;
+  text-align: left;
+}
+.gaps li {
+  /* A long name keeps its line, and the gap goes under it. */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.gaps .name {
+  flex: 1 1 120px;
+}
+.gaps .hint {
+  flex: 1 0 100%;
+  line-height: 1.5;
+}
+.short,
+.more {
+  white-space: nowrap;
+  font-size: 15px;
+}
+.short {
+  color: var(--bad);
+}
+.more {
+  color: var(--owes);
+}
+.same {
+  margin: 0;
+  font-size: 14px;
+  color: var(--soft-strong);
+}
+
+/* 4. A computer: two drinks side by side. */
+@media (min-width: 900px) {
+  .rows {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+  }
+  .foot {
+    justify-content: flex-end;
+    gap: 24px;
+  }
+}
+@media (max-width: 359px) {
+  .box {
+    width: 58px;
+  }
+  .foot .done span {
+    display: none;
+  }
+}
