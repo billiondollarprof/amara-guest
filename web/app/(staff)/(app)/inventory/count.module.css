@@ -83,7 +83,13 @@
   white-space: nowrap;
 }
 
-/* 3. The gaps. */
+.draft {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--soft-strong);
+}
+
+/* 3. The gaps, and what a draft holds. */
 .gaps {
   max-height: min(46dvh, 420px);
   overflow: auto;
@@ -114,6 +120,10 @@
 }
 .more {
   color: var(--owes);
+}
+.was {
+  font-size: 15px;
+  color: var(--soft-strong);
 }
 .same {
   margin: 0;

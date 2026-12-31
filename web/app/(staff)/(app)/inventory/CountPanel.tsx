@@ -10,7 +10,8 @@
  * numbers; here they start empty, so a number is typed because somebody
  * looked at the shelf.
  *
- * A count left halfway, to take an order, is still there on coming back.
+ * Every number is kept as a draft as it is typed (lib/inventory/count-draft.ts),
+ * so a refresh, a closed app or an order in between loses nothing.
  *
  * Never: treat an empty box as 0; save without the window that shows the gap;
  * lose what was typed because a drink was sold in the meantime.
@@ -20,7 +21,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { bundle, countOf, gapWords, isPoured, packWords, plural, type Typed } from '@amara/shared'
-import { MOVED, saveCount, type StockItem, type StockPlace } from '@/lib/inventory/data'
+import { keepCount, readCount, type Count, type CountOwner } from '@/lib/inventory/count-draft'
+import { MOVED, saveCount, type StockItem } from '@/lib/inventory/data'
 import { Cut } from '@/lib/ui/Cut'
 import { FloatingWindow } from '@/lib/ui/FloatingWindow'
 import panels from '@/lib/ui/panels.module.css'
@@ -28,25 +30,19 @@ import styles from './count.module.css'
 
 type Props = {
   db: SupabaseClient
-  venueId: string
-  place: StockPlace
+  owner: CountOwner
   items: StockItem[]
   onClose: () => void
   onReload: () => Promise<void>
   onSaved: (words: string) => void
 }
-// What was typed, and what the app said at that moment.
-type Entry = Typed & { seen: number }
-
-// A count not finished yet, by venue and place. In memory only: closing or
-// refreshing the app clears it, so an old count never comes back days later.
-const halfway = new Map<string, Record<string, Entry>>()
-
 const big = (word: string) => word.charAt(0).toUpperCase() + word.slice(1)
 
-export function CountPanel({ db, venueId, place, items, onClose, onReload, onSaved }: Props) {
-  const key = `${venueId} ${place}`
-  const [typed, setTyped] = useState<Record<string, Entry>>(() => halfway.get(key) ?? {})
+export function CountPanel({ db, owner, items, onClose, onReload, onSaved }: Props) {
+  const { venueId, place } = owner
+  const [typed, setTyped] = useState<Count>(() => readCount(owner)?.value ?? {})
+  // False when the device would not keep the draft: then nothing says it did.
+  const [kept, setKept] = useState(true)
   const [leaving, setLeaving] = useState(false)
   const [checking, setChecking] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -59,7 +55,9 @@ export function CountPanel({ db, venueId, place, items, onClose, onReload, onSav
 
   // ===== 1. What has been counted ============================================
   // Sold or received since it was typed: that number is old, so it is not counted.
-  const moved = items.filter((i) => typed[i.id] && typed[i.id]?.seen !== i.here)
+  const moved = items.filter(
+    (i) => countOf(typed[i.id], i) !== null && typed[i.id]?.seen !== i.here,
+  )
   const isOld = (item: StockItem) => moved.includes(item)
   const lines = items.flatMap((item) => {
     const entry = typed[item.id]
@@ -79,8 +77,8 @@ export function CountPanel({ db, venueId, place, items, onClose, onReload, onSav
       [item.id]: { packs: '', loose: '', ...before, [part]: digits, seen: item.here },
     })
   }
-  function keep(next: Record<string, Entry>) {
-    halfway.set(key, next)
+  function keep(next: Count) {
+    setKept(keepCount(owner, next))
     setTyped(next)
   }
   // Only what was on this screen: counting one drink leaves the others.
@@ -155,7 +153,12 @@ export function CountPanel({ db, venueId, place, items, onClose, onReload, onSav
                           {b.size} {isPoured(item) && `${plural(item.unit)} `}to a {b.word}
                         </span>
                       )}
-                      {again && <span className={styles.again}>Count this again</span>}
+                      {again && (
+                        <span className={styles.again}>
+                          It was {packWords(countOf(typed[item.id], item) ?? 0, item)}. Count this
+                          again
+                        </span>
+                      )}
                     </span>
                     {b && box('packs', plural(b.word))}
                     {box('loose', plural(item.unit))}
@@ -177,7 +180,7 @@ export function CountPanel({ db, venueId, place, items, onClose, onReload, onSav
         <button
           type="button"
           className={panels.link}
-          onClick={() => (lines.length ? setLeaving(true) : onClose())}
+          onClick={() => (lines.length + moved.length ? setLeaving(true) : onClose())}
         >
           Cancel
         </button>
@@ -199,6 +202,10 @@ export function CountPanel({ db, venueId, place, items, onClose, onReload, onSav
           Check
         </button>
       </div>
+
+      {kept && lines.length > 0 && (
+        <p className={styles.draft}>Saved as a draft on this device. You can finish it later.</p>
+      )}
 
       {/* ===== 4. What is short, before it is saved ========================== */}
       {checking && (
@@ -274,7 +281,7 @@ export function CountPanel({ db, venueId, place, items, onClose, onReload, onSav
       {leaving && (
         <FloatingWindow
           title="Stop counting?"
-          why={`You have counted ${lines.length} ${lines.length === 1 ? 'drink' : 'drinks'}. What you typed will be cleared.`}
+          why="Keep what you typed as a draft and finish it later, or delete it."
           onClose={() => setLeaving(false)}
         >
           <div className={`${panels.windowActions} ${styles.go}`}>
@@ -286,10 +293,10 @@ export function CountPanel({ db, venueId, place, items, onClose, onReload, onSav
                 onClose()
               }}
             >
-              Stop and clear
+              Delete
             </button>
-            <button type="button" className={panels.primary} onClick={() => setLeaving(false)}>
-              Keep counting
+            <button type="button" className={panels.primary} onClick={onClose}>
+              Keep as a draft
             </button>
           </div>
         </FloatingWindow>

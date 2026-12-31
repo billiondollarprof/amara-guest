@@ -9,6 +9,8 @@ the database (2026-12-31: `20261231150000_stock`, `160000_stock_moves`,
 `170000_stock_sales`, test 053). On the feature branch only. The Count screen
 (2026-12-31, `CountPanel.tsx`, shown to Anthony, his word awaited): boxes start
 empty, gaps are shown before saving, a drink sold meanwhile is counted again.
+An unfinished count is a draft on that device for 24 hours, for that person only
+(his words, 2026-12-31: refresh or close, "nothing is lost").
 Left for stage 1: the Waste window, giving out in the store, Received at the bar, which
 stock a drink on the menu comes from, admin's view of the gaps, the front desk's bill
 form sending the dish it picked, and walk-in sales.

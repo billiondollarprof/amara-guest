@@ -5,7 +5,7 @@
  *
  * Checks: every box starts empty; an empty box is not a 0 and a typed 0 is;
  * bottles and shots add up; the gaps are shown before saving and going back
- * keeps what was typed; a double tap saves once; a drink sold while counting is
+ * keeps what was typed; a double tap saves once; a refresh loses nothing (the draft); a drink sold while counting is
  * asked for again and nothing else is lost; one drink can be counted by itself;
  * nothing spills from 320 to 1920.
  *
@@ -156,9 +156,9 @@ check((await count.getByLabel('Heineken, bottles').inputValue()) === '8', 'and k
 items.find((i) => i.name === 'Heineken').here = 9
 await count.getByRole('button', { name: 'Check' }).click()
 await page.getByRole('button', { name: 'Save the count' }).click()
-await count.getByText('Count this again').waitFor()
+await count.getByText(/It was 8 bottles\. Count this again/).waitFor()
 check(
-  (await count.getByText('Count this again').count()) === 1 &&
+  (await count.getByText(/It was 8 bottles\. Count this again/).count()) === 1 &&
     /Heineken was sold or came in while you were counting\. Count it again\./.test(
       await count.innerText(),
     ) &&
@@ -191,34 +191,111 @@ await type('Table water, bottles', '65')
 await count.getByRole('button', { name: 'Check' }).click()
 check(/All as expected/.test(await boxes(page).innerText()), 'nothing missing says so')
 await page.keyboard.press('Escape')
-// Leaving for an order and coming back keeps the count; Cancel asks first.
+
+// ===== 3. A draft: refreshed, left, and somebody else's =======================
+const start = () => page.getByRole('button', { name: 'Count', exact: true }).click()
+const value = (name) => count.getByLabel(name).inputValue()
+const draftIs = async (n, how) =>
+  check(
+    (await page.getByText(`Count not finished: ${n} of 7, saved as a draft.`).count()) === 1,
+    how,
+  )
+await page.reload()
+await page.getByRole('heading', { name: /In the bar/ }).waitFor()
+await draftIs(1, 'after a refresh, the draft is there, and what was saved is not')
+await start()
+await page.getByRole('button', { name: 'Continue', exact: true }).click()
+check((await value('Table water, bottles')) === '65', 'continue brings the number back')
+await type('Hennessy VS, shots', '20')
+await type('Guinness, crates', '2')
+check(/Saved as a draft on this device/.test(await count.innerText()), 'it says it is a draft')
+await page.reload()
+await page.getByRole('heading', { name: /In the bar/ }).waitFor()
+await draftIs(3, 'the last number typed before a refresh is kept')
+await page.screenshot({ path: `${SHOTS}/draft1-home-390.png` })
+await start()
+check(
+  /Continue your count\?[\s\S]*You counted 3 of 7, today at[\s\S]*Guinness\s*2 crates[\s\S]*Table water\s*65 bottles[\s\S]*Hennessy VS\s*20 shots/.test(
+    await boxes(page).innerText(),
+  ),
+  'it shows what they were counting',
+)
+await page.screenshot({ path: `${SHOTS}/draft2-ask-390.png` })
+await page.keyboard.press('Escape')
+await draftIs(3, 'closing the question deletes nothing')
+// Sold while the draft waited: it says what it was, and asks for that one.
+items.find((i) => i.name === 'Guinness').here -= 1
+await page.reload()
+await start()
+await page.getByRole('button', { name: 'Continue', exact: true }).click()
+check(
+  (await count.getByText(/It was 2 crates\. Count this again/).count()) === 1 &&
+    (await value('Hennessy VS, shots')) === '20',
+  'a drink sold since is asked for again',
+)
+// Another screen, then Cancel, keeps it too.
 await page.getByRole('link', { name: 'Requests' }).first().click()
 await page.waitForURL('**/requests/**')
 await page.getByRole('link', { name: 'Inventory' }).first().click()
-await page.getByRole('button', { name: 'Count', exact: true }).click()
-check(
-  (await count.getByLabel('Table water, bottles').inputValue()) === '65',
-  'a count left halfway is still there',
-)
-check(/1 of 7/.test(await count.innerText()), 'and what was saved is not')
+await start()
+await page.getByRole('button', { name: 'Continue', exact: true }).click()
 await count.getByRole('button', { name: 'Cancel' }).click()
-await page.getByRole('button', { name: 'Keep counting' }).click()
-check(
-  (await count.getByLabel('Table water, bottles').inputValue()) === '65',
-  'keep counting keeps it',
-)
-await count.getByRole('button', { name: 'Cancel' }).click()
-await page.getByRole('button', { name: 'Stop and clear' }).click()
-await page.getByRole('button', { name: 'Count', exact: true }).click()
+await page.screenshot({ path: `${SHOTS}/draft3-stop-390.png` })
+await page.getByRole('button', { name: 'Keep as a draft' }).click()
+await draftIs(3, 'stopping keeps the draft')
+// Another person on this phone never sees it, and a day later it has gone.
+const change = (how) =>
+  page.evaluate((how) => {
+    const key = Object.keys(localStorage).find((k) => k.startsWith('amara-guest-draft:'))
+    const kept = localStorage.getItem(key)
+    if (how === 'theirs') {
+      localStorage.removeItem(key)
+      localStorage.setItem(key.replace(/draft:[^:]+/, 'draft:somebody-else'), kept)
+    } else {
+      const old = JSON.parse(kept)
+      if (how === 'old') old.savedAt -= 24 * 60 * 60 * 1000
+      else old.value = { x: { packs: 7 } }
+      localStorage.setItem(key, JSON.stringify(old))
+    }
+    return kept
+  }, how)
+for (const [how, words] of [
+  ['old', 'a draft over a day old is not offered'],
+  ['broken', 'a broken draft is left out and breaks nothing'],
+  ['theirs', "another person's draft is never shown"],
+]) {
+  await start()
+  if (await page.getByRole('button', { name: 'Continue', exact: true }).count())
+    await page.getByRole('button', { name: 'Continue', exact: true }).click()
+  await type('Table water, bottles', '65')
+  await change(how)
+  await page.reload()
+  await page.getByRole('heading', { name: /In the bar/ }).waitFor()
+  await page.waitForTimeout(200)
+  check((await page.getByText(/Count not finished/).count()) === 0, words)
+}
+// Deleted only when they say so.
+await start()
+await type('Table water, bottles', '65')
+await page.reload()
+await start()
+await page.getByRole('button', { name: 'Delete and start afresh' }).click()
 check(
   await count.locator('input').evaluateAll((all) => all.every((b) => b.value === '')),
-  'stop clears it',
+  'start afresh empties every box',
 )
+await page.reload()
+await page.getByRole('heading', { name: /In the bar/ }).waitFor()
+await page.waitForTimeout(200)
+check((await page.getByText(/Count not finished/).count()) === 0, 'and the draft has gone')
+await start()
+await type('Table water, bottles', '65')
 await count.getByRole('button', { name: 'Cancel' }).click()
+await page.getByRole('button', { name: 'Delete', exact: true }).click()
 await page.getByRole('heading', { name: /In the bar/ }).waitFor()
 await at.context.close()
 
-// ===== 3. Every width ========================================================
+// ===== 4. Every width ========================================================
 items = structuredClone(ITEMS)
 for (const width of [320, 390, 768, 1280, 1920]) {
   const w = await open(width, 1, width < 600 ? 700 : 900)

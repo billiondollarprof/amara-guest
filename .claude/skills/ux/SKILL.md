@@ -100,3 +100,8 @@ with a guest at the desk. Every rule below serves that person.
 - 2026-12-31 (Count, by a fresh reviewer): a window that asks never sounds as if
   it has already happened ("Your count is saved" stood above the Save button).
   What a person left out is named, not only what they did.
+- 2026-12-31 (Anthony, on Count): **long typing is never lost.** A form somebody
+  fills over minutes saves a draft at every key (`web/lib/drafts/drafts.ts`), so a
+  refresh or a closed app costs nothing. On coming back it shows what they had
+  typed: Continue, or Delete and start afresh. Only they delete it. No guest's
+  name, phone, room or bill goes in a draft.

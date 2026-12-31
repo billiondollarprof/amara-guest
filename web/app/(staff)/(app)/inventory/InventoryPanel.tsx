@@ -14,11 +14,15 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { plural, stockState, toUsual } from '@amara/shared'
+import { countOf, plural, stockState, toUsual } from '@amara/shared'
 import { listStock, type StockItem, type StockPlace } from '@/lib/inventory/data'
 import { Cut } from '@/lib/ui/Cut'
 import panels from '@/lib/ui/panels.module.css'
+import { useAuth } from '@/lib/auth/session'
+import { clearCount, readCount, type Count, type CountOwner } from '@/lib/inventory/count-draft'
+import type { Draft } from '@/lib/drafts/drafts'
 import { CountPanel } from './CountPanel'
+import { DraftWindow } from './DraftWindow'
 import { ItemWindow } from './ItemWindow'
 import { ReceiveWindow } from './ReceiveWindow'
 import { RestockWindow } from './RestockWindow'
@@ -34,6 +38,11 @@ export function InventoryPanel({ db, venueId, zone, place }: Props) {
   const [asking, setAsking] = useState(false)
   // What is being counted now: everything here, or the one drink tapped.
   const [counting, setCounting] = useState<string[] | null>(null)
+  // A count left halfway, and whether they are being asked about it.
+  const { userId } = useAuth()
+  const [draft, setDraft] = useState<Draft<Count> | null>(null)
+  const [askingDraft, setAskingDraft] = useState(false)
+  const owner: CountOwner = { userId: userId ?? '', venueId, place }
   const [said, setSaid] = useState<string | null>(null)
 
   // ===== 1. Load =============================================================
@@ -45,6 +54,13 @@ export function InventoryPanel({ db, venueId, zone, place }: Props) {
   useEffect(() => {
     void Promise.resolve().then(load)
   }, [load])
+  const findDraft = useCallback(
+    () => setDraft(readCount({ userId: userId ?? '', venueId, place })),
+    [userId, venueId, place],
+  )
+  useEffect(() => {
+    void Promise.resolve().then(findDraft)
+  }, [findDraft])
 
   if (!items)
     return problem ? (
@@ -63,18 +79,29 @@ export function InventoryPanel({ db, venueId, zone, place }: Props) {
     return (
       <CountPanel
         db={db}
-        venueId={venueId}
-        place={place}
+        owner={owner}
         items={items.filter((i) => counting.includes(i.id))}
-        onClose={() => setCounting(null)}
+        onClose={() => {
+          setCounting(null)
+          findDraft()
+        }}
         onReload={load}
         onSaved={(words) => {
           setCounting(null)
           setSaid(words)
+          findDraft()
           void load()
         }}
       />
     )
+
+  // Drinks on the draft that are still here.
+  const halfway = draft ? items.filter((i) => countOf(draft.value[i.id], i) !== null).length : 0
+  function countAll() {
+    setAskingDraft(false)
+    setSaid(null)
+    setCounting(items?.map((i) => i.id) ?? null)
+  }
 
   // ===== 3. What is short ====================================================
   const short = items.filter((i) => toUsual(i.here, i.usual, i) > 0)
@@ -100,10 +127,7 @@ export function InventoryPanel({ db, venueId, zone, place }: Props) {
             type="button"
             className={panels.choice}
             disabled={items.length === 0}
-            onClick={() => {
-              setSaid(null)
-              setCounting(items.map((i) => i.id))
-            }}
+            onClick={() => (halfway ? setAskingDraft(true) : countAll())}
           >
             Count
           </button>
@@ -111,6 +135,11 @@ export function InventoryPanel({ db, venueId, zone, place }: Props) {
             Waste
           </button>
         </div>
+        {halfway > 0 && (
+          <p className={styles.halfway}>
+            Count not finished: {halfway} of {items.length}, saved as a draft.
+          </p>
+        )}
         {said && (
           <p className={panels.saved} role="status">
             {said}
@@ -151,6 +180,20 @@ export function InventoryPanel({ db, venueId, zone, place }: Props) {
             setCounting([open.id])
             setOpen(null)
           }}
+        />
+      )}
+      {askingDraft && draft && (
+        <DraftWindow
+          draft={draft}
+          items={items}
+          zone={zone}
+          onContinue={countAll}
+          onAfresh={() => {
+            clearCount(owner)
+            setDraft(null)
+            countAll()
+          }}
+          onClose={() => setAskingDraft(false)}
         />
       )}
       {asking && store && (
