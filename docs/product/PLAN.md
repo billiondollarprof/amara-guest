@@ -43,18 +43,26 @@ lines.**
 
 ## 3. Addresses
 
-Anthony buys `amaraguest.com`. Until then, everything runs on Cloudflare's
-free testing addresses. Every room in every hotel has its own TV address,
-for example `tv.amaraguest.com/<hotel>/<room>`. The address alone shows
-nothing private: a TV must be paired to that room before it shows a
-guest's name.
+Anthony bought `amaraguest.com` on 2027-01-01, on his usual Cloudflare
+account. His plan for it: "the app is going to be separate from the
+marketing page", so somebody can put the app on their phone "without
+downloading it together with the marketing page", even before the Play Store.
 
 | Address | What is there |
 |---|---|
-| amaraguest.com | The landing page, and the app behind sign in |
-| tv.amaraguest.com | The TV display. Each TV is paired to one room. |
-| amaraguest.com/o/... | Private Opinions, on the guest's phone, from the QR code |
-| api.amaraguest.com | The Worker: the webhook, the TV's link, uploads |
+| amaraguest.com | The marketing page, the privacy policy and the other policies. Sign up goes to app.amaraguest.com |
+| app.amaraguest.com | The staff app, which a phone can add to its home screen |
+| tv.amaraguest.com | The TV display in a TV's browser, and where the TV app is downloaded. Each TV is paired to one room |
+
+Not switched on yet. To settle when it is built: where the guest's own phone
+pages (`/o/...`) live, and where testing lives. The old addresses
+(amaraguest.stellaxafe.com and workers.dev) keep working, because paired TVs
+and printed QR codes use them.
+
+**Email.** Sign in codes go out from no-reply@amaraguest.com, through the
+domain's own Resend account (GitHub secret `AMARAGUEST_RESEND_KEY`). Mail sent
+to us (services@, privacy@ and the rest he wants) needs an inbox behind it;
+Resend here only sends. The names and the inbox are his to choose.
 
 ## 4. Multi-tenant
 

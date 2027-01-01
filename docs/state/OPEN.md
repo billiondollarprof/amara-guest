@@ -432,6 +432,7 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 69. **2026-12-21. Role scoped places** (REVIEW J6): on testing.
 70. **2026-12-30. The Android TV app next, launcher and screensaver in one.** "The success of this project depends on it a lot." Built (`tv-app/`), download at amaraguest-testing.stellaxafe.com/tv.apk. He wants it with no Projectivy, and no Play Store account until a client pays: Exit app has Set as home, the switch Projectivy uses. Home screen, screensaver, restart and undo work on a pretend TV; our page inside it needs a real TV, which is next. `TV-APP.md` section 3. **Same day: a premium card for every code on the TV, and skill `premium`** (his words are in it).
 71. **2027-01-01. A late greeting on the TV** for a guest who first turns it on 24 hours or more after check in: `PLAN.md` section 3A. Recorded, not built.
+72. **2027-01-01. amaraguest.com is bought.** Its own Resend, its email accounts, the marketing page, app. and tv. addresses: `PLAN.md` section 3.
 
 ## Waiting on Anthony
 
@@ -446,7 +447,7 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
    Drive. The TV's look waits for it. Also from him: each venue's TV uses
    that venue's own pictures, or a unique, clean, premium default, never
    another venue's name or picture.
-2. Buying amaraguest.com when ready.
+2. amaraguest.com is bought (2027-01-01, Cloudflare). His words and the plan: item 72.
 3. Requests (BUILD 4.2, 2026-12-16) and Private Opinions sit behind the
    menu icon; a new request also chimes and shows a banner on any screen.
    Asked: menu, or the bottom bar? And should a guest's name show on
