@@ -5,8 +5,10 @@
  *
  * What it sets: a 6 digit email code that lasts 15 minutes, the site
  * address, and no phone or Google sign in (Anthony, 2026-12-13: email code,
- * no Google). With RESEND_API_KEY (GitHub secret) it also sends email
- * through StellaXafe's Resend account and uses the email that shows the
+ * no Google). With AMARAGUEST_RESEND_KEY (GitHub secret) it sends email
+ * from amaraguest.com, through that domain's own Resend account (Anthony,
+ * 2027-01-01); without it, RESEND_API_KEY sends from stellaxafe.com as before.
+ * With either it uses the email that shows the
  * code (supabase/templates/code.html). Supabase's free plan refuses a
  * changed email without our own sender, so without the key the email keeps
  * Supabase's sign in link, which the app also accepts.
@@ -56,8 +58,9 @@ const settings = {
   external_phone_enabled: false,
   external_google_enabled: false,
 }
-const RESEND = process.env.RESEND_API_KEY
-const SENDER = 'no-reply@stellaxafe.com'
+const OWN = process.env.AMARAGUEST_RESEND_KEY
+const RESEND = OWN || process.env.RESEND_API_KEY
+const SENDER = OWN ? 'no-reply@amaraguest.com' : 'no-reply@stellaxafe.com'
 if (RESEND) {
   // Can this key send? Asked before anything changes, to Resend's own test
   // address, so nobody gets it (the pharmacy's email-code.sh does the same).
@@ -90,7 +93,7 @@ if (RESEND) {
     mailer_templates_confirmation_content: email,
   })
 } else {
-  console.log("No RESEND_API_KEY: email stays on Supabase's sender, with its sign in link.")
+  console.log("No Resend key: email stays on Supabase's sender, with its sign in link.")
 }
 
 // ===== 3. Apply, then read back and compare ==================================
