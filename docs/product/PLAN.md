@@ -100,6 +100,20 @@ The tables, first version:
      and they join the Gold List.
    - It holds about 3 minutes (the hotel can set it). One press of the
      remote closes it. It shows once per stay.
+   **3A. The late greeting (Anthony, 2027-01-01; recorded, not built).** Some
+   guests are too tired to turn the TV on, and first do so after 24, 48 or 72
+   hours, or just before check out. The arrival welcome has passed by then, but
+   they still get a personal greeting, never nothing. It looks like the
+   Signature Welcome, with the Concierge, the QR code and everything else on
+   it. His words: "Hello, Mr. Johnson. Thank you for being with us so far, and
+   please do not hesitate to let us know if you need anything." The wording may
+   be made "more welcoming and more interesting".
+   - Today: the TV has no 24 hour limit, so this guest still gets the arrival
+     welcome, however late.
+   - To build: from 24 hours after check in, the late greeting takes its
+     place. Once per stay on each TV, as now.
+   - The Private Opinions card also comes first after 24 hours: the greeting
+     goes before it.
 4. **The rest of the stay.** When the TV is idle, the hotel's pictures play
    (pool, restaurant, rooms), slow and full screen. The concierge is one
    press away.
