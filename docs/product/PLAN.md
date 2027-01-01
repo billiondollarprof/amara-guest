@@ -60,9 +60,11 @@ pages (`/o/...`) live, and where testing lives. The old addresses
 and printed QR codes use them.
 
 **Email.** Sign in codes go out from no-reply@amaraguest.com, through the
-domain's own Resend account (GitHub secret `AMARAGUEST_RESEND_KEY`). Mail sent
-to us (services@, privacy@ and the rest he wants) needs an inbox behind it;
-Resend here only sends. The names and the inbox are his to choose.
+domain's own Resend account (GitHub secret `AMARAGUEST_RESEND_KEY`): on
+testing since 2027-01-01, live at the next go live. Mail sent to us
+(privacy@, services@, hello@, info@ and the rest) is forwarded by Cloudflare
+Email Routing to his business Gmail (his choice, 2027-01-01). He sets that up
+in the dashboard: our Cloudflare token has no right to it.
 
 ## 4. Multi-tenant
 
