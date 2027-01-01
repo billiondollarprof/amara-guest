@@ -436,8 +436,7 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 
 ## Waiting on Anthony
 
-- **Address, 2026-12-29**: "Make it amaraguest.stellaxafe.com". That is live;
-  testing is amaraguest-testing.stellaxafe.com. Live waits for his word.
+- **Address, until item 72**: live amaraguest.stellaxafe.com, testing amaraguest-testing.stellaxafe.com.
 
 1. **The address of the TV display on Vercel** he designed (asked again
    2026-12-14: "The one I designed there is actually fine. Making an
