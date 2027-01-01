@@ -475,8 +475,8 @@ Accounts, keys, the testing address and the accepted warnings:
 
 - 2026-12-13. New repository `billiondollarprof/amara-guest`, private.
 - 2026-12-13. New Supabase project, not the old Amara one.
-- 2026-12-13. Multi-tenant (one app for every hotel). Amara Private comes
-  later in Rhema's shape, one private copy per hotel.
+- 2026-12-13. Multi-tenant (one app for every hotel). Amara Private: a copy for
+  each client, kept up to date, no database until one buys (`PLAN.md` 16).
 - 2026-12-13. The TV shows only a greeting and a QR code for opinions. The
   guest writes on their own phone.
 - 2026-12-13. Gold List starts at the third visit.

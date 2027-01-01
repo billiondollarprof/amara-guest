@@ -244,3 +244,20 @@ page.
 3. **Buying amaraguest.com**, when he is ready. Building does not wait for it.
 4. **Before launch, costs:** Cloudflare Workers paid ($5 a month), WhatsApp
    messages, an SMS provider.
+
+## 16. Amara Private, the copy for clients
+
+Anthony, 2027-01-01. Amara Private is Amara Guest for one business: "it does
+not take multiple signings. It's just one business. That's the only
+difference."
+
+- Once Amara Guest is complete, a full copy goes into the `amara_private`
+  repository. Every update to Amara Guest then goes into it too.
+- It has no database until a client buys. Our Cloudflare can hold it.
+- When a client buys, they get their own database, Cloudflare, Resend, app
+  and TV app. His target: less than a week.
+- So Amara Guest is built to be reused: an address, a name or a key belongs in
+  one settings file, never spread through the code.
+
+**To settle before the first one:** how each client's app reaches their phones
+and TVs (`NATIVE-APPS.md` section 8).

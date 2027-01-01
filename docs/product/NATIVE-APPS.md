@@ -32,10 +32,10 @@ plan needs no card.
 1. **The 12 testers for 14 days rule** applies to new personal Play
    accounts (made after 13 November 2023): a closed test with 12 people
    opted in for 14 days in a row before the app can go public. Testers can
-   use phones. Several sources say an organisation account (a company,
-   with a D-U-N-S number) skips the rule; Google's own pages do not say
-   so in words, so check in the Play Console on the day.
-   Source: support.google.com/googleplay/android-developer/answer/14151465.
+   use phones. It is asked of personal accounts only: Google's "Get
+   started with Play Console" page lists the testing step as "Personal
+   accounts only" (answer 6112435, read 2027-01-01), so a company account
+   skips it, for every app. Source: support.google.com/googleplay/android-developer/answer/14151465.
 2. **Side loading needs a verified developer from 2027.** From 30
    September 2026 in Brazil, Indonesia, Singapore and Thailand, and
    worldwide in 2027, an app installed from a file on a certified Android
@@ -99,7 +99,7 @@ update. Only the native parts are written in Kotlin.
 ## 6. Personal or organisation account
 
 Organisation, as StellaXafe Technologies Limited: the store shows the
-company's name, and it very likely skips the 12 testers. It needs a
+company's name, and it skips the 12 testers. It needs a
 D-U-N-S number first (free, up to 30 days), the company's website and an
 email on it. A personal account is quicker but shows his own name, and
 needs the 12 testers for 14 days.
@@ -115,3 +115,22 @@ needs the 12 testers for 14 days.
   entry and a banner) and passes Google's separate TV review (remote
   control use, the 10 foot look). A phone only app never shows there. Ours
   is built as a TV app from the start, so it will.
+
+## 8. An app for each client (read 2027-01-01)
+
+Anthony wants each Amara Private client to have their own phone app and TV
+app, all from our one Play account. **The risk:** Google's Spam policy does
+not allow "multiple apps with highly similar functionality, content, and user
+experience" (answer 9899034). Many copies of one app in our account could be
+refused. Ways round it, to choose between before the first client:
+
+1. The client opens their own Play account and we publish there. It costs them
+   US$25 once and needs their own D-U-N-S number. Not confirmed that Google
+   accepts a copy there either.
+2. A private app (managed Google Play), seen only by that client's staff.
+   Their phones must be under a management service.
+3. Installed from a file or as a web app, under our verified company account
+   (section 3, point 2).
+
+The D-U-N-S number: dnb.com/en-us/smb/duns/get-a-duns.html, "I'm a Google
+Developer". Free, up to 30 business days. The paid faster service is optional.
