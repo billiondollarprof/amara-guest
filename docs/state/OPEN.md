@@ -470,8 +470,8 @@ Accounts, keys, the testing address and the accepted warnings:
 
 ## Decided
 
-- **2026-12-16. The PIN is checked in the database only, as Rhema**, never
-  kept on the phone ("for security reasons"). No offline unlock.
+- **2027-01-01. With no internet, the device checks the PIN, the pharmacy's
+  way** (`SECURITY.md` section 2). Replaces database only (2026-12-16).
 
 - 2026-12-13. New repository `billiondollarprof/amara-guest`, private.
 - 2026-12-13. New Supabase project, not the old Amara one.

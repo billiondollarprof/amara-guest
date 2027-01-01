@@ -93,6 +93,12 @@ export async function takeOut<T>(person: string, name: string): Promise<T | null
   }
 }
 
+// For the PIN's mark (lib/auth/offline-pin.ts), which is no list and brings a
+// key of its own. Wiped with everything else.
+export const getRaw = <T>(name: string) => run<T>('readonly', (s) => s.get(name))
+export const putRaw = (name: string, value: unknown) => run('readwrite', (s) => s.put(value, name))
+export const dropRaw = (name: string) => run('readwrite', (s) => s.delete(name))
+
 // Everything, of everybody who used this device.
 export async function wipeAll(): Promise<void> {
   keys.clear()

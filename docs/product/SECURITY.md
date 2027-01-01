@@ -17,7 +17,7 @@ known-emails.ts), `web/app/lock/page.tsx`, migrations `pin_lock`,
 | # | Rhema's feature | Amara Guest today |
 |---|---|---|
 | 1 | No passwords: sign in is a code sent to the email | Has it |
-| 2 | A 4 digit PIN on the device after the code, checked by the database, never stored on the device | Has it |
+| 2 | A 4 digit PIN on the device after the code, checked by the database; with no internet, by a scrambled mark on the device (section 2) | Has it; the mark is on the feature branch |
 | 3 | 5 wrong PINs lock it; then a fresh email code and a new PIN | Has it |
 | 4 | Forgot PIN on the lock screen: enter the email, get a code, choose a new PIN. A PIN can only be replaced within 15 minutes of an email code (request 259) | Has it (`sign_in_pin`, PinStep "Forgot PIN"). To be checked by hand against Rhema's screens |
 | 5 | The screen locks after 15 minutes without use | Has it |
@@ -49,14 +49,25 @@ have a PIN, so the app opens without the network; a saved copy of the
 records lets people read; a save made with no network waits on the device
 and goes when the network is back (request 224).
 
-Unlocking with no network would need the PIN, or a scramble of it, on the
-device. A 4 digit PIN has 10,000 choices, so anyone who copies the phone's
-storage could try them all in under a second, and Rhema never did it for
-this reason. Anthony decided on 2026-12-16: "let it just be the way it is
-on RHEMA ... let it not be on the phone. Let it just be on the database
-for security reasons." So the PIN is never on the device, and an unlock
-always asks the database. What should still work on a weak network is the
-rest, as Rhema: saved copies to read, and saves that wait and then go.
+**Changed by Anthony, 2027-01-01: "Yes, do the PIN the way the pharmacy
+does."** This replaces his decision of 2026-12-16 (the PIN in the database
+only). The database is still asked first, every time. Only when it cannot be
+reached does the device check the PIN itself (`web/lib/auth/offline-pin.ts`):
+
+- The PIN is never kept. A mark made from it is, with 600,000 slow steps and
+  a key the browser will not show to any code.
+- The mark is made only after the database has said the PIN is right, so the
+  person must have unlocked that device once with the internet on.
+- 5 wrong tries, counted before each is checked, then only the internet opens
+  it.
+- It goes at sign out, after 24 hours without use, and when the database
+  refuses a PIN on that device.
+- An action that asks for the PIN again (check out, for one) still needs the
+  internet.
+
+What it does not stop: a skilled thief with the device itself and time. A 4
+digit PIN has only 10,000 choices. Also, a PIN changed on another device, or a
+person taken off the team, is not known here until this device is online.
 
 ## 3. Order of work
 

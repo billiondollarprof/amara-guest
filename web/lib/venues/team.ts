@@ -11,7 +11,7 @@
  * Never: decide who may change whom here. The database does
  * (20261215070000_team.sql); shared/access.ts only keeps the screen honest.
  */
-import { NO_CONNECTION, noConnection } from '@/lib/net'
+import { NO_CONNECTION, noConnection, within } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { pinDoor } from '@/lib/auth/pin-door'
 import type { Area, Job, Ticks } from '@amara/shared'
@@ -125,8 +125,10 @@ const done = (error: { message?: string; code?: string } | null): Answer<true> =
 // Run once after sign in, before the venues load. A failure here must not
 // stop anyone working, so it only reports how many joined.
 export async function acceptInvites(db: SupabaseClient): Promise<number> {
-  const { data, error } = await db.rpc('team_accept')
-  return error ? 0 : Number(data ?? 0)
+  // On a connection that hangs, the hotel opens without it; the next opening
+  // asks again.
+  const answer = await within(db.rpc('team_accept'))
+  return answer === 'slow' || answer.error ? 0 : Number(answer.data ?? 0)
 }
 
 // The venues that took this person off, newest first.

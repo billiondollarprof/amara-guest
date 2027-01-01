@@ -100,6 +100,8 @@ export function EnterPin() {
     setValue('')
     if (result === 'wrong') setProblem('That PIN is not right. Please try again.')
     if (result === 'offline') setProblem('No connection. Check the internet, then try again.')
+    if (result === 'tries')
+      setProblem('5 wrong tries. Connect to the internet, then type your PIN again.')
   }
 
   function typed(next: string) {

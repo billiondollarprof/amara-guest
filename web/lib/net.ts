@@ -42,9 +42,37 @@ function setWeak(next: WeakNet | null) {
   weak = next
   watching.forEach((tell) => tell())
 }
+// A connection that hangs never fails, so nothing says it is gone. Whoever
+// gave up waiting says so here. Kept for a minute in this tab, because the page
+// opened next would otherwise wait all over again; any answer clears it.
+const HANGS = 'amara-guest-net-hangs'
+function netHangs() {
+  try {
+    sessionStorage.setItem(HANGS, String(Date.now()))
+  } catch {
+    // Not kept: the next page waits once more.
+  }
+}
+function hanging(): boolean {
+  try {
+    return Date.now() - Number(sessionStorage.getItem(HANGS) ?? 0) < 60_000
+  } catch {
+    return false
+  }
+}
+function answered() {
+  setWeak(null)
+  try {
+    sessionStorage.removeItem(HANGS)
+  } catch {
+    // Nothing was kept.
+  }
+}
 // No network that we know of, right now.
 export function netGone(): boolean {
-  return weak !== null || (typeof navigator !== 'undefined' && navigator.onLine === false)
+  return (
+    weak !== null || hanging() || (typeof navigator !== 'undefined' && navigator.onLine === false)
+  )
 }
 export function useWeakNet(): WeakNet | null {
   return useSyncExternalStore(
@@ -72,7 +100,7 @@ async function ask(input: RequestInfo | URL, init: RequestInit | undefined, read
   for (let tries = 0; ; tries++) {
     try {
       const answer = await fetch(input, init)
-      setWeak(null)
+      answered()
       return answer
     } catch (error) {
       if (init?.signal?.aborted) throw error
@@ -88,7 +116,9 @@ async function ask(input: RequestInfo | URL, init: RequestInit | undefined, read
 
 // A slow network gets this long before the copy is shown. Its answer is
 // still kept when it comes, so the next look has it.
+// Known to be bad already: much less.
 const PATIENCE_MS = 6000
+const SHORT_MS = 1500
 
 export async function steadyFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const url = input instanceof Request ? input.url : String(input)
@@ -106,7 +136,9 @@ export async function steadyFetch(input: RequestInfo | URL, init?: RequestInit):
     return answer
   })
   let timer: ReturnType<typeof setTimeout> | undefined
-  const slow = new Promise<null>((done) => (timer = setTimeout(() => done(null), PATIENCE_MS)))
+  const slow = new Promise<null>(
+    (done) => (timer = setTimeout(() => done(null), netGone() ? SHORT_MS : PATIENCE_MS)),
+  )
   try {
     const answer = await Promise.race([kept, slow])
     if (answer) return answer
@@ -151,4 +183,24 @@ export function useNews(load: () => Promise<unknown>, everyMs: number, on = true
       window.removeEventListener('online', back)
     }
   }, [load, everyMs, on])
+}
+
+// ===== 5. Waiting, but not for ever ==========================================
+// For the few questions the app cannot open without (who is this, is the PIN
+// right). Nothing for this long is the same as no internet. 'slow' is never
+// "it did not happen": the database may still have done it.
+const OPENING_MS = 6000
+const OPENING_BAD_MS = 3000
+export async function within<T>(work: PromiseLike<T>): Promise<T | 'slow'> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<'slow'>(
+    (done) => (timer = setTimeout(() => done('slow'), netGone() ? OPENING_BAD_MS : OPENING_MS)),
+  )
+  try {
+    const first = await Promise.race([work, late])
+    if (first === 'slow') netHangs()
+    return first
+  } finally {
+    clearTimeout(timer)
+  }
 }

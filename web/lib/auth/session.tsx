@@ -15,7 +15,7 @@
  */
 'use client'
 
-import { NO_CONNECTION, noConnection } from '@/lib/net'
+import { NO_CONNECTION, noConnection, within } from '@/lib/net'
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type { SupabaseClient, User } from '@supabase/supabase-js'
 import { signInStatus, type PinState, type SignInStatus } from '@amara/shared'
@@ -34,13 +34,14 @@ import {
 } from './use-times'
 import { forgetKept } from '@/lib/early/kept'
 import { forgetCopies } from '@/lib/offline/copies'
-import { personHere } from '@/lib/offline/person'
+import { personHere, SESSION_KEY } from '@/lib/offline/person'
 import { wipeAll } from '@/lib/offline/store'
+import { checkPinHere, forgetPin, rememberPin } from './offline-pin'
 import { markLeft } from '@/lib/home/greeting'
 
 // ===== 1. Shapes =============================================================
 export type AuthStatus = 'loading' | 'not-configured' | Exclude<SignInStatus, 'expired'>
-export type UnlockResult = 'ok' | 'wrong' | 'locked' | 'offline'
+export type UnlockResult = 'ok' | 'wrong' | 'locked' | 'offline' | 'tries'
 
 type AuthState = {
   status: AuthStatus
@@ -105,6 +106,9 @@ function signedInAt(accessToken: string): number {
 }
 const FRESH_MS = 15 * 60 * 1000
 
+const netOff = () => typeof navigator !== 'undefined' && navigator.onLine === false
+const NOTHING = { message: 'Failed to fetch' }
+
 // Made in the last day, and never greeted on any device.
 function isNewAccount(user: User): boolean {
   const age = Date.now() - Date.parse(user.created_at ?? '')
@@ -113,10 +117,22 @@ function isNewAccount(user: User): boolean {
 
 // Every list on this device, in memory and scrambled. Saves still waiting for
 // the network stay: they go when their person signs in here again.
-function forgetAll() {
+async function forgetAll() {
   forgetKept()
   forgetCopies()
-  void wipeAll()
+  await wipeAll()
+}
+
+// Off this device, whatever the network does. Supabase tells its server first
+// and only then drops the sign in, so on a connection that hangs it would stay
+// here, and a refresh would bring the person back.
+async function endSession(client: SupabaseClient) {
+  await within(client.auth.signOut({ scope: 'local' }))
+  try {
+    window.localStorage.removeItem(SESSION_KEY)
+  } catch {
+    // Storage blocked: nothing was kept.
+  }
 }
 
 // ===== 3. The provider =======================================================
@@ -138,12 +154,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // Work out the screen from the session, the PIN and the clock.
   const refresh = useCallback(async () => {
     if (!client) return
-    const { data, error: unread } = await client.auth.getSession()
+    const read = await within(client.auth.getSession())
+    // A day away signs out with no internet too, or the PIN would open it.
+    const expire = async () => {
+      // All before the sign out: that opens the sign in page, which would cut
+      // the rest off. And once more, for a list that came in meanwhile.
+      setNotice('You were signed out after a day away. Sign in again with your email.')
+      forgetDevice()
+      await forgetAll()
+      await endSession(client)
+      await forgetAll()
+      setStatus('signed-out')
+    }
     // The network failed: stay where they are, but an idle screen still
     // locks, and an app just opened waits at the PIN. A page only refreshed,
     // in a tab where the PIN was typed and still in use, carries on with the
     // copies on this device (Anthony, 2026-12-31).
     const stay = (why: { message?: string; status?: number }) => {
+      if (lastUse() > 0 && Date.now() - lastUse() > EXPIRE_AFTER_MS) return expire()
       const open = isUnlocked() && Date.now() - lastUse() < LOCK_AFTER_MS
       const person = personHere()
       if (person) {
@@ -156,6 +184,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return open && person ? 'ready' : 'locked'
       })
     }
+    if (read === 'slow') return stay(NOTHING)
+    const { data, error: unread } = read
     if (unread && noConnection(`${unread.name} ${unread.message}`)) return stay(unread)
     const session = data.session
     setEmail(session?.user.email ?? rememberedEmail())
@@ -168,7 +198,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       fresh = at > 0 && Date.now() - at < FRESH_MS
       // Just signed in: that is use, even if this device was idle for days.
       if (fresh && lastUse() < at) markUse(at)
-      const answer = await client.rpc('my_pin_state')
+      const answer = await within(client.rpc('my_pin_state'))
+      if (answer === 'slow') return stay(NOTHING)
       if (answer.error) {
         // Cannot reach the database: keep the person where they were.
         return stay(answer.error)
@@ -184,14 +215,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       lockAfterMs: LOCK_AFTER_MS,
       expireAfterMs: EXPIRE_AFTER_MS,
     })
-    if (next === 'expired') {
-      await client.auth.signOut({ scope: 'local' })
-      forgetDevice()
-      forgetAll()
-      setNotice('You were signed out after a day away. Sign in again with your email.')
-      setStatus('signed-out')
-      return
-    }
+    if (next === 'expired') return expire()
+    // Locked, or taken away: the mark on this device goes with it.
+    if (session && pin !== 'set') void forgetPin(session.user.id)
     // Email just confirmed, and the PIN is locked or forgotten: a new PIN.
     if (fresh && (next === 'confirm-email' || (next === 'locked' && forgetting.current))) {
       setStatus('needs-pin')
@@ -274,6 +300,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setForgot(false)
       markUse()
       setUnlocked(true)
+      const person = personHere()
+      // Waited for: the page opened next would cut it off half way.
+      if (person) await rememberPin(person.id, pin)
       await refresh()
       return null
     },
@@ -283,9 +312,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const unlock = useCallback(
     async (pin: string): Promise<UnlockResult> => {
       if (!client) return 'offline'
-      const { data, error } = await client.rpc('check_my_pin', { p_pin: pin })
+      const person = personHere()
+      // The database first, always. Only when it cannot be reached is the PIN
+      // checked on this device.
+      const answer = netOff() ? 'slow' : await within(client.rpc('check_my_pin', { p_pin: pin }))
+      if (answer === 'slow' || (answer.error && noConnection(answer.error.message))) {
+        if (!person) return 'offline'
+        const here = await checkPinHere(person.id, pin)
+        if (here !== 'ok') return here
+        markUse()
+        setUnlocked(true)
+        setNotice(null)
+        setUserId(person.id)
+        setEmail(person.email || rememberedEmail())
+        setStatus('ready')
+        return 'ok'
+      }
+      const { data, error } = answer
       if (error) return 'offline'
+      // Refused by the database: an old PIN must not open it here either. The
+      // next right one is remembered again.
+      if (person && data !== 'ok') await forgetPin(person.id)
       if (data === 'ok') {
+        // Waited for: the page opened next would cut it off half way.
+        if (person) await rememberPin(person.id, pin)
         markUse()
         setUnlocked(true)
         setNotice(null)
@@ -324,12 +374,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = useCallback(async () => {
     if (userId) markLeft(userId)
-    if (client) await client.auth.signOut({ scope: 'local' })
-    forgetDevice()
-    forgetAll()
     forgetting.current = false
     setForgot(false)
     setNotice(null)
+    // Before the sign out, as above, and once more after it.
+    forgetDevice()
+    await forgetAll()
+    if (client) await endSession(client)
+    await forgetAll()
     setStatus('signed-out')
   }, [client, setNotice, userId])
 
