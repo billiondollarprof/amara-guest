@@ -3,6 +3,51 @@
  * cards.module.css: what lies on the scenes of Night.tsx: the hand of three cards
  * in the restaurant, and the bill in the morning.
  */
+/* 0. The cards and the three dots under them. */
+.hand {
+  display: grid;
+  justify-items: center;
+}
+.dots {
+  display: none;
+}
+[data-live] .dots {
+  display: flex;
+  margin-top: 12px;
+  padding: 0 6px;
+  border: 1px solid rgba(243, 217, 140, 0.24);
+  border-radius: 99px;
+  background: rgba(4, 14, 10, 0.72);
+}
+.dots button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: width 0.4s;
+}
+.dots button::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border: 1px solid #f3d98c;
+  border-radius: 99px;
+  transition:
+    width 0.4s,
+    background 0.4s;
+}
+.dots button[aria-pressed='true'] {
+  width: 48px;
+}
+.dots button[aria-pressed='true']::before {
+  width: 32px;
+  background: #e3bf62;
+}
+
 /* 1. The cards, each coming to the front in turn. Without the wipe they stand
    one under the other. */
 .fan {
@@ -57,6 +102,10 @@
 }
 [data-live] .fan {
   perspective: 1400px;
+  /* Left and right are ours, up and down stay the page's. */
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
 }
 [data-live] .card {
   /* How far this card is from the front: 0 there, 1 on either side. */
@@ -69,9 +118,20 @@
   opacity: calc(2 - var(--off));
   transform-origin: 50% 115%;
   transform: translateX(calc(var(--lean) * 58%))
-    translateZ(calc(var(--off) * var(--fan, 0) * -150px)) rotateY(calc(var(--lean) * -22deg))
+    translateZ(calc(var(--off) * var(--fan, 0) * -230px)) rotateY(calc(var(--lean) * -22deg))
     rotateZ(calc(var(--lean) * 7deg));
   filter: brightness(calc(1 - var(--off) * 0.35));
+}
+/* The one in front steps forward: see me. */
+[data-live] .card::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 1px solid #f3d98c;
+  border-radius: inherit;
+  box-shadow: 0 0 46px -6px rgba(243, 200, 100, 0.5);
+  opacity: calc(1 - var(--off) * 2.5);
+  pointer-events: none;
 }
 [data-live] .card:nth-child(2) {
   --i: 1;
@@ -166,9 +226,11 @@
 }
 
 @media (min-width: 1000px), (orientation: landscape) and (max-height: 540px) {
+  .hand {
+    margin-right: 7vw;
+  }
   .fan {
     width: min(350px, 28vw);
-    margin-right: 7vw;
   }
   .card {
     padding: 30px 30px 20px;
@@ -181,6 +243,20 @@
   }
   .receipt li {
     padding: 5px 0;
+  }
+  .card {
+    padding: 12px 20px 6px;
+  }
+  .card .title {
+    margin: 2px 0 6px !important;
+    font-size: min(24px, 6.9vw);
+    white-space: nowrap;
+  }
+  .card li {
+    padding: 4px 0;
+  }
+  [data-live] .dots {
+    margin-top: 2px;
   }
 }
 /* A phone on its side. */

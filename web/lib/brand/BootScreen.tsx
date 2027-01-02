@@ -1,6 +1,6 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * lib/brand/BootScreen.tsx: the screen while AmaraGuest opens. The mark,
+ * lib/brand/BootScreen.tsx: the screen while amaraGUEST opens. The mark,
  * with its double gold ring, breathes, and one quiet line says what is
  * happening. No name here: inside the app the mark goes alone.
  *
@@ -18,7 +18,7 @@ import styles from './brand.module.css'
 
 export function BootScreen({ line = 'Just a moment' }: { line?: string }) {
   return (
-    <div className={styles.boot} role="status" aria-label={`AmaraGuest. ${line}`}>
+    <div className={styles.boot} role="status" aria-label={`amaraGUEST. ${line}`}>
       <div className={styles.bootLogo}>
         <span className={styles.breathe}>
           <LogoMark size={120} />

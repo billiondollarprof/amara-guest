@@ -20,6 +20,8 @@
   --lift: 0 1px 0 rgba(255, 240, 200, 0.16) inset, 0 40px 80px -32px rgba(0, 0, 0, 0.9);
   --side: clamp(22px, 5.6vw, 96px);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* How long the welcome is written and read before the doors open. */
+  --wait: 1.9s;
   position: relative;
   background: var(--night);
   color: var(--milk);
@@ -56,8 +58,21 @@
   max-width: 34em;
 }
 
-/* 3. The one button, emerald with a gold edge, and the quiet link beside it. */
+/* The name inside a sentence. */
+.name {
+  white-space: nowrap;
+}
+.name b {
+  font-weight: inherit;
+  font-size: 0.9em;
+  letter-spacing: 0.03em;
+  color: #e9ca74;
+}
+
+/* 3. The one button, emerald in a double line of gold as the mark has, and the
+   quiet link beside it. */
 .button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -79,6 +94,14 @@
   transition:
     filter 0.3s,
     transform 0.5s var(--ease);
+}
+.button::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(243, 217, 140, 0.34);
+  border-radius: inherit;
+  pointer-events: none;
 }
 .button:hover {
   filter: brightness(1.14);
@@ -182,5 +205,13 @@
   .page *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* Pictures further down: fetched once the first screen is there (motion.ts).
+   With no scripts they are simply there. */
+@media (scripting: enabled) {
+  .page:not([data-drawn]) [data-pic] {
+    background-image: none;
   }
 }

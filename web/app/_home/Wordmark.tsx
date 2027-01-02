@@ -4,8 +4,7 @@
  *
  * Why: Anthony, 2027-01-02: "the word Amara is usually small letter, and the
  * word guest is capital letter, and the word guest is always gold colored". It
- * is drawn as amaraMED is, so the two read as one family. In a sentence the
- * name is still written AmaraGuest.
+ * is drawn as amaraMED is, so the two read as one family. In a sentence: Name.tsx.
  *
  * Never: put a space in it, or GUEST in any colour but gold.
  */
@@ -14,7 +13,7 @@ import styles from './frame.module.css'
 
 export function Wordmark({ size = 36 }: { size?: number }) {
   return (
-    <span className={styles.wordmark} role="img" aria-label="AmaraGuest">
+    <span className={styles.wordmark} role="img" aria-label="amaraGUEST">
       <LogoMark size={size} />
       <span aria-hidden="true">
         amara<em>GUEST</em>

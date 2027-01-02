@@ -1,6 +1,6 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * lib/ui/Icon.tsx: the line icons Amara Guest uses, drawn as SVG so they stay
+ * lib/ui/Icon.tsx: the line icons amaraGUEST uses, drawn as SVG so they stay
  * sharp at any size and take the colour of the text around them.
  *
  * Why: the same family as Rhema's icon set (also StellaXafe's), so both

@@ -88,7 +88,7 @@ for (const gone of ['Receipt', 'Give a discount', 'Change the discount'])
 // ===== 1. Take a payment: the bill first, and it prints ======================
 await win(page).getByRole('button', { name: 'Take a payment' }).click()
 const bill = win(page).locator('article').first()
-await bill.getByText('Powered by AmaraGuest').waitFor()
+await bill.getByText('Powered by amaraGUEST').waitFor()
 const before = await bill.innerText()
 check(
   before.includes('Room, 2 nights') &&
@@ -183,7 +183,7 @@ await win(page).getByRole('button', { name: 'Record payment' }).click()
 await asking(page).getByRole('button', { name: 'Take it', exact: true }).click()
 const receipt = asking(page)
 await receipt.getByRole('heading', { name: 'Receipt', exact: true }).waitFor()
-await receipt.getByText('Powered by AmaraGuest').first().waitFor()
+await receipt.getByText('Powered by amaraGUEST').first().waitFor()
 const whole = await receipt.locator('article').first().innerText()
 check(
   whole.includes('The Palm Court') &&
@@ -277,7 +277,7 @@ check(
   'the day they leave and Change fit at 320',
 )
 await win(page).getByRole('button', { name: 'Take a payment' }).click()
-await win(page).getByText('Powered by AmaraGuest').first().waitFor()
+await win(page).getByText('Powered by amaraGUEST').first().waitFor()
 const wide = await page.evaluate(() => document.documentElement.scrollWidth)
 const sheet = await win(page).evaluate((w) => w.scrollWidth - w.clientWidth)
 check(wide <= 320 && sheet <= 0, `nothing runs off a 320 wide screen (${wide}, ${sheet})`)

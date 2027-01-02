@@ -79,7 +79,7 @@
   border-color: rgba(201, 168, 76, 0.6);
 }
 .mark {
-  /* The AmaraGuest mark alone, bare, as Amara's own bar shows it. */
+  /* The amaraGUEST mark alone, bare, as Amara's own bar shows it. */
   flex: none;
   display: grid;
   place-items: center;

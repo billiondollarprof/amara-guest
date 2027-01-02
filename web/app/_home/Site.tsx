@@ -11,7 +11,8 @@
 import { useRef } from 'react'
 import { Ask } from './Ask'
 import { Bar } from './Bar'
-import { Demo } from './Demo'
+import { Contact } from './Contact'
+
 import { pageFonts } from './fonts'
 import { Foot } from './Foot'
 import { Hero } from './Hero'
@@ -37,7 +38,7 @@ export function Site() {
           <Night />
           <Listen />
           <Keep />
-          <Demo />
+          <Contact />
         </main>
         <Foot />
       </div>

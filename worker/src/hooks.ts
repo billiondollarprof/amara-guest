@@ -1,6 +1,6 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * hooks.ts: a hotel's booking system tells Amara Guest about its bookings
+ * hooks.ts: a hotel's booking system tells amaraGUEST about its bookings
  * (BUILD B.3).
  *
  *   POST /api/hooks/bookings

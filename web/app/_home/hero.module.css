@@ -11,15 +11,19 @@
 .stage {
   position: sticky;
   top: 0;
-  height: 100svh;
+  /* As tall as the phone once its own bar has gone, so no strip of the page
+     shows under it. The words keep to the part always in sight. */
+  height: 100lvh;
   overflow: hidden;
+  /* Never scrolled inside: a browser does that to bring a button in sight. */
+  overflow: clip;
   background: #03100b;
 }
 /* The arrival: the lights come up as the doors open. */
 .world {
   position: absolute;
   inset: 0;
-  animation: lights 2.6s 0.95s cubic-bezier(0.2, 0.6, 0.2, 1) both;
+  animation: lights 2.6s calc(0.95s + var(--wait)) cubic-bezier(0.2, 0.6, 0.2, 1) both;
 }
 @keyframes lights {
   from {
@@ -53,8 +57,8 @@
   position: absolute;
   top: 0;
   left: 50%;
-  width: max(100vw, calc(100svh * var(--ratio)));
-  margin-left: calc(max(100vw, calc(100svh * var(--ratio))) / -2);
+  width: max(100vw, calc(100lvh * var(--ratio)));
+  margin-left: calc(max(100vw, calc(100lvh * var(--ratio))) / -2);
   aspect-ratio: var(--ratio);
 }
 .room {
@@ -86,7 +90,7 @@
   bottom: 0;
   left: 50%;
   /* As tall as the room under the TV, so they never stand in front of it. */
-  width: min(86vw, calc((100svh - 0.75 * max(100vw, 56.47svh)) / 1.18));
+  width: min(86vw, calc((100lvh - 0.75 * max(100vw, 56.47lvh)) / 1.18));
   transform-origin: 50% 30%;
   transform: translate(-50%, calc(3% + var(--p, 0) * 82%)) scale(calc(1 + var(--p, 0) * 0.9));
   opacity: calc(2.1 - var(--p, 0) * 2.4);
@@ -120,14 +124,15 @@
 /* The dark the words stand on. */
 .floor {
   position: absolute;
-  inset: 56% 0 0;
-  background: linear-gradient(180deg, transparent, rgba(3, 12, 8, 0.84) 40%, #040c09 78%);
+  inset: 50% 0 0;
+  background: linear-gradient(180deg, transparent, rgba(3, 12, 8, 0.8) 29%, #040c09 62%);
 }
 
 /* 2. The words. */
 .say {
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
+  height: 100svh;
   padding: clamp(62px, 9.4svh, 84px) var(--side) max(22px, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
@@ -150,12 +155,13 @@
   background: linear-gradient(100deg, #f3d98c 42%, #fffbe9 50%, #f3d98c 58%) 100% 0 / 260% 100%;
   background-clip: text;
   color: transparent;
-  padding-bottom: 0.12em;
-  margin-bottom: -0.12em;
+  /* Room for the tail of a y, which leans out of its box. */
+  padding: 0 0.14em 0.26em;
+  margin: 0 -0.14em -0.26em;
   text-shadow: none;
   animation:
-    written 1.5s 1.95s cubic-bezier(0.3, 0.7, 0.2, 1) both,
-    shine 2.4s 2.5s ease-in-out both;
+    written 1.5s calc(1.95s + var(--wait)) cubic-bezier(0.3, 0.7, 0.2, 1) both,
+    shine 2.4s calc(2.5s + var(--wait)) ease-in-out both;
 }
 .say h1 em[data-again] {
   animation-delay: 1.5s, 2s;
@@ -213,10 +219,10 @@
   padding: 0 14px;
 }
 .sell > * {
-  animation: come 1s 2.2s var(--ease) both;
+  animation: come 1s calc(2.2s + var(--wait)) var(--ease) both;
 }
 .sell > * + * {
-  animation-delay: 2.35s;
+  animation-delay: calc(2.35s + var(--wait));
 }
 @keyframes come {
   from {

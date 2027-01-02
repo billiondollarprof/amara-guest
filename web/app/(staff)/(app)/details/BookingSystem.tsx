@@ -99,7 +99,7 @@ export function BookingSystem({ db, venueId }: Props) {
         <h2 className={styles.panelTitle}>Booking system</h2>
         <Info title="The address and the key">
           <p>
-            They let the booking system you already use talk to AmaraGuest. Give both to the company
+            They let the booking system you already use talk to amaraGUEST. Give both to the company
             that looks after it.
           </p>
           <p>

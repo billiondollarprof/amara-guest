@@ -46,6 +46,7 @@ export function Screen({ visit, party }: { visit: number; party: number }) {
   return (
     <div
       className={styles.screen}
+      data-first={!party || undefined}
       data-loyal={visit > 2 || undefined}
       data-tall={long < name.length || undefined}
     >

@@ -13,6 +13,7 @@
 import { useEffect, useRef } from 'react'
 import { onScroll, useScene } from './motion'
 import { usePlace } from './place'
+import { Name } from './Name'
 import frame from './frame.module.css'
 import styles from './house.module.css'
 
@@ -49,7 +50,7 @@ export function House() {
           One place for <em>the whole house.</em>
         </h2>
         <p className={frame.lead} data-r>
-          The front desk, the kitchen and the storeroom all work in AmaraGuest. So what one person
+          The front desk, the kitchen and the storeroom all work in <Name />. So what one person
           does, the next person already knows.
         </p>
       </div>
@@ -62,7 +63,7 @@ export function House() {
             width={2200}
             height={1375}
             loading="lazy"
-            alt="Home in AmaraGuest on a computer: four big buttons, guests in house, rooms free and this week's arrivals"
+            alt="Home in amaraGUEST on a computer: four big buttons, guests in house, rooms free and this week's arrivals"
           />
         </div>
         <div className={styles.phone}>

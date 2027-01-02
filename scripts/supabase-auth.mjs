@@ -70,9 +70,9 @@ if (RESEND) {
     method: 'POST',
     headers: { Authorization: `Bearer ${RESEND}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      from: `Amara Guest <${SENDER}>`,
+      from: `amaraGUEST <${SENDER}>`,
       to: ['delivered@resend.dev'],
-      subject: 'Amara Guest key check',
+      subject: 'amaraGUEST key check',
       text: 'The key can send.',
     }),
   })
@@ -86,12 +86,12 @@ if (RESEND) {
     smtp_port: '465',
     smtp_user: 'resend',
     smtp_admin_email: SENDER,
-    smtp_sender_name: 'Amara Guest',
+    smtp_sender_name: 'amaraGUEST',
     rate_limit_email_sent: 60,
-    mailer_subjects_magic_link: 'Your Amara Guest sign in code',
+    mailer_subjects_magic_link: 'Your amaraGUEST sign in code',
     mailer_templates_magic_link_content: email,
     // A first sign in uses the "confirm" email, so it shows the code too.
-    mailer_subjects_confirmation: 'Your Amara Guest sign in code',
+    mailer_subjects_confirmation: 'Your amaraGUEST sign in code',
     mailer_templates_confirmation_content: email,
   })
 } else {

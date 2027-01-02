@@ -1,7 +1,7 @@
 # The marketing page, amaraguest.com
 
-The code is in `web/app/_home/`, one file for each part. The check is
-`scripts/screens/landing.mjs`. The way it moves is skill `scroll`.
+The code is in `web/app/_home/`, one file for each part. The checks are
+`scripts/screens/landing.mjs`, `landing-night.mjs` and `landing-wide.mjs`. The way it moves is skill `scroll`.
 
 ## 1. What Anthony asked for (2027-01-02)
 
@@ -16,7 +16,8 @@ The code is in `web/app/_home/`, one file for each part. The check is
 - No button twice: what is on the first screen is not in the bar. On a phone it
   may be behind the menu button. Further down it may come into the bar.
 - The name: "amara" in small letters, white or green, and "GUEST" in capitals,
-  always gold. In a sentence it stays AmaraGuest.
+  always gold, in every sentence too, on the page and in the app: amaraGUEST
+  (`Name.tsx` on this page).
 - **No prices yet.** When there are: a visitor in Nigeria sees naira, everybody
   else the United States price.
 - **The country is found by itself** and can always be changed. Registration
@@ -40,10 +41,26 @@ least let there be a tip of an iceberg."
 
 This replaces an older line of his about no menu button on a computer.
 
+### His corrections, after using it on his phone (2027-01-02)
+
+- Before the doors open, a fast typewriter: "Welcome to amaraGUEST. Your suite
+  is ready", read for about a second (`Typed.tsx`).
+- The name and the hotel are asked for together, once (`CheckIn.tsx`).
+- The three restaurant cards come forward one at a time, "like see me", with
+  signals at the top. They turn by scroll, swipe, dot or tap. After the last one
+  the next scroll leaves them, and the way up is the same.
+- No words over a face or a jacket: "check that no text copy has that issue".
+- One way to reach us, Contact us: WhatsApp, a call, an email and a session to
+  book, "no friction". The number goes in `contact.ts`; until he gives one the
+  page shows the email only.
+- "We have to build it as if it's already a complete platform."
+- Later: a video of 60 to 90 seconds under the first screen, with a button to it,
+  in place of a demo. Its cost is told first.
+
 ## 2. The idea
 
 The visitor types the name of their hotel and it comes up on the TV in the
-suite, in the app, on the restaurant's screen and in the demo form. We looked
+suite, in the app, on the restaurant's screen and in the contact form. We looked
 at Mews, Cloudbeds, Canary, Duve, SevenRooms, Toast, Hoteza and Nonius the same
 day: none of them lets a hotelier see their own hotel.
 
@@ -51,7 +68,7 @@ What they typed stays in the tab. It goes nowhere until they send the email.
 
 **The visitor arrives** (2027-01-02). The doors of a suite are shut, they open,
 the lights come up, and two guests see their name on the TV and smile at each
-other. "Check in as a guest" asks the visitor's own name: the doors close, a key
+other. "Check in as a guest" asks the visitor's own name and hotel: the doors close, a key
 card beeps, and they open on "Welcome, Anthony". The sound plays only after that
 press, and the card has a switch for it.
 
@@ -63,10 +80,10 @@ press, and the card has a switch for it.
 | Your hotel on it (`Try`, `Screen`) | That is my hotel. The peak of the page | The name is written in gold, ribbons fall |
 | Concierge (`Ask`) | It runs without me | A gold bead carries the request, the picture opens from a circle |
 | The whole house (`House`) | It does everything | The app turns to face you, then each line lights |
-| One night (`Night`, `Bottle`) | That is where my money goes; it is for restaurants too; one bill | The page stands still while three scenes are wiped up from below: the bottle empties, three cards take turns, the light comes in and the bill is written |
+| One night (`Night`, `Bottle`, `Cards`) | That is where my money goes; it is for restaurants too; one bill | The page stands still while three scenes are wiped up from below: the bottle empties, three cards take turns, the light comes in and the bill is written |
 | AI (`Listen`) | I would hear of it in time | Three notes gather into one answer |
 | Privacy (`Keep`) | I can trust it | The double ring of the mark closes round a lock |
-| The demo (`Demo`) | Let me see it | An owner at night, and the form |
+| Contact (`Contact`) | I can speak to them now | An owner at night, the ways to reach us, and a session to book |
 
 ## 4. What the page may not say
 

@@ -6,8 +6,9 @@
  * Never: link to a page that is not there yet (the policies come later).
  */
 import { SignInLink } from '../SignInLink'
-import { HELLO } from './Demo'
-import styles from './demo.module.css'
+import { HELLO } from './contact'
+import { Name } from './Name'
+import styles from './contact.module.css'
 
 export function Foot() {
   return (
@@ -23,7 +24,9 @@ export function Foot() {
       </p>
       <p className={styles.small}>
         <span>Built by StellaXafe Technologies Limited</span>
-        <span>© 2027 AmaraGuest. The guests and the people pictured here are made up.</span>
+        <span>
+          © 2027 <Name />. The guests and the people pictured here are made up.
+        </span>
       </p>
     </footer>
   )

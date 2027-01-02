@@ -1,6 +1,7 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * _home/Hero.tsx: the visitor arrives. The doors of a suite open, the lights
+ * _home/Hero.tsx: the visitor arrives. A welcome is typed on the doors of a
+ * suite (Typed.tsx), they open, the lights
  * come up, two guests see their name on the TV and smile. Then the visitor can
  * check in and see their own, and as they scroll they walk up to that TV.
  *
@@ -22,8 +23,10 @@ import { CheckIn } from './CheckIn'
 import { Guests } from './Guests'
 import { onScroll, still, wide, WIDE } from './motion'
 import { usePlace } from './place'
+import { Name } from './Name'
 import { Screen } from './Screen'
 import { Try } from './Try'
+import { Typed } from './Typed'
 import air from './air.module.css'
 import doorway from './doors.module.css'
 import frame from './frame.module.css'
@@ -35,7 +38,7 @@ const SHUT = 560
 const SWING = 3300
 
 export function Hero() {
-  const { guest, setGuest } = usePlace()
+  const { typed, guest, setGuest } = usePlace()
   const [visit, setVisit] = useState(1)
   const [party, setParty] = useState(0)
   const [take, setTake] = useState(0)
@@ -44,6 +47,7 @@ export function Hero() {
   const world = useRef<HTMLDivElement>(null)
   const scene = useRef<HTMLDivElement>(null)
   const tv = useRef<HTMLDivElement>(null)
+  const say = useRef<HTMLDivElement>(null)
   const doors = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLDialogElement>(null)
 
@@ -63,7 +67,8 @@ export function Hero() {
       // right of a computer beside the words.
       const x = far.offsetLeft + sc.offsetLeft + t.offsetLeft + t.offsetWidth / 2
       const y = sc.offsetTop + t.offsetTop + t.offsetHeight / 2
-      const h = st.offsetHeight
+      // The part of the phone always in sight, whatever its own bar is doing.
+      const h = say.current?.offsetHeight ?? st.offsetHeight
       const width = beside
         ? Math.min(innerWidth * 0.56, h * 1.16)
         : Math.min(innerWidth - 24, (h * 0.38 - 84) / 0.535)
@@ -164,16 +169,18 @@ export function Hero() {
           </div>
           <Air />
           <div className={styles.near}>
-            <Guests take={take} wait={take ? 1500 : 2300} />
+            <Guests take={take} wait={take ? 1500 : 4200} />
           </div>
         </div>
         <span className={styles.floor} />
-        <div className={styles.say}>
+        <div ref={say} className={styles.say}>
           <h1 aria-label={guest ? 'The room knows your name.' : 'The room knows their name.'}>
             <span className={styles.rise} aria-hidden="true">
               {['The', 'room', 'knows'].map((word, i) => (
                 <span key={word}>
-                  <i style={{ animationDelay: `${1500 + i * 130}ms` }}>{word}</i>{' '}
+                  <i style={{ animationDelay: `calc(${1500 + i * 130}ms + var(--wait))` }}>
+                    {word}
+                  </i>{' '}
                 </span>
               ))}
             </span>
@@ -183,17 +190,22 @@ export function Hero() {
           </h1>
           <div className={styles.sell}>
             <p>
-              {guest
-                ? `Welcome, ${guest}. This is what each of your guests walks into, with the name of your hotel above theirs.`
-                : 'AmaraGuest is the AI powered system that runs your whole hotel or restaurant, and welcomes each guest by name on the TV in their room.'}
+              {guest ? (
+                `Welcome, ${guest}. This is what each of your guests walks into, with the name of your hotel above theirs.`
+              ) : (
+                <>
+                  <Name /> is the AI powered system that runs your whole hotel or restaurant, and
+                  welcomes each guest by name on the TV in their room.
+                </>
+              )}
             </p>
             <div className={styles.acts}>
-              <a className={frame.button} href="#demo">
-                Book a private demo
+              <a className={frame.button} href="#contact">
+                Contact us
               </a>
               {guest ? (
                 <a className={`${frame.button} ${frame.glass}`} href="#welcome">
-                  Put your hotel on it
+                  {typed.trim() ? 'See their next stay' : 'Put your hotel on it'}
                 </a>
               ) : (
                 <button
@@ -214,7 +226,7 @@ export function Hero() {
         <div ref={doors} className={doorway.doors} aria-hidden="true">
           <span className={doorway.leaf} />
           <span className={doorway.leaf} />
-          <p>Your suite is ready</p>
+          <Typed />
         </div>
       </div>
       <Try whole={whole} visit={visit} setVisit={setVisit} cheer={() => setParty((n) => n + 1)} />

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * headers.ts: the security headers every response from Amara Guest carries.
+ * headers.ts: the security headers every response from amaraGUEST carries.
  *
  * Why: a strict Content Security Policy stops injected scripts, HSTS keeps
  * every visit on HTTPS, and no other site may frame our pages (BUILD.md

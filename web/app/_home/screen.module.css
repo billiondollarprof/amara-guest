@@ -69,7 +69,9 @@
   line-height: 1.04;
   letter-spacing: -0.01em;
   text-wrap: balance;
-  padding: 0 0.1em 0.06em;
+  /* Room for the tail of a y or a g: the gold stops where the box does. */
+  padding: 0 0.16em 0.3em;
+  margin: 0 0 -0.24em;
   background: linear-gradient(172deg, #fbeab4 12%, #e9c25f 48%, #b98426 92%);
   background-clip: text;
   color: transparent;
@@ -121,13 +123,23 @@
 .screen[data-loyal] .list {
   margin-top: 2.6cqh;
 }
+/* The first time, all of it waits for the doors. */
+.screen[data-first] .hello {
+  animation-delay: calc(0.9s + var(--wait));
+}
+.screen[data-first] .guest {
+  animation-delay: calc(1.2s + var(--wait));
+}
+.screen[data-first] .line {
+  animation-delay: calc(1.9s + var(--wait));
+}
 /* The name is written from the left, as a pen would. */
 @keyframes write {
   from {
-    clip-path: inset(-10% 100% -10% 0);
+    clip-path: inset(-10% 100% -20% 0);
   }
   to {
-    clip-path: inset(-10% -4% -10% -4%);
+    clip-path: inset(-10% -4% -20% -4%);
   }
 }
 @keyframes up {

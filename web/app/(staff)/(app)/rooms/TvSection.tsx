@@ -74,7 +74,7 @@ export function TvSection({
       ) : (
         <p className={styles.quiet}>
           {canPair
-            ? 'No TV yet. Open AmaraGuest on the TV; it shows 6 letters. Type them here.'
+            ? 'No TV yet. Open amaraGUEST on the TV; it shows 6 letters. Type them here.'
             : 'No TV yet. An admin or the front desk pairs one.'}
         </p>
       )}

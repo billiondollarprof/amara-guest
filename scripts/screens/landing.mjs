@@ -2,57 +2,59 @@
 /*
  * screens/landing.mjs: use the landing page as a hotel owner would.
  *
- * Checks: the hotel's name typed once is on the TV, in the app, on the
- * restaurant's screen and in the form; each stay changes the welcome; every
- * ask goes to its own department; the menu opens beside the page, goes where it
- * says and closes; the visitor can check in, the doors open on their own name,
- * and it goes nowhere; the night scrolls through its three scenes; no button is shown twice on the first screen; the country opens on
- * the visitor's own and their choice is kept; the email is written right and a
- * missing name is asked for; the name goes nowhere on the network; nothing is
- * wider than the screen from 320 to 1920; the words are there with no scripts
- * and with reduced motion; the links in the bar all land.
+ * Checks: the welcome is typed on the doors, then they open; the check in asks
+ * for the name and the hotel once, and both are on the TV, in the app, on the
+ * restaurant's cards and in the form; each stay changes the welcome; every ask
+ * goes to its own department; the menu opens beside the page, goes where it
+ * says and closes; no button is shown twice on the first screen; the ways to
+ * reach us work; the country opens on the visitor's own; the message is written
+ * right and a missing name is asked for; what they type goes nowhere on the
+ * network; the links in the bar all land; the name is amaraGUEST everywhere.
+ *
+ * The night and its cards: landing-night.mjs. Every width, no scripts and less
+ * motion: landing-wide.mjs.
  *
  * Usage: build web/, then: node scripts/screens/landing.mjs [folder]
  */
-import { check, chromium, finish, json, serve, shotsFolder, wrongRows } from './lib.mjs'
+import { browser, errors, onScreen, open, site } from './landing-open.mjs'
+import { check, finish, shotsFolder } from './lib.mjs'
 
 const SHOTS = shotsFolder()
-const site = serve({ headers: true })
-const browser = await chromium.launch()
 const HOTEL = 'The Grand Palm'
-const errors = []
-
-async function open({ width = 390, height = 844, country = 'NG', ...more } = {}) {
-  const context = await browser.newContext({ viewport: { width, height }, ...more })
-  const page = await context.newPage()
-  page.asked = []
-  page.on('pageerror', (e) => errors.push(e.message))
-  // With the line cut on purpose, the browser's own note about it is expected.
-  page.on('console', (m) => m.type() === 'error' && country !== 'down' && errors.push(m.text()))
-  page.on('request', (r) => page.asked.push(r.url() + (r.postData() ?? '')))
-  await page.route('**/api/country', (route) =>
-    country === 'down' ? route.abort() : json(route, { country }),
-  )
-  await page.goto(`${site.base}/`)
-  return page
-}
-const go = (page, id) =>
-  page.evaluate((to) => document.getElementById(to).scrollIntoView({ behavior: 'instant' }), id)
-const onScreen = (page, locator) =>
-  locator.evaluate((el) => {
-    const box = el.getBoundingClientRect()
-    return box.top < innerHeight * 0.7 && box.bottom > 60
-  })
 
 // ===== 1. The phone: the name, the stays, the asks ===========================
 const page = await open()
 const tv = page.locator('#top [class*="stage"]')
+// The welcome is typed on the shut doors, whole for about a second, then gone.
+const typed = page.locator('#top [class*="typed"]')
+const typedNow = () =>
+  typed.evaluate((el) => {
+    const all = [...el.querySelectorAll('i')]
+    return {
+      words: el.textContent,
+      whole: all.every((i) => getComputedStyle(i).opacity === '1'),
+      shown: +getComputedStyle(el).opacity,
+    }
+  })
+const since = Date.now()
+let whole = 0
+let gone = 0
+while (!gone && Date.now() - since < 9000) {
+  const at = await typedNow()
+  if (at.whole && at.shown === 1) whole ||= Date.now()
+  if (whole && at.shown === 0) gone = Date.now()
+  await page.waitForTimeout(40)
+}
+check(
+  (await typedNow()).words === 'Welcome to amaraGUESTYour suite is ready' && gone - whole >= 700,
+  `the welcome is typed and can be read (${gone - whole} ms whole)`,
+)
 await page.getByRole('heading', { level: 1, name: 'The room knows their name.' }).waitFor()
 check(
-  (await page.getByRole('link', { name: /demo/i }).locator('visible=true').count()) === 1,
-  'one demo button on the first screen',
+  (await page.getByRole('link', { name: 'Contact us' }).locator('visible=true').count()) === 1,
+  'one contact button on the first screen',
 )
-check((await page.title()) === 'AmaraGuest', 'the tab says AmaraGuest')
+check((await page.title()) === 'amaraGUEST', 'the tab says amaraGUEST')
 await page.screenshot({ path: `${SHOTS}/landing1-first.png` })
 
 // The film of the two guests plays, and nothing stands where they should be.
@@ -75,6 +77,7 @@ await card.getByRole('button', { name: 'Close' }).click()
 check(!(await card.isVisible()), 'the card closes')
 await page.getByRole('button', { name: 'Check in as a guest' }).click()
 await card.getByLabel('Your name').fill('Oluwaseun Adebayo-Williamson')
+await card.getByLabel('Your hotel').fill(HOTEL)
 const sound = card.getByRole('button', { name: 'Sound on' })
 await sound.click()
 check(await card.getByRole('button', { name: 'Sound off' }).isVisible(), 'the sound can be off')
@@ -99,12 +102,17 @@ check(
 )
 await page.screenshot({ path: `${SHOTS}/landing1-in.png` })
 
-await page.getByRole('link', { name: 'Put your hotel on it' }).click()
+check((await tv.getByText(HOTEL, { exact: true }).count()) === 1, 'the hotel is on the TV too')
+// The hotel was asked once: below, they see it and can change it, nothing more.
+await page.getByRole('link', { name: 'See their next stay' }).click()
 const field = page.getByLabel('The name of your hotel')
 await page.waitForTimeout(900)
-check(await onScreen(page, field), 'the link leads to the box for the name')
-await field.fill(HOTEL)
-check((await tv.getByText(HOTEL, { exact: true }).count()) === 1, 'the name is on the TV')
+check((await field.count()) === 0, 'the hotel is not asked for again')
+const change = page.getByRole('button', { name: 'Change' })
+check(await onScreen(page, change), 'the link leads to their hotel and the stays')
+await change.click()
+await field.waitFor()
+check((await field.inputValue()) === HOTEL, 'it can be changed')
 await page.waitForTimeout(1500)
 await page.screenshot({ path: `${SHOTS}/landing2-name.png` })
 for (const [stay, line] of [
@@ -179,7 +187,7 @@ await field.fill(HOTEL)
 for (const [words, id] of [
   ['Concierge', 'concierge'],
   ['AI', 'ai'],
-  ['Book a private demo', 'demo'],
+  ['Contact us', 'contact'],
 ]) {
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
   await page.getByRole('button', { name: 'Open the menu' }).click()
@@ -205,7 +213,26 @@ await page.keyboard.press('Escape')
 await page.waitForTimeout(700)
 check(!(await page.getByRole('dialog').isVisible()), 'Escape closes the menu')
 
-// ===== 3. The form ===========================================================
+// ===== 3. The ways to reach us, and the form =================================
+const mailUs = page.locator('#contact').getByRole('link', { name: 'Email us' })
+check(
+  (await mailUs.getAttribute('href')).startsWith('mailto:hello@amaraguest.com?'),
+  'Email us opens an email to us',
+)
+// A number is shown only when there is one (contact.ts), and never a dead link.
+const ways = await page
+  .locator('#contact ul a')
+  .evaluateAll((links) => links.map((a) => a.getAttribute('href')))
+check(
+  ways.every((to) => /^(mailto:hello@|tel:\+\d{9,}|https:\/\/wa\.me\/\d{9,}\?)/.test(to)),
+  `every way to reach us leads somewhere (${ways.length})`,
+)
+check(
+  (await page.locator('#contact').getByLabel('Your name').inputValue()) ===
+    'Oluwaseun Adebayo-Williamson',
+  'the name from the card is already in the form',
+)
+await page.locator('#contact').getByLabel('Your name').fill('')
 const country = page.getByLabel('Country')
 check((await country.inputValue()) === 'NG', 'the country opens on Nigeria')
 check((await country.locator('option').count()) === 246, 'every country is there to choose')
@@ -218,19 +245,21 @@ await page.evaluate(() => {
     e.preventDefault()
   })
 })
-const send = page.getByRole('button', { name: 'Ask for my demo' })
+const send = page.getByRole('button', { name: 'Book my session' })
 await send.click()
 await page.getByText('Please fill in your name and the name of your place.').waitFor()
 check((await page.evaluate(() => window.sent.length)) === 0, 'no name: nothing opens')
-await page.locator('#demo').getByLabel('Your name').fill('Ngozi & Sons')
+await page.locator('#contact').getByLabel('Your name').fill('Ngozi & Sons')
 await country.selectOption('GB')
 await page.getByRole('button', { name: 'Both' }).click()
 await send.click()
-await page.getByText('Your email is ready.').waitFor()
+await page.getByText('Your message is ready.').waitFor()
 const mail = decodeURIComponent((await page.evaluate(() => window.sent[0])) ?? '')
 check(
-  mail.startsWith('mailto:hello@amaraguest.com?subject=A demo for The Grand Palm&body=') &&
-    mail.includes('I would like to see AmaraGuest for The Grand Palm, United Kingdom.') &&
+  mail.startsWith('mailto:hello@amaraguest.com?subject=A session for The Grand Palm&body=') &&
+    mail.includes(
+      'I would like to book a session about amaraGUEST for The Grand Palm, United Kingdom.',
+    ) &&
     mail.includes('It is a hotel with a restaurant.') &&
     mail.endsWith('Ngozi & Sons'),
   `the email is written (${mail.slice(0, 60)})`,
@@ -249,10 +278,10 @@ for (const where of ['down', null]) {
   await other.context().close()
 }
 
-// ===== 5. A computer: the links, one demo link only when it is useful ========
+// ===== 5. A computer: the links, one contact link only when it is useful =====
 const desk = await open({ width: 1440, height: 900 })
 const bar = desk.getByRole('banner')
-const ask = bar.getByText('Book a demo')
+const ask = bar.locator('a[class*="askLink"]')
 const pair = await desk.evaluate(() =>
   [...document.querySelectorAll('#top [class*="sell"] > [class*="acts"] > *')].map((el) => {
     const r = el.getBoundingClientRect()
@@ -261,7 +290,7 @@ const pair = await desk.evaluate(() =>
 )
 check(pair.length === 2 && pair[0] === pair[1], `the two buttons are one pair (${pair})`)
 const shown = () => ask.evaluate((el) => getComputedStyle(el).visibility === 'visible')
-check(!(await shown()), 'the bar has no demo link while the first screen has the button')
+check(!(await shown()), 'the bar has no contact link while the first screen has the button')
 for (const [words, id] of [
   ['Concierge', 'concierge'],
   ['The system', 'system'],
@@ -280,7 +309,7 @@ for (const [words, id] of [
   check(Math.abs(top) < 120, `bar, ${words} lands (${Math.round(top)})`)
 }
 await desk.waitForTimeout(700)
-check(await shown(), 'further down, the demo link is in the bar')
+check(await shown(), 'further down, the contact link is in the bar')
 await ask.click()
 await desk.waitForTimeout(1500)
 check(!(await shown()), 'and leaves again beside the form')
@@ -288,111 +317,10 @@ const signIn = bar.getByRole('link', { name: 'Sign in' })
 check((await signIn.getAttribute('href')) === '/sign-in/', 'Sign in goes to the app')
 await desk.screenshot({ path: `${SHOTS}/landing5-desk.png` })
 
-// The night: each scene takes the screen in turn, and the bottle is counted.
-const night = desk.locator('[data-live]')
-await desk.waitForTimeout(1500) // the slow scroll to the form has ended
-for (const [part, scene, words] of [
-  [0.25, 0, 'Not accounted for'],
-  [0.45, 1, 'On the menu tonight'],
-  [0.56, 1, 'Whisky by the shot'],
-  [0.68, 1, 'How was your dinner?'],
-  [0.99, 2, 'Deluxe room, 3 nights'],
-]) {
-  await night.evaluate((el, at) => {
-    const top = el.getBoundingClientRect().top + scrollY
-    scrollTo({ top: top + (el.offsetHeight - innerHeight) * at, behavior: 'instant' })
-  }, part)
-  await desk.waitForTimeout(1200)
-  const front = await desk.getByText(words).evaluate((el) => {
-    const r = el.getBoundingClientRect()
-    const top = document.elementFromPoint(r.left + 20, r.top + r.height / 2)
-    return [el.closest('[data-on]')?.dataset.scene, el.parentElement.contains(top)].join()
-  })
-  check(front === `${scene},true`, `the night, ${words} is in front (${front})`)
-}
-
-// ===== 6. Every width, the whole way down ====================================
-for (const [width, height] of [
-  [320, 568],
-  [360, 640],
-  [360, 740],
-  [390, 844],
-  [844, 390],
-  [768, 1024],
-  [1024, 768],
-  [1280, 720],
-  [1920, 1080],
-]) {
-  const wide = await open({ width, height })
-  await wide.locator('input').first().fill('The Grand Palm Resort Abuja')
-  const sideways = await wide.evaluate(async () => {
-    const all = document.documentElement
-    for (let y = 0; y < all.scrollHeight; y += innerHeight * 0.7) {
-      scrollTo({ top: y, behavior: 'instant' })
-      // A busy computer draws late, and words arrive when a screen is drawn.
-      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
-      await new Promise((r) => setTimeout(r, 60))
-    }
-    return all.scrollWidth - innerWidth
-  })
-  check(sideways <= 0, `${width}: nothing wider than the screen`)
-  const hidden = await wide.evaluate(() => {
-    const words = [...document.querySelectorAll('main h2, main h3, main p, main dt')]
-    return words.filter((el) => (!el.closest('[data-r]:not([data-in])') ? false : true)).length
-  })
-  check(hidden === 0, `${width}: every word has arrived (${hidden} still hidden)`)
-  // The four asks are big tiles, two and two, as on the TV; the rest are rows.
-  const rows = (await wrongRows(wide)).filter((fault) => !fault.includes('Two more towels'))
-  check(rows.length === 0, `${width}: rows line up ${rows.slice(0, 2).join(' | ')}`)
-  await wide.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
-  await wide.waitForTimeout(1200)
-  const clear = await wide.evaluate(() => {
-    const box = (el) => el.getBoundingClientRect()
-    const h1 = document.querySelector('h1')
-    const tvBox = box(document.querySelector('#top [class*="screen"]'))
-    const foot = [...document.querySelectorAll('#top [class*="acts"] > *')].map(
-      (a) => box(a).bottom,
-    )
-    const capsule = box(document.querySelector('header > div')).bottom
-    const h = box(h1)
-    const apart = h.bottom <= tvBox.top + 6 || h.right <= tvBox.left
-    return { apart, free: h.top >= capsule - 2, fits: Math.max(...foot.slice(0, 2)) <= innerHeight }
-  })
-  check(
-    clear.apart && clear.fits && clear.free,
-    `${width}: the first screen fits, words clear of the TV and the bar`,
-  )
-  await wide.screenshot({ path: `${SHOTS}/landing6-${width}.png` })
-  await wide.context().close()
-}
-
-// ===== 7. No scripts, and no motion ==========================================
-const plain = await open({ javaScriptEnabled: false })
-check(
-  (await plain
-    .locator('[data-r]')
-    .evaluateAll((els) => els.every((el) => getComputedStyle(el).opacity === '1'))) === true,
-  'with no scripts every word is there',
+const old = await desk.evaluate(() =>
+  (document.documentElement.outerHTML.match(/Amara ?Guest(?!TV)/g) ?? []).join(),
 )
-await plain.waitForTimeout(4200)
-check(
-  (await plain
-    .locator('#top [class*="leaf"]')
-    .evaluateAll((els) => els.every((el) => getComputedStyle(el).opacity === '0'))) === true,
-  'and the doors open by themselves',
-)
-const calm = await open({ reducedMotion: 'reduce' })
-check(
-  (await calm.locator('[data-live]').count()) === 0 &&
-    (await calm.getByText('Your suite is ready').isVisible()) === false,
-  'with reduced motion: no doors, no standing page',
-)
-await go(calm, 'ai')
-const answer = calm.getByText('Three guests mentioned')
-check(
-  (await answer.locator('..').evaluate((el) => getComputedStyle(el).opacity)) === '1',
-  'with reduced motion the answer is simply there',
-)
+check(old === '', `the name is amaraGUEST everywhere (${old})`)
 check(errors.length === 0, `no errors (${errors.slice(0, 2).join(' | ')})`)
 
 await browser.close()

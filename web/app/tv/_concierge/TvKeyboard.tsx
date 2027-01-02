@@ -1,6 +1,6 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * tv/_concierge/TvKeyboard.tsx: Amara Guest's own keyboard on the TV, for
+ * tv/_concierge/TvKeyboard.tsx: amaraGUEST's own keyboard on the TV, for
  * searching the menu when the TV's keyboard does not appear. Three rows of
  * letters and a space, then Delete, Clear and Done. The arrows move, OK
  * types; MenuPanel.tsx works the keys (shared/remote.ts keyboardMove).

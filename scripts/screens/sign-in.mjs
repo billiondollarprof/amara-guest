@@ -210,7 +210,7 @@ const centreOf = async (loc) => {
 }
 const mid = await centreOf(page.locator('main section'))
 check(
-  Math.abs((await centreOf(page.getByRole('img', { name: 'AmaraGuest' }))) - mid) < 2,
+  Math.abs((await centreOf(page.getByRole('img', { name: 'amaraGUEST' }))) - mid) < 2,
   'the logo is centred at the top of the card',
 )
 await page.getByLabel('Your PIN').fill('258')

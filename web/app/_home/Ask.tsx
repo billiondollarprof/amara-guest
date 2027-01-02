@@ -11,6 +11,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Name } from './Name'
 import frame from './frame.module.css'
 import styles from './ask.module.css'
 
@@ -62,7 +63,7 @@ export function Ask() {
           They ask the TV. <em>Your team moves.</em>
         </h2>
         <p className={frame.lead} data-r>
-          With the AmaraGuest Concierge, a guest asks from the TV or from their own phone, and the
+          With the <Name /> Concierge, a guest asks from the TV or from their own phone, and the
           request goes straight to the department that answers it.
         </p>
       </div>

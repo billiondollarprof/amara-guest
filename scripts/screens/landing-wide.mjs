@@ -1,0 +1,102 @@
+// Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
+/*
+ * screens/landing-wide.mjs: the landing page at every width, all the way down.
+ *
+ * Checks: nothing is wider than the screen from 320 to 1920; every word
+ * arrives; rows line up; the first screen fits with its words clear of the TV;
+ * the words are there with no scripts and with less motion.
+ *
+ * Usage: build web/, then: node scripts/screens/landing-wide.mjs [folder]
+ */
+import { browser, errors, go, open, site } from './landing-open.mjs'
+import { check, finish, shotsFolder, wrongRows } from './lib.mjs'
+
+const SHOTS = shotsFolder()
+
+// ===== 1. Every width, the whole way down ====================================
+for (const [width, height] of [
+  [320, 568],
+  [360, 640],
+  [360, 740],
+  [390, 844],
+  [844, 390],
+  [768, 1024],
+  [1024, 768],
+  [1280, 720],
+  [1920, 1080],
+]) {
+  const wide = await open({ width, height })
+  await wide.locator('input').first().fill('The Grand Palm Resort Abuja')
+  const sideways = await wide.evaluate(async () => {
+    const all = document.documentElement
+    for (let y = 0; y < all.scrollHeight; y += innerHeight * 0.7) {
+      scrollTo({ top: y, behavior: 'instant' })
+      // A busy computer draws late, and words arrive when a screen is drawn.
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+      await new Promise((r) => setTimeout(r, 60))
+    }
+    return all.scrollWidth - innerWidth
+  })
+  check(sideways <= 0, `${width}: nothing wider than the screen`)
+  const hidden = await wide.evaluate(() => {
+    const words = [...document.querySelectorAll('main h2, main h3, main p, main dt')]
+    return words.filter((el) => (!el.closest('[data-r]:not([data-in])') ? false : true)).length
+  })
+  check(hidden === 0, `${width}: every word has arrived (${hidden} still hidden)`)
+  // The four asks are big tiles, two and two, as on the TV; the rest are rows.
+  const rows = (await wrongRows(wide)).filter((fault) => !fault.includes('Two more towels'))
+  check(rows.length === 0, `${width}: rows line up ${rows.slice(0, 2).join(' | ')}`)
+  await wide.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+  await wide.waitForTimeout(1200)
+  const clear = await wide.evaluate(() => {
+    const box = (el) => el.getBoundingClientRect()
+    const h1 = document.querySelector('h1')
+    const tvBox = box(document.querySelector('#top [class*="screen"]'))
+    const foot = [...document.querySelectorAll('#top [class*="acts"] > *')].map(
+      (a) => box(a).bottom,
+    )
+    const capsule = box(document.querySelector('header > div')).bottom
+    const h = box(h1)
+    const apart = h.bottom <= tvBox.top + 6 || h.right <= tvBox.left
+    return { apart, free: h.top >= capsule - 2, fits: Math.max(...foot.slice(0, 2)) <= innerHeight }
+  })
+  check(
+    clear.apart && clear.fits && clear.free,
+    `${width}: the first screen fits, words clear of the TV and the bar`,
+  )
+  await wide.screenshot({ path: `${SHOTS}/landing6-${width}.png` })
+  await wide.context().close()
+}
+
+// ===== 2. No scripts, and no motion ==========================================
+const plain = await open({ javaScriptEnabled: false })
+check(
+  (await plain
+    .locator('[data-r]')
+    .evaluateAll((els) => els.every((el) => getComputedStyle(el).opacity === '1'))) === true,
+  'with no scripts every word is there',
+)
+await plain.waitForTimeout(6200)
+check(
+  (await plain
+    .locator('#top [class*="leaf"]')
+    .evaluateAll((els) => els.every((el) => getComputedStyle(el).opacity === '0'))) === true,
+  'and the doors open by themselves',
+)
+const calm = await open({ reducedMotion: 'reduce' })
+check(
+  (await calm.locator('[data-live]').count()) === 0 &&
+    (await calm.getByText('Your suite is ready').isVisible()) === false,
+  'with reduced motion: no doors, no standing page',
+)
+await go(calm, 'ai')
+const answer = calm.getByText('Three guests mentioned')
+check(
+  (await answer.locator('..').evaluate((el) => getComputedStyle(el).opacity)) === '1',
+  'with reduced motion the answer is simply there',
+)
+check(errors.length === 0, `no errors (${errors.slice(0, 2).join(' | ')})`)
+
+await browser.close()
+site.close()
+finish('landing page, every width')

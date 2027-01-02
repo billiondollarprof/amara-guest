@@ -147,11 +147,11 @@ jobs:
           done
           curl -fsS "$base/" | grep -q 'before they unpack' || { echo "FAIL: home page"; exit 1; }
           curl -fsSI "$base/" | grep -qi 'content-security-policy' || { echo "FAIL: no CSP"; exit 1; }
-          curl -fsS "$base/sign-in/" | grep -q 'aria-label="AmaraGuest"' || { echo "FAIL: sign in page"; exit 1; }
+          curl -fsS "$base/sign-in/" | grep -q 'aria-label="amaraGUEST"' || { echo "FAIL: sign in page"; exit 1; }
           # A TV can ask for a code: the Worker reaches the database with its key.
           curl -fsS -X POST "$base/api/tv/pair/start" | grep -qE '"code":"[A-HJ-NP-Z]{6}"' \
             || { echo "FAIL: a TV cannot get a pairing code"; exit 1; }
-          curl -fsS "$base/tv/" | grep -q 'aria-label="AmaraGuest"' || { echo "FAIL: TV page"; exit 1; }
+          curl -fsS "$base/tv/" | grep -q 'aria-label="amaraGUEST"' || { echo "FAIL: TV page"; exit 1; }
           # The TVs' live line is wired (BUILD 3.3): a plain GET is told to use a
           # WebSocket, and a nudge without a sign in is refused, not "not set up".
           code=$(curl -s -o /dev/null -w '%{http_code}' "$base/api/tv/live")

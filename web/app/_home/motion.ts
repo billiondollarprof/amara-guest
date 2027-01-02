@@ -83,6 +83,19 @@ export function useScene<T extends HTMLElement>(
 export function useReveals(root: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const page = root.current
+    if (!page) return
+    // 3. The pictures further down come after the first screen is whole, so
+    // they never keep it waiting (data-pic in frame.module.css).
+    const draw = () => page.setAttribute('data-drawn', '')
+    const drawn = window.setTimeout(draw, 2500)
+    addEventListener('scroll', draw, { once: true, passive: true })
+    return () => {
+      clearTimeout(drawn)
+      removeEventListener('scroll', draw)
+    }
+  }, [root])
+  useEffect(() => {
+    const page = root.current
     if (!page || still()) return
     const seen = new IntersectionObserver(
       (entries) =>

@@ -70,3 +70,10 @@ lines, over our limit, so we use our own two tools in `web/app/_home/motion.ts`.
   a headline and nothing else. Try a double barrelled name and a five word
   hotel. Cards behind the front one show their backs, never half their words.
   One left edge for the bar and every section at 1920.
+- 2027-01-02, Anthony on his iPhone. A standing stage is `100lvh` and its words
+  `100svh`, or a black strip shows at the foot when the phone's bar goes. Give
+  it `overflow: clip`: a browser scrolls `hidden` inside to reach a button, and
+  the TV left the screen. A phone may let go in the middle of a wipe, so finish
+  it. Cards a finger can turn must move the page itself, or they have to be
+  scrolled through again. Gold text is cut where its box ends: leave room for
+  the tail of a y, and look at a name that has one.

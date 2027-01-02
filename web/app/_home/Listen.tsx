@@ -11,6 +11,7 @@
 'use client'
 
 import { useScene } from './motion'
+import { Name } from './Name'
 import frame from './frame.module.css'
 import styles from './listen.module.css'
 
@@ -29,7 +30,7 @@ export function Listen() {
           AI that hears what guests <em>never say at the desk.</em>
         </h2>
         <p className={frame.lead} data-r>
-          Private Opinions lets a guest tell you quietly, before they leave. The AI in AmaraGuest
+          Private Opinions lets a guest tell you quietly, before they leave. The AI in <Name />{' '}
           answers them kindly, tells you what keeps coming up, and passes on what needs a person.
         </p>
       </div>
@@ -41,7 +42,7 @@ export function Listen() {
         ))}
         <div className={styles.answer}>
           <p className={styles.by}>
-            <i aria-hidden="true" /> AmaraGuest AI
+            <i aria-hidden="true" /> <Name /> AI
           </p>
           <p className={styles.found}>Three guests mentioned the hot water this week.</p>
           <p className={styles.keep}>

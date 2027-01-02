@@ -75,7 +75,7 @@ export function Keep() {
             ))}
           </dl>
           <p className={frame.lead} data-r>
-            Want your own private copy, on your own account? <a href="#demo">Ask us</a>.
+            Want your own private copy, on your own account? <a href="#contact">Ask us</a>.
           </p>
         </div>
       </div>

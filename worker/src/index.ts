@@ -1,6 +1,6 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * index.ts: the Amara Guest Worker. It only routes: each route lives in its
+ * index.ts: the amaraGUEST Worker. It only routes: each route lives in its
  * own file (BUILD.md section 4).
  *
  * Why: one small program on Cloudflare handles everything a static page

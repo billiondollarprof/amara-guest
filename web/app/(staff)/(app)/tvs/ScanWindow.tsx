@@ -19,7 +19,7 @@ import own from './tvs.module.css'
 
 const WORDS: Record<CameraProblem, string> = {
   'not allowed':
-    'The camera is not allowed. Allow it for AmaraGuest in your phone’s settings, or type the 6 letters.',
+    'The camera is not allowed. Allow it for amaraGUEST in your phone’s settings, or type the 6 letters.',
   none: 'No camera was found here. Type the 6 letters on the TV.',
   failed: 'The camera could not start. Try again, or type the 6 letters.',
 }

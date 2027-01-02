@@ -14,9 +14,9 @@ const SAYS =
   'The AI powered system that runs a hotel or restaurant from one place, and welcomes every guest by name on the TV in their room.'
 
 export const metadata: Metadata = {
-  title: 'AmaraGuest',
+  title: 'amaraGUEST',
   description: SAYS,
-  openGraph: { title: 'AmaraGuest', description: SAYS, type: 'website', siteName: 'AmaraGuest' },
+  openGraph: { title: 'amaraGUEST', description: SAYS, type: 'website', siteName: 'amaraGUEST' },
 }
 
 export default function Home() {

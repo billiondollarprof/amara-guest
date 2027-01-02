@@ -8,7 +8,7 @@
  * the page stays in sight beside it (Anthony, 2027-01-02: "it should not cover
  * the entire screen ... an animated, slowly opened menu ... by the side").
  *
- * The demo link joins the bar only after the first screen, and leaves again at
+ * The contact link joins the bar only after the first screen, and leaves again at
  * the form, because he does not want one button shown twice.
  *
  * Never: cover the whole page with the menu.
@@ -46,9 +46,9 @@ export function Bar() {
       onScroll(() => {
         setPast(scrollY > innerHeight * 0.6)
         const top = (id: string) => document.querySelector(id)?.getBoundingClientRect().top ?? 9e9
-        setAsking(top('#demo') < innerHeight * 0.6)
+        setAsking(top('#contact') < innerHeight * 0.6)
         const passed = ALL.filter(([id]) => top(id) < innerHeight * 0.45)
-        setHere(top('#demo') < innerHeight * 0.45 ? '' : (passed.at(-1)?.[0] ?? ''))
+        setHere(top('#contact') < innerHeight * 0.45 ? '' : (passed.at(-1)?.[0] ?? ''))
       }),
     [],
   )
@@ -82,7 +82,7 @@ export function Bar() {
   return (
     <header className={styles.bar} data-past={past || undefined}>
       <div className={styles.glass}>
-        <a className={styles.home} href="#top" aria-label="AmaraGuest, top of the page">
+        <a className={styles.home} href="#top" aria-label="amaraGUEST, top of the page">
           <Wordmark size={34} />
         </a>
         <nav className={styles.links} aria-label="This page">
@@ -102,12 +102,12 @@ export function Bar() {
         <div className={styles.end}>
           <a
             className={styles.askLink}
-            href="#demo"
+            href="#contact"
             data-show={ask || undefined}
             tabIndex={ask ? undefined : -1}
             aria-hidden={ask ? undefined : true}
           >
-            Book a demo
+            Contact us
           </a>
           <SignInLink className={styles.signIn} />
           <button
@@ -153,8 +153,8 @@ export function Bar() {
           ))}
         </nav>
         <div className={styles.menuFoot}>
-          <a className={frame.button} href="#demo" onClick={close}>
-            Book a private demo
+          <a className={frame.button} href="#contact" onClick={close}>
+            Contact us
           </a>
           <SignInLink className={`${frame.button} ${frame.glass}`} />
         </div>

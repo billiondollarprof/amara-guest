@@ -1,6 +1,6 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * layout.tsx: the frame around every Amara Guest screen.
+ * layout.tsx: the frame around every amaraGUEST screen.
  *
  * Why: loads the two brand typefaces once and sets the page language and
  * title, so each screen only draws its own content.
@@ -18,11 +18,11 @@ const serif = Playfair_Display({ subsets: ['latin'], variable: '--font-serif' })
 const sans = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-sans' })
 
 // 2. What the browser and search engines see.
-// The name is AmaraGuest, one word (Anthony, 2026-12-15), at amaraguest.com.
-// The tab shows the AmaraGuest mark (public/favicon.ico, icon.svg).
+// The name is amaraGUEST, one word (Anthony, 2026-12-15), at amaraguest.com.
+// The tab shows the amaraGUEST mark (public/favicon.ico, icon.svg).
 export const metadata: Metadata = {
-  title: 'AmaraGuest',
-  applicationName: 'AmaraGuest',
+  title: 'amaraGUEST',
+  applicationName: 'amaraGUEST',
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },
