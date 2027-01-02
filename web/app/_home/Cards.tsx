@@ -21,15 +21,6 @@ import { LogoMark } from '@/lib/brand/Logo'
 import { usePlace } from './place'
 import cards from './cards.module.css'
 
-const TONIGHT = ['Grilled sea bass', 'Jollof rice', 'Ribeye steak', 'Warm chocolate cake'] as const
-const DRINKS = [
-  'Red wine by the glass',
-  'Chapman',
-  'Whisky by the shot',
-  'Fresh orange juice',
-] as const
-const OPINION = ['The food', 'The service', 'The atmosphere', 'Only the team reads it'] as const
-
 export function Cards({
   front,
   turnTo,
@@ -42,12 +33,13 @@ export function Cards({
   /** Bring one card to the front, slowly. */
   rest: (card: number) => void
 }) {
-  const { typed, name } = usePlace()
-  const place = typed.trim() ? name : 'Your Restaurant'
+  const { kind, typed, name, words } = usePlace()
+  const place = kind === 'hotel' && !typed.trim() ? 'Your Restaurant' : name
+  const food = [place, 'On the menu tonight', words.menu] as const
+  const bar = [place, 'From the bar', words.drinks] as const
   const hand = [
-    [place, 'On the menu tonight', TONIGHT],
-    [place, 'From the bar', DRINKS],
-    ['Private Opinions', 'How was your dinner?', OPINION],
+    ...(words.first === 'menu' ? [food, bar] : [bar, food]),
+    ['Private Opinions', words.opinion, words.opinions],
   ] as const
   const drag = useRef({ x: 0, y: 0, from: 0, by: 0, on: false, moved: false })
 

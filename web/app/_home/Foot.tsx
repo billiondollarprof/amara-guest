@@ -8,6 +8,7 @@
 import { SignInLink } from '../SignInLink'
 import { HELLO } from './contact'
 import { Name } from './Name'
+import { KINDS, WORDS } from './words'
 import styles from './contact.module.css'
 
 export function Foot() {
@@ -15,7 +16,11 @@ export function Foot() {
     <footer className={styles.foot}>
       <nav className={styles.footLinks} aria-label="Foot of the page">
         <a href="#top">Top of the page</a>
-        <a href="#inventory">Inventory</a>
+        {KINDS.map((kind) => (
+          <a key={kind} href={WORDS[kind].path}>
+            For {kind === 'lounge' ? 'lounges and bars' : `${kind}s`}
+          </a>
+        ))}
         <SignInLink />
         <a href={`mailto:${HELLO}`}>{HELLO}</a>
       </nav>

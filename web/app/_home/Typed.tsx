@@ -15,10 +15,7 @@
 import type { CSSProperties } from 'react'
 import styles from './doors.module.css'
 
-const LINES = [
-  ['Welcome to amara', 'GUEST'],
-  ['Your suite is ready', ''],
-] as const
+const WELCOME = ['Welcome to amara', 'GUEST'] as const
 
 const letters = (words: string, from: number) =>
   [...words].map((letter, i) => (
@@ -27,16 +24,16 @@ const letters = (words: string, from: number) =>
     </i>
   ))
 
-export function Typed() {
+export function Typed({ line }: { line: string }) {
   // A breath of 4 letters between the two lines.
-  const second = LINES[0].join('').length + 4
+  const second = WELCOME.join('').length + 4
   return (
     <div className={styles.typed}>
       <p>
-        {letters(LINES[0][0], 0)}
-        <b>{letters(LINES[0][1], LINES[0][0].length)}</b>
+        {letters(WELCOME[0], 0)}
+        <b>{letters(WELCOME[1], WELCOME[0].length)}</b>
       </p>
-      <p>{letters(LINES[1][0], second)}</p>
+      <p>{letters(line, second)}</p>
     </div>
   )
 }

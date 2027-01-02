@@ -3,7 +3,7 @@
  * _home/Keep.tsx: privacy and security. The double ring of the mark closes
  * around the lock as the visitor scrolls.
  *
- * Every line is how the system works today: one hotel's rows are out of reach
+ * Every line is how the system works today: one place's rows are out of reach
  * of another's (RLS, tested for every table), sign in by emailed code, a PIN
  * on the device that locks after 15 minutes, and menus by job.
  *
@@ -13,26 +13,23 @@
 'use client'
 
 import { useScene } from './motion'
+import { usePlace } from './place'
+import type { Words } from './words'
 import frame from './frame.module.css'
 import styles from './keep.module.css'
 
-const KEPT = [
-  [
-    'Your records are yours alone',
-    "Each hotel's records are kept apart, so no other hotel can open yours.",
-  ],
+const kept = (words: Words) => [
+  ['Your records are yours alone', words.apart],
   [
     'No passwords to lose',
     'Staff sign in with a code sent to their email, then a PIN on their own device.',
   ],
-  [
-    'Each job has its own keys',
-    'The kitchen sees orders. The front desk sees guests. You decide who sees money.',
-  ],
+  ['Each job has its own keys', words.keys],
   ['It locks itself', 'A phone left on the counter asks for the PIN again after 15 minutes.'],
-] as const
+]
 
 export function Keep() {
+  const { words } = usePlace()
   const ref = useScene<HTMLDivElement>(0.15)
   return (
     <section className={styles.keep} id="privacy">
@@ -64,10 +61,10 @@ export function Keep() {
         </svg>
         <div className={styles.words}>
           <h2 data-r>
-            What happens in your hotel <em>stays in your hotel.</em>
+            {words.safe[0]} <em>{words.safe[1]}</em>
           </h2>
           <dl>
-            {KEPT.map(([what, how]) => (
+            {kept(words).map(([what, how]) => (
               <div key={what} data-r>
                 <dt>{what}</dt>
                 <dd>{how}</dd>

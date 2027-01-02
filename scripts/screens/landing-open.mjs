@@ -1,7 +1,7 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * screens/landing-open.mjs: open the landing page for its three checks
- * (landing, landing-night, landing-wide), which run at the same time.
+ * screens/landing-open.mjs: open the landing page for its four checks
+ * (landing, landing-kinds, landing-night, landing-wide), which run at the same time.
  *
  * Never: put a check in here.
  */
@@ -11,7 +11,13 @@ export const site = serve({ headers: true })
 export const browser = await chromium.launch()
 export const errors = []
 
-export async function open({ width = 390, height = 844, country = 'NG', ...more } = {}) {
+export async function open({
+  width = 390,
+  height = 844,
+  country = 'NG',
+  path = '/',
+  ...more
+} = {}) {
   const context = await browser.newContext({ viewport: { width, height }, ...more })
   const page = await context.newPage()
   page.asked = []
@@ -22,7 +28,7 @@ export async function open({ width = 390, height = 844, country = 'NG', ...more 
   await page.route('**/api/country', (route) =>
     country === 'down' ? route.abort() : json(route, { country }),
   )
-  await page.goto(`${site.base}/`)
+  await page.goto(`${site.base}${path}`)
   return page
 }
 export const go = (page, id) =>

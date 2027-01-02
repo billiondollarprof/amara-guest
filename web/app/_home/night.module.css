@@ -10,6 +10,14 @@
   position: relative;
   background: #040c09;
 }
+/* Straight after the first screen, it comes up into the space the walk leaves, as
+   ask.module.css does for a hotel. */
+@media (max-width: 999px) {
+  [id='top'] + .night {
+    z-index: 3;
+    margin-top: calc(-1 * max(0px, 62svh - 440px));
+  }
+}
 .mark {
   position: absolute;
   left: 0;
@@ -47,8 +55,13 @@
   min-height: 0;
   margin-top: 112px;
   background-image:
-    linear-gradient(180deg, #f6efe0, transparent 16% 78%, #f6efe0), url(/img/home/morning.webp);
+    linear-gradient(180deg, #f6efe0, transparent 16% 78%, #f6efe0),
+    var(--pic, url(/img/home/morning.webp));
   background-position: 84% 0;
+}
+/* A restaurant before it opens, its owner with the night on a phone. */
+.opening {
+  --pic: url(/img/home/opening.webp);
 }
 .day {
   background: linear-gradient(180deg, #f6efe0 60%, #eadfc8);
@@ -349,7 +362,7 @@
     margin: 0;
     background-image:
       linear-gradient(90deg, #f6efe0 4%, rgba(246, 239, 224, 0.86) 30%, transparent 56%),
-      linear-gradient(0deg, #efe5d0, transparent 24%), url(/img/home/morning.webp);
+      linear-gradient(0deg, #efe5d0, transparent 24%), var(--pic, url(/img/home/morning.webp));
     background-position: 100% 30%;
   }
   .shelf {

@@ -50,7 +50,11 @@
   "observability": { "enabled": true },
   // The database the TV calls go to. The secret key is a Worker secret,
   // set by .github/workflows/deploy.yml, never here.
-  "vars": { "SUPABASE_URL": "https://vsfrgbvcqcuhljdlwjze.supabase.co" },
+  "vars": {
+    "SUPABASE_URL": "https://vsfrgbvcqcuhljdlwjze.supabase.co",
+    // The landing page's form goes here (worker/src/contact.ts).
+    "CONTACT_TO": "anthony@stellaxafe.com",
+  },
   // Each venue's own pictures (worker/src/photos.ts). The deploy makes the
   // bucket if it is missing. The clean up runs every night at 02:20 UTC.
   "r2_buckets": [{ "binding": "PICTURES", "bucket_name": "amara-guest-pictures" }],
@@ -75,7 +79,11 @@
         { "pattern": "amaraguest-testing.stellaxafe.com", "custom_domain": true },
       ],
       "observability": { "enabled": true },
-      "vars": { "SUPABASE_URL": "https://nohdmnlvvadxcrfmyomi.supabase.co" },
+      "vars": {
+        "SUPABASE_URL": "https://nohdmnlvvadxcrfmyomi.supabase.co",
+        // The landing page's form goes here (worker/src/contact.ts).
+        "CONTACT_TO": "anthony@stellaxafe.com",
+      },
       "r2_buckets": [{ "binding": "PICTURES", "bucket_name": "amara-guest-pictures-testing" }],
       "triggers": { "crons": ["20 2 * * *"] },
       "durable_objects": { "bindings": [{ "name": "LIVE", "class_name": "VenueLine" }] },

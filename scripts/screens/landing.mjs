@@ -7,9 +7,9 @@
  * restaurant's cards and in the form; each stay changes the welcome; every ask
  * goes to its own department; the menu opens beside the page, goes where it
  * says and closes; no button is shown twice on the first screen; the ways to
- * reach us work; the country opens on the visitor's own; the message is written
- * right and a missing name is asked for; what they type goes nowhere on the
- * network; the links in the bar all land; the name is amaraGUEST everywhere.
+ * reach us work; the country opens on the visitor's own; the form sends itself
+ * once, to us and nowhere else, asks for what is missing, and offers WhatsApp,
+ * already written, when it cannot be sent; the links in the bar all land; the name is amaraGUEST everywhere.
  *
  * The night and its cards: landing-night.mjs. Every width, no scripts and less
  * motion: landing-wide.mjs.
@@ -17,7 +17,7 @@
  * Usage: build web/, then: node scripts/screens/landing.mjs [folder]
  */
 import { browser, errors, onScreen, open, site } from './landing-open.mjs'
-import { check, finish, shotsFolder } from './lib.mjs'
+import { check, finish, json, shotsFolder } from './lib.mjs'
 
 const SHOTS = shotsFolder()
 const HOTEL = 'The Grand Palm'
@@ -68,6 +68,11 @@ const acts = await page.evaluate(
 )
 check(acts === 2, 'two buttons under the words')
 
+// On a busy computer the buttons are still rising here: a press waits for them.
+await page.waitForFunction(() => {
+  const acts = document.querySelector('#top [class*="sell"] > [class*="acts"]')
+  return acts.getAnimations().every((a) => a.playState === 'finished')
+})
 // They check in: no name asks for one, then the doors open on theirs.
 await page.getByRole('button', { name: 'Check in as a guest' }).click()
 const card = page.getByRole('dialog', { name: 'Who is checking in?' })
@@ -77,7 +82,7 @@ await card.getByRole('button', { name: 'Close' }).click()
 check(!(await card.isVisible()), 'the card closes')
 await page.getByRole('button', { name: 'Check in as a guest' }).click()
 await card.getByLabel('Your name').fill('Oluwaseun Adebayo-Williamson')
-await card.getByLabel('Your hotel').fill(HOTEL)
+await card.getByLabel('The name of your hotel').fill(HOTEL)
 const sound = card.getByRole('button', { name: 'Sound on' })
 await sound.click()
 check(await card.getByRole('button', { name: 'Sound off' }).isVisible(), 'the sound can be off')
@@ -105,7 +110,7 @@ await page.screenshot({ path: `${SHOTS}/landing1-in.png` })
 check((await tv.getByText(HOTEL, { exact: true }).count()) === 1, 'the hotel is on the TV too')
 // The hotel was asked once: below, they see it and can change it, nothing more.
 await page.getByRole('link', { name: 'See their next stay' }).click()
-const field = page.getByLabel('The name of your hotel')
+const field = page.locator('#welcome').getByLabel('The name of your hotel')
 await page.waitForTimeout(900)
 check((await field.count()) === 0, 'the hotel is not asked for again')
 const change = page.getByRole('button', { name: 'Change' })
@@ -133,7 +138,10 @@ check(
   (await page.locator('[data-scene="1"]').getByText(HOTEL).count()) === 2,
   'and on the restaurant cards',
 )
-check((await page.getByLabel('Hotel or restaurant').inputValue()) === HOTEL, 'and in the form')
+check(
+  (await page.locator('#contact').getByLabel('The name of your place').inputValue()) === HOTEL,
+  'and in the form',
+)
 
 for (const [ask, to] of [
   ['Dinner in the room', 'Kitchen'],
@@ -151,7 +159,7 @@ await page.getByRole('button', { name: 'Third stay' }).click()
 await field.fill('The Royal Continental Resort Residences')
 await page.waitForTimeout(1500)
 const long = await page.evaluate(() => {
-  const box = document.querySelector('#top input')
+  const box = document.querySelector('#welcome input')
   const tvBox = document.querySelector('#top [class*="screen"]')
   const parts = [...tvBox.querySelectorAll('span')].filter((el) => el.innerText)
   const at = parts.map((el) => el.getBoundingClientRect())
@@ -178,7 +186,7 @@ await page.evaluate(async () => {
 })
 const typing = await page.evaluate(() => ({
   tv: document.querySelector('#top [class*="screen"]').getBoundingClientRect().top,
-  box: document.querySelector('#top input').getBoundingClientRect().bottom,
+  box: document.querySelector('#welcome input').getBoundingClientRect().bottom,
 }))
 check(typing.tv > 50 && typing.box < 475, `typing, they see the TV (${JSON.stringify(typing)})`)
 await field.fill(HOTEL)
@@ -219,13 +227,12 @@ check(
   (await mailUs.getAttribute('href')).startsWith('mailto:hello@amaraguest.com?'),
   'Email us opens an email to us',
 )
-// A number is shown only when there is one (contact.ts), and never a dead link.
 const ways = await page
   .locator('#contact ul a')
-  .evaluateAll((links) => links.map((a) => a.getAttribute('href')))
+  .evaluateAll((links) => links.map((a) => a.getAttribute('href').split('?')[0]))
 check(
-  ways.every((to) => /^(mailto:hello@|tel:\+\d{9,}|https:\/\/wa\.me\/\d{9,}\?)/.test(to)),
-  `every way to reach us leads somewhere (${ways.length})`,
+  ways.join() === 'https://wa.me/2347069598610,tel:+2349066284656,mailto:hello@amaraguest.com',
+  `WhatsApp, a call and an email each go to their own (${ways})`,
 )
 check(
   (await page.locator('#contact').getByLabel('Your name').inputValue()) ===
@@ -236,37 +243,67 @@ await page.locator('#contact').getByLabel('Your name').fill('')
 const country = page.getByLabel('Country')
 check((await country.inputValue()) === 'NG', 'the country opens on Nigeria')
 check((await country.locator('option').count()) === 246, 'every country is there to choose')
-await page.evaluate(() => {
-  window.sent = []
-  // The browser hands a mailto to the phone's email app; here it is caught.
-  window.navigation?.addEventListener('navigate', (e) => {
-    if (!e.destination.url.startsWith('mailto:')) return
-    window.sent.push(e.destination.url)
-    e.preventDefault()
-  })
+const typedOut = () =>
+  page.asked.filter((url) => /grand|palm|ngozi|oluwaseun|adebayo/i.test(decodeURIComponent(url)))
+const posts = []
+let answer = 503
+await page.route('**/api/contact', async (route) => {
+  posts.push(route.request().postDataJSON())
+  await new Promise((r) => setTimeout(r, 400))
+  await json(route, { ok: answer === 200 }, answer)
 })
-const send = page.getByRole('button', { name: 'Book my session' })
+const form = page.locator('#contact form')
+const send = form.locator('button[type="submit"]')
 await send.click()
-await page.getByText('Please fill in your name and the name of your place.').waitFor()
-check((await page.evaluate(() => window.sent.length)) === 0, 'no name: nothing opens')
-await page.locator('#contact').getByLabel('Your name').fill('Ngozi & Sons')
+await page.getByText('Please type your name.').waitFor()
+await form.getByLabel('Your name').fill('Ngozi & Sons')
+for (const no of ['', 'call me', '12345', 'ngozi@']) {
+  await form.getByLabel('Your phone or email').fill(no)
+  await send.click()
+  await page.getByText('Please give us a phone number or an email we can answer.').waitFor()
+}
+check(posts.length === 0 && typedOut().length === 0, 'until it is whole, nothing leaves the page')
+await form.getByLabel('Your phone or email').fill('0801 234 5678')
 await country.selectOption('GB')
-await page.getByRole('button', { name: 'Both' }).click()
+await form.getByLabel('What do you run?').selectOption('Hotel with a restaurant')
+await form.getByLabel('Anything you want us to know').fill('We have 40 rooms')
 await send.click()
-await page.getByText('Your message is ready.').waitFor()
-const mail = decodeURIComponent((await page.evaluate(() => window.sent[0])) ?? '')
+const wa = form.getByRole('link', { name: 'Send it on WhatsApp' })
+await wa.waitFor()
+const chat = decodeURIComponent(await wa.getAttribute('href'))
 check(
-  mail.startsWith('mailto:hello@amaraguest.com?subject=A session for The Grand Palm&body=') &&
-    mail.includes(
-      'I would like to book a session about amaraGUEST for The Grand Palm, United Kingdom.',
-    ) &&
-    mail.includes('It is a hotel with a restaurant.') &&
-    mail.endsWith('Ngozi & Sons'),
-  `the email is written (${mail.slice(0, 60)})`,
+  chat.startsWith('https://wa.me/2347069598610?text=') &&
+    [
+      'The Grand Palm, United Kingdom',
+      'Hotel with a restaurant',
+      '0801 234 5678',
+      'We have 40 rooms',
+      'Ngozi & Sons',
+    ].every((w) => chat.includes(w)),
+  'not sent: WhatsApp is offered, already written',
 )
+answer = 200
+posts.length = 0
+await send.dblclick()
+await page.getByText('Thank you, Ngozi.').waitFor()
+check(posts.length === 1, `pressed twice, it is sent once (${posts.length})`)
 check(
-  !page.asked.some((url) => /grand|palm|ngozi|oluwaseun|adebayo/i.test(decodeURIComponent(url))),
-  'what they typed went nowhere on the network',
+  JSON.stringify(posts[0]) ===
+    JSON.stringify({
+      name: 'Ngozi & Sons',
+      place: 'The Grand Palm',
+      kind: 'Hotel with a restaurant',
+      country: 'GB',
+      reach: '0801 234 5678',
+      note: 'We have 40 rooms',
+      website: '',
+    }),
+  `what they wrote is what is sent (${JSON.stringify(posts[0])})`,
+)
+check(await onScreen(page, page.getByText('Thank you, Ngozi.')), 'the thank you is in sight')
+check(
+  typedOut().every((url) => url.startsWith(`${site.base}/api/contact`)),
+  'and it goes to us, nowhere else',
 )
 await page.screenshot({ path: `${SHOTS}/landing4-form.png` })
 
@@ -321,7 +358,9 @@ const old = await desk.evaluate(() =>
   (document.documentElement.outerHTML.match(/Amara ?Guest(?!TV)/g) ?? []).join(),
 )
 check(old === '', `the name is amaraGUEST everywhere (${old})`)
-check(errors.length === 0, `no errors (${errors.slice(0, 2).join(' | ')})`)
+// The form was made to fail once on purpose, and the browser notes that.
+const real = errors.filter((e) => !e.includes('503'))
+check(real.length === 0, `no errors (${real.slice(0, 2).join(' | ')})`)
 
 await browser.close()
 site.close()

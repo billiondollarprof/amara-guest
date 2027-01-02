@@ -15,18 +15,6 @@ import { wide } from './motion'
 import { NAME_LIMIT, usePlace } from './place'
 import styles from './try.module.css'
 
-const STAYS = [
-  [1, 'First'],
-  [2, 'Second'],
-  [3, 'Third'],
-] as const
-
-const TOLD: Record<number, string> = {
-  1: 'They have just checked in. Their name is on the screen before they unpack.',
-  2: 'They are back, and the TV says welcome back.',
-  3: 'From the third stay they are on your Gold List, and the TV welcomes them home.',
-}
-
 export function Try({
   whole,
   visit,
@@ -38,20 +26,20 @@ export function Try({
   setVisit: (visit: number) => void
   cheer: () => void
 }) {
-  const { typed, setTyped, known } = usePlace()
+  const { words, typed, setTyped, known } = usePlace()
   const [change, setChange] = useState(false)
   const asked = known && !change && !!typed.trim()
   return (
     <div className={styles.try} id="welcome">
       <div className={styles.tryIn}>
-        <h2>
+        <h2 style={{ '--chars': words.put.length + 15 } as CSSProperties}>
           {asked ? (
             <>
-              Now see them <em>come back.</em>
+              {words.next[0]} <em>{words.next[1]}</em>
             </>
           ) : (
             <>
-              Now put <em>your hotel</em> on it.
+              Now put <em>{words.put}</em> on it.
             </>
           )}
         </h2>
@@ -67,7 +55,7 @@ export function Try({
             className={styles.field}
             style={{ '--long': Math.max(typed.length, 12) } as CSSProperties}
           >
-            <span>The name of your hotel</span>
+            <span>{words.fieldName}</span>
             <input
               value={typed}
               maxLength={NAME_LIMIT}
@@ -93,24 +81,24 @@ export function Try({
             />
           </label>
         )}
-        <div className={styles.stays} role="group" aria-label="Which stay is it?">
-          {STAYS.map(([n, words]) => (
+        <div className={styles.stays} role="group" aria-label={words.turnsAsk}>
+          {words.turns.map(([turn, more], i) => (
             <button
-              key={n}
+              key={turn}
               type="button"
-              aria-pressed={visit === n}
+              aria-pressed={visit === i + 1}
               onClick={() => {
-                setVisit(n)
+                setVisit(i + 1)
                 cheer()
               }}
             >
-              {words}
-              <span> stay</span>
+              {turn}
+              {more && <span> {more}</span>}
             </button>
           ))}
         </div>
         <p className={styles.told} aria-live="polite">
-          <b>Signature Welcome.</b> {TOLD[visit]}
+          <b>{words.toldName}</b> {words.turns[visit - 1]?.[2]}
         </p>
       </div>
     </div>

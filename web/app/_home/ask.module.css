@@ -11,7 +11,7 @@
 /* Under 1000px the walk to the TV is longer than its words (hero.module.css,
    .try), so this comes up into the space they leave. */
 @media (max-width: 999px) {
-  .ask {
+  [id='top'] + .ask {
     z-index: 3;
     margin-top: calc(-1 * max(0px, 62svh - 440px));
   }

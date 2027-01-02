@@ -20,5 +20,5 @@ export const metadata: Metadata = {
 }
 
 export default function Home() {
-  return <Site />
+  return <Site kind="hotel" />
 }

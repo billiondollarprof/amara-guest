@@ -95,6 +95,10 @@ The one full copy. Other skills and CLAUDE.md point here.
 
 ## Log
 
+- 2027-01-02: the drop down rule counts on the marketing page too (4 kinds of
+  place were first made as 4 buttons). A form that gives way to a thank you
+  makes the page shorter: bring the thank you into sight. A fault is said under
+  its own box, never only by the button.
 - 2026-12-14: first beauty pass. Rounded cards and room tiles, occupied
   rooms marked with an emerald edge, a rounded window with a gold top
   hairline, pill choices, gradient emerald buttons. Removed headings that

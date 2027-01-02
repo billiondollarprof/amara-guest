@@ -19,6 +19,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Air, City } from './Air'
+import { Board } from './Board'
 import { CheckIn } from './CheckIn'
 import { Guests } from './Guests'
 import { onScroll, still, wide, WIDE } from './motion'
@@ -27,6 +28,7 @@ import { Name } from './Name'
 import { Screen } from './Screen'
 import { Try } from './Try'
 import { Typed } from './Typed'
+import type { Kind } from './words'
 import air from './air.module.css'
 import doorway from './doors.module.css'
 import frame from './frame.module.css'
@@ -38,7 +40,7 @@ const SHUT = 560
 const SWING = 3300
 
 export function Hero() {
-  const { typed, guest, setGuest } = usePlace()
+  const { kind, words, pick, typed, guest, setGuest } = usePlace()
   const [visit, setVisit] = useState(1)
   const [party, setParty] = useState(0)
   const [take, setTake] = useState(0)
@@ -86,11 +88,12 @@ export function Hero() {
   }, [])
 
   // 2. They check in: the doors close, the name is put on, the doors open.
-  const arrive = (name: string) => {
+  const arrive = (name: string, run: Kind) => {
     scrollTo({ top: 0, behavior: 'instant' })
     setVisit(1)
     if (still()) {
       setGuest(name)
+      pick(run)
       return
     }
     const time = { duration: SWING, fill: 'both' as const }
@@ -130,6 +133,7 @@ export function Hero() {
     )
     setTimeout(() => {
       setGuest(name)
+      pick(run)
       setTake((n) => n + 1)
     }, SHUT + 60)
     setTimeout(() => setParty((n) => n + 1), SHUT + 1500)
@@ -142,6 +146,8 @@ export function Hero() {
     stage.current?.style.setProperty('--my', (e.clientY / innerHeight - 0.5).toFixed(3))
   }
 
+  // Checked in, the hotel's TV has their own name on it.
+  const gold = kind === 'hotel' && guest ? 'your name.' : words.title[1]
   return (
     <section ref={whole} className={styles.hero} id="top">
       <div ref={stage} className={styles.stage} onPointerMove={lean}>
@@ -149,12 +155,12 @@ export function Hero() {
           <div className={styles.far}>
             <div ref={scene} className={styles.scene}>
               <picture>
-                <source media={WIDE} srcSet="/img/home/room-wide.webp" />
+                <source media={WIDE} srcSet={`/img/home/${words.room}-wide.webp`} />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   className={styles.room}
-                  src="/img/home/room-tall.webp"
-                  alt="A hotel suite at night, its TV lit with the guests' names"
+                  src={`/img/home/${words.room}-tall.webp`}
+                  alt={words.roomSays}
                   fetchPriority="high"
                 />
               </picture>
@@ -163,7 +169,11 @@ export function Hero() {
               <span className={styles.dim} />
               <span className={air.halo} />
               <div ref={tv} className={styles.tv}>
-                <Screen visit={visit} party={party} />
+                {kind === 'hotel' ? (
+                  <Screen visit={visit} party={party} />
+                ) : (
+                  <Board turn={visit} party={party} />
+                )}
               </div>
             </div>
           </div>
@@ -174,9 +184,9 @@ export function Hero() {
         </div>
         <span className={styles.floor} />
         <div ref={say} className={styles.say}>
-          <h1 aria-label={guest ? 'The room knows your name.' : 'The room knows their name.'}>
+          <h1 aria-label={`${words.title[0]} ${gold}`}>
             <span className={styles.rise} aria-hidden="true">
-              {['The', 'room', 'knows'].map((word, i) => (
+              {words.title[0].split(' ').map((word, i) => (
                 <span key={word}>
                   <i style={{ animationDelay: `calc(${1500 + i * 130}ms + var(--wait))` }}>
                     {word}
@@ -184,18 +194,17 @@ export function Hero() {
                 </span>
               ))}
             </span>
-            <em key={guest} aria-hidden="true" data-again={!!guest || undefined}>
-              {guest ? 'your name.' : 'their name.'}
+            <em key={`${kind} ${guest}`} aria-hidden="true" data-again={!!guest || undefined}>
+              {gold}
             </em>
           </h1>
           <div className={styles.sell}>
             <p>
               {guest ? (
-                `Welcome, ${guest}. This is what each of your guests walks into, with the name of your hotel above theirs.`
+                `Welcome, ${guest}. ${words.welcomed}`
               ) : (
                 <>
-                  <Name /> is the AI powered system that runs your whole hotel or restaurant, and
-                  welcomes each guest by name on the TV in their room.
+                  <Name /> {words.sells}
                 </>
               )}
             </p>
@@ -205,7 +214,7 @@ export function Hero() {
               </a>
               {guest ? (
                 <a className={`${frame.button} ${frame.glass}`} href="#welcome">
-                  {typed.trim() ? 'See their next stay' : 'Put your hotel on it'}
+                  {typed.trim() ? words.nextLink : `Put ${words.put} on it`}
                 </a>
               ) : (
                 <button
@@ -217,7 +226,7 @@ export function Hero() {
                     <rect x="5" y="2.5" width="14" height="19" rx="2.6" />
                     <path d="M8.6 12.5a3.4 3.4 0 0 1 6.8 0M10.6 12.9a1.4 1.4 0 0 1 2.8 0M9 17.5h6" />
                   </svg>
-                  Check in as a guest
+                  {words.come}
                 </button>
               )}
             </div>
@@ -226,7 +235,7 @@ export function Hero() {
         <div ref={doors} className={doorway.doors} aria-hidden="true">
           <span className={doorway.leaf} />
           <span className={doorway.leaf} />
-          <Typed />
+          <Typed line={words.ready} />
         </div>
       </div>
       <Try whole={whole} visit={visit} setVisit={setVisit} cheer={() => setParty((n) => n + 1)} />

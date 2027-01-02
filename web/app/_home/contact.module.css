@@ -85,8 +85,7 @@
   background: var(--panel);
   box-shadow: var(--lift);
 }
-.form label,
-.form legend {
+.form label {
   display: grid;
   gap: 8px;
   padding: 0;
@@ -95,6 +94,7 @@
   color: #ddd8c8;
 }
 .form input,
+.form textarea,
 .form select {
   width: 100%;
   min-height: 54px;
@@ -107,6 +107,11 @@
     500 17px/1.2 var(--font-sans),
     sans-serif;
   color-scheme: dark;
+}
+.form textarea {
+  min-height: 84px;
+  padding-block: 14px;
+  resize: vertical;
 }
 .form select {
   appearance: none;
@@ -127,51 +132,60 @@
 }
 .form [aria-invalid] {
   border-color: #f0a58c;
-}
-.form fieldset {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.form legend {
-  margin-bottom: 8px;
-}
-.form fieldset div {
-  display: grid;
-  grid-template-columns: 1fr 1.25fr 0.7fr;
-  gap: 8px;
-}
-.form fieldset button {
-  min-height: 54px;
-  padding: 0 6px;
-  border: 1px solid rgba(246, 239, 224, 0.24);
-  border-radius: 13px;
-  background: rgba(2, 13, 9, 0.66);
-  color: var(--milk);
-  font:
-    500 16px/1 var(--font-sans),
-    sans-serif;
-  cursor: pointer;
-}
-.form fieldset button[aria-pressed='true'] {
-  border-color: rgba(243, 217, 140, 0.75);
-  background: linear-gradient(180deg, #256e53, #114636);
+  outline-color: #f0a58c;
+  scroll-margin-block: 130px;
 }
 .send {
   width: 100%;
   margin-top: 4px;
 }
+.send:disabled {
+  cursor: default;
+  filter: saturate(0.5);
+}
+.trap {
+  position: absolute;
+  left: -9999px;
+}
+/* Sent: the form gives way to a thank you. */
+.sent {
+  scroll-margin-block: 110px;
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 30px 26px;
+  border: 1px solid rgba(243, 217, 140, 0.5);
+  border-radius: 26px;
+  background: var(--panel);
+  box-shadow: var(--lift);
+  overflow-wrap: anywhere;
+}
+.sent h3 {
+  margin: 0;
+  font-family: var(--font-serif), serif;
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--lit);
+}
+.send,
+.after {
+  order: 1;
+}
 .after {
   font-size: 15px;
   color: var(--soft);
 }
-.after[data-missing] {
+/* Not sent: said first, above the two ways on. */
+.after[data-failed] {
+  order: 0;
+  grid-column: 1 / -1;
   color: #f6b7a2;
 }
-.after a {
-  color: var(--lit);
-  text-underline-offset: 4px;
+.fault {
+  font-size: 15px;
+  font-weight: 400;
+  color: #f6b7a2;
 }
 
 /* The foot: the name, as wide as the page. */
@@ -243,10 +257,24 @@
     padding: clamp(100px, 10vw, 160px) var(--side);
     max-width: max(680px, calc(54vw + 60px));
   }
+  /* Each as wide as its words, and all three fill the line. */
   .ways {
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    display: flex;
+    flex-wrap: wrap;
   }
-  .form h3 {
+  .ways li {
+    flex: 1 1 auto;
+  }
+  .ways a {
+    gap: 11px;
+    padding: 10px 13px;
+  }
+  .ways b {
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .form h3,
+  .form .whole {
     grid-column: 1 / -1;
   }
   .form {

@@ -28,7 +28,8 @@
 }
 /* One line on a phone, so the box below clears the keyboard. */
 .try h2 {
-  font-size: min(7.5vw, 50px);
+  /* 'your restaurant' is the longest of the three. */
+  font-size: min(7.5vw, calc(187vw / var(--chars, 25)), 50px);
   white-space: nowrap;
 }
 .field {

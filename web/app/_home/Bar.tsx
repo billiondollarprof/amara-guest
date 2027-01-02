@@ -18,23 +18,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { SignInLink } from '../SignInLink'
 import { onScroll, still } from './motion'
+import { KindPick } from './KindPick'
+import { usePlace } from './place'
 import { Wordmark } from './Wordmark'
 import frame from './frame.module.css'
 import styles from './bar.module.css'
 
-const LINKS = [
-  ['#concierge', 'Concierge'],
-  ['#system', 'The system'],
-  ['#inventory', 'Inventory'],
-  ['#restaurants', 'Restaurants'],
-  ['#ai', 'AI'],
-] as const
-
-const ALL = [['#welcome', 'The welcome'], ...LINKS, ['#privacy', 'Privacy']] as const
-
 const LEAVING = 420
 
 export function Bar() {
+  const { kind, words, pick } = usePlace()
+  const all = words.links
   const [past, setPast] = useState(false)
   const [asking, setAsking] = useState(false)
   const [here, setHere] = useState('')
@@ -47,10 +41,10 @@ export function Bar() {
         setPast(scrollY > innerHeight * 0.6)
         const top = (id: string) => document.querySelector(id)?.getBoundingClientRect().top ?? 9e9
         setAsking(top('#contact') < innerHeight * 0.6)
-        const passed = ALL.filter(([id]) => top(id) < innerHeight * 0.45)
+        const passed = all.filter(([id]) => top(id) < innerHeight * 0.45)
         setHere(top('#contact') < innerHeight * 0.45 ? '' : (passed.at(-1)?.[0] ?? ''))
       }),
-    [],
+    [all],
   )
 
   // The light sits behind the link they are on, or the one they point at.
@@ -63,7 +57,7 @@ export function Bar() {
     box.style.setProperty('--long', `${to.offsetWidth}px`)
   }
   const rest = () => shine(links.current?.querySelector('[aria-current]'))
-  useEffect(rest, [here])
+  useEffect(rest, [here, all])
 
   const close = () => {
     const panel = menu.current
@@ -87,14 +81,14 @@ export function Bar() {
         </a>
         <nav className={styles.links} aria-label="This page">
           <div ref={links} onPointerLeave={rest}>
-            {LINKS.map(([href, words]) => (
+            {all.slice(1, -1).map(([href, label]) => (
               <a
                 key={href}
                 href={href}
                 aria-current={here === href ? 'location' : undefined}
                 onPointerEnter={(e) => shine(e.currentTarget)}
               >
-                {words}
+                {label}
               </a>
             ))}
           </div>
@@ -139,8 +133,18 @@ export function Bar() {
             <span />
           </button>
         </div>
+        <div className={styles.menuKind}>
+          <span>Show me the page for a</span>
+          <KindPick
+            kind={kind}
+            onPick={(next) => {
+              pick(next)
+              scrollTo({ top: 0, behavior: 'instant' })
+            }}
+          />
+        </div>
         <nav aria-label="Menu">
-          {ALL.map(([href, words], i) => (
+          {all.map(([href, label], i) => (
             <a
               key={href}
               href={href}
@@ -148,7 +152,7 @@ export function Bar() {
               aria-current={here === href ? 'location' : undefined}
               style={{ animationDelay: `${180 + i * 60}ms` }}
             >
-              {words}
+              {label}
             </a>
           ))}
         </nav>

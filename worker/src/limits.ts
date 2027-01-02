@@ -35,6 +35,8 @@ export function limitKindFor(pathname: string, method = 'GET'): LimitKind {
   // The staff's nudge is not a TV's.
   if (pathname.startsWith('/api/tv/') && pathname !== '/api/tv/nudge') return 'tv'
   if (pathname.startsWith('/api/opinions')) return method === 'GET' ? 'guest' : 'opinions'
+  // The form on the landing page sends an email: as tight as an opinion.
+  if (pathname === '/api/contact') return 'opinions'
   if (pathname === '/api/guest' || pathname.startsWith('/api/guest/')) return 'guest'
   return 'general'
 }

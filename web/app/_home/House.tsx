@@ -17,17 +17,9 @@ import { Name } from './Name'
 import frame from './frame.module.css'
 import styles from './house.module.css'
 
-const RUNS = [
-  ['Front desk', 'Bookings, Check-Ins and check out. Who is in which room, and who pays today.'],
-  ['Bills', 'Rooms, meals and extras on one bill, with discounts and an itemised receipt.'],
-  ['Kitchen and bar', 'Orders arrive by room, in order, each one followed until it is served.'],
-  ['Housekeeping', 'Towels, cleaning and laundry, each request ticked off when it is done.'],
-  ['Gold List', 'Guests who keep coming back. From their third stay, the TV welcomes them home.'],
-  ['Your team', 'Each person opens the work of their own job and nothing else.'],
-] as const
-
 export function House() {
-  const { name } = usePlace()
+  const { name, words, kind } = usePlace()
+  const desk = kind === 'hotel' ? 'app-desk' : 'app-floor'
   const turn = useScene<HTMLDivElement>(0.12)
   const list = useRef<HTMLOListElement>(null)
   // The line nearest the middle of the screen is lit.
@@ -47,11 +39,11 @@ export function House() {
     <section className={styles.house} id="system">
       <div className={styles.head}>
         <h2 data-r>
-          One place for <em>the whole house.</em>
+          {words.system.title[0]} <em>{words.system.title[1]}</em>
         </h2>
         <p className={frame.lead} data-r>
-          The front desk, the kitchen and the storeroom all work in <Name />. So what one person
-          does, the next person already knows.
+          {words.system.who} all work in <Name />. So what one person does, the next person already
+          knows.
         </p>
       </div>
       <div ref={turn} className={styles.scene}>
@@ -59,28 +51,28 @@ export function House() {
           <span className={styles.place}>{name}</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/img/home/app-desk.webp"
+            src={`/img/home/${desk}.webp`}
             width={2200}
             height={1375}
             loading="lazy"
-            alt="Home in amaraGUEST on a computer: four big buttons, guests in house, rooms free and this week's arrivals"
+            alt={`Home in amaraGUEST on a computer: big buttons for the daily work${kind === 'hotel' ? ", guests in house, rooms free and this week's arrivals" : ' and how the menu and the screens stand'}`}
           />
         </div>
         <div className={styles.phone}>
           <span className={styles.place}>{name}</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/img/home/app-phone.webp"
+            src={`/img/home/${words.system.phone}.webp`}
             width={780}
             height={1600}
             loading="lazy"
-            alt="Requests on the front desk phone: a wake up call, a taxi and fresh towels"
+            alt={words.system.phoneSays}
           />
         </div>
       </div>
       <ol ref={list} className={styles.runs}>
-        {RUNS.map(([what, how]) => (
-          <li key={what}>
+        {words.runs.map(([what, how], i) => (
+          <li key={i}>
             <h3>{what}</h3>
             <p>{how}</p>
           </li>

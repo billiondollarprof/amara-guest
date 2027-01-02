@@ -1,7 +1,7 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * _home/CheckIn.tsx: the visitor checks in. A key card asks their name
- * and their hotel, in one go, the doors close, and when they open again the room greets them.
+ * _home/CheckIn.tsx: the visitor checks in. A key card asks what they run, their
+ * name and the name of their place, in one go, the doors close, and when they open again the room greets them.
  *
  * Why: Anthony, 2027-01-02: "since you're promising them you're going to give
  * their guest experience, you first of all give them the experience".
@@ -14,8 +14,11 @@
 'use client'
 
 import { useState, type RefObject } from 'react'
+import { KindPick } from './KindPick'
 import { GUEST_LIMIT, NAME_LIMIT, usePlace } from './place'
+import { wide } from './motion'
 import { fetchArrival, playArrival } from './sound'
+import { WORDS, type Kind } from './words'
 import frame from './frame.module.css'
 import styles from './checkin.module.css'
 
@@ -24,13 +27,21 @@ export function CheckIn({
   onArrive,
 }: {
   card: RefObject<HTMLDialogElement | null>
-  onArrive: (name: string) => void
+  onArrive: (name: string, kind: Kind) => void
 }) {
-  const { name, typed: hotel, setTyped: setHotel, setKnown } = usePlace()
+  const { kind, typed: hotel, setTyped: setHotel, setKnown } = usePlace()
+  const [run, setRun] = useState<Kind | null>(null)
+  const mine = run ?? kind
+  const words = WORDS[mine]
   const [who, setWho] = useState('')
   const [loud, setLoud] = useState(true)
   const [blank, setBlank] = useState(false)
   const close = () => card.current?.close()
+  // Their room is fetched while they type, so it is there behind the doors.
+  const choose = (next: Kind) => {
+    setRun(next)
+    new Image().src = `/img/home/${WORDS[next].room}-${wide() ? 'wide' : 'tall'}.webp`
+  }
   return (
     <dialog
       ref={card}
@@ -50,19 +61,23 @@ export function CheckIn({
           if (loud) playArrival(560)
           close()
           setKnown(!!hotel.trim())
-          onArrive(typed)
+          onArrive(typed, mine)
         }}
       >
         <div className={styles.top}>
-          <span>{name}</span>
+          <span>{hotel.trim() || words.empty}</span>
           <button type="button" className={frame.shut} aria-label="Close" onClick={close}>
             <span />
             <span />
           </button>
         </div>
         <h2 id="checkin-words">
-          Who is <em>checking in?</em>
+          {words.asks[0]} <em>{words.asks[1]}</em>
         </h2>
+        <div className={styles.kind}>
+          <span>What do you run?</span>
+          <KindPick kind={mine} onPick={choose} />
+        </div>
         <label className={styles.field}>
           <span>Your name</span>
           <input
@@ -83,7 +98,7 @@ export function CheckIn({
           </p>
         )}
         <label className={styles.field}>
-          <span>Your hotel</span>
+          <span>{words.fieldName}</span>
           <input
             value={hotel}
             maxLength={NAME_LIMIT}
@@ -95,7 +110,7 @@ export function CheckIn({
         </label>
         <div className={styles.acts}>
           <button type="submit" className={frame.button}>
-            Open my door
+            {words.opens}
           </button>
           <button
             type="button"

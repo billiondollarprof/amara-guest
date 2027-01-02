@@ -1,0 +1,168 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * board.module.css: a restaurant's screen in miniature, sized from its own
+ * width, in the colours of tv/show.module.css: deep emerald, lit from below.
+ */
+.board {
+  container-type: size;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #06140f;
+  color: #f6f1e7;
+  text-align: left;
+}
+.light,
+.ribbons {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.light {
+  background:
+    radial-gradient(ellipse 60% 90% at 4% 112%, rgba(214, 151, 48, 0.62), transparent 72%),
+    radial-gradient(ellipse 50% 70% at 96% 0%, rgba(44, 140, 102, 0.42), transparent 74%),
+    linear-gradient(160deg, #08231a, #0b2f23 52%, #10241a);
+}
+.venue {
+  position: absolute;
+  inset: 8cqh 6cqw auto;
+  font-family: var(--tv-caps), serif;
+  font-size: min(4.1cqw, calc(108cqw / var(--long)));
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  line-height: 1.15;
+  text-align: center;
+  color: #f3e3b4;
+}
+.tonight {
+  position: absolute;
+  inset: 24cqh 6cqw 9cqh;
+  display: grid;
+  grid-template-columns: 33cqw 1fr;
+  align-items: center;
+  gap: 5cqw;
+}
+.tonight b {
+  font-family: var(--tv-serif), serif;
+  font-size: 6.2cqw;
+  font-weight: 500;
+  line-height: 1.02;
+  animation: up 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.tonight em {
+  display: block;
+  padding-bottom: 0.14em;
+  font-size: 1.75em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  background: linear-gradient(172deg, #fbeab4 12%, #e9c25f 48%, #b98426 92%);
+  background-clip: text;
+  color: transparent;
+}
+.list {
+  display: grid;
+  padding-left: 4.5cqw;
+  border-left: 1px solid rgba(243, 217, 140, 0.45);
+}
+.dish {
+  display: grid;
+  grid-template-rows: 1fr;
+  font-size: 4.3cqw;
+  line-height: 1.3;
+  animation: up 0.9s calc(0.25s + var(--n) * 0.14s) cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition:
+    grid-template-rows 0.7s 0.75s cubic-bezier(0.5, 0, 0.1, 1),
+    opacity 0.5s 0.6s;
+}
+.dish > span {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  /* Above and below each one, so the line closes whole when it leaves. */
+  padding-block: 1.3cqh;
+  white-space: nowrap;
+}
+/* Sold out: a line of gold through it, and then it leaves the screen. */
+.dish[data-gone] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.dish[data-gone] > span {
+  padding-block: 0;
+  transition: padding 0.7s 0.75s;
+  background: linear-gradient(#f3d98c, #f3d98c) 0 55% / 100% 1.5px no-repeat;
+  animation: strike 0.55s ease-out;
+}
+@keyframes strike {
+  from {
+    background-size: 0 1.5px;
+  }
+}
+.thanks {
+  position: absolute;
+  inset: 22cqh 7cqw 9cqh;
+  display: grid;
+  grid-template-columns: 1fr 25cqw;
+  align-items: center;
+  gap: 5cqw;
+}
+.thanks b {
+  display: block;
+  font-family: var(--tv-serif), serif;
+  font-size: 7.6cqw;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.02;
+  text-wrap: balance;
+  color: #f0cd74;
+  animation: up 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.thanks span > span {
+  display: block;
+  margin-top: 3.4cqh;
+  font-size: max(10.5px, 3cqw);
+  line-height: 1.35;
+  animation: up 1s 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.thanks i {
+  display: block;
+  margin-top: 3.6cqh;
+  font-size: 2.5cqw;
+  font-style: normal;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f3d98c;
+  animation: up 1s 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+/* On the smallest phone the words above it need the room. */
+@container (max-width: 240px) {
+  .thanks i {
+    display: none;
+  }
+}
+.code {
+  display: block;
+  border: 0.5cqw solid #d9b452;
+  border-radius: 2cqw;
+  background: #fbf5e4;
+  animation: up 1s 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.code svg {
+  display: block;
+  width: 100%;
+}
+/* The first time, all of it waits for the doors. */
+.board[data-first] b {
+  animation-delay: calc(1s + var(--wait));
+}
+.board[data-first] .dish {
+  animation-delay: calc(1.3s + var(--n) * 0.18s + var(--wait));
+}
+@keyframes up {
+  from {
+    opacity: 0;
+    transform: translateY(5cqh);
+  }
+}

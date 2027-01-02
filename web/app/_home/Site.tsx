@@ -12,7 +12,6 @@ import { useRef } from 'react'
 import { Ask } from './Ask'
 import { Bar } from './Bar'
 import { Contact } from './Contact'
-
 import { pageFonts } from './fonts'
 import { Foot } from './Foot'
 import { Hero } from './Hero'
@@ -21,21 +20,29 @@ import { Keep } from './Keep'
 import { Listen } from './Listen'
 import { useReveals } from './motion'
 import { Night } from './Night'
-import { PlaceProvider } from './place'
+import { PlaceProvider, usePlace } from './place'
+import type { Kind } from './words'
 import frame from './frame.module.css'
 
-export function Site() {
+// A hotel hears about its guests first. A restaurant and a lounge hear about the
+// bar and the menu first.
+function Middle() {
+  const night = <Night key="night" />
+  const ask = <Ask key="ask" />
+  const house = <House key="house" />
+  return usePlace().kind === 'hotel' ? [ask, house, night] : [night, ask, house]
+}
+
+export function Site({ kind }: { kind: Kind }) {
   const page = useRef<HTMLDivElement>(null)
   useReveals(page)
   return (
-    <PlaceProvider>
+    <PlaceProvider start={kind}>
       <div ref={page} className={`${frame.page} ${pageFonts}`}>
         <Bar />
         <main>
           <Hero />
-          <Ask />
-          <House />
-          <Night />
+          <Middle />
           <Listen />
           <Keep />
           <Contact />

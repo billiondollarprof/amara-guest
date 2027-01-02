@@ -43,6 +43,18 @@ const jump = (page, at) =>
   }, at)
 const front = (page) =>
   page.locator('[data-live] [class*="dots"] [aria-pressed="true"]').getAttribute('aria-label')
+/** Is this card brought to the front? A busy computer may take a few seconds. */
+const comes = async (page, title) => {
+  for (let i = 0; i < 50 && (await front(page)) !== title; i++) await page.waitForTimeout(100)
+  await rest(page)
+  await page.waitForFunction(() =>
+    document
+      .querySelector('[data-live]')
+      .getAnimations({ subtree: true })
+      .every((a) => a.playState !== 'running' || a.effect.getTiming().iterations === Infinity),
+  )
+  return (await front(page)) === title
+}
 const rest = async (page) => {
   for (let same = 0, last = -1; same < 4;) {
     await page.waitForTimeout(120)
@@ -80,10 +92,7 @@ async function turns() {
   // The dots, and the card behind.
   for (const title of [TITLES[2], TITLES[0]]) {
     await desk.getByRole('button', { name: title }).click()
-    await rest(desk)
-    check((await front(desk)) === title, `the dot brings ${title}`)
-    // The dots change their width slowly; a click waits for them to stand.
-    await desk.waitForTimeout(700)
+    check(await comes(desk, title), `the dot brings ${title}`)
   }
   const behind = await desk
     .locator('[data-live] [class*="card"]')
@@ -91,8 +100,7 @@ async function turns() {
     .last()
     .boundingBox()
   await desk.mouse.click(behind.x + behind.width - 40, behind.y + behind.height / 2)
-  await rest(desk)
-  check((await front(desk)) === TITLES[1], 'a click on the card behind brings it forward')
+  check(await comes(desk, TITLES[1]), 'a click on the card behind brings it forward')
 }
 
 // ===== 2. A finger ===========================================================

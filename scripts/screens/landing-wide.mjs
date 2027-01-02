@@ -1,6 +1,7 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * screens/landing-wide.mjs: the landing page at every width, all the way down.
+ * screens/landing-wide.mjs: the landing page at every width, all the way down,
+ * and the restaurant and lounge versions at four of them.
  *
  * Checks: nothing is wider than the screen from 320 to 1920; every word
  * arrives; rows line up; the first screen fits with its words clear of the TV;
@@ -14,19 +15,10 @@ import { check, finish, shotsFolder, wrongRows } from './lib.mjs'
 const SHOTS = shotsFolder()
 
 // ===== 1. Every width, the whole way down ====================================
-for (const [width, height] of [
-  [320, 568],
-  [360, 640],
-  [360, 740],
-  [390, 844],
-  [844, 390],
-  [768, 1024],
-  [1024, 768],
-  [1280, 720],
-  [1920, 1080],
-]) {
-  const wide = await open({ width, height })
-  await wide.locator('input').first().fill('The Grand Palm Resort Abuja')
+// Four at a time.
+async function down(path, width, height) {
+  const wide = await open({ width, height, path })
+  await wide.locator('#welcome input').fill('The Grand Palm Resort Abuja')
   const sideways = await wide.evaluate(async () => {
     const all = document.documentElement
     for (let y = 0; y < all.scrollHeight; y += innerHeight * 0.7) {
@@ -37,21 +29,23 @@ for (const [width, height] of [
     }
     return all.scrollWidth - innerWidth
   })
-  check(sideways <= 0, `${width}: nothing wider than the screen`)
+  check(sideways <= 0, `${path} ${width}: nothing wider than the screen`)
   const hidden = await wide.evaluate(() => {
     const words = [...document.querySelectorAll('main h2, main h3, main p, main dt')]
     return words.filter((el) => (!el.closest('[data-r]:not([data-in])') ? false : true)).length
   })
-  check(hidden === 0, `${width}: every word has arrived (${hidden} still hidden)`)
+  check(hidden === 0, `${path} ${width}: every word has arrived (${hidden} still hidden)`)
   // The four asks are big tiles, two and two, as on the TV; the rest are rows.
-  const rows = (await wrongRows(wide)).filter((fault) => !fault.includes('Two more towels'))
-  check(rows.length === 0, `${width}: rows line up ${rows.slice(0, 2).join(' | ')}`)
+  const rows = (await wrongRows(wide)).filter(
+    (fault) => !/Two more towels|Two grilled|A bottle of cognac/.test(fault),
+  )
+  check(rows.length === 0, `${path} ${width}: rows line up ${rows.slice(0, 2).join(' | ')}`)
   await wide.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
   await wide.waitForTimeout(1200)
   const clear = await wide.evaluate(() => {
     const box = (el) => el.getBoundingClientRect()
     const h1 = document.querySelector('h1')
-    const tvBox = box(document.querySelector('#top [class*="screen"]'))
+    const tvBox = box(document.querySelector('#top [class*="screen"], #top [class*="board"]'))
     const foot = [...document.querySelectorAll('#top [class*="acts"] > *')].map(
       (a) => box(a).bottom,
     )
@@ -62,11 +56,31 @@ for (const [width, height] of [
   })
   check(
     clear.apart && clear.fits && clear.free,
-    `${width}: the first screen fits, words clear of the TV and the bar`,
+    `${path} ${width}: the first screen fits, words clear of the TV and the bar`,
   )
-  await wide.screenshot({ path: `${SHOTS}/landing6-${width}.png` })
+  await wide.screenshot({ path: `${SHOTS}/landing6-${path.replaceAll('/', '')}${width}.png` })
   await wide.context().close()
 }
+const SIZES = [
+  [320, 568],
+  [360, 640],
+  [360, 740],
+  [390, 844],
+  [844, 390],
+  [768, 1024],
+  [1024, 768],
+  [1280, 720],
+  [1920, 1080],
+]
+// A restaurant and a lounge: the narrowest, a phone, on its side, and a computer.
+const all = SIZES.map((size) => ['/', ...size])
+for (const path of ['/restaurants/', '/lounges/'])
+  for (const at of [0, 3, 4, 7]) all.push([path, ...SIZES[at]])
+await Promise.all(
+  [0, 1, 2, 3].map(async (lane) => {
+    for (let i = lane; i < all.length; i += 4) await down(...all[i])
+  }),
+)
 
 // ===== 2. No scripts, and no motion ==========================================
 const plain = await open({ javaScriptEnabled: false })

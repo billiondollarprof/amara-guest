@@ -51,7 +51,7 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     or TV Bro. Samsung and LG later. Research first: "Do not just take my
     word for it." Findings: `docs/product/TV-APP.md`.
 15. **2027-01-02. amaraguest.com is the marketing page** (his words and every
-    rule for it: `docs/product/LANDING.md`). Live on his word, 2027-01-02.
+    rule for it: `docs/product/LANDING.md`). Live. Restaurant and lounge pages and the form: on testing.
 16. **2026-12-13. Record in the repository and in a Drive folder "Amara
     Guest"**, so any agent can pick it up.
 17. **2026-12-13. Privacy policy and every legal page** there from the start.

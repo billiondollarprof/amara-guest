@@ -15,6 +15,7 @@ import { countryCode, rightPlace } from '@amara/shared'
 import { withSecurityHeaders } from './headers'
 import { checkLimit, type LimitBindings } from './limits'
 import { conciergeRoute } from './concierge'
+import { contactRoute, type ContactEnv } from './contact'
 import { guestRoute } from './guest'
 import { hooksRoute } from './hooks'
 import { liveRoute, VenueLine, type LiveEnv } from './live'
@@ -23,7 +24,7 @@ import { cleanUpPhotos, photosRoute, type PhotosEnv } from './photos'
 import { tvRoute, type TvEnv } from './tv'
 
 // 1. What the Worker is given by Cloudflare (wrangler.jsonc).
-export interface Env extends LimitBindings, TvEnv, PhotosEnv, LiveEnv {
+export interface Env extends LimitBindings, TvEnv, PhotosEnv, LiveEnv, ContactEnv {
   ASSETS: Fetcher
 }
 
@@ -38,6 +39,8 @@ async function api(request: Request, url: URL, env: Env): Promise<Response> {
     const country = countryCode(request.cf?.country)
     return Response.json({ country }, { headers: { 'cache-control': 'private, no-store' } })
   }
+  const contact = await contactRoute(request, url, env)
+  if (contact) return contact
   const tv = await tvRoute(request, url, env)
   if (tv) return tv
   const concierge = await conciergeRoute(request, url, env)

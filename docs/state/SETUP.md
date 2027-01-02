@@ -79,5 +79,5 @@ Moved here from OPEN.md on 2026-12-15, unchanged, to keep OPEN.md under
   Cloudflare side is in `wrangler.jsonc`. amaraguest.com is the front page and
   the guest's phone pages, app. the staff app, tv. the TV, testing. the testing
   site. The first addresses stay open. Sign in emails go out from
-  no-reply@amaraguest.com (GitHub secret `AMARAGUEST_RESEND_KEY`). The TV app
+  no-reply@amaraguest.com (GitHub secret `AMARAGUEST_RESEND_KEY`, also the Worker's `RESEND_KEY` for the landing page's form). The TV app
   file is still on testing only: a live one waits for the permanent signing key.

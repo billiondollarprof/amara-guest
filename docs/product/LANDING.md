@@ -1,7 +1,8 @@
 # The marketing page, amaraguest.com
 
 The code is in `web/app/_home/`, one file for each part. The checks are
-`scripts/screens/landing.mjs`, `landing-night.mjs` and `landing-wide.mjs`. The way it moves is skill `scroll`.
+`scripts/screens/landing.mjs`, `landing-kinds.mjs`, `landing-night.mjs` and
+`landing-wide.mjs`. The way it moves is skill `scroll`.
 
 ## 1. What Anthony asked for (2027-01-02)
 
@@ -51,11 +52,23 @@ This replaces an older line of his about no menu button on a computer.
   the next scroll leaves them, and the way up is the same.
 - No words over a face or a jacket: "check that no text copy has that issue".
 - One way to reach us, Contact us: WhatsApp, a call, an email and a session to
-  book, "no friction". The number goes in `contact.ts`; until he gives one the
-  page shows the email only.
+  book, "no friction".
 - "We have to build it as if it's already a complete platform."
 - Later: a video of 60 to 90 seconds under the first screen, with a button to it,
   in place of a demo. Its cost is told first.
+
+### Restaurants, lounges, and the form (2027-01-02)
+
+- Somebody with only a restaurant or a lounge must feel the page is for them.
+  The key card asks what they run, and the page follows: `words.ts` holds all
+  the words for the three kinds. Each has an address to send people to:
+  `/restaurants/` and `/lounges/`. The bar and the menu come first there, and
+  the screen never names a guest (`Board.tsx`), as the real one does not.
+- WhatsApp +234 706 959 8610, calls +234 906 628 4656, hello@amaraguest.com.
+- "If they fill the form, automatically send it to" anthony@stellaxafe.com:
+  `worker/src/contact.ts`, by Resend, at most 40 a day so the sign in codes keep
+  their share of the 100 free ones. If it fails, WhatsApp opens, already written.
+- At most 2,000 ElevenLabs credits for the new pictures. 1,640 used.
 
 ## 2. The idea
 
@@ -64,7 +77,7 @@ suite, in the app, on the restaurant's screen and in the contact form. We looked
 at Mews, Cloudbeds, Canary, Duve, SevenRooms, Toast, Hoteza and Nonius the same
 day: none of them lets a hotelier see their own hotel.
 
-What they typed stays in the tab. It goes nowhere until they send the email.
+What they typed stays in the tab. It goes nowhere until they send the form.
 
 **The visitor arrives** (2027-01-02). The doors of a suite are shut, they open,
 the lights come up, and two guests see their name on the TV and smile at each
@@ -93,7 +106,9 @@ Inventory, the AI and thank you messages are shown as part of the system
 because Anthony decided so on 2026-12-30: all three must be built before the
 first customer. The words follow the plans (AI.md, INVENTORY.md): what is gone
 from a bottle is found by counting it, and the AI never gets a name from our
-records. Food stock and selling to somebody with no room are not claimed.
+records. The restaurant and lounge versions show orders by table, a till and the
+bar's stock, so those must be built before the first restaurant or lounge (task:
+kitchen and bar sell to walk-ins). Food stock is not claimed.
 
 ## 5. The pictures
 
@@ -114,6 +129,11 @@ The TV on the page is real text over the TV in the picture. Its place was
 measured: tall room, left 15.5%, top 23.2%, width 69.14%, height 20.88%; wide
 room, 41.14%, 23.92%, 32.8%, 30.98%. A new picture needs new numbers in
 `hero.module.css`.
+
+The restaurant, the lounge (each tall and wide) and the owner before opening are
+ElevenLabs edits of our own room and morning pictures, 328 credits each, so the
+TV stays where it was. `app-floor` and `app-bar` are our own screens; the bar's
+Inventory is the one on the feature branch.
 
 ## 6. Later
 

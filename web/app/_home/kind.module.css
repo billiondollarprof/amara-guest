@@ -1,0 +1,38 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * kind.module.css: the three choices of KindPick.tsx, one capsule as the stays
+ * under the TV are.
+ */
+.kinds {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1fr;
+  padding: 4px;
+  border: 1px solid rgba(243, 217, 140, 0.3);
+  border-radius: 999px;
+  background: rgba(4, 22, 16, 0.6);
+}
+.kinds button {
+  min-height: 46px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: none;
+  color: #e3decd;
+  font:
+    500 16px/1 var(--font-sans),
+    sans-serif;
+  cursor: pointer;
+  transition:
+    background 0.4s,
+    color 0.3s;
+}
+.kinds button[aria-pressed='true'] {
+  border-color: rgba(243, 217, 140, 0.6);
+  background: linear-gradient(180deg, #2b7a5c, #14503d);
+  color: #fffaf0;
+}
+@media (max-width: 359px) {
+  .kinds button {
+    font-size: 15px;
+  }
+}

@@ -30,7 +30,6 @@ import cards from './cards.module.css'
 import frame from './frame.module.css'
 import styles from './night.module.css'
 
-const SCENES = ['Bar', 'Restaurant', 'Morning'] as const
 // The scroll through the night, in hundredths of a screen. A wipe, or the turn
 // of a card, runs from the first number to the second.
 const RUN = 440
@@ -53,13 +52,6 @@ const HOLDS = [
 // the bottle already counted.
 const MARKS = [0, RESTS[0], RUN] as const
 const STOPS = [60, ...RESTS, RUN] as const
-const BILL = [
-  'Deluxe room, 3 nights',
-  'Grilled sea bass',
-  'Jollof rice',
-  'Whisky, 2 shots',
-] as const
-
 const between = (at: number, from: number, to: number) =>
   Math.min(1, Math.max(0, (at - from) / (to - from)))
 
@@ -72,7 +64,9 @@ function whereTurned(turn: number): number {
 }
 
 export function Night() {
-  const { name, guest } = usePlace()
+  const { kind, words, name, guest } = usePlace()
+  const morning = words.morning
+  const whose = kind === 'hotel' ? guest || GUESTS : 'Last night'
   const whole = useRef<HTMLElement>(null)
   const [gone, setGone] = useState(GONE)
   const stage = useRef<HTMLDivElement>(null)
@@ -216,11 +210,10 @@ export function Night() {
           <div className={styles.in}>
             <div className={styles.words}>
               <h2>
-                A restaurant <em>without rooms?</em>
+                {words.evening.title[0]} <em>{words.evening.title[1]}</em>
               </h2>
               <p className={frame.lead}>
-                <Name /> works there too. Your dishes show on your own screens, and guests tell you
-                privately how it was.
+                {words.evening.lead[0]} <Name /> {words.evening.lead[1]}
               </p>
             </div>
             <Cards
@@ -233,30 +226,36 @@ export function Night() {
 
         {/* 3. The morning: the light comes in, and there is one bill. */}
         <div {...scene(2)} className={`${styles.scene} ${styles.day}`}>
-          <span className={`${styles.photo} ${styles.desk}`} data-pic="" aria-hidden="true" />
+          <span
+            className={`${styles.photo} ${styles.desk} ${morning.photo === 'opening' ? styles.opening : ''}`}
+            data-pic=""
+            aria-hidden="true"
+          />
           <div className={styles.in}>
             <div className={styles.words}>
               <h2>
-                In the morning, <em>one bill.</em>
+                {morning.title[0]} <em>{morning.title[1]}</em>
               </h2>
-              <p className={frame.lead}>
-                The room, last night&apos;s dinner and the whisky are on it already. Your guest
-                checks out with one itemised receipt.
-              </p>
+              <p className={frame.lead}>{morning.lead}</p>
             </div>
             <div className={cards.receipt}>
               <p className={cards.small}>{name}</p>
               <p
                 className={cards.who}
-                style={{ '--who': Math.max((guest || GUESTS).length, 11) } as CSSProperties}
+                style={{ '--who': Math.max(whose.length, 11) } as CSSProperties}
               >
-                {guest || GUESTS}
+                {whose}
               </p>
               <ul>
-                {BILL.map((line, i) => (
+                {morning.list.map((line, i) => (
                   <li key={line} style={{ '--n': i } as CSSProperties}>
                     {line}
-                    <svg viewBox="0 0 20 20" width="18" height="18" aria-label="on the bill">
+                    <svg
+                      viewBox="0 0 20 20"
+                      width="18"
+                      height="18"
+                      aria-label={kind === 'hotel' ? 'on the bill' : 'ready'}
+                    >
                       <path d="m4 10.5 4 4 8-9" />
                     </svg>
                   </li>
@@ -271,15 +270,15 @@ export function Night() {
         {/* 4. Where they are, at the top, and that there is more, at the foot. */}
         <div className={styles.where} aria-hidden="true">
           <div className={styles.lines}>
-            {SCENES.map((words, i) => (
-              <span key={words} data-on={now === i || undefined}>
+            {words.scenes.map((scene, i) => (
+              <span key={i} data-on={now === i || undefined}>
                 <i style={{ transform: `scaleX(var(--bar${i}, 0))` }} />
-                {words}
+                {scene}
               </span>
             ))}
           </div>
           <p className={styles.count}>
-            <b key={now}>{now + 1}</b> of {SCENES.length}
+            <b key={now}>{now + 1}</b> of {words.scenes.length}
           </p>
         </div>
         <p className={styles.more} data-cards={now === 1 || undefined} aria-hidden="true">
