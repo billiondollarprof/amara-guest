@@ -50,31 +50,29 @@ for (const file of [
   const res = await page.request.get(`${site.base}${file}`)
   check(res.ok() && (await res.body()).length > 100, `${file} is served`)
 }
-check(
-  (await page.getByRole('img', { name: 'AmaraGuest' }).count()) === 1,
-  'the landing page shows the logo',
-)
-// The name sits under the mark, as wide as the mark's drawing, on its centre.
-const fit = await page.getByRole('img', { name: 'AmaraGuest' }).evaluate((el) => {
-  const svg = el.querySelector('svg').getBoundingClientRect()
-  const drawn = el.querySelector('svg').getBBox()
-  const scale = svg.width / 40
-  const markWidth = drawn.width * scale
-  const name = el.querySelector('span').getBoundingClientRect()
+const word = page.getByRole('img', { name: 'AmaraGuest', exact: true })
+check((await word.count()) === 1, 'the landing page shows the logo')
+// The name sits beside the mark on one midline: amara small and milk, GUEST in
+// capitals and gold (Anthony, 2027-01-02).
+const fit = await word.evaluate((el) => {
+  const mark = el.querySelector('svg').getBoundingClientRect()
+  const text = el.querySelector(':scope > span')
+  const name = text.getBoundingClientRect()
+  const gold = getComputedStyle(text.querySelector('em'))
   return {
-    under: name.top >= svg.bottom - 2,
-    width: name.width / markWidth,
-    centre: Math.abs(name.left + name.width / 2 - (svg.left + svg.width / 2)),
+    words: text.textContent,
+    beside: name.left - mark.right,
+    middle: Math.abs(name.top + name.height / 2 - (mark.top + mark.height / 2)),
+    milk: getComputedStyle(text).color,
+    gold: gold.backgroundImage + gold.color,
   }
 })
-check(fit.under, 'the name sits under the mark')
-check(
-  fit.width > 0.9 && fit.width < 1.45,
-  `the name is about as wide as the mark (${fit.width.toFixed(2)})`,
-)
-check(fit.centre <= 2, 'the name and the mark share a centre')
+check(fit.words === 'amaraGUEST', `the name reads amaraGUEST (${fit.words})`)
+check(fit.beside >= 4 && fit.beside <= 20, `the name is beside the mark (${fit.beside})`)
+check(fit.middle <= 2.5, `the name and the mark share a midline (${fit.middle})`)
+check(!fit.gold.endsWith(fit.milk) || fit.gold.includes('gradient'), 'GUEST is gold, amara is not')
 // The mark's double gold ring: a thick ring outside, a fine one inside.
-const rings = await page.getByRole('img', { name: 'AmaraGuest' }).evaluate((el) =>
+const rings = await word.evaluate((el) =>
   [...el.querySelectorAll('svg > circle')].map((c) => ({
     r: Number(c.getAttribute('r')),
     w: Number(c.getAttribute('stroke-width')),

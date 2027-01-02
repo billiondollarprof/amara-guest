@@ -1,0 +1,133 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * listen.module.css: notes on milk paper sliding behind one dark glass answer.
+ */
+.listen {
+  position: relative;
+  padding: clamp(56px, 7vw, 110px) var(--side) clamp(56px, 6vw, 90px);
+  overflow: clip;
+  scroll-margin-top: 20px;
+}
+.words {
+  display: grid;
+  gap: 20px;
+}
+/* The notes lie apart, each one read, then close up over the answer. They only
+   ever cover blank paper, so no word of a guest is cut. */
+.desk {
+  --t: clamp(0, (var(--p, 1) - 0.66) / 0.3, 1);
+  --back: calc(1 - var(--t));
+  position: relative;
+  display: grid;
+  justify-items: center;
+  margin-top: 36px;
+}
+.note {
+  position: relative;
+  width: min(76vw, 360px);
+  margin: 0 !important;
+  padding: 20px 24px 30px;
+  border-radius: 4px 4px 26px 4px;
+  background: linear-gradient(160deg, #fbf6ea, #e9dfc8);
+  box-shadow: 0 30px 50px -22px rgba(0, 0, 0, 0.9);
+  color: #23302a;
+  font-family: var(--font-serif), serif;
+  font-size: 20px;
+  line-height: 1.38;
+  transform: translate(calc(var(--x) * var(--back) + var(--sx)), calc(var(--y) * var(--back)))
+    rotate(calc(var(--r) * var(--back) + var(--sr)));
+}
+.note + .note {
+  margin-top: -12px !important;
+}
+.note[data-n='0'] {
+  --x: -5vw;
+  --y: -6px;
+  --r: -5deg;
+  --sx: -8px;
+  --sr: -1.2deg;
+}
+.note[data-n='1'] {
+  --x: 6vw;
+  --y: 26px;
+  --r: 4deg;
+  --sx: 9px;
+  --sr: 1deg;
+}
+.note[data-n='2'] {
+  --x: -3vw;
+  --y: 58px;
+  --r: -3deg;
+  --sx: -2px;
+  --sr: -0.6deg;
+}
+.answer {
+  position: relative;
+  width: min(100%, 560px);
+  margin-top: -14px;
+  padding: 28px 24px;
+  border: 1px solid rgba(243, 217, 140, 0.38);
+  border-radius: 24px;
+  background: var(--panel);
+  box-shadow: var(--lift);
+  opacity: calc(var(--t) * 9);
+  transform: translateY(calc(var(--back) * 160px));
+}
+.by {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+  color: var(--lit);
+}
+.by i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff6d8, #e9c25f 45%, #9a6c1b);
+  box-shadow: 0 0 20px 4px rgba(240, 196, 92, 0.6);
+  animation: think 2.6s ease-in-out infinite;
+}
+@keyframes think {
+  50% {
+    box-shadow: 0 0 30px 10px rgba(240, 196, 92, 0.3);
+  }
+}
+.found {
+  margin: 14px 0 18px !important;
+  font-family: var(--font-serif), serif;
+  font-size: clamp(25px, 2.3vw, 36px);
+  line-height: 1.26;
+}
+.keep {
+  padding-top: 16px;
+  border-top: 1px solid var(--hair);
+  font-size: 15px;
+  color: var(--soft);
+}
+@media (min-width: 1000px) {
+  .listen {
+    display: grid;
+    grid-template-columns: 0.95fr 1.05fr;
+    gap: 5vw;
+    align-items: center;
+  }
+  .words {
+    gap: 30px;
+  }
+  .desk {
+    margin: 0;
+  }
+  .note {
+    font-size: 22px;
+  }
+  .note[data-n='0'] {
+    --x: -9vw;
+  }
+  .note[data-n='1'] {
+    --x: 10vw;
+  }
+  .answer {
+    padding: 38px 40px;
+  }
+}

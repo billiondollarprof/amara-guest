@@ -1,0 +1,56 @@
+---
+name: scroll
+description: Build or change a page that tells a story as it is scrolled (the marketing page, a product page) - one idea, planes that move apart, one peak, and no scroll that sticks. Use for amaraguest.com and any page made to sell, never for a staff screen.
+---
+
+# Scroll: a page that sells while it moves
+
+The ideas come from Scrollcraft by Nate Herk, MIT
+(https://github.com/nateherkai/scroll-craft), read at 0.3.1 (30 September
+2026). Check there for a newer version first. Its engine is one file of 1,283
+lines, over our limit, so we use our own two tools in `web/app/_home/motion.ts`.
+
+## 1. Before any code
+
+1. One sentence a visitor would say to a friend about the page. If there is
+   none, there is no page yet.
+2. The feeling of each part, in order, with **one** peak.
+3. A different kind of movement for each part, never the same twice in a row.
+4. Study the winners in the trade and what they all do the same. Do not.
+
+## 2. Building
+
+- Three planes or more on the first screen, each moving at its own rate.
+- A product screen is live text and not a picture of text, where it can be.
+  A flat screenshot never lies on the page: it turns, rises or has a partner.
+- Design the phone by itself, with its own picture. Then the computer.
+- `useScene` for what follows the finger, `useReveals` for what arrives once.
+- Move `transform`, `opacity` and `clip-path` only.
+
+## 3. What Anthony has sent back before
+
+- A scroll that needs two swipes. Nothing holds the page still while the
+  visitor waits; the stage may stand only while new words slide over it.
+- The same button in the bar and on the first screen. A menu button on a
+  computer. A fat button in the bar.
+- Small words, faint words, plain white, blue glows.
+- Copy that could belong to any company. Say the name and say what it does.
+- A weak last part. The end asks for one thing and shows their own name.
+
+## 4. Before saying done
+
+1. `node scripts/screens/landing.mjs`, all green.
+2. Look at every 80% of a screen, at 320, 390, 820, 1440 and 1920, and at the
+   steps between, where things cross each other.
+3. Reduced motion and no scripts: every word is still there.
+4. A reviewer who did not build it, then fix.
+
+## Log
+
+- 2027-01-02. Written with the first marketing page. Found on the way: guests
+  cut out of one picture stood in front of the TV on a tablet, so their height
+  is worked out from where the TV ends; words faded over words looked broken,
+  so a panel slides in solid. The reviewer found: a box to type in must leave
+  what it changes above the phone's keyboard; the answer to a press must be on
+  the screen with the button; a drawn object looks cheap beside photographs;
+  always try the longest name.
