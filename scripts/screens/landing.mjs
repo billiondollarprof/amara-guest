@@ -4,8 +4,9 @@
  *
  * Checks: the hotel's name typed once is on the TV, in the app, on the
  * restaurant's screen and in the form; each stay changes the welcome; every
- * ask goes to its own department; the menu opens, goes where it says and
- * closes; no button is shown twice on the first screen; the country opens on
+ * ask goes to its own department; the menu opens beside the page, goes where it
+ * says and closes; the visitor can check in, the doors open on their own name,
+ * and it goes nowhere; the night scrolls through its three scenes; no button is shown twice on the first screen; the country opens on
  * the visitor's own and their choice is kept; the email is written right and a
  * missing name is asked for; the name goes nowhere on the network; nothing is
  * wider than the screen from 320 to 1920; the words are there with no scripts
@@ -45,7 +46,7 @@ const onScreen = (page, locator) =>
 
 // ===== 1. The phone: the name, the stays, the asks ===========================
 const page = await open()
-const tv = page.locator('#top')
+const tv = page.locator('#top [class*="stage"]')
 await page.getByRole('heading', { level: 1, name: 'The room knows their name.' }).waitFor()
 check(
   (await page.getByRole('link', { name: /demo/i }).locator('visible=true').count()) === 1,
@@ -54,7 +55,51 @@ check(
 check((await page.title()) === 'AmaraGuest', 'the tab says AmaraGuest')
 await page.screenshot({ path: `${SHOTS}/landing1-first.png` })
 
-await page.getByRole('link', { name: 'Put your hotel on the TV' }).click()
+// The film of the two guests plays, and nothing stands where they should be.
+await page.waitForFunction(() => {
+  const film = document.querySelector('#top canvas:not([hidden])[width="832"]')
+  return film?.getBoundingClientRect().height > 100
+})
+check(true, 'the two guests are alive')
+const acts = await page.evaluate(
+  () => [...document.querySelectorAll('#top [class*="acts"]')][0].children.length,
+)
+check(acts === 2, 'two buttons under the words')
+
+// They check in: no name asks for one, then the doors open on theirs.
+await page.getByRole('button', { name: 'Check in as a guest' }).click()
+const card = page.getByRole('dialog', { name: 'Who is checking in?' })
+await card.getByRole('button', { name: 'Open my door' }).click()
+await card.getByText('Type a name and the room will use it.').waitFor()
+await card.getByRole('button', { name: 'Close' }).click()
+check(!(await card.isVisible()), 'the card closes')
+await page.getByRole('button', { name: 'Check in as a guest' }).click()
+await card.getByLabel('Your name').fill('Oluwaseun Adebayo-Williamson')
+const sound = card.getByRole('button', { name: 'Sound on' })
+await sound.click()
+check(await card.getByRole('button', { name: 'Sound off' }).isVisible(), 'the sound can be off')
+await page.screenshot({ path: `${SHOTS}/landing1-card.png` })
+await card.getByRole('button', { name: 'Open my door' }).click()
+await page.getByRole('heading', { level: 1, name: 'The room knows your name.' }).waitFor()
+await tv.getByText('Oluwaseun Adebayo-Williamson', { exact: true }).waitFor()
+await page.waitForTimeout(3400)
+const guestName = await page.evaluate(() => {
+  const box = document.querySelector('#top [class*="guest"][style*="--who"]')
+  const edge = document.querySelector('#top [class*="screen"]').getBoundingClientRect()
+  const at = box.getBoundingClientRect()
+  return at.left >= edge.left && at.right <= edge.right && at.height < edge.height * 0.45
+})
+check(guestName, 'a long guest name fits the TV')
+const shut = await page.evaluate(() =>
+  [...document.querySelectorAll('#top [class*="leaf"]')].map((el) => getComputedStyle(el).opacity),
+)
+check(
+  shut.every((o) => o === '0'),
+  `the doors are out of the way (${shut})`,
+)
+await page.screenshot({ path: `${SHOTS}/landing1-in.png` })
+
+await page.getByRole('link', { name: 'Put your hotel on it' }).click()
 const field = page.getByLabel('The name of your hotel')
 await page.waitForTimeout(900)
 check(await onScreen(page, field), 'the link leads to the box for the name')
@@ -76,7 +121,10 @@ await page.getByRole('button', { name: 'Third stay' }).click()
 await tv.getByText('You are now on our Gold List').waitFor()
 check(true, 'the third stay joins the Gold List')
 check((await page.locator('#system').getByText(HOTEL).count()) === 2, 'the name is in the app')
-check((await page.locator('#restaurants').getByText(HOTEL).count()) === 1, 'and on the menu screen')
+check(
+  (await page.locator('[data-scene="1"]').getByText(HOTEL).count()) === 2,
+  'and on the restaurant cards',
+)
 check((await page.getByLabel('Hotel or restaurant').inputValue()) === HOTEL, 'and in the form')
 
 for (const [ask, to] of [
@@ -92,7 +140,7 @@ for (const [ask, to] of [
 
 // The longest name the box takes, on the fullest welcome: whole and one line.
 await page.getByRole('button', { name: 'Third stay' }).click()
-await field.fill('The Royal Continental Resort')
+await field.fill('The Royal Continental Resort Residences')
 await page.waitForTimeout(1500)
 const long = await page.evaluate(() => {
   const box = document.querySelector('#top input')
@@ -102,16 +150,24 @@ const long = await page.evaluate(() => {
   const edge = tvBox.getBoundingClientRect()
   return {
     field: box.scrollWidth <= box.clientWidth + 1,
+    low: at.every((r) => r.bottom <= edge.bottom + 1),
     inside: at.every((r) => r.left >= edge.left && r.right <= edge.right + 1),
     clear:
       at[0].bottom <= document.querySelector('#top [class*="hello"]').getBoundingClientRect().top,
   }
 })
-check(long.field && long.inside && long.clear, `a long name fits (${JSON.stringify(long)})`)
+check(
+  long.field && long.low && long.inside && long.clear,
+  `a long name fits (${JSON.stringify(long)})`,
+)
 // On a phone the keyboard leaves about 470 pixels: TV and box both in them.
 await page.evaluate(() => document.activeElement.blur())
 await field.focus()
 await page.waitForTimeout(1500)
+// The scroll is a slow one, and slower on a busy computer: wait until it rests.
+await page.evaluate(async () => {
+  for (let last = -1; last !== scrollY; await new Promise((r) => setTimeout(r, 250))) last = scrollY
+})
 const typing = await page.evaluate(() => ({
   tv: document.querySelector('#top [class*="screen"]').getBoundingClientRect().top,
   box: document.querySelector('#top input').getBoundingClientRect().bottom,
@@ -133,6 +189,8 @@ for (const [words, id] of [
     await page.screenshot({ path: `${SHOTS}/landing3-menu.png` })
     const fits = await menu.evaluate((el) => el.scrollHeight <= el.clientHeight)
     check(fits, 'the menu fits the phone')
+    const left = await menu.evaluate((el) => el.getBoundingClientRect().left)
+    check(left > 50, `the page stays in sight beside it (${Math.round(left)})`)
   }
   await menu.getByRole('link', { name: words, exact: true }).click()
   await page.waitForTimeout(900)
@@ -144,6 +202,7 @@ for (const [words, id] of [
 }
 await page.getByRole('button', { name: 'Open the menu' }).click()
 await page.keyboard.press('Escape')
+await page.waitForTimeout(700)
 check(!(await page.getByRole('dialog').isVisible()), 'Escape closes the menu')
 
 // ===== 3. The form ===========================================================
@@ -163,7 +222,7 @@ const send = page.getByRole('button', { name: 'Ask for my demo' })
 await send.click()
 await page.getByText('Please fill in your name and the name of your place.').waitFor()
 check((await page.evaluate(() => window.sent.length)) === 0, 'no name: nothing opens')
-await page.getByLabel('Your name').fill('Ngozi & Sons')
+await page.locator('#demo').getByLabel('Your name').fill('Ngozi & Sons')
 await country.selectOption('GB')
 await page.getByRole('button', { name: 'Both' }).click()
 await send.click()
@@ -177,7 +236,7 @@ check(
   `the email is written (${mail.slice(0, 60)})`,
 )
 check(
-  !page.asked.some((url) => /grand|palm|ngozi/i.test(decodeURIComponent(url))),
+  !page.asked.some((url) => /grand|palm|ngozi|oluwaseun|adebayo/i.test(decodeURIComponent(url))),
   'what they typed went nowhere on the network',
 )
 await page.screenshot({ path: `${SHOTS}/landing4-form.png` })
@@ -192,21 +251,28 @@ for (const where of ['down', null]) {
 
 // ===== 5. A computer: the links, one demo link only when it is useful ========
 const desk = await open({ width: 1440, height: 900 })
-check(!(await desk.getByRole('button', { name: 'Open the menu' }).isVisible()), 'no menu button')
-const bar = desk.getByRole('navigation', { name: 'This page' })
+const bar = desk.getByRole('banner')
 const ask = bar.getByText('Book a demo')
+const pair = await desk.evaluate(() =>
+  [...document.querySelectorAll('#top [class*="sell"] > [class*="acts"] > *')].map((el) => {
+    const r = el.getBoundingClientRect()
+    return [r.top + r.height / 2, r.height, r.width].map(Math.round).join()
+  }),
+)
+check(pair.length === 2 && pair[0] === pair[1], `the two buttons are one pair (${pair})`)
 const shown = () => ask.evaluate((el) => getComputedStyle(el).visibility === 'visible')
 check(!(await shown()), 'the bar has no demo link while the first screen has the button')
 for (const [words, id] of [
-  ['The welcome', 'welcome'],
   ['Concierge', 'concierge'],
   ['The system', 'system'],
-  ['AI', 'ai'],
+  ['Inventory', 'inventory'],
   ['Restaurants', 'restaurants'],
-  ['Privacy', 'privacy'],
+  ['AI', 'ai'],
 ]) {
-  await bar.getByRole('link', { name: words, exact: true }).click()
-  await desk.waitForTimeout(700)
+  const link = bar.getByRole('link', { name: words, exact: true })
+  await link.click()
+  await desk.waitForTimeout(1100)
+  check((await link.getAttribute('aria-current')) === 'location', `bar, ${words} is lit`)
   const top = await desk.evaluate(
     (to) => document.getElementById(to).getBoundingClientRect().top,
     id,
@@ -222,11 +288,36 @@ const signIn = bar.getByRole('link', { name: 'Sign in' })
 check((await signIn.getAttribute('href')) === '/sign-in/', 'Sign in goes to the app')
 await desk.screenshot({ path: `${SHOTS}/landing5-desk.png` })
 
+// The night: each scene takes the screen in turn, and the bottle is counted.
+const night = desk.locator('[data-live]')
+await desk.waitForTimeout(1500) // the slow scroll to the form has ended
+for (const [part, scene, words] of [
+  [0.25, 0, 'Not accounted for'],
+  [0.45, 1, 'On the menu tonight'],
+  [0.56, 1, 'Whisky by the shot'],
+  [0.68, 1, 'How was your dinner?'],
+  [0.99, 2, 'Deluxe room, 3 nights'],
+]) {
+  await night.evaluate((el, at) => {
+    const top = el.getBoundingClientRect().top + scrollY
+    scrollTo({ top: top + (el.offsetHeight - innerHeight) * at, behavior: 'instant' })
+  }, part)
+  await desk.waitForTimeout(1200)
+  const front = await desk.getByText(words).evaluate((el) => {
+    const r = el.getBoundingClientRect()
+    const top = document.elementFromPoint(r.left + 20, r.top + r.height / 2)
+    return [el.closest('[data-on]')?.dataset.scene, el.parentElement.contains(top)].join()
+  })
+  check(front === `${scene},true`, `the night, ${words} is in front (${front})`)
+}
+
 // ===== 6. Every width, the whole way down ====================================
 for (const [width, height] of [
   [320, 568],
+  [360, 640],
   [360, 740],
   [390, 844],
+  [844, 390],
   [768, 1024],
   [1024, 768],
   [1280, 720],
@@ -238,6 +329,8 @@ for (const [width, height] of [
     const all = document.documentElement
     for (let y = 0; y < all.scrollHeight; y += innerHeight * 0.7) {
       scrollTo({ top: y, behavior: 'instant' })
+      // A busy computer draws late, and words arrive when a screen is drawn.
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
       await new Promise((r) => setTimeout(r, 60))
     }
     return all.scrollWidth - innerWidth
@@ -257,12 +350,18 @@ for (const [width, height] of [
     const box = (el) => el.getBoundingClientRect()
     const h1 = document.querySelector('h1')
     const tvBox = box(document.querySelector('#top [class*="screen"]'))
-    const foot = [...document.querySelectorAll('#top a')].map((a) => box(a).bottom)
+    const foot = [...document.querySelectorAll('#top [class*="acts"] > *')].map(
+      (a) => box(a).bottom,
+    )
+    const capsule = box(document.querySelector('header > div')).bottom
     const h = box(h1)
     const apart = h.bottom <= tvBox.top + 6 || h.right <= tvBox.left
-    return { apart, fits: Math.max(...foot.slice(0, 2)) <= innerHeight }
+    return { apart, free: h.top >= capsule - 2, fits: Math.max(...foot.slice(0, 2)) <= innerHeight }
   })
-  check(clear.apart && clear.fits, `${width}: the first screen fits, words clear of the TV`)
+  check(
+    clear.apart && clear.fits && clear.free,
+    `${width}: the first screen fits, words clear of the TV and the bar`,
+  )
   await wide.screenshot({ path: `${SHOTS}/landing6-${width}.png` })
   await wide.context().close()
 }
@@ -275,7 +374,19 @@ check(
     .evaluateAll((els) => els.every((el) => getComputedStyle(el).opacity === '1'))) === true,
   'with no scripts every word is there',
 )
+await plain.waitForTimeout(4200)
+check(
+  (await plain
+    .locator('#top [class*="leaf"]')
+    .evaluateAll((els) => els.every((el) => getComputedStyle(el).opacity === '0'))) === true,
+  'and the doors open by themselves',
+)
 const calm = await open({ reducedMotion: 'reduce' })
+check(
+  (await calm.locator('[data-live]').count()) === 0 &&
+    (await calm.getByText('Your suite is ready').isVisible()) === false,
+  'with reduced motion: no doors, no standing page',
+)
 await go(calm, 'ai')
 const answer = calm.getByText('Three guests mentioned')
 check(

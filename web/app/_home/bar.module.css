@@ -1,0 +1,337 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * bar.module.css: the capsule of glass at the top, and the panel that slides in
+ * from the right.
+ */
+
+/* 1. The capsule. */
+.bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  /* The mark stands on the same left edge as the words of the page. */
+  padding: 10px max(10px, calc(var(--side) - 19px)) 0;
+  pointer-events: none;
+}
+.glass {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 58px;
+  margin: 0 auto;
+  padding: 0 6px 0 12px;
+  border: 1px solid rgba(243, 217, 140, 0.26);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(22, 52, 41, 0.66), rgba(5, 18, 13, 0.72));
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow:
+    0 1px 0 rgba(255, 244, 210, 0.2) inset,
+    0 22px 44px -22px rgba(0, 0, 0, 0.9);
+  pointer-events: auto;
+  transition: background 0.6s;
+  animation: drop 1.1s 1.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-34px);
+  }
+}
+.bar[data-past] .glass {
+  background: linear-gradient(180deg, rgba(14, 38, 29, 0.9), rgba(4, 15, 11, 0.93));
+}
+.home {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  text-decoration: none;
+}
+.end {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.links,
+.end .signIn,
+.end .askLink {
+  display: none;
+}
+
+/* 2. The menu button: a round of its own, two lines that part. */
+.burger {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border: 1px solid rgba(243, 217, 140, 0.42);
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(44, 92, 73, 0.75), rgba(10, 36, 27, 0.8));
+  cursor: pointer;
+}
+.burger span {
+  position: absolute;
+  left: 13px;
+  top: 18px;
+  width: 18px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: var(--milk);
+  transition:
+    width 0.4s var(--ease),
+    transform 0.4s var(--ease);
+}
+.burger span:last-child {
+  top: 25px;
+  width: 11px;
+  background: var(--lit);
+}
+.burger:hover span:last-child {
+  width: 18px;
+}
+
+/* 3. The panel. Never the whole page: there is always some of it to press. */
+.menu {
+  position: fixed;
+  inset: 10px 10px 10px auto;
+  display: none;
+  flex-direction: column;
+  width: min(400px, 80vw);
+  max-width: none;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 10px 26px 26px;
+  border: 1px solid rgba(243, 217, 140, 0.34);
+  border-radius: 30px;
+  background:
+    radial-gradient(100% 42% at 100% 0%, rgba(201, 168, 76, 0.22), transparent 70%),
+    linear-gradient(190deg, #0e3e2e, #04130e 62%);
+  box-shadow:
+    0 1px 0 rgba(255, 244, 210, 0.24) inset,
+    -50px 0 110px -20px rgba(0, 0, 0, 0.9);
+  color: var(--milk);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+}
+.menu[open] {
+  display: flex;
+  animation: slide 0.85s cubic-bezier(0.22, 1, 0.3, 1);
+}
+.menu::backdrop {
+  background: linear-gradient(90deg, rgba(2, 9, 6, 0.35), rgba(2, 9, 6, 0.72));
+  animation: dim 0.8s both;
+}
+.menu[data-leaving] {
+  transform: translateX(calc(100% + 24px));
+  transition: transform 0.42s cubic-bezier(0.6, 0, 0.8, 0.3);
+}
+.menu[data-leaving]::backdrop {
+  opacity: 0;
+  transition: opacity 0.42s;
+}
+@keyframes slide {
+  from {
+    transform: translateX(calc(100% + 24px));
+  }
+}
+@keyframes dim {
+  from {
+    opacity: 0;
+  }
+}
+.menuTop {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  font-size: 16px;
+  color: var(--soft);
+}
+.menu nav {
+  display: grid;
+  margin: 0 0 auto;
+  padding: 22px 0;
+}
+.menu nav a {
+  position: relative;
+  padding: clamp(5px, 1.25svh, 13px) 0;
+  border-bottom: 1px solid rgba(243, 217, 140, 0.14);
+  font-family: var(--font-serif), serif;
+  font-size: clamp(23px, 3.5svh, 31px);
+  line-height: 1.25;
+  text-decoration: none;
+  animation: in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition:
+    color 0.3s,
+    padding 0.5s var(--ease);
+}
+.menu nav a:hover,
+.menu nav a[aria-current] {
+  color: var(--lit);
+}
+.menu nav a:hover {
+  padding-left: 10px;
+}
+@keyframes in {
+  from {
+    opacity: 0;
+    transform: translateX(46px);
+  }
+}
+.menuFoot {
+  display: grid;
+  gap: 10px;
+}
+.menuFoot > * {
+  padding: 0 12px;
+}
+
+/* A phone on its side: two columns, so all of it is in sight. */
+@media (orientation: landscape) and (max-height: 540px) {
+  .menu {
+    width: min(460px, 62vw);
+    padding-bottom: 14px;
+  }
+  .menu nav {
+    grid-template-columns: 1fr 1fr;
+    gap: 0 24px;
+    padding: 2px 0;
+  }
+  .menu nav a {
+    font-size: 21px;
+  }
+  .menuFoot {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* 4. Room for the demo link. */
+@media (min-width: 560px) {
+  .end .askLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 20px;
+    border: 1px solid rgba(243, 217, 140, 0.55);
+    border-radius: 999px;
+    color: var(--lit);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(14px);
+    transition:
+      opacity 0.5s,
+      transform 0.6s var(--ease),
+      visibility 0.5s;
+  }
+  .end .askLink[data-show] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+}
+
+/* A short phone: a slimmer capsule, so the first words have their room. */
+@media (max-height: 720px) and (max-width: 999px) {
+  .bar {
+    padding-top: 6px;
+  }
+  .glass {
+    height: 50px;
+    padding-right: 2px;
+  }
+  .burger {
+    width: 44px;
+    height: 44px;
+  }
+  .burger span {
+    left: 12px;
+    top: 17px;
+  }
+  .burger span:last-child {
+    top: 24px;
+  }
+}
+
+/* 5. A computer, and a tablet on its side: the five links in the middle. */
+@media (min-width: 1000px) {
+  .bar {
+    padding-top: 16px;
+  }
+  /* The links stand in the true middle, whatever is on either side. */
+  .glass {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    height: 64px;
+    padding: 0 8px 0 18px;
+  }
+  .end {
+    justify-content: flex-end;
+  }
+  .links {
+    display: block;
+  }
+  .links > div {
+    position: relative;
+    display: flex;
+    padding: 4px;
+    border-radius: 999px;
+  }
+  .links > div::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 0;
+    width: var(--long, 90px);
+    height: 44px;
+    border: 1px solid rgba(243, 217, 140, 0.5);
+    border-radius: 999px;
+    background:
+      radial-gradient(70% 90% at 50% 110%, rgba(243, 200, 100, 0.42), transparent 75%),
+      rgba(30, 84, 64, 0.5);
+    opacity: 0;
+    transform: translateX(var(--at, 0));
+    transition:
+      transform 0.6s var(--ease),
+      width 0.6s var(--ease),
+      opacity 0.4s;
+  }
+  .links > div[data-lit]::before {
+    opacity: 1;
+  }
+  .links a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 clamp(11px, 1.25vw, 19px);
+    color: #ece5d4;
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .end .signIn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #ece5d4;
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .end .signIn:hover {
+    color: var(--lit);
+  }
+}
+@media (min-width: 1000px) and (max-width: 1119px) {
+  .end .signIn {
+    display: none;
+  }
+}

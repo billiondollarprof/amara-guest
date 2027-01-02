@@ -6,7 +6,7 @@
   position: relative;
   padding: clamp(56px, 7vw, 110px) var(--side) clamp(56px, 6vw, 90px);
   overflow: clip;
-  scroll-margin-top: 20px;
+  scroll-margin-top: 44px;
 }
 .words {
   display: grid;

@@ -1,0 +1,92 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * doors.module.css: the two doors of the suite, and how they open when the page
+ * arrives. Hero.tsx shuts them and opens them again when the visitor checks in.
+ */
+/* The doors. Each leaf is hinged on its own side and swings into the room. */
+.doors {
+  position: absolute;
+  inset: 0;
+  perspective: 1500px;
+  pointer-events: none;
+  animation: through 2.9s 0.95s both;
+}
+.leaf {
+  position: absolute;
+  inset: 0 50% 0 -1px;
+  background: #06241a url(/img/home/door.webp) 100% 34% / cover;
+  transform-origin: 0 50%;
+  animation: swing 2.5s 0.95s cubic-bezier(0.45, 0, 0.15, 1) both;
+}
+.leaf + .leaf {
+  inset: 0 -1px 0 50%;
+  background: none;
+  transform-origin: 100% 50%;
+  animation-name: swing-right;
+}
+/* The same picture, turned round. */
+.leaf + .leaf::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #06241a url(/img/home/door.webp) 100% 34% / cover;
+  transform: scaleX(-1);
+}
+.doors p {
+  position: absolute;
+  inset: 24% 0 auto;
+  font-family: var(--font-slant), serif;
+  font-style: italic;
+  font-size: clamp(30px, 4vw, 56px);
+  line-height: 1.2;
+  text-align: center;
+  color: #f3d98c;
+  text-shadow: 0 2px 26px rgba(0, 14, 8, 0.95);
+  animation: ready 1.25s both;
+}
+@keyframes ready {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  38%,
+  70% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+@keyframes swing {
+  96% {
+    opacity: 1;
+  }
+  to {
+    transform: rotateY(88deg);
+    opacity: 0;
+  }
+}
+@keyframes swing-right {
+  96% {
+    opacity: 1;
+  }
+  to {
+    transform: rotateY(-88deg);
+    opacity: 0;
+  }
+}
+/* The visitor steps through as they open. */
+@keyframes through {
+  to {
+    transform: scale(1.14);
+  }
+}
+
+/* With less motion the doors are already open. */
+@media (prefers-reduced-motion: reduce) {
+  .doors {
+    display: none;
+  }
+}

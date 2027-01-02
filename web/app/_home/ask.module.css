@@ -6,7 +6,7 @@
 .ask {
   position: relative;
   padding: clamp(36px, 6vw, 90px) 0 clamp(50px, 4vw, 60px);
-  scroll-margin-top: 20px;
+  scroll-margin-top: clamp(70px, 9vw, 112px);
 }
 /* Under 1000px the walk to the TV is longer than its words (hero.module.css,
    .try), so this comes up into the space they leave. */

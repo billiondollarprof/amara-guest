@@ -23,6 +23,23 @@ The code is in `web/app/_home/`, one file for each part. The check is
   does the same later, then asks for the state and the address.
 - Pictures: free tools first, at most 2,000 ElevenLabs credits, WebP.
 
+### What he asked for next, the same day
+
+His words: "The hero section is where we have the biggest problem ... It needs
+some character. It needs to have attitude ... it needs to feel alive ... it
+might even need a little bit of sound ... before you're promising something, at
+least let there be a tip of an iceberg."
+
+- A modern bar with intention. The menu opens slowly from the side and never
+  covers the whole page.
+- The two buttons stand as one pair: one size, one line.
+- A scroll section like his Olympus site, "maybe just 2 or 3", where you know
+  that you are scrolling.
+- Animated words. The other sections: small touches only. The words of the page
+  he works on later, with us.
+
+This replaces an older line of his about no menu button on a computer.
+
 ## 2. The idea
 
 The visitor types the name of their hotel and it comes up on the TV in the
@@ -32,17 +49,22 @@ day: none of them lets a hotelier see their own hotel.
 
 What they typed stays in the tab. It goes nowhere until they send the email.
 
+**The visitor arrives** (2027-01-02). The doors of a suite are shut, they open,
+the lights come up, and two guests see their name on the TV and smile at each
+other. "Check in as a guest" asks the visitor's own name: the doors close, a key
+card beeps, and they open on "Welcome, Anthony". The sound plays only after that
+press, and the card has a switch for it.
+
 ## 3. The order
 
 | Part | What they should feel | What moves |
 |---|---|---|
-| The suite (`Hero`) | I want that for my guests | You walk up to the TV past the two guests |
-| Your hotel on it (`Hero`, `Screen`) | That is my hotel. The peak of the page | The name is written in gold, ribbons fall |
+| The suite (`Hero`, `Guests`, `Air`, `CheckIn`) | I have arrived. They know my name | The doors open, the guests turn and smile, dust and city lights move, you walk up to the TV |
+| Your hotel on it (`Try`, `Screen`) | That is my hotel. The peak of the page | The name is written in gold, ribbons fall |
 | Concierge (`Ask`) | It runs without me | A gold bead carries the request, the picture opens from a circle |
 | The whole house (`House`) | It does everything | The app turns to face you, then each line lights |
-| Inventory (`Bottle`) | That is where my money goes | The bottle empties, gone and sold part |
+| One night (`Night`, `Bottle`) | That is where my money goes; it is for restaurants too; one bill | The page stands still while three scenes are wiped up from below: the bottle empties, three cards take turns, the light comes in and the bill is written |
 | AI (`Listen`) | I would hear of it in time | Three notes gather into one answer |
-| Restaurants (`Table`) | It is for me too | The light changes to milk, a menu stands over the photo |
 | Privacy (`Keep`) | I can trust it | The double ring of the mark closes round a lock |
 | The demo (`Demo`) | Let me see it | An owner at night, and the form |
 
@@ -63,6 +85,13 @@ desk, the bar and the kitchen in Canva (free). The dinner, the owner, the
 housekeeper and the bottle in ElevenLabs (760 credits). The app pictures are our own screens
 with a made up team member and no hotel name, so the visitor's name can stand
 there.
+
+The film of the two guests (`web/public/media/guests-1.part` to `-5.part`, one film in five pieces, 4 seconds, 444 KB)
+is ElevenLabs too (993 credits): filmed on green, cut out, and graded to the
+room. Colour is the top half of the file and the shape of the people the lower
+half; `Guests.tsx` joins them. The morning picture was 190 credits and the door
+sounds 17. **In all 1,960 of the 2,000 credits are used.** The two doors and the
+chord under them were made in code.
 
 The TV on the page is real text over the TV in the picture. Its place was
 measured: tall room, left 15.5%, top 23.2%, width 69.14%, height 20.88%; wide
