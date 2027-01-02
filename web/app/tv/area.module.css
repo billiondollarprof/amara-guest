@@ -1,0 +1,60 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * area.module.css: what only a TV in one of the hotel's areas has, and the
+ * dishes' pictures: the code in the corner, a whole advert, the lit dish.
+ * The rest is show.module.css. Sized from the screen (vw, vh).
+ */
+/* On the same lines as everything else: the room's name above it, the dashes. */
+.code {
+  position: absolute;
+  right: 6vw;
+  bottom: 6vh;
+  animation: show 1.2s ease-out both;
+}
+/* Still and whole: an advert has writing on it. The light behind it moves. */
+.advert {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: show 1.6s ease-out both;
+}
+/* The dish whose picture is showing. */
+.lit {
+  color: #f6dc8e;
+}
+.dishPhoto {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 50vw;
+  height: 100vh;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 26%);
+  animation: show 1.2s ease-out both;
+}
+.dishPhoto div {
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
+  animation: closer 24s ease-out both;
+}
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes closer {
+  to {
+    transform: scale(1.08);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .code,
+  .advert,
+  .dishPhoto,
+  .dishPhoto div {
+    animation: none;
+  }
+}

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. -->
+<resources>
+    <dimen name="gap">8dp</dimen>
+    <string name="waiting">Connecting to the internet…\n\nPress OK for TV channels</string>
+    <!-- The screensaver: any button closes it, so it promises none. -->
+    <string name="waiting_quiet">Connecting to the internet…</string>
+    <string name="watch">TV channels and apps</string>
+    <string name="line">Choose one and press OK. Press Back to return.</string>
+    <string name="channels">TV channels</string>
+    <string name="staff">For hotel staff</string>
+    <string name="settings">TV settings</string>
+    <string name="make_home">Set as home</string>
+    <string name="home_button">Amara Guest home screen</string>
+    <string name="home_button_about">Opens Amara Guest when Home is pressed. It cannot read the screen.</string>
+    <string name="refused">This TV did not open it. Please pick another, or press Input on the remote.</string>
+    <style name="Way">
+        <item name="android:background">@drawable/way</item>
+        <item name="android:textColor">@color/way_words</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">84dp</item>
+        <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingRight">16dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:focusable">true</item>
+        <item name="android:clickable">true</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+</resources>

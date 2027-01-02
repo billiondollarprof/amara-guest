@@ -43,8 +43,19 @@ let movedInApp = false
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const { lock, signOut, email, userId } = useAuth()
-  const { db, venue, venues, role, myName, canEdit, canDesk, seesGuests, seesAll, choose } =
-    useVenue()
+  const {
+    db,
+    venue,
+    venues,
+    role,
+    myName,
+    canEdit,
+    canDesk,
+    seesGuests,
+    seesAll,
+    canPair,
+    choose,
+  } = useVenue()
   const weakNet = useWeakNet()
   const path = usePathname()
   const router = useRouter()
@@ -78,7 +89,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     void warm(db, venue)
   }, [db, venue])
-  const places = { kind: venue.kind, job: role, canEdit, canDesk, seesGuests, seesAll }
+  const places = { kind: venue.kind, job: role, canEdit, canDesk, seesGuests, seesAll, canPair }
   const { bottom: items, menu: menuItems } = navFor(places)
   // A place that is not this job's goes Home (the database refuses it too).
   const allowed = mayOpen(path, places)

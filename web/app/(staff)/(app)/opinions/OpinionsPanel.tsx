@@ -106,7 +106,8 @@ export function OpinionsPanel({ db, venueId, venueName, kind, timezone, canMark 
   const where = (o: Opinion) => {
     if (!o.room) return ''
     if (kind === 'restaurant') return o.room.name ?? `Screen ${o.room.number}`
-    return `Room ${o.room.number}`
+    if (!o.room.area) return `Room ${o.room.number}`
+    return o.said_room ? `${o.room.number} · says room ${o.said_room}` : o.room.number
   }
 
   return (

@@ -13,6 +13,7 @@ function as(job: Job, kind: 'hotel' | 'restaurant' = 'hotel', adminAccess = fals
     canDesk: a.canDesk,
     seesGuests: a.seesGuests,
     seesAll: a.seesAll,
+    canPair: a.canPair,
   })
 }
 
@@ -41,7 +42,7 @@ describe('placesFor', () => {
     const p = as('front_desk')
     expect(p.keys).toEqual(['requests', 'check-ins', 'in-house', 'gold-list'])
     expect(p.bottom).toEqual(['home', 'rooms', 'menu', 'history'])
-    expect(p.menu).toEqual(['opinions', 'details', 'services'])
+    expect(p.menu).toEqual(['opinions', 'details', 'services', 'tvs'])
   })
 
   it('kitchen and bar: Requests, taking an order, their Menu, and Lock', () => {
@@ -65,6 +66,13 @@ describe('placesFor', () => {
       bottom: ['home', 'rooms', 'menu', 'requests'],
       menu: [],
     })
+  })
+
+  it('housekeeping given Pair TVs gets it on Home, in the place of Lock', () => {
+    const given = accessFromTicks('housekeeping', { ...jobTicks('housekeeping'), pair: true })
+    const p = placesFor({ kind: 'hotel', job: 'housekeeping', ...given })
+    expect(p.keys).toEqual(['requests', 'rooms', 'menu', 'tvs'])
+    expect(p.bottom).toEqual(as('housekeeping').bottom)
   })
 
   it('restaurant staff without admin access have 4 too', () => {
@@ -107,18 +115,24 @@ describe('placesFor', () => {
           for (const canDesk of yesNo)
             for (const seesGuests of yesNo)
               for (const seesAll of yesNo) {
-                const p = placesFor({ kind, job, canEdit, canDesk, seesGuests, seesAll })
-                const said = `${kind} ${job}: ${p.keys} | ${p.bottom} | ${p.menu}`
-                const once = (list: string[]) => new Set(list).size === list.length
-                expect(p.bottom.length, said).toBeGreaterThanOrEqual(4)
-                expect(p.bottom.length, said).toBeLessThanOrEqual(5)
-                expect(once([...p.bottom, ...p.menu]), said).toBe(true)
-                expect(once([...p.keys, ...p.menu]), said).toBe(true)
-                if (kind === 'hotel' && (job === 'kitchen' || job === 'bar') && !canEdit)
-                  expect(p.bottom, said).toContain('menu')
-                // Two buttons that open the same screen never sit together.
-                const rooms = p.bottom.filter((x) => ['rooms', 'tvs', 'screens'].includes(x))
-                expect(rooms.length, said).toBeLessThanOrEqual(1)
+                for (const canPair of yesNo) {
+                  const p = placesFor({ kind, job, canEdit, canDesk, seesGuests, seesAll, canPair })
+                  // Whoever may pair finds it; nobody else sees it.
+                  const tvs = [...p.keys, ...p.menu].includes('tvs')
+                  if (!canEdit) expect(tvs, `${kind} ${job}: pairing`).toBe(canPair)
+                  expect(p.bottom).not.toContain('tvs')
+                  const said = `${kind} ${job}: ${p.keys} | ${p.bottom} | ${p.menu}`
+                  const once = (list: string[]) => new Set(list).size === list.length
+                  expect(p.bottom.length, said).toBeGreaterThanOrEqual(4)
+                  expect(p.bottom.length, said).toBeLessThanOrEqual(5)
+                  expect(once([...p.bottom, ...p.menu]), said).toBe(true)
+                  expect(once([...p.keys, ...p.menu]), said).toBe(true)
+                  if (kind === 'hotel' && (job === 'kitchen' || job === 'bar') && !canEdit)
+                    expect(p.bottom, said).toContain('menu')
+                  // Two buttons that open the same screen never sit together.
+                  const rooms = p.bottom.filter((x) => ['rooms', 'tvs', 'screens'].includes(x))
+                  expect(rooms.length, said).toBeLessThanOrEqual(1)
+                }
               }
   })
 })

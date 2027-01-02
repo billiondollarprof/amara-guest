@@ -26,7 +26,7 @@ yourself." And for Amara Guest, 2026-12-14: "You visualize everything."
    lines (skill `align`, step 4a).
 4. **Look at the screenshots** the checks save (pass a folder as the first
    argument) at 320, 390 and 1280, and the TV at 1920 by 1080. Judge them
-   with skills `beauty` (its look rules first) and `ux`. A passing check
+   with skills `beauty` (its look rules first), `ux` and `premium`. A passing check
    proves a value, not a look. Then a fresh subagent that did not build it
    judges them the same way, two rounds at most (CLAUDE.md section 4A).
 5. **Use it by hand as the person**: type the wrong thing, cancel and check
@@ -62,3 +62,13 @@ Each time this skill is improved, add one dated line: what went wrong, and what 
 - 2026-12-28: a thing that opens inside a card can poke out of the card and
   still be inside the screen, where the drift check says nothing. Measure it
   against its card (staff-opinions.mjs), and look at the desktop picture.
+- 2026-12-30: a floating window can scroll sideways inside itself: every edge
+  of it is on the screen, and its words are still cut. Check
+  `scrollWidth > clientWidth` on the window, with the longest choices in it
+  (tv-rooms.mjs, a room with 2 TVs and one with 6).
+- 2026-12-30: two boxes can lie over each other while the page has no spill at
+  all. The Pictures cards did on a computer, and only the picture showed it.
+  Measure each card against the next (pictures.mjs).
+- 2026-12-30: a window that stays open after a save must show what was saved.
+  The dish's window kept its old copy, so a new picture seemed lost
+  (dish-picture.mjs).

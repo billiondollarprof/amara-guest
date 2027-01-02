@@ -4,9 +4,10 @@
  * screen that says which button of the remote brings the TV channels.
  *
  * Why: a page in a TV's browser is not allowed to switch the TV to its
- * channels; only the remote (or our Android app, once it is built, TV-APP.md
- * section 3) can. So the page gets out of the way and says the one press
- * left. It stays open behind the TV, so the next guest is still welcomed.
+ * channels; only the remote can. So the page gets out of the way and says the
+ * one press left. It stays open behind the TV, so the next guest is still
+ * welcomed. In our Android app (tv-app/) this screen never shows: Exit app
+ * opens the app's own list of what the TV can play.
  *
  * Never: show a guest's name; close the page (nothing could welcome the next
  * guest).

@@ -18,6 +18,7 @@
  */
 import { createRequire } from 'node:module'
 import { check, chromium, finish, json, layoutWordFaults, serve, shotsFolder } from './lib.mjs'
+import { photograph, readPicture } from './scan-code.mjs'
 
 const { encode } = createRequire(import.meta.url)('uqr')
 const SHOTS = shotsFolder()
@@ -143,15 +144,18 @@ check(
   qrValue === `${site.base}/o/?c=${SCREEN_CODE}`,
   `the QR code holds Private Opinions with this screen's code (${qrValue})`,
 )
-const drawn = ((await qr.locator('path').getAttribute('d')) ?? '').split('M').length - 1
+// The three eyes, 33 squares each, are drawn whole, not square by square.
+const drawn = ((await qr.locator('path').getAttribute('d')) ?? '').split('M').length - 1 + 99
 const made = encode(qrValue, { ecc: 'M', border: 0 }).data.flat().filter(Boolean).length
 check(drawn === made && made > 100, `the QR code draws exactly what the encoder makes (${drawn})`)
 await page.waitForTimeout(1300)
+const picture = await photograph(qr)
 await shot(page, 't3-thanks-1080')
 await seconds(page, 40)
 check(await region(page, 'Thank you').isVisible(), 'the thank-you is still up after 40 seconds')
 await seconds(page, 6)
 check(!(await region(page, 'Thank you').isVisible()), 'and gives way to the menu after 45')
+check((await readPicture(browser, picture)) === qrValue, 'a phone reads the code off the screen')
 
 // A reload straight after does not thank the room again.
 const kept = await page.evaluate(() => localStorage.getItem('amara-guest-tv-thanks'))

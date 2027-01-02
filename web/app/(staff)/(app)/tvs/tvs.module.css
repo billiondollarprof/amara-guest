@@ -1,0 +1,271 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/* tvs.module.css: the TVs screen. The pairing steps, the letters from the
+   TV, and the small light that says a TV is on. Never: a light with no word
+   beside it, because colour alone is not seen by everybody. */
+
+/* 1. The form. */
+.top {
+  /* Clear of the top bar, which stays in place. */
+  scroll-margin-top: 80px;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+.head h2 {
+  margin: 0;
+}
+.steps {
+  counter-reset: step;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 18px;
+}
+.steps li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 42px;
+  min-width: 0;
+}
+.steps li::before,
+.third::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: lining-nums;
+  color: var(--title);
+}
+.stepWords {
+  display: block;
+  padding-top: 4px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.address {
+  display: block;
+  margin-top: 4px;
+  font-size: 17px;
+  line-height: 1.35;
+  color: var(--title);
+}
+/* The room is step 3, in the other half on a computer. */
+.third {
+  position: relative;
+  margin-top: 18px;
+  padding-left: 42px;
+}
+.third::before {
+  content: '3';
+}
+.third .stepWords {
+  margin-bottom: 8px;
+}
+/* On a computer: the TV on the left, its room on the right. */
+@media (min-width: 900px) {
+  .halves {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px;
+  }
+  .third {
+    margin-top: 0;
+  }
+}
+.code {
+  max-width: 260px;
+  margin-top: 8px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+/* 2. The letters the QR code brought. */
+.letters {
+  display: flex;
+  gap: 6px;
+  margin: 10px 0 0;
+}
+.letters span {
+  flex: 0 1 44px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  background: var(--card);
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--title);
+}
+.found p:first-child {
+  margin: 0;
+}
+
+/* 3. On, off, or none. */
+.state {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--soft-strong);
+}
+.dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--soft);
+  border-radius: 50%;
+}
+.dot[data-on='on'] {
+  border-color: #1f9d63;
+  background: #1f9d63;
+}
+.dot[data-on='off'] {
+  border-color: var(--gold);
+  background: var(--gold);
+}
+
+/* Wide enough for "Off, 12 minutes ago" on one line. */
+@media (min-width: 600px) {
+  .tiles.tiles {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  }
+}
+
+/* 4. Scan the TV. */
+.scan {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 260px;
+  margin-top: 8px;
+}
+.or {
+  display: block;
+  margin-top: 14px;
+  font-size: 15px;
+}
+.camera {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  width: min(100%, 52dvh);
+  margin-inline: auto;
+  border-radius: 14px;
+  background: #000;
+}
+.camera video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.frame {
+  position: absolute;
+  inset: 16%;
+  border: 2px solid var(--gold);
+  border-radius: 14px;
+}
+
+/* 5. The windows: a room with more than one TV. */
+.place {
+  display: grid;
+  gap: 14px;
+}
+/* Two questions, one under the other; panels' own spaces between them. */
+.ask {
+  margin-bottom: 22px;
+  text-align: left;
+}
+.list {
+  display: grid;
+  gap: 8px;
+}
+.list button {
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.list button[aria-checked='true'] {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+.list .state {
+  flex: none;
+  margin: 0;
+  font-weight: 400;
+}
+
+/* 6. Rooms, or the hotel's other areas; and what an area's TVs show. */
+.parts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 420px;
+  margin-bottom: 16px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+}
+.parts button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.parts button[aria-selected='true'] {
+  background: var(--deep, #0f3d2e);
+  color: #fff;
+}
+.shows {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--soft-strong);
+}
+/* Twice, so it wins over a room's own tile. */
+.more.more {
+  /* A whole row, so it is never left alone beside a gap. */
+  grid-column: 1 / -1;
+  min-height: 56px;
+  display: grid;
+  place-items: center;
+  border-style: dashed;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--title);
+}

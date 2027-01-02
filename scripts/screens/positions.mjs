@@ -40,7 +40,7 @@ const count = (name) => db.calls.filter((c) => c.path.endsWith(name)).length
 const ticked = async (where) => {
   const out = []
   const list = where.locator('details').filter({ hasText: 'Access' })
-  for (let n = 0; n < 4; n++)
+  for (let n = 0; n < 5; n++)
     out.push(await list.locator('input[type=checkbox]').nth(n).isChecked())
   return out.join(',')
 }
@@ -115,17 +115,20 @@ await fill('Sade Test', 'sade@palm.test')
 await pick('Supervisor')
 await supervises(form()).locator('summary').click()
 check(await pressed('Whole hotel'), 'a supervisor starts as Whole hotel')
-check((await ticked(form())) === 'false,true,true,false', 'Whole hotel sees everything, as before')
+check(
+  (await ticked(form())) === 'false,true,true,false,false',
+  'Whole hotel sees everything, as before',
+)
 await area('Kitchen').click()
 check(!(await pressed('Whole hotel')) && (await pressed('Kitchen')), 'Kitchen replaces Whole hotel')
 await area('Bar').click()
-check((await ticked(form())) === 'false,false,false,false', 'Kitchen and Bar see no guests')
+check((await ticked(form())) === 'false,false,false,false,false', 'Kitchen and Bar see no guests')
 await area('Bar').click()
 await area('Kitchen').click()
 check(await pressed('Kitchen'), 'the last area stays')
 await area('Bar').click()
 await area('Front desk').click()
-check((await ticked(form())) === 'false,true,false,false', 'Front desk adds the guests')
+check((await ticked(form())) === 'false,true,false,true,false', 'Front desk adds the guests')
 await area('Front desk').click()
 await shot('p2-supervisor-areas')
 await send()

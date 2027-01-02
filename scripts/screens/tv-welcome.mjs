@@ -55,8 +55,8 @@ async function worker(route) {
 
 const browser = await chromium.launch()
 const errors = []
-async function openTv({ width = 1920, height = 1080, clock = false } = {}) {
-  const context = await browser.newContext({ viewport: { width, height } })
+async function openTv({ width = 1920, height = 1080, clock = false, userAgent } = {}) {
+  const context = await browser.newContext({ viewport: { width, height }, userAgent })
   await context.addInitScript((t) => localStorage.setItem('amara-guest-tv-token', t), TOKEN)
   await context.route(`${site.base}/api/**`, worker)
   const page = await context.newPage()
@@ -262,6 +262,31 @@ await page.waitForTimeout(1200)
 await exit().click()
 await away().waitFor()
 check(true, 'a tap on Exit app leaves the welcome, and does not open the Concierge')
+await context.close()
+
+// In our Android app (tv-app/), Exit app hands over to the app, both ways.
+const APP = 'Mozilla/5.0 (Linux; Android 12) Chrome/120 Safari/537.36 AmaraGuestTV/1.0'
+tv.welcome = { stayId: stay(5), name: 'Femi Test', visit: 1 }
+;({ context, page } = await openTv({ userAgent: APP }))
+const asked = []
+// The app stops that address before it is fetched; here an empty answer does.
+await context.route('**/tv/leave', (route) => {
+  asked.push(new URL(route.request().url()).pathname)
+  return route.fulfill({ status: 204 })
+})
+await page.getByRole('heading', { name: 'Welcome, Femi Test' }).waitFor()
+await page.waitForTimeout(1200)
+await exit().click()
+await page.getByText('Femi Test').first().waitFor({ state: 'detached' })
+await page.waitForTimeout(500)
+check(asked.join() === '/tv/leave', `the app is told from the welcome (${asked})`)
+await page.keyboard.press('ArrowUp')
+await page.keyboard.press('Enter')
+await page.waitForTimeout(500)
+check(
+  asked.length === 2 && !(await away().count()),
+  `and from the pictures, with no dark screen (${asked})`,
+)
 await context.close()
 
 // Straight from the welcome.

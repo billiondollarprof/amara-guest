@@ -33,6 +33,7 @@ import {
   type Area,
   type Job,
   type Ticks,
+  mayHaveTitle,
 } from '@amara/shared'
 import { invite, nameOf, tidyEmail, tidyName, type Member } from '@/lib/venues/team'
 import { useVenue } from '@/lib/venues/context'
@@ -89,7 +90,7 @@ export function InviteForm({ db, venueId, myJob, members, day, onInvited }: Prop
     if (!fullName) return setProblem('Please type their full name.')
     if (!tidy) return setProblem('Please check the email address.')
     const tidyT = tidyTitle(title)
-    if (job === 'manager' && tidyT !== null && tidyT.length < 2)
+    if (mayHaveTitle(job) && tidyT !== null && tidyT.length < 2)
       return setProblem('Please type the title, or pick one.')
     setProblem(null)
     const old = members.find((m) => m.removed_at && m.email.toLowerCase() === tidy)
@@ -213,6 +214,7 @@ export function InviteForm({ db, venueId, myJob, members, day, onInvited }: Prop
                 desk: before.can_desk,
                 guests: before.can_guests,
                 all: before.can_all,
+                pair: before.can_pair,
                 admin: before.admin_access,
               },
               before.title,

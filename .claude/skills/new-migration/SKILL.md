@@ -55,3 +55,6 @@ Each time this skill is improved, add one dated line: what went wrong, and what 
   function that reads now gets that fault, and a row at the other hotel.
 - 2026-12-23: `<>` in a test passes when the value is missing (null). Compare
   with `is distinct from`, so an empty answer fails too.
+- 2026-12-30: in a test, call the function in one statement and read the result
+  in the next. In one `if`, the read does not see what the call wrote, so a
+  planted fault was missed.

@@ -52,6 +52,7 @@
 }
 /* Nearly square, and lit like the welcome: gold on dark, one golden edge. */
 .phone {
+  --code: 22.6vw;
   flex: 0 0 32vw;
   box-sizing: border-box;
   display: flex;
@@ -88,28 +89,6 @@
   stroke: #f3d98c;
   stroke-width: 1.3;
   stroke-linecap: round;
-}
-/* The code on ivory, held in four golden corners. */
-.plate {
-  position: relative;
-  padding: 1.1vw;
-  background: #fbf7ee;
-  border-radius: 0.7vw;
-}
-.plate::before {
-  content: '';
-  position: absolute;
-  inset: -0.75vw;
-  border: 0.26vw solid #e6c878;
-  border-radius: 1.2vw;
-  /* Only the corners show: a cross as wide as the sides is masked out. */
-  mask: conic-gradient(from 0deg at 3.4vw 3.4vw, transparent 270deg, #000 0) 0 0 /
-    calc(100% - 3.4vw) calc(100% - 3.4vw);
-}
-.plate svg {
-  display: block;
-  width: 21vw;
-  height: 21vw;
 }
 .tile {
   position: relative;
@@ -224,34 +203,9 @@
   display: flex;
   align-items: center;
   gap: 4.6vw;
-  margin: 1vh 0 2.6vh 0.6vw;
-}
-.card {
-  margin: 0;
-  display: grid;
-  justify-items: center;
-  gap: 1.4vh;
-  padding: 1.5vw;
-  background: #f7f3ea;
-  border-radius: 1vw;
-  box-shadow:
-    0 0 0 1px #c9a84c,
-    0 0 0 0.6vw rgba(247, 243, 234, 0.12),
-    0 3vh 8vh rgba(0, 0, 0, 0.45);
-  color: #1b1611;
-}
-.card svg {
-  display: block;
-  width: 19vw;
-  height: 19vw;
-  min-width: 120px;
-  min-height: 120px;
-}
-.card figcaption {
-  font-size: max(11px, 1.3vw);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #6b5a2e;
+  --code: 18vw;
+  /* Clear of the heading: the seal stands above the card. */
+  margin: 5vh 0 2.6vh;
 }
 .wifiWords {
   margin: 0;

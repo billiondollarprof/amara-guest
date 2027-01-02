@@ -14,7 +14,7 @@
  * until those sides are built.
  *
  * Never: be the only guard. The database refuses a title on any job but
- * manager, areas on any job but supervisor (20261215150000_positions.sql),
+ * manager and admin, areas on any job but supervisor (20261215150000_positions.sql),
  * or a fourth manager (20261221100000_no_owner.sql).
  */
 import type { Job, Ticks } from './access'
@@ -25,12 +25,19 @@ import { JOB_WORDS, hasEverything, jobTicks } from './access'
 export const MAX_MANAGERS = 3
 
 // The usual ones, one tap each. Other is typed.
+// An admin's: Anthony, 2026-12-30, "the owner or MD ... has admin access by
+// default". A title on the admin job, not a job of its own.
+export const ADMIN_TITLES = ['Owner / CEO', 'Managing Director'] as const
+
 export const MANAGER_TITLES = [
   'General Manager',
   'Assistant Manager',
   'Front Office Manager',
   'Night Manager',
 ] as const
+
+// The jobs that may carry a title (20261231090100_picture_labels.sql).
+export const mayHaveTitle = (job: Job) => job === 'manager' || job === 'admin'
 
 // A title tidied as the database does: spaces trimmed, empty means none.
 export function tidyTitle(title: string): string | null {
@@ -81,7 +88,7 @@ export function toggleArea(now: Area[], area: Area): Area[] {
 export function areaTicks(areas: Area[]): Ticks {
   if (areas.length === 0 || areas.includes('whole')) return jobTicks('supervisor')
   const guests = areas.includes('front_desk') || areas.includes('restaurant')
-  return { desk: false, guests, all: false, admin: false }
+  return { desk: false, guests, all: false, pair: areas.includes('front_desk'), admin: false }
 }
 
 // ===== 3. How a person's position reads ======================================
@@ -97,7 +104,7 @@ export type Position = {
 export function positionLine(p: Position, kind: 'hotel' | 'restaurant'): string {
   const areas = p.areas ?? []
   let line: string = JOB_WORDS[p.role]
-  if (p.role === 'manager' && p.title) line = p.title
+  if (mayHaveTitle(p.role) && p.title) line = p.title
   if (p.role === 'supervisor') {
     const words = (areas.length === 0 ? (['whole'] as Area[]) : areas).map((a) =>
       a === 'whole' ? `whole ${kind}` : AREA_WORDS[a],

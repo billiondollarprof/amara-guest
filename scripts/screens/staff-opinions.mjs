@@ -315,6 +315,38 @@ check(
 )
 await context.close()
 
+// ===== The hotel's gym: the place, and the room the guest said ========
+db.opinions = [
+  {
+    ...fresh()[0],
+    id: 'said-1',
+    stay: null,
+    said_room: '204',
+    room: { number: 'Gym', name: null, area: 'gym' },
+  },
+  {
+    ...fresh()[0],
+    id: 'said-2',
+    stay: null,
+    said_room: null,
+    room: { number: 'Restaurant', name: null, area: 'restaurant' },
+  },
+]
+;({ context, page } = await open('front_desk', 320))
+await page.goto(`${site.base}/opinions/`)
+await cards(page).first().waitFor()
+const said = await cards(page).allInnerTexts()
+check(
+  said.some((t) => t.includes('Gym · says room 204')),
+  'the room the guest said shows',
+)
+check(
+  said.some((t) => t.includes('Restaurant') && !t.includes('says')),
+  'none said, none shown',
+)
+await page.screenshot({ path: `${SHOTS}/op-4-said-room-320.png` })
+await context.close()
+
 check(errors.length === 0, `no page errors (${errors.join('; ')})`)
 await browser.close()
 site.close()

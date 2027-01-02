@@ -51,9 +51,10 @@ screen app that opens when the TV starts.
 
 ## 3. The plan
 
-One small Android TV app (Kotlin), about 5 files. It shows
-tv.amaraguest.com inside it, so every change to the display ships from the
-website, with no Play Store update.
+**Built 2026-12-30: `tv-app/`.** One small Android app (Kotlin), home screen
+and screensaver in one, showing our own page `/tv`, so every change to the
+display ships from the website with nothing to install again. What each file
+does and how to build it: `tv-app/README.md`. Setting a TV up: skill `tv-setup`.
 
 | Part | What it does |
 |---|---|
@@ -63,11 +64,39 @@ website, with no Play Store update.
 | Screen on | When the screen turns on, it asks for the room's state at once. |
 | Sound | Inside our app the welcome sound plays without a press. A plain browser blocks it. |
 
-**Setting a TV up, once, at the hotel** (the ₦30,000 setup per room in the
-2026-12-04 Amara TV document covers this): install the app, pair the room
-with the 6 letter code, then from a laptop on the hotel's network use adb
-to make ours the launcher and the screensaver. A skill will do these steps
-so the installer only plugs in and runs one command.
+**Exit app** opens a page with the TV's channels, its HDMI inputs, every app
+on it and its settings. Back returns to the display.
+
+**The home screen is the hard part.** Pretend Android TVs 11 and 16 both
+answered Success to "make this the home screen" and kept their own. So the setup has a second
+step, `home`, that puts the TV's own home screen to sleep, written down first
+so `undo` can wake it. Which real TVs need it is not known yet: section 5.
+
+**Without a laptop, like Projectivy (built 2026-12-30, `HomeButton.kt`).** One
+switch in the TV's Accessibility settings makes the Home button open Amara Guest,
+and puts it in front whenever the TV's own home screen comes up. Exit app has a
+button, For hotel staff, and Set as home is in it until it is done. It hears of the TV's home screen
+only and cannot read the screen. Android 13 and newer may refuse the switch to an
+app that did not come from a store; then the laptop, once. An update from Google
+can also switch it off, as some Projectivy users reported in March 2026
+(https://cleanyourtv.org/blog/projectivy-launcher-default and
+https://www.cloudspress.com/how-to-replace-the-google-tv-home-screen-with-a-free-launcher/).
+So the laptop's `home` step stays the stronger way.
+
+**Google's developer check, from 2027.** Google will ask every maker of an Android
+app to prove who they are, on certified devices, whatever the app came from. It
+starts worldwide in January 2027 and other sources follow over some months. No date
+is given for TVs. An install from a laptop with adb stays free of it
+(https://support.google.com/android-developer-console/answer/16561738). So the
+developer account, or its free limited kind, is wanted before the first hotels.
+
+**Tested on a pretend Android TV 16, 2026-12-30:** install, `home`, the Home
+button, the screensaver starting by itself and closing on a press, Exit app,
+Back, and `undo` leaving every setting as it was. "Stay awake" in the
+developer options blocks every screensaver, so the setup turns it off.
+**Not tested:** our page inside the app. The pretend TVs' own web engine
+(three versions) crashed on this machine before drawing anything. The page is
+checked in Chrome only. Also not tested: a restart at the wall, HDMI, a real TV.
 
 ## 4. Device owner, for new TVs and sticks
 

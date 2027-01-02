@@ -10,6 +10,9 @@
   gap: 16px;
 }
 .card {
+  /* Narrower than its label's row of buttons, which then becomes a drop down. */
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 10px;
   align-content: start;
@@ -35,26 +38,13 @@
   margin: 0;
   font-size: 0.9rem;
 }
+/* Small actions are words: the order on the left, Remove on the right. */
 .tools {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 6px;
+  display: flex;
+  gap: 14px;
 }
-.tool {
-  min-height: 44px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--card-warm);
-  font: inherit;
-  font-size: 0.85rem;
-  color: var(--ink);
-  cursor: pointer;
-}
-.tool:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-.remove {
+.remove.remove {
+  margin-left: auto;
   color: var(--bad);
 }
 .add {
@@ -73,4 +63,38 @@
   inset: 0;
   opacity: 0;
   cursor: pointer;
+}
+
+/* The label, then the button; and a heading over each label's pictures. */
+.adder {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  justify-items: start;
+  margin: 12px 0;
+}
+.adder > * {
+  max-width: 100%;
+}
+/* The labels measure the whole line to know if they fit on it. */
+.adder > div {
+  justify-self: stretch;
+}
+.add[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: default;
+}
+.groupTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 20px 0 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--title);
+}
+.groupTitle span {
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--soft-strong);
 }

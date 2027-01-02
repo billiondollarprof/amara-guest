@@ -1,10 +1,11 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * tv/page.tsx: what a room's TV shows. Before pairing: a 6 letter code for
- * staff to type on the room. After: the room it belongs to, and when a
+ * tv/page.tsx: what a room's TV shows. Before pairing: a QR code staff scan
+ * with a phone, and the same 6 letters to type (staff tvs/). After: the room it belongs to, and when a
  * guest checks in, their welcome, once (Welcome.tsx). A restaurant's
  * screen shows its menu and the hourly thank-you (RestaurantShow.tsx).
- * A hotel's screen, between welcomes, plays its loop (HotelShow.tsx). A
+ * A TV in one of the hotel's areas shows that area's menu or pictures
+ * (AreaShow.tsx), and nobody's name. A hotel's screen, between welcomes, plays its loop (HotelShow.tsx). A
  * paired TV keeps a live line to its venue (live.ts) and asks again at once
  * when the line says "look", when the TV wakes, or when the network is back.
  * All of it happens behind the screen: a lost network changes nothing on it.
@@ -33,10 +34,18 @@ import { openLine } from './live'
 import { BootScreen } from '@/lib/brand/BootScreen'
 import { LogoMark } from '@/lib/brand/Logo'
 import { Away } from './Away'
-import { backdrop, HotelShow } from './HotelShow'
+import { AreaShow } from './AreaShow'
+import { HotelShow } from './HotelShow'
 import { RestaurantShow } from './RestaurantShow'
+import { backdrop } from './slides'
+import { Qr } from './Qr'
 import { Welcome } from './Welcome'
+import { pairAddress } from '@/lib/venues/tvs'
 import styles from './tv.module.css'
+
+// Before the TV knows what to show: "Room 101", but "Restaurant", not "Room
+// Restaurant".
+const placeName = (number: string) => (/^\w?\d/.test(number) ? `Room ${number}` : number)
 
 export default function TvPage() {
   const [state, setState] = useState<TvState>({ kind: 'starting' })
@@ -47,7 +56,12 @@ export default function TvPage() {
   // chose Exit app: get out of the way.
   const [open, setOpen] = useState(false)
   const [away, setAway] = useState(false)
-  const leave = useCallback(() => setAway(true), [])
+  // In our own Android app (tv-app/) that address is never fetched: the app
+  // sees it and opens the list of what this TV can play.
+  const leave = useCallback(() => {
+    if (navigator.userAgent.includes('AmaraGuestTV/')) location.assign('/tv/leave')
+    else setAway(true)
+  }, [])
   const comeBack = useCallback(() => {
     setOpen(false)
     setAway(false)
@@ -152,7 +166,7 @@ export default function TvPage() {
         picture={show?.kind === 'hotel' ? backdrop(show.photos) : undefined}
         onDone={(next) => {
           setOpen(next === 'concierge')
-          setAway(next === 'exit')
+          if (next === 'exit') leave()
           setClosed(due.stayId)
           void markSeen(due.stayId)
         }}
@@ -161,6 +175,14 @@ export default function TvPage() {
 
   if (state.kind === 'paired' && away) return <Away venue={state.venue} onBack={comeBack} />
 
+  if (state.kind === 'paired' && show?.area) {
+    const menu = show.area === 'restaurant' || show.area === 'bar'
+    return menu ? (
+      <RestaurantShow venue={state.venue} show={show} area={state.room} />
+    ) : (
+      <AreaShow venue={state.venue} area={state.room} show={show} />
+    )
+  }
   if (state.kind === 'paired' && show?.kind === 'restaurant')
     return <RestaurantShow venue={state.venue} show={show} />
   if (state.kind === 'paired' && show?.kind === 'hotel')
@@ -193,21 +215,26 @@ export default function TvPage() {
       {state.kind === 'code' && (
         <section className={styles.centre} aria-label="Pair this TV">
           <h1 className={styles.title}>Pair this TV</h1>
-          <p className={styles.code} aria-label={`Code ${state.code.split('').join(' ')}`}>
-            {state.code.split('').map((letter, i) => (
-              <span key={i} className={styles.letter}>
-                {letter}
-              </span>
-            ))}
-          </p>
-          <p className={styles.how}>
-            In AmaraGuest, open Rooms and tap this room. Type this code, then tap Pair a TV.
-          </p>
+          <div className={styles.ways}>
+            <span className={styles.plate}>
+              <Qr value={pairAddress(state.code)} label="Scan to pair this TV" />
+            </span>
+            <span className={styles.or}>or</span>
+            <p className={styles.code} aria-label={`Code ${state.code.split('').join(' ')}`}>
+              {state.code.split('').map((letter, i) => (
+                <span key={i} className={styles.letter}>
+                  {letter}
+                </span>
+              ))}
+            </p>
+            <p className={styles.scan}>Staff: open AmaraGuest, press Pair a TV, then Scan the TV</p>
+            <p className={styles.type}>Or type these letters there</p>
+          </div>
         </section>
       )}
       {state.kind === 'paired' && (
         <section className={styles.centre} aria-label="This TV is ready">
-          <h1 className={styles.title}>{state.roomName ?? `Room ${state.room}`}</h1>
+          <h1 className={styles.title}>{state.roomName ?? placeName(state.room)}</h1>
           <p className={styles.how}>{state.venue}. This TV is ready to welcome your guests.</p>
         </section>
       )}

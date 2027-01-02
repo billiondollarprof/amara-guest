@@ -88,7 +88,13 @@ const db = {
     dish(13, 'Mains', 'Egusi and pounded yam', 520050),
   ],
   tvs: [
-    { room_id: id(1), paired_at: new Date().toISOString(), last_seen_at: new Date().toISOString() },
+    {
+      tv_id: 'tv-1',
+      name: null,
+      room_id: id(1),
+      paired_at: new Date().toISOString(),
+      last_seen_at: new Date().toISOString(),
+    },
   ],
   sent: [],
 }
@@ -194,7 +200,7 @@ check(
 )
 for (const [label, where] of [
   ['The menu', '/menu/'],
-  ['Pair a screen', '/rooms/'],
+  ['Pair a screen', '/tvs/'],
   ['Thank-you timing', '/details/'],
   ['Ordering website', '/services/'],
 ]) {

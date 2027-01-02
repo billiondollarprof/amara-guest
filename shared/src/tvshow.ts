@@ -19,6 +19,8 @@ export type ShowDish = {
   name: string
   priceMinor: number | null
   note: string | null
+  // Its picture's key, once the restaurant added one.
+  photo?: string | null
 }
 
 // One page of the menu: a section, and at most DISHES_PER_PAGE of its dishes.
@@ -79,3 +81,6 @@ export const STAY_CARD_WORDS = {
   needLine: 'Order it from the same QR code',
   scan: 'Scan with your phone',
 }
+
+// Beside the code on an area's TV, all the time.
+export const AREA_CODE_WORDS = { title: 'How is everything?', line: 'Scan to tell us' }

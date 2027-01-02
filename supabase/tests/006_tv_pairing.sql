@@ -9,6 +9,7 @@ begin;
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'owner-a@test.amara'),
   ('00000000-0000-0000-0000-0000000000a2', 'desk-a@test.amara'),
+  ('00000000-0000-0000-0000-0000000000a3', 'kitchen-a@test.amara'),
   ('00000000-0000-0000-0000-0000000000b1', 'owner-b@test.amara');
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a1"}';
@@ -20,7 +21,8 @@ select set_config('test.b', public.create_venue('Hotel B')::text, true);
 insert into public.rooms (venue_id, number) values (current_setting('test.b')::uuid, '101');
 reset role;
 insert into public.venue_members (venue_id, user_id, role)
-values (current_setting('test.a')::uuid, '00000000-0000-0000-0000-0000000000a2', 'front_desk');
+values (current_setting('test.a')::uuid, '00000000-0000-0000-0000-0000000000a2', 'front_desk'),
+       (current_setting('test.a')::uuid, '00000000-0000-0000-0000-0000000000a3', 'kitchen');
 
 create temporary table r as select number, id, venue_id from public.rooms where venue_id in (select id from public.venues where created_at = now());
 grant select on r to authenticated;
@@ -67,15 +69,15 @@ end $$;
 reset role;
 \echo 'PASS 2: a TV gets a 6 letter code, kept on reload'
 
--- ===== 3. Front desk and hotel B cannot pair into hotel A ====================
+-- ===== 3. The kitchen and hotel B cannot pair into hotel A ====================
 set local role authenticated;
-set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a2"}';
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a3"}';
 do $$
 begin
   perform public.pair_tv(current_setting('test.a')::uuid,
     (select id from r where number = '101' and venue_id = current_setting('test.a')::uuid),
     current_setting('test.code1'));
-  raise exception 'FAIL 3: front desk paired a TV';
+  raise exception 'FAIL 3: the kitchen paired a TV';
 exception when insufficient_privilege then null;
 end $$;
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000b1"}';
@@ -106,7 +108,7 @@ begin
     raise exception 'FAIL 3: a refused pairing left a TV paired';
   end if;
 end $$;
-\echo 'PASS 3: front desk and other hotels cannot pair'
+\echo 'PASS 3: the kitchen and other hotels cannot pair'
 
 -- ===== 4. The owner pairs, typed loosely; the TV knows its room ==============
 set local role authenticated;
@@ -200,7 +202,7 @@ end $$;
 reset role;
 \echo 'PASS 6: an expired code is refused'
 
--- ===== 7. One TV per room: a new TV frees the old one ========================
+-- ===== 7. A page from before: the new TV takes the old one's place ===========
 set local role service_role;
 select set_config('test.code2', (select code from public.tv_start(current_setting('test.tv2'))), true);
 reset role;

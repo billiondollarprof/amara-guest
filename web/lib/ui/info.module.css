@@ -1,0 +1,42 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/* info.module.css: the small "i" (Info.tsx). A fine gold ring, in a 44 pixel
+   target so a thumb finds it. Never: a filled badge. */
+.info {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -10px 0;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.info span {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  font-family: var(--font-serif), serif;
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1;
+  color: var(--gold-ink);
+}
+.info:hover span {
+  background: var(--gold-soft);
+}
+.words {
+  display: grid;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: left;
+  color: var(--soft-strong);
+}
+.words p {
+  margin: 0;
+}

@@ -12,6 +12,7 @@
  * anything but the stay's own address.
  */
 import { Qr } from '../Qr'
+import code from '../code.module.css'
 import styles from './concierge.module.css'
 
 export function PhoneCard({ address }: { address: string }) {
@@ -23,7 +24,7 @@ export function PhoneCard({ address }: { address: string }) {
         </svg>
         Scan to order
       </p>
-      <div className={styles.plate}>
+      <div className={code.paper}>
         <Qr value={address} label="QR code to order from your phone" />
       </div>
     </aside>

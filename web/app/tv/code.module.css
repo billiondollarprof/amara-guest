@@ -1,0 +1,92 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * code.module.css: the card a QR code sits on (QrCard.tsx), and the ivory
+ * paper on its own, which the Concierge's panel uses too. Sized from the
+ * screen (vw), with --code
+ * the width of the code and the clear space round it.
+ */
+.card {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  padding: 2.9vw 1.3vw 1.4vw;
+  /* The gold edge catches the light at the top and quietens at the foot. */
+  border: max(1.5px, 0.12vw) solid transparent;
+  border-radius: 1.3vw;
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 0%, rgba(201, 150, 66, 0.3), transparent 72%) padding-box,
+    linear-gradient(180deg, #2a1d0f, #140e08) padding-box,
+    linear-gradient(180deg, #f6dc8e, #b98f3c 38%, #8d6f33) border-box;
+  box-shadow:
+    0 1.6vw 3.6vw rgba(0, 0, 0, 0.5),
+    0 0 4vw rgba(214, 151, 48, 0.12);
+  text-align: center;
+}
+.large {
+  --code: 24vw;
+  padding: 3.6vw 1.7vw 1.9vw;
+}
+/* The seal sits half over the top edge, as wax does on an envelope. */
+.seal {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 4.4vw;
+  height: 4.4vw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #3b2912, #171009 78%);
+  box-shadow: 0 0.4vw 1.2vw rgba(0, 0, 0, 0.5);
+  transform: translate(-50%, -50%);
+}
+.large .seal {
+  width: 5.6vw;
+  height: 5.6vw;
+}
+.seal > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* The ivory paper, with one fine gold line at its edge. The clear space a
+   camera needs is in the drawing itself (Qr.tsx), so the line is outside it. */
+.paper {
+  padding: 0.45vw;
+  border-radius: 0.9vw;
+  background: linear-gradient(160deg, #fffdf7, #f6eedd);
+  box-shadow:
+    inset 0 0 0 0.3vw #fbf6ea,
+    inset 0 0 0 calc(0.3vw + max(1px, 0.08vw)) rgba(185, 143, 60, 0.75),
+    0 0.5vw 1.4vw rgba(0, 0, 0, 0.35);
+}
+.paper svg {
+  display: block;
+  width: var(--code, 19.4vw);
+  height: var(--code, 19.4vw);
+}
+.card figcaption {
+  display: grid;
+  gap: 0.35vw;
+  margin-top: 1vw;
+}
+.card b {
+  font-family: var(--tv-serif), serif;
+  font-weight: 500;
+  font-size: max(22px, 2.05vw);
+  line-height: 1.1;
+  color: #fffaf0;
+}
+.card figcaption span {
+  font-size: max(15px, 1.2vw);
+  letter-spacing: 0.16em;
+  /* The last letter's space would push the words off the middle. */
+  margin-right: -0.16em;
+  text-transform: uppercase;
+  color: #f0d98c;
+}
+.large b {
+  font-size: max(28px, 2.7vw);
+}

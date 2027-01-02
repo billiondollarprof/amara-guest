@@ -3,6 +3,6 @@
 // the web app. Next.js's own recommended set, unchanged.
 import next from 'eslint-config-next'
 
-const config = [...next, { ignores: ['.next/**', 'out/**', 'next-env.d.ts'] }]
+const config = [...next, { ignores: ['.next/**', 'out/**', 'public/webp/**', 'next-env.d.ts'] }]
 
 export default config

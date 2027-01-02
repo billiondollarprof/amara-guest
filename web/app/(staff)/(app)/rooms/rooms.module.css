@@ -55,3 +55,14 @@ button.type:hover {
   text-align: right;
   white-space: nowrap;
 }
+
+/* 3. One room or a run, with the "i" that explains a run beside it. */
+.how {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.how > :first-child {
+  flex: 0 1 auto;
+  min-width: 0;
+}

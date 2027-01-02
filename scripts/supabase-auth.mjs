@@ -5,8 +5,10 @@
  *
  * What it sets: a 6 digit email code that lasts 15 minutes, the site
  * address, and no phone or Google sign in (Anthony, 2026-12-13: email code,
- * no Google). With RESEND_API_KEY (GitHub secret) it also sends email
- * through StellaXafe's Resend account and uses the email that shows the
+ * no Google). With AMARAGUEST_RESEND_KEY (GitHub secret) it sends email
+ * from amaraguest.com, through that domain's own Resend account (Anthony,
+ * 2027-01-01); without it, RESEND_API_KEY sends from stellaxafe.com as before.
+ * With either it uses the email that shows the
  * code (supabase/templates/code.html). Supabase's free plan refuses a
  * changed email without our own sender, so without the key the email keeps
  * Supabase's sign in link, which the app also accepts.
@@ -24,20 +26,22 @@ import { readFileSync } from 'node:fs'
 const PROJECTS = {
   testing: {
     ref: 'nohdmnlvvadxcrfmyomi',
-    site: 'https://amaraguest-testing.stellaxafe.com',
+    site: 'https://testing.amaraguest.com',
+    before: 'https://amaraguest-testing.stellaxafe.com',
     // The first address keeps working: the paired TVs are on it.
     first: 'https://amara-guest-testing.billiondollarprof.workers.dev',
   },
   live: {
     ref: 'vsfrgbvcqcuhljdlwjze',
-    site: 'https://amaraguest.stellaxafe.com',
+    site: 'https://app.amaraguest.com',
+    before: 'https://amaraguest.stellaxafe.com',
     first: 'https://amara-guest.billiondollarprof.workers.dev',
   },
 }
 const target = process.argv[2]
 if (!(target in PROJECTS)) fail('Say testing or live.')
 if (target === 'live' && !process.argv.includes('--live')) fail('Live needs --live as well.')
-const { ref, site, first } = PROJECTS[target]
+const { ref, site, before, first } = PROJECTS[target]
 const TOKEN = process.env.SUPABASE_ACCESS_TOKEN || 'proxy-injected'
 
 function fail(message) {
@@ -49,15 +53,16 @@ function fail(message) {
 const email = readFileSync(new URL('../supabase/templates/code.html', import.meta.url), 'utf8')
 const settings = {
   site_url: site,
-  uri_allow_list: `${site}/**,${first}/**,http://localhost:3000/**`,
+  uri_allow_list: `${site}/**,${before}/**,${first}/**,http://localhost:3000/**`,
   mailer_otp_length: 6,
   mailer_otp_exp: 900,
   external_email_enabled: true,
   external_phone_enabled: false,
   external_google_enabled: false,
 }
-const RESEND = process.env.RESEND_API_KEY
-const SENDER = 'no-reply@stellaxafe.com'
+const OWN = process.env.AMARAGUEST_RESEND_KEY
+const RESEND = OWN || process.env.RESEND_API_KEY
+const SENDER = OWN ? 'no-reply@amaraguest.com' : 'no-reply@stellaxafe.com'
 if (RESEND) {
   // Can this key send? Asked before anything changes, to Resend's own test
   // address, so nobody gets it (the pharmacy's email-code.sh does the same).
@@ -90,7 +95,7 @@ if (RESEND) {
     mailer_templates_confirmation_content: email,
   })
 } else {
-  console.log("No RESEND_API_KEY: email stays on Supabase's sender, with its sign in link.")
+  console.log("No Resend key: email stays on Supabase's sender, with its sign in link.")
 }
 
 // ===== 3. Apply, then read back and compare ==================================

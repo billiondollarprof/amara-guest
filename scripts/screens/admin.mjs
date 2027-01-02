@@ -74,7 +74,7 @@ check(
   'nobody is offered to take themselves off',
 )
 check(
-  await win.getByText('4 of 4 on').isVisible(),
+  await win.getByText('5 of 5 on').isVisible(),
   'admin access brings the other three with it, so all 4 show on',
 )
 await shot('a1-switch-390')
@@ -246,7 +246,7 @@ for (const width of [320, 768, 1160, 1280]) {
   check(faults.length === 0, `nothing wraps or spills at ${width} (${faults.join(' | ')})`)
   const tabs = await page.getByRole('tab').filter({ visible: true }).count()
   check(
-    width < 1160 ? tabs === 0 && (await show().isVisible()) : tabs === 9,
+    width < 1160 ? tabs === 0 && (await show().isVisible()) : tabs === 10,
     `${width}: ${tabs ? 'a row of tabs' : 'one drop down'}`,
   )
   await shot(`a3-activity-${width}`)

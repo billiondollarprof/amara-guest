@@ -11,10 +11,12 @@
 
 import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { addDish, type Dish } from '@/lib/menu/data'
+import { addDish, readDish, type Dish } from '@/lib/menu/data'
+import { addPhoto } from '@/lib/venues/photos'
 import type { Department, Job } from '@/lib/menu/departments'
 import { DishFields, readyDish, type DishTyped } from './DishFields'
 import styles from '@/lib/ui/panels.module.css'
+import own from './menu.module.css'
 
 type Props = {
   db: SupabaseClient
@@ -36,6 +38,7 @@ export function AddDish(props: Props) {
     ...EMPTY,
     ...(job ? { department: job, section: job === 'bar' ? 'Drinks' : 'Mains' } : {}),
   })
+  const [file, setFile] = useState<File | null>(null)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const [saved, setSaved] = useState<string | null>(null)
@@ -48,10 +51,21 @@ export function AddDish(props: Props) {
     setBusy(true)
     setProblem(null)
     const answer = await addDish(db, venueId, { ...dish, sort_order: nextOrder })
+    if (answer.problem !== null) {
+      setBusy(false)
+      return setProblem(answer.problem)
+    }
+    // The dish is on the menu; its picture follows. If only the picture fails,
+    // say so, and never add the dish again.
+    const made = answer.data
+    const picture = file ? await addPhoto(db, venueId, file, { dish: made.id }) : null
+    const now = picture?.data ? (await readDish(db, made.id)).data : null
     setBusy(false)
-    if (answer.problem !== null) return setProblem(answer.problem)
-    onAdded(answer.data)
-    setSaved(`${answer.data.name} added to ${answer.data.section}.`)
+    onAdded(now ?? made)
+    setFile(null)
+    setSaved(`${made.name} added to ${made.section}.`)
+    if (picture?.problem)
+      setProblem(`${made.name} has no picture yet. ${picture.problem} Tap it to try again.`)
     setTyped({ ...EMPTY, section: dish.section, department: typed.department })
   }
 
@@ -65,6 +79,18 @@ export function AddDish(props: Props) {
         departments={departments}
         onChange={setTyped}
       />
+      <label className={`${styles.choice} ${own.pickFile}`} aria-disabled={busy}>
+        <span className={own.fileName}>{file ? file.name : 'Add a picture'}</span>
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          disabled={busy}
+          onChange={(e) => {
+            setFile(e.target.files?.[0] ?? null)
+            e.target.value = ''
+          }}
+        />
+      </label>
       {problem && (
         <p className={styles.problem} role="alert">
           {problem}

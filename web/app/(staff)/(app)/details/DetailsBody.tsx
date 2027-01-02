@@ -43,9 +43,7 @@ export function DetailsBody() {
           onSaved={replace}
         />
       )}
-      {canEdit && (
-        <Pictures key={`pictures-${venue.id}`} db={db} venueId={venue.id} canEdit={canEdit} />
-      )}
+      {canEdit && <Pictures key={`pictures-${venue.id}`} db={db} venue={venue} canEdit={canEdit} />}
       {canEdit && venue.kind === 'hotel' && (
         <BookingSystem key={`hooks-${venue.id}`} db={db} venueId={venue.id} />
       )}

@@ -10,6 +10,7 @@ function makeEnv(opinions: RateLimit = open): Env {
     LIMIT_PAIRING: open,
     LIMIT_OPINIONS: opinions,
     LIMIT_GUEST: open,
+    LIMIT_TV: open,
     LIVE: undefined as unknown as DurableObjectNamespace,
     SUPABASE_URL: 'https://db.test',
     SUPABASE_SECRET_KEY: 'sb_secret_test',
@@ -41,7 +42,12 @@ describe('GET /api/opinions', () => {
     database({ venue: 'The Palm Court', kind: 'hotel', already: false, phone: '+234' })
     const res = await worker.fetch(where(CODE), makeEnv())
     expect(res.status).toBe(200)
-    expect(await res.json()).toEqual({ venue: 'The Palm Court', kind: 'hotel', already: false })
+    expect(await res.json()).toEqual({
+      venue: 'The Palm Court',
+      kind: 'hotel',
+      already: false,
+      asksRoom: false,
+    })
   })
   it('is 404 for an unknown code, without asking the database for junk', async () => {
     const calls = database(null)
@@ -59,7 +65,7 @@ describe('POST /api/opinions', () => {
     expect(res.status).toBe(200)
     expect(calls[0]).toEqual({
       name: 'opinion_drop',
-      args: { p_code: CODE, p_mood: 4, p_note: 'Lovely 🌴' },
+      args: { p_code: CODE, p_mood: 4, p_note: 'Lovely 🌴', p_room: null },
     })
   })
   it('turns each refusal into its own status', async () => {
@@ -97,6 +103,12 @@ describe('POST /api/opinions', () => {
     expect((await worker.fetch(huge, makeEnv())).status).toBe(413)
     await worker.fetch(drop({ code: CODE, mood: 5, note: 'a\u0000b' }), makeEnv())
     expect(calls[0]?.args.p_note).toBe('ab')
+  })
+  it('passes a room number only when it is words', async () => {
+    const calls = database('ok')
+    await worker.fetch(drop({ code: CODE, mood: 5, room: '204' }), makeEnv())
+    await worker.fetch(drop({ code: CODE, mood: 5, room: { a: 1 } }), makeEnv())
+    expect(calls.map((c) => c.args.p_room)).toEqual(['204', null])
   })
   it('never passes the database error on', async () => {
     vi.stubGlobal('fetch', async () => new Response('secret detail', { status: 500 }))

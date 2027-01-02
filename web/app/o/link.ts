@@ -5,11 +5,12 @@
  *
  * Why: the page only draws; what each status means lives here.
  *
- * Never: send anything but the code, the face and the note.
+ * Never: send anything but the code, the face, the note, and the room number if it was
+ * asked for and typed.
  */
 import type { Mood, VenueKind } from '@amara/shared'
 
-export type Place = { venue: string; kind: VenueKind; already: boolean }
+export type Place = { venue: string; kind: VenueKind; already: boolean; asksRoom?: boolean }
 export type Found = { kind: 'found'; place: Place } | { kind: 'nowhere' } | { kind: 'offline' }
 export type Sent = 'ok' | 'already' | 'nowhere' | 'wait' | 'offline'
 
@@ -30,12 +31,22 @@ export async function findPlace(code: string): Promise<Found> {
   }
 }
 
-export async function sendOpinion(code: string, mood: Mood, note: string): Promise<Sent> {
+export async function sendOpinion(
+  code: string,
+  mood: Mood,
+  note: string,
+  room = '',
+): Promise<Sent> {
   try {
     const res = await fetch('/api/opinions', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ code, mood, note: note.trim() || null }),
+      body: JSON.stringify({
+        code,
+        mood,
+        note: note.trim() || null,
+        ...(room.trim() ? { room: room.trim() } : {}),
+      }),
     })
     if (res.ok) return 'ok'
     if (res.status === 409) return 'already'

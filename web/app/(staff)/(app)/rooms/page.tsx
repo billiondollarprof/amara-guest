@@ -1,7 +1,7 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
  * rooms/page.tsx: the Rooms screen (Screens at a restaurant). Add rooms,
- * set room types and their prices, change rooms, pair each one's TV.
+ * set room types and their prices, change rooms. A hotel's TVs are in tvs/.
  *
  * Never: load data here; RoomsPanel does, for the venue on screen.
  */
@@ -13,7 +13,7 @@ import { useVenue } from '@/lib/venues/context'
 import { RoomsPanel } from './RoomsPanel'
 
 export default function RoomsPage() {
-  const { db, venue, canEdit } = useVenue()
+  const { db, venue, canEdit, canPair } = useVenue()
   const word = placeWord(venue.kind)
   return (
     <>
@@ -24,7 +24,7 @@ export default function RoomsPage() {
         line={
           venue.kind === 'restaurant'
             ? 'Every screen in the restaurant, area by area. Tap one to pair it.'
-            : 'Every room and its TV, floor by floor.'
+            : 'Every room with its type and price, floor by floor.'
         }
       />
       <RoomsPanel
@@ -34,6 +34,7 @@ export default function RoomsPage() {
         kind={venue.kind}
         currency={venue.currency}
         canEdit={canEdit}
+        canPair={canPair}
       />
     </>
   )

@@ -243,7 +243,7 @@
   grid-template-columns: 1fr auto;
   align-items: center;
   gap: 6vw;
-  padding: 0 8vw;
+  padding: 0 6vw;
   animation: rise 1.2s ease-out both;
 }
 .thanksWords {
@@ -292,38 +292,11 @@
 .small {
   margin: 3.4vh 0 0;
   font-size: max(15px, 1.5vw);
-  letter-spacing: 0.16em;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
   text-transform: uppercase;
   color: rgba(246, 241, 231, 0.86);
 }
-.card {
-  margin: 0;
-  display: grid;
-  justify-items: center;
-  gap: 2vh;
-  padding: 3vw;
-  background: #f7f3ea;
-  border-radius: 1.2vw;
-  box-shadow:
-    0 0 0 1px #c9a84c,
-    0 0 0 0.8vw rgba(247, 243, 234, 0.12),
-    0 3vh 8vh rgba(0, 0, 0, 0.45);
-  color: #1b1611;
-}
-.card svg {
-  display: block;
-  width: 22vw;
-  height: 22vw;
-  min-width: 160px;
-  min-height: 160px;
-}
-.card figcaption {
-  font-size: max(15px, 1.5vw);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #6b5a2e;
-}
-
 /* 5. The progress dashes, bottom left. */
 .dashes {
   position: absolute;

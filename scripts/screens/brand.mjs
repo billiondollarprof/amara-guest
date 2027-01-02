@@ -213,7 +213,7 @@ await p4.goto(`${site.base}/tv/`)
 await p4.getByRole('heading', { name: 'Pair this TV' }).waitFor()
 check((await p4.getByRole('img', { name: 'AmaraGuest' }).count()) >= 1, 'the TV shows the logo')
 check(
-  (await p4.locator('body').innerText()).includes('In AmaraGuest, open Rooms'),
+  (await p4.locator('body').innerText()).includes('open AmaraGuest, press Pair a TV'),
   'the TV says AmaraGuest',
 )
 await p4.screenshot({ path: `${SHOTS}/brand-6-tv.png` })

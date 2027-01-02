@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. -->
+<resources>
+    <color name="night">#14100C</color>
+    <color name="ivory">#F6F1E7</color>
+    <color name="gold">#E8C97A</color>
+    <style name="Tv" parent="android:Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/night</item>
+        <item name="android:colorAccent">@color/gold</item>
+    </style>
+</resources>

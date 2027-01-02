@@ -7,17 +7,14 @@
  * secret is unknown, says it is connecting when the Worker is unreachable,
  * and fits a 720p, 1080p and 4K screen.
  *
- * The staff end: the room window refuses a short code without asking,
- * says a wrong code plainly, pairs a right one, marks the room, asks
- * before unpairing, and front desk only sees the state.
- *
- * Usage: build web/ with NEXT_PUBLIC_SUPABASE_URL set to the testing
- * address, then: node scripts/screens/tv.mjs [folder for screenshots]
+ * The staff end, on TVs: a short code never leaves the phone, a wrong one is
+ * said plainly, a right one pairs; the TV's QR code brings its letters, and
+ * nothing pairs by itself; unpairing asks first. Rooms with more than one TV, and
+ * who may pair: tv-rooms.mjs. The camera: scan.mjs.
  */
 import {
   asking,
   SUPA,
-  USER,
   check,
   chromium,
   finish,
@@ -26,36 +23,14 @@ import {
   shotsFolder,
   signedIn,
 } from './lib.mjs'
+import { scan } from './scan-code.mjs'
+import { ROOMS, made, room, staff, supabase } from './tvs-db.mjs'
 
 const SHOTS = shotsFolder()
 const site = serve()
 
 // ===== 1. A stand-in Worker and database =====================================
 const tv = { tokens: [], code: 'KMRTXH', paired: false, status: 200, starts: 0 }
-const room = {
-  id: '00000000-0000-0000-0000-0000000000r1'.slice(0, 36),
-  venue_id: '00000000-0000-0000-0000-0000000000b1',
-  number: '101',
-  floor: '1',
-  name: null,
-  archived_at: null,
-}
-const VENUE = {
-  id: room.venue_id,
-  name: 'The Palm Court',
-  kind: 'hotel',
-  timezone: 'Africa/Lagos',
-  wifi_name: null,
-  wifi_password: null,
-  breakfast_from: null,
-  breakfast_to: null,
-  checkout_time: '12:00:00',
-  thank_you_minutes: 60,
-  currency: 'NGN',
-  dial_numbers: [],
-}
-const staff = { role: 'admin', tv: null, pairCalls: 0 }
-
 async function worker(route) {
   const req = route.request()
   const path = new URL(req.url()).pathname
@@ -81,30 +56,6 @@ async function worker(route) {
   return json(route, { error: 'not_found' }, 404)
 }
 
-async function supabase(route) {
-  const req = route.request()
-  const path = new URL(req.url()).pathname
-  const body = req.postDataJSON?.() ?? null
-  if (path === '/auth/v1/user') return json(route, USER)
-  if (path === '/rest/v1/rpc/my_pin_state') return json(route, 'set')
-  if (path === '/rest/v1/venue_members') return json(route, [{ role: staff.role, venue: VENUE }])
-  if (path === '/rest/v1/rooms') return json(route, [room])
-  if (path === '/rest/v1/stays') return json(route, [])
-  if (path === '/rest/v1/rpc/room_tvs') return json(route, staff.tv ? [staff.tv] : [])
-  if (path === '/rest/v1/rpc/pair_tv') {
-    staff.pairCalls++
-    if (body.p_code !== 'KMRTXH') return json(route, 'wrong_code')
-    staff.tv = { room_id: room.id, paired_at: new Date().toISOString(), last_seen_at: null }
-    return json(route, 'ok')
-  }
-  if (path === '/rest/v1/rpc/unpair_tv') {
-    staff.tv = null
-    return json(route, null)
-  }
-  if (path === '/rest/v1/venue_photos') return json(route, [])
-  return json(route, { message: `not stood in: ${req.method()} ${path}` }, 404)
-}
-
 const browser = await chromium.launch()
 const errors = []
 
@@ -123,6 +74,10 @@ const token = await screen.evaluate(() => localStorage.getItem('amara-guest-tv-t
 check(token && token.length === 43, 'the TV keeps its secret')
 check(!(await screen.url()).includes(token), 'the secret is not in the address')
 await shot(screen, 't1-tv-code-1080')
+check(
+  (await screen.locator('[data-qr]').getAttribute('data-qr')) === `${site.base}/tvs/?code=KMRTXH`,
+  'beside it, a code to scan that opens TVs with the letters in',
+)
 
 await screen.reload()
 await screen.getByRole('heading', { name: 'Pair this TV' }).waitFor()
@@ -132,6 +87,10 @@ check(
   'a reload keeps the same secret',
 )
 
+check(
+  (await scan(screen.locator('[data-qr]'))) === `${site.base}/tvs/?code=KMRTXH`,
+  'a phone reads it off the screen',
+)
 for (const [w, h, name] of [
   [1280, 720, '720p'],
   [3840, 2160, '4K'],
@@ -140,6 +99,11 @@ for (const [w, h, name] of [
   const box = await screen.locator('[aria-label^="Code"]').boundingBox()
   const wide = await screen.evaluate(() => document.documentElement.scrollWidth)
   check(box && box.x >= 0 && box.x + box.width <= w && wide <= w, `the code fits a ${name} TV`)
+  const drawn = await screen.locator('[data-qr]').boundingBox()
+  check(
+    drawn && drawn.width > h * 0.3 && drawn.x >= 0 && drawn.x + drawn.width < box.x,
+    `the code to scan is big, and beside the letters at ${name}`,
+  )
   check(box && box.height > h * 0.07, `the code is large enough to read across a room at ${name}`)
 }
 await screen.setViewportSize({ width: 1920, height: 1080 })
@@ -194,91 +158,179 @@ await screen.getByText('Connecting to the internet').waitFor()
 check(true, 'the TV says it is connecting when the Worker fails')
 tv.status = 200
 
-// ===== 3. The staff end ======================================================
+// ===== 3. The staff end: typing the letters ==================================
 const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
 await signedIn(context, site.base)
 await context.route(`${SUPA}/**`, supabase)
+const nudges = []
+await context.route(`${site.base}/api/tv/nudge`, (route) => {
+  nudges.push(1)
+  return json(route, { ok: true })
+})
 const page = await context.newPage()
 page.on('pageerror', (e) => errors.push(e.message))
 await page.goto(`${site.base}/home/`)
-await page.getByRole('link', { name: 'Rooms', exact: true }).click()
-await page.getByRole('button', { name: /101/ }).click()
-const tvBox = page.getByRole('group', { name: 'TV' })
-await tvBox.waitFor()
-check((await tvBox.innerText()).includes('No TV yet'), 'a room with no TV says so')
-
-await tvBox.getByLabel('Code on the TV').fill('KMR')
-await tvBox.getByRole('button', { name: 'Pair a TV' }).click()
-check((await tvBox.getByRole('alert').innerText()).includes('6 letters'), 'a short code is refused')
-check(staff.pairCalls === 0, 'a short code never reaches the database')
-
-await tvBox.getByLabel('Code on the TV').fill('abcdef')
+await page
+  .getByRole('navigation', { name: 'Quick actions' })
+  .getByRole('link', { name: 'Pair a TV' })
+  .click()
+await page.waitForURL('**/tvs/')
+const form = page.getByRole('form', { name: 'Pair a TV' })
+const list = page.getByRole('region', { name: 'Your TVs' })
+const tile = (n) => list.getByRole('button', { name: new RegExp(`^${n}\\b`) })
+const press = (name) => form.getByRole('button', { name }).click()
+await form.waitFor()
 check(
-  (await tvBox.getByLabel('Code on the TV').inputValue()) === 'ABCDEF',
+  (await form.innerText()).includes(`${new URL(site.base).host}/tv`),
+  'it says the address to open on the TV',
+)
+check((await tile(101).innerText()).includes('No TV'), 'a room with no TV says so')
+await page.screenshot({ path: `${SHOTS}/t3-tvs-390.png`, fullPage: true })
+
+await form.getByLabel('Code on the TV').fill('KMR')
+await press('Pair the TV')
+check((await form.getByRole('alert').innerText()).includes('6 letters'), 'a short code is refused')
+await form.getByLabel('Code on the TV').fill('abcdef')
+check(
+  (await form.getByLabel('Code on the TV').inputValue()) === 'ABCDEF',
   'letters show in capitals as typed',
 )
-await tvBox.getByRole('button', { name: 'Pair a TV' }).click()
-await tvBox.getByText('That code is not right').waitFor()
-check(true, 'a wrong code is refused in plain words')
-await page.screenshot({ path: `${SHOTS}/t3-room-tv-wrong.png` })
+await press('Pair the TV')
+check((await form.getByRole('alert').innerText()).includes('pick the room'), 'no room is refused')
+check(staff.pairCalls === 0, 'neither reaches the database')
+await tile(101).click()
+await press('Pair with Room 101')
+await form.getByText('That code is not right').waitFor()
+check(true, 'tapping a room picks it, and a wrong code is refused in plain words')
+await form.getByLabel('Code on the TV').fill('kmr txh')
+await form.getByLabel('Code on the TV').press('Enter')
+await form.getByText('Room 101 has its TV').waitFor()
+check(staff.tvs.length === 1, 'the right code pairs, typed loosely, with Enter')
+await tile(101).getByText('On', { exact: true }).waitFor()
+check((await list.innerText()).includes('On (1)'), 'the list says the TV is on')
 
-await tvBox.getByLabel('Code on the TV').fill('kmr txh')
-await tvBox.getByLabel('Code on the TV').press('Enter')
-await tvBox.getByText('TV paired. It shows this room').waitFor()
-check(!!staff.tv, 'the right code pairs, typed loosely, with Enter')
-await tvBox.getByText(/Paired a moment ago/).waitFor()
-check(true, 'the window shows the TV is paired')
-await page.keyboard.press('Escape')
+// ===== 4. From the TV's own QR code ==========================================
+await page.goto(`${site.base}/tvs/?code=KMRTXH`)
+await form.getByText('Check that the TV shows these letters').waitFor()
+const calls = staff.pairCalls
 check(
-  (await page.getByRole('button', { name: /101/ }).innerText()).includes('TV paired'),
-  'the room card says TV paired',
+  (await form.getByLabel('Code K M R T X H').isVisible()) &&
+    !(await form.getByLabel('Code on the TV').count()) &&
+    (await page.waitForTimeout(500), staff.pairCalls === calls),
+  'scanned: the letters are in, nothing to type, and nothing is paired by itself',
+)
+await page.screenshot({ path: `${SHOTS}/t4-tvs-scanned-390.png` })
+await form.getByLabel('Which room is the TV in?').selectOption({ label: '102' })
+await press('Pair with Room 102')
+await form.getByText('Room 102 has its TV').waitFor()
+check(!page.url().includes('KMRTXH'), 'and the code leaves the address once used')
+
+// The answer lost on a weak network: the room is looked at before saying it failed.
+await page.goto(`${site.base}/tvs/?code=KMRTXH`)
+staff.lose = true
+await form.getByLabel('Which room is the TV in?').selectOption({ label: '201' })
+await press('Pair with Room 201')
+await form.getByText('Room 201 has its TV').waitFor()
+check(
+  !(await form.getByRole('alert').count()),
+  'a lost answer is looked into, not called a failure',
+)
+// Other letters than the TV's: a way to type the right ones.
+await page.goto(`${site.base}/tvs/?code=AAAAAA`)
+await form.getByRole('button', { name: 'Not the same? Type them' }).click()
+check(
+  (await form.getByLabel('Code on the TV').inputValue()) === '',
+  'letters that differ can be typed instead',
+)
+// The phone's own internet gone for 12 minutes: no TV is called off for it.
+// (After 15 the page locks itself, which is right.)
+await page.clock.install()
+staff.dead = true
+await page.clock.runFor(12 * 60_000)
+staff.ahead = 12 * 60_000
+check(
+  (await tile(201).innerText()).includes('On') && !(await list.getByRole('alert').count()),
+  'a phone with no internet does not call the TVs off',
+)
+staff.dead = false
+staff.tvs = [made(ROOMS[1].id)]
+
+// Only the rooms still without one.
+await page.goto(`${site.base}/tvs/`)
+await list.getByLabel('Show').selectOption({ label: 'No TV (3)' })
+check(
+  (await tile(101).count()) === 1 && (await tile(102).count()) === 0,
+  'Show: No TV leaves only the rooms still without one',
 )
 
-await page.getByRole('button', { name: /101/ }).click()
-await tvBox.getByRole('button', { name: 'Unpair TV' }).click()
+// Rubbish in the address is not taken for a code.
+await page.goto(`${site.base}/tvs/?code=<b>1`)
+await form.getByLabel('Code on the TV').waitFor()
+check(
+  (await form.getByLabel('Code on the TV').inputValue()) === '',
+  'an address with no real code just shows the steps',
+)
+
+// ===== 5. A TV that is off, unpairing, and the "i" ============================
+staff.tvs[0].last_seen_at = new Date(Date.now() - 3 * 3600_000).toISOString()
+await page.reload()
+await tile(102).getByText('Off, 3 hours ago').waitFor()
+check((await list.innerText()).includes('Off (1)'), 'a TV quiet for 3 hours says it is off')
+await tile(102).click()
+await page.screenshot({ path: `${SHOTS}/t5-tv-window-390.png` })
+await asking(page).getByRole('button', { name: 'Unpair TV' }).click()
 check(
   await asking(page).getByText('stops showing this room').isVisible(),
   'unpairing asks first, in the middle, and says what happens',
 )
-await page.screenshot({ path: `${SHOTS}/t4-room-tv-unpair.png` })
 await asking(page).getByRole('button', { name: 'Cancel' }).click()
-check(!!staff.tv, 'Cancel changes nothing')
-await tvBox.getByRole('button', { name: 'Unpair TV' }).click()
+check(staff.tvs.length === 1, 'Cancel keeps it')
 await asking(page).getByRole('button', { name: 'Unpair TV' }).click()
-await tvBox.getByText('TV unpaired').waitFor()
-check(!staff.tv, 'Unpair TV frees the room')
-
-// Front desk sees the state only.
-staff.role = 'front_desk'
-await page.goto(`${site.base}/home/`)
-await page.getByRole('link', { name: 'Rooms', exact: true }).click()
-await page.getByRole('button', { name: /101/ }).click()
-await tvBox.waitFor()
+await asking(page).getByRole('button', { name: 'Unpair TV' }).click()
+await tile(102).getByText('No TV').waitFor()
 check(
-  (await tvBox.innerText()).includes('Someone with admin access pairs one') &&
-    !(await tvBox.getByLabel('Code on the TV').isVisible()),
-  'front desk cannot pair',
+  !staff.tvs.length && nudges.length === 1,
+  'Unpair TV frees the room, and the TV is told at once',
+)
+await page.getByRole('button', { name: 'About: Pairing a TV' }).click()
+check(await asking(page).getByText('every 15 minutes').isVisible(), 'the "i" explains pairing')
+await page.screenshot({ path: `${SHOTS}/t6-tvs-info-390.png` })
+await asking(page).getByRole('button', { name: 'OK' }).click()
+await page.goto(`${site.base}/rooms/`)
+await page.getByRole('button', { name: 'About: A run of rooms' }).click()
+check(await asking(page).getByText('from 101 to 120').isVisible(), 'and what a run of rooms is')
+await page.screenshot({ path: `${SHOTS}/t7-run-info-390.png` })
+await asking(page).getByRole('button', { name: 'OK' }).click()
+await page.getByRole('button', { name: /^101/ }).click()
+check(
+  !(await page.getByRole('dialog').getByLabel('Code on the TV').count()),
+  'the room window is about the room only',
 )
 
-// The room window still fits a 320 screen with the TV part.
-staff.role = 'admin'
-await page.setViewportSize({ width: 320, height: 640 })
-await page.goto(`${site.base}/home/`)
-await page.getByRole('link', { name: 'Rooms', exact: true }).click()
-await page.getByRole('button', { name: /101/ }).click()
-const dialog = await page.getByRole('dialog').boundingBox()
-const pairBox = await tvBox.getByRole('button', { name: 'Pair a TV' }).boundingBox()
+// A phone that is not signed in keeps the code through signing in.
+const out = await browser.newContext({ viewport: { width: 390, height: 844 } })
+await out.route(`${SUPA}/**`, supabase)
+const fresh2 = await out.newPage()
+await fresh2.goto(`${site.base}/tvs/?code=KMRTXH`)
+await fresh2.waitForURL('**/sign-in/')
 check(
-  dialog.x >= 0 && dialog.x + dialog.width <= 320 && pairBox.x + pairBox.width <= 320,
-  'the room window and its TV part fit a 320 screen',
+  (await fresh2.evaluate(() => sessionStorage.getItem('amara-return-to'))) === '/tvs/?code=KMRTXH',
+  'a phone not signed in comes back to the code afterwards',
 )
-const field = await tvBox.getByLabel('Code on the TV').boundingBox()
-check(
-  Math.abs(field.y - pairBox.y) < 1 && Math.abs(field.height - pairBox.height) < 1,
-  `the code box and Pair a TV line up (${field.y},${field.height} / ${pairBox.y},${pairBox.height})`,
-)
-await tvBox.getByRole('button', { name: 'Pair a TV' }).scrollIntoViewIfNeeded()
-await page.screenshot({ path: `${SHOTS}/t5-room-tv-320.png` })
+
+// ===== 6. Widths ==============================================================
+staff.tvs = [made(room.id), made(ROOMS[1].id, 'Bedroom'), made(ROOMS[1].id, 'Sitting room')]
+for (const width of [320, 390, 768, 1280]) {
+  await page.setViewportSize({ width, height: 844 })
+  await page.goto(`${site.base}/tvs/`)
+  await list.waitFor()
+  const spill = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+  check(spill <= 0, `TVs fits a ${width} screen (${spill})`)
+  if (width === 1280 || width === 320) {
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: `${SHOTS}/t8-tvs-${width}.png` })
+  }
+}
 
 check(errors.length === 0, `no page errors (${errors.join(' | ')})`)
 await browser.close()

@@ -14,7 +14,15 @@ import Link from 'next/link'
 import type { Today } from './useToday'
 import styles from './counts.module.css'
 
-export function Counts({ today, word }: { today: Today | null; word: string }) {
+export function Counts({
+  today,
+  word,
+  canPair,
+}: {
+  today: Today | null
+  word: string
+  canPair: boolean
+}) {
   const n = (value: number | undefined) => (today ? String(value ?? 0) : '…')
   const occupied = new Set(today?.stays.map((s) => s.room_id) ?? [])
   const tiles = [
@@ -25,7 +33,7 @@ export function Counts({ today, word }: { today: Today | null; word: string }) {
       href: '/check-ins/',
     },
     { label: 'Gold List', value: n(today?.gold.length), href: '/gold-list/' },
-    { label: 'TVs paired', value: n(today?.tvs.length), href: '/rooms/' },
+    { label: 'TVs paired', value: n(today?.tvs.length), href: canPair ? '/tvs/' : '/rooms/' },
   ]
   return (
     <section className={styles.counts} aria-label="Today">

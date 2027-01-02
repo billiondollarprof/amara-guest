@@ -20,6 +20,7 @@
  *   node scripts/screens/tv-concierge.mjs [folder for screenshots]
  */
 import { check, chromium, finish, json, serve, shotsFolder, layoutWordFaults } from './lib.mjs'
+import { scan } from './scan-code.mjs'
 
 const SHOTS = shotsFolder()
 const site = serve()
@@ -154,6 +155,10 @@ check(
     (await phone.locator('[data-qr]').getAttribute('data-qr')) === `${site.base}/o/?c=${CODE}`,
   "beside the buttons, a QR code opens this stay's own page on a phone",
 )
+check(
+  (await scan(phone.locator('[data-qr]'))) === `${site.base}/o/?c=${CODE}`,
+  'and a phone reads it off the screen',
+)
 const [qrBox, tileBox] = [await phone.boundingBox(), await tiles(page).nth(0).boundingBox()]
 check(
   Math.abs(qrBox.y - tileBox.y) < 8 && qrBox.height > 600 && qrBox.width > 600,
@@ -248,6 +253,7 @@ check(tv.sent[2]?.kind === 'airport', 'and OK asks for it at once, with no page 
 await press(page, 'ArrowRight', 'Enter')
 const qr = await panel(page).locator('[data-qr]').getAttribute('data-qr')
 check(qr === 'WIFI:T:WPA;S:Palm-Guest;P:sun\\;shine;;', `the QR code joins the Wi-Fi (${qr})`)
+check((await scan(panel(page).locator('[data-qr]'))) === qr, 'and a phone reads it off the screen')
 const info = await panel(page).innerText()
 check(/6:30 am to 10:30 am/.test(info) && /Front Desk/.test(info), 'meals and numbers are there')
 await page.waitForTimeout(800)

@@ -1,20 +1,21 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * TvSection.tsx: the TV part of a room's window. No TV: type the 6 letters
+ * TvSection.tsx: the TV part of a restaurant screen's window. (A hotel's
+ * TVs have a screen of their own, tvs/.) No TV: type the 6 letters
  * the TV shows. A TV: when it was paired, when it last called, and Unpair
  * (which asks first).
  *
  * Why: pairing happens once per TV, standing in the room with the TV
  * showing its code (PLAN.md section 5), so it lives on the room.
  *
- * Never: offer pairing to front desk (the database refuses it anyway), or
- * accept anything but the 6 letters.
+ * Never: offer pairing without the Pair TVs tick, or Unpair without admin
+ * access (the database refuses both anyway); accept anything but 6 letters.
  */
 'use client'
 
 import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { pairTv, unpairTv, type RoomTv } from '@/lib/venues/tvs'
+import { ago, pairTv, unpairTv, type RoomTv } from '@/lib/venues/tvs'
 import { ConfirmWindow } from '@/lib/ui/ConfirmWindow'
 import styles from '@/lib/ui/panels.module.css'
 
@@ -24,22 +25,22 @@ type Props = {
   roomId: string
   tv: RoomTv | null
   canEdit: boolean
+  canPair: boolean
   // A restaurant's TV shows the menu, not a room.
   restaurant: boolean
   onChanged: () => void
 }
 
-// "a moment ago", "12 minutes ago", "3 hours ago", or the date.
-function ago(iso: string | null): string {
-  if (!iso) return 'not yet'
-  const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60000)
-  if (minutes < 2) return 'a moment ago'
-  if (minutes < 60) return `${minutes} minutes ago`
-  if (minutes < 48 * 60) return `${Math.round(minutes / 60)} hours ago`
-  return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(new Date(iso))
-}
-
-export function TvSection({ db, venueId, roomId, tv, canEdit, restaurant, onChanged }: Props) {
+export function TvSection({
+  db,
+  venueId,
+  roomId,
+  tv,
+  canEdit,
+  canPair,
+  restaurant,
+  onChanged,
+}: Props) {
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [confirming, setConfirming] = useState(false)
@@ -51,7 +52,7 @@ export function TvSection({ db, venueId, roomId, tv, canEdit, restaurant, onChan
     if (letters.length !== 6) return setProblem('The code is the 6 letters on the TV.')
     setBusy(true)
     setProblem(null)
-    const answer = await pairTv(db, venueId, roomId, letters)
+    const answer = await pairTv(db, venueId, roomId, letters, { name: null, replaces: null })
     setBusy(false)
     if (answer.problem !== null) return setProblem(answer.problem)
     setCode('')
@@ -72,12 +73,12 @@ export function TvSection({ db, venueId, roomId, tv, canEdit, restaurant, onChan
         </p>
       ) : (
         <p className={styles.quiet}>
-          {canEdit
+          {canPair
             ? 'No TV yet. Open AmaraGuest on the TV; it shows 6 letters. Type them here.'
-            : 'No TV yet. Someone with admin access pairs one.'}
+            : 'No TV yet. An admin or the front desk pairs one.'}
         </p>
       )}
-      {canEdit && !tv && (
+      {canPair && !tv && (
         <div className={styles.tvRow}>
           <input
             className={styles.field}
@@ -111,7 +112,7 @@ export function TvSection({ db, venueId, roomId, tv, canEdit, restaurant, onChan
           Unpair TV
         </button>
       )}
-      {confirming && (
+      {confirming && tv && (
         <ConfirmWindow
           title="Unpair this TV?"
           why={
@@ -122,7 +123,7 @@ export function TvSection({ db, venueId, roomId, tv, canEdit, restaurant, onChan
           action="Unpair TV"
           doing="Unpairing…"
           danger
-          run={async () => (await unpairTv(db, roomId)).problem}
+          run={async () => (await unpairTv(db, tv.tv_id)).problem}
           onDone={() => {
             setConfirming(false)
             setProblem(null)

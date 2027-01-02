@@ -86,7 +86,7 @@ await shot('h1-home-phone')
 for (const [label, where] of [
   ['Check a guest in', '/check-ins/'],
   ['Guests in house', '/in-house/'],
-  ['Pair a TV', '/rooms/'],
+  ['Pair a TV', '/tvs/'],
 ]) {
   await page.goto(`${site.base}/home/`)
   await page
@@ -156,7 +156,9 @@ check(true, 'Add your rooms opens Rooms')
 db.rooms = rooms
 db.stays = stays
 db.gold = gold
-db.tvs = [{ room_id: rooms[0].id, paired_at: ago(50), last_seen_at: ago(0.1) }]
+db.tvs = [
+  { tv_id: 'tv-1', name: null, room_id: rooms[0].id, paired_at: ago(50), last_seen_at: ago(0.1) },
+]
 
 // ===== 1c. Requests waiting: the banner on Home, and the bell ==================
 const asked = (n, kind, room, mins) => ({

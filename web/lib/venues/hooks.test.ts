@@ -8,7 +8,10 @@ describe('hookAddress', () => {
       expect(hookAddress(`https://${site}.stellaxafe.com`)).toMatch(
         /^https:\/\/amara-guest(-testing)?\.billiondollarprof\.workers\.dev\/api\/hooks\/bookings$/,
       )
-    expect(hookAddress('https://amaraguest.stellaxafe.com')).not.toContain('testing')
+    for (const live of ['https://amaraguest.stellaxafe.com', 'https://app.amaraguest.com'])
+      expect(hookAddress(live)).toBe(
+        'https://amara-guest.billiondollarprof.workers.dev/api/hooks/bookings',
+      )
   })
   it("is this site's own address anywhere else", () => {
     expect(hookAddress('http://localhost:3000')).toBe('http://localhost:3000/api/hooks/bookings')

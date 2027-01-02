@@ -23,15 +23,29 @@ describe('toggleArea', () => {
 
 describe('areaTicks', () => {
   it('whole, or none, is a supervisor as before', () => {
-    expect(areaTicks(['whole'])).toEqual({ desk: false, guests: true, all: true, admin: false })
-    expect(areaTicks([])).toEqual({ desk: false, guests: true, all: true, admin: false })
+    expect(areaTicks(['whole'])).toEqual({
+      desk: false,
+      guests: true,
+      all: true,
+      pair: false,
+      admin: false,
+    })
+    expect(areaTicks([])).toEqual({
+      desk: false,
+      guests: true,
+      all: true,
+      pair: false,
+      admin: false,
+    })
   })
   it('front desk sees guests; kitchen and bar do not', () => {
     expect(areaTicks(['front_desk']).guests).toBe(true)
+    expect(areaTicks(['front_desk']).pair).toBe(true)
     expect(areaTicks(['kitchen', 'bar'])).toEqual({
       desk: false,
       guests: false,
       all: false,
+      pair: false,
       admin: false,
     })
   })

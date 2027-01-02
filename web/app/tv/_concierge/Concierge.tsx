@@ -39,7 +39,7 @@ import {
 import { FALLBACK, MENU_OF, stateWords, type Ask, type Job } from '../../../lib/concierge/offer'
 import type { Details } from '../link'
 import { hasDetails } from '../InfoStrip'
-import { opinionsAddress } from '../RestaurantShow'
+import { opinionsAddress } from '../slides'
 import { GoodToKnow } from './GoodToKnow'
 import { MenuPanel } from './MenuPanel'
 import { PhoneCard } from './PhoneCard'

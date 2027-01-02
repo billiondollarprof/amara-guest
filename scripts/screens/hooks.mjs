@@ -101,7 +101,8 @@ const button = (name) => page.getByRole('button', { name, exact: true })
 await page.goto(`${site.base}/details/`)
 await panel().getByText('No key yet').waitFor()
 check(
-  (await panel().getByLabel('Address').inputValue()) === `${site.base}/api/hooks/bookings`,
+  (await panel().getByRole('textbox', { name: 'Address' }).inputValue()) ===
+    `${site.base}/api/hooks/bookings`,
   'the address is this site’s own',
 )
 await panel().getByRole('button', { name: 'Copy' }).click()

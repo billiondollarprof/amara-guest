@@ -114,8 +114,11 @@ export function MenuPanel({ db, venueId, currency, canEdit, departments }: Props
 
   // ===== 3. Keep the list in step with saves ================================
   const added = (dish: Dish) => setDishes((now) => [...(now ?? []), dish])
-  const saved = (dish: Dish) =>
+  const saved = (dish: Dish) => {
     setDishes((now) => (now ?? []).map((d) => (d.id === dish.id ? dish : d)))
+    // Its window stays open after a new picture, and shows it.
+    setOpen((now) => (now?.id === dish.id ? dish : now))
+  }
 
   if (problem && !dishes)
     return (
@@ -279,6 +282,7 @@ export function MenuPanel({ db, venueId, currency, canEdit, departments }: Props
       {open && (
         <DishWindow
           db={db}
+          venueId={venueId}
           dish={open}
           currency={currency}
           known={known}

@@ -206,7 +206,7 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     hidden from everyone else.
     Status 2026-12-14: built and on testing. The Inventory Tracker joins
     the bottom for admin access when it is built.
-36. **2026-12-14. Inventory Tracker (stage 1 only, for now).** Toward a
+36. **2026-12-14. Inventory Tracker (stage 1 only, for now).** **2026-12-30: "We are still going to build it even before we deploy it for the customer." So Inventory and the automatic thank you messages are part of what the first customer gets, never "coming soon". A booking website is on request.** Toward a
     full hotel operations system, gradually. Decided 2026-12-14 (his
     reply): record it, finish the work in hand first, then build stage 1
     only and perfect it before anything more.
@@ -226,8 +226,13 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
       who bring their own drinks (a security matter; logging makes theft
       harder, which is the aim). Scanning a QR code is enough later.
     - Later stages (not now): recipes, reorder levels, scanners, POS.
-    Open question from him: how to position it (hotel operations system,
-    or luxury first). Status: recorded; build after the work in hand.
+    Status, 2026-12-29: he asked for the TVs page first (built), then a
+    thorough search with samples, then the plan. Search, samples and the plan:
+    `docs/product/INVENTORY.md`. **Build nothing before his yes.**
+    2026-12-30, `PAIRING-SALES-SETUP.md`: front desk pairs, Scan the TV, more TVs
+    in a room (built, on testing). TVs in a hotel's areas, sharper pictures
+    and the guest's room number (sections 5 to 7, built, on testing). The TV app (70) is built,
+    then the setup code, then walk-in sales.
 37. **2026-12-14. Access that suits any hotel or restaurant.** "Just the
     way access is in Rhema." Staff are invited by job: front desk,
     kitchen, storekeeper, bar, housekeeping, supervisor, manager, general
@@ -395,7 +400,6 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 56. **2026-12-16. PIN screen as Rhema's; logo on its green disc.** Built.
 57. **2026-12-16. Demo data on testing, as Rhema's.** `testing-seed.mjs`
     runs it in every testing deploy, once per venue. Live stays empty.
-
 58. **2026-12-16. Access by section, as Rhema.** "Study RHEMA ... like 3
     times ... copy the shape." Each job sees its own places: front desk
     Check-Ins; In house for everyone (that is how guests are found);
@@ -426,6 +430,7 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 68. **2026-12-21. No owner job: only admin** (REVIEW J). On testing
     (migration 20261221100000, test 040); last admin guard, 3 managers.
 69. **2026-12-21. Role scoped places** (REVIEW J6): on testing.
+70. **2026-12-30. The Android TV app next, launcher and screensaver in one.** "The success of this project depends on it a lot." Built (`tv-app/`), download at amaraguest-testing.stellaxafe.com/tv.apk. He wants it with no Projectivy, and no Play Store account until a client pays: Exit app has Set as home, the switch Projectivy uses. Home screen, screensaver, restart and undo work on a pretend TV; our page inside it needs a real TV, which is next. `TV-APP.md` section 3. **Same day: a premium card for every code on the TV, and skill `premium`** (his words are in it).
 
 ## Waiting on Anthony
 
