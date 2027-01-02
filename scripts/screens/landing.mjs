@@ -108,13 +108,34 @@ check(
 await page.screenshot({ path: `${SHOTS}/landing1-in.png` })
 
 check((await tv.getByText(HOTEL, { exact: true }).count()) === 1, 'the hotel is on the TV too')
-// The hotel was asked once: below, they see it and can change it, nothing more.
-await page.getByRole('link', { name: 'See their next stay' }).click()
+// The stays are only for somebody who presses the button: nobody scrolls to them.
+check((await page.locator('#welcome').count()) === 0, 'the stays are not on the page yet')
+const second = await page.evaluate(() => {
+  const next = document.querySelector('#top').nextElementSibling
+  return Math.round(next.getBoundingClientRect().top + scrollY - innerHeight)
+})
+check(second === 0, `the next part comes straight after the first screen (${second})`)
+// The hotel was asked once: here they see it and can change it, nothing more.
+const before = await page.evaluate(() => scrollY)
+await page.getByRole('button', { name: 'See their next stay' }).click()
 const field = page.locator('#welcome').getByLabel('The name of your hotel')
-await page.waitForTimeout(900)
+await page.waitForTimeout(2200)
+check((await page.evaluate(() => scrollY)) === before, 'and the page does not scroll for it')
+check(
+  (await page
+    .locator('#top')
+    .getByRole('link', { name: 'Contact us' })
+    .locator('visible=true')
+    .count()) >= 1,
+  'Contact us is still there',
+)
+check(
+  await page.evaluate(() => !!document.activeElement.closest('#welcome h2')),
+  'the keyboard goes on from the stays, not from the top of the page',
+)
 check((await field.count()) === 0, 'the hotel is not asked for again')
 const change = page.getByRole('button', { name: 'Change' })
-check(await onScreen(page, change), 'the link leads to their hotel and the stays')
+check(await onScreen(page, change), 'the button leads to their hotel and the stays')
 await change.click()
 await field.waitFor()
 check((await field.inputValue()) === HOTEL, 'it can be changed')
@@ -154,6 +175,13 @@ for (const [ask, to] of [
   check(true, `${ask} goes to ${to}`)
 }
 
+// Gone past it, the first screen is as it was. The button opens the stays again.
+await page.locator('#welcome').waitFor({ state: 'detached' })
+await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+await page.waitForTimeout(1300)
+check((await tv.getByText('Gold List').count()) === 0, 'and the TV is at the first stay again')
+await page.getByRole('button', { name: 'See their next stay' }).click()
+await change.click()
 // The longest name the box takes, on the fullest welcome: whole and one line.
 await page.getByRole('button', { name: 'Third stay' }).click()
 await field.fill('The Royal Continental Resort Residences')

@@ -73,7 +73,13 @@ export function Pick<T extends string>(props: Props<T>) {
         parseFloat(row.borderLeftWidth) +
         parseFloat(row.borderRightWidth)
       const tooSmall = many && window.matchMedia(PHONE).matches
-      setAsRow(!tooSmall && line <= box.current.clientWidth + 0.5)
+      // The room it could have, and not the room it has now: beside another thing
+      // the box is only as wide as the drop down in it, and would never go back.
+      const was = box.current.style.width
+      box.current.style.width = '100%'
+      const room = box.current.clientWidth
+      box.current.style.width = was
+      setAsRow(!tooSmall && line <= room + 0.5)
     }
     measure()
     const watch = new ResizeObserver(measure)

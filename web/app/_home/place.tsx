@@ -28,9 +28,6 @@ type Place = {
   /** The visitor's own name, once they have checked in on the first screen. */
   guest: string
   setGuest: (name: string) => void
-  /** They gave the hotel with their own name, so nothing asks for it again. */
-  known: boolean
-  setKnown: (known: boolean) => void
 }
 
 const Held = createContext<Place | null>(null)
@@ -42,7 +39,6 @@ export function PlaceProvider({ start, children }: { start: Kind; children: Reac
   const [kind, setKind] = useState<Kind>(start)
   const [typed, setTyped] = useState('')
   const [guest, setGuest] = useState('')
-  const [known, setKnown] = useState(false)
   const value = useMemo(
     () => ({
       kind,
@@ -56,10 +52,8 @@ export function PlaceProvider({ start, children }: { start: Kind; children: Reac
       setTyped,
       guest,
       setGuest,
-      known,
-      setKnown,
     }),
-    [kind, typed, guest, known],
+    [kind, typed, guest],
   )
   return <Held.Provider value={value}>{children}</Held.Provider>
 }

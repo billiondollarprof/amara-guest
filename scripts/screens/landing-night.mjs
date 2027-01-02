@@ -4,9 +4,9 @@
  * restaurant's three cards, and the morning.
  *
  * Checks: each scene and each card takes the screen in turn, down and back up;
- * a finger flicked down the page rests on every one and never between two; the
- * cards turn by swipe, by dot and by tapping the one behind, and after the last
- * one the next scroll leaves the cards; on a phone the morning's words are not
+ * the page goes as far as the finger takes it and never moves by itself; no
+ * scene is ever left half done; the cards turn by swipe, by dot and by tapping
+ * the one behind, and after the last one the next scroll leaves the cards; on a phone the morning's words are not
  * over the picture and everything fits; no strip shows at the foot when the
  * phone's own bar goes away.
  *
@@ -16,8 +16,9 @@ import { browser, errors, go, open, site } from './landing-open.mjs'
 import { check, finish, shotsFolder } from './lib.mjs'
 
 const SHOTS = shotsFolder()
-// Where the page rests, in hundredths of a screen (Night.tsx).
-const RESTS = [60, 152, 237, 312, 440]
+// The bar, the three cards and the morning, in hundredths of a screen (Night.tsx).
+const RESTS = [40, 97, 152, 207, 275]
+const LAST = 235
 const TITLES = ['On the menu tonight', 'From the bar', 'How was your dinner?']
 
 // The night stands still only once the scripts run.
@@ -30,14 +31,14 @@ const where = (page) =>
   page.evaluate(() => {
     const night = document.querySelector('[data-live]')
     const run = night.offsetHeight - night.querySelector('[class*="stage"]').offsetHeight
-    return Math.round((-night.getBoundingClientRect().top / run) * 440)
+    return Math.round((-night.getBoundingClientRect().top / run) * 300)
   })
 const jump = (page, at) =>
   page.evaluate((to) => {
     const night = document.querySelector('[data-live]')
     const run = night.offsetHeight - night.querySelector('[class*="stage"]').offsetHeight
     scrollTo({
-      top: night.getBoundingClientRect().top + scrollY + (run * to) / 440,
+      top: night.getBoundingClientRect().top + scrollY + (run * to) / 300,
       behavior: 'instant',
     })
   }, at)
@@ -68,15 +69,15 @@ const rest = async (page) => {
 async function turns() {
   const desk = await ready({ width: 1440, height: 900 })
   const steps = [
-    [60, 0, 'Not accounted for'],
-    [152, 1, TITLES[0]],
-    [237, 1, TITLES[1]],
-    [312, 1, TITLES[2]],
-    [440, 2, 'Deluxe room, 3 nights'],
+    [40, 0, 'Not accounted for'],
+    [97, 1, TITLES[0]],
+    [152, 1, TITLES[1]],
+    [207, 1, TITLES[2]],
+    [275, 2, 'Deluxe room, 3 nights'],
   ]
   for (const [at, scene, words] of [...steps, ...steps.slice(0, -1).reverse()]) {
     await jump(desk, at)
-    await desk.waitForTimeout(900)
+    await desk.waitForTimeout(1900)
     const seen = await desk
       .locator('[data-live]')
       .getByText(words)
@@ -118,33 +119,29 @@ const finger = async () => {
   const page = await ready({ width: 390, height: 664, hasTouch: true, isMobile: true })
   return [page, touch(page, await page.context().newCDPSession(page))]
 }
-// Between two scenes, or two cards: a wipe or a turn that is not finished.
-const HALF = [
-  [82, 123],
-  [187, 213],
-  [262, 288],
-  [337, 378],
-]
-const between = (at) => HALF.some(([from, to]) => at > from && at < to)
 
-async function flicks() {
+async function free() {
   const [page, drag] = await finger()
-  const flick = (down) => drag(30, down ? 560 : 200, 0, down ? -330 : 330, 8, 12)
-  await jump(page, 5)
-  const way = { down: [], up: [] }
-  for (const to of ['down', 'up'])
-    for (
-      let i = 0;
-      i < 7 && (to === 'down' ? (way.down.at(-1) ?? 0) < 390 : (way.up.at(-1) ?? 99) > 70);
-      i++
-    ) {
-      await flick(to === 'down')
-      way[to].push(await where(page))
-    }
-  for (const to of ['down', 'up']) {
-    check(!way[to].some(between), `a flick ${to} never rests between two scenes (${way[to]})`)
-    const cards = RESTS.slice(1, 4).filter((at) => way[to].some((w) => Math.abs(w - at) < 4))
-    check(cards.length === 3, `a flick ${to} rests on each card (${cards})`)
+  const snap = await page.evaluate(
+    () => getComputedStyle(document.documentElement).scrollSnapType === 'none',
+  )
+  check(snap, 'nothing pulls the page to a stop')
+  const y = () => page.evaluate(() => scrollY)
+  for (const at of [60, 90, 120, 190, 230]) {
+    await jump(page, at)
+    const from = await y()
+    // A slow finger: the page goes that far (a few points are the browser's).
+    await drag(30, 500, 0, -120, 12, 30)
+    const went = (await y()) - from
+    check(Math.abs(went - 120) < 24, `at ${at}, the page goes with the finger (${went} of 120)`)
+    const left = await y()
+    await page.waitForTimeout(1300)
+    check((await y()) === left, `at ${at}, it stays where the finger left it`)
+    const whole = await page.evaluate(() => {
+      const style = getComputedStyle(document.querySelector('[data-live]'))
+      return ['--one', '--two', '--turn'].map((name) => +style.getPropertyValue(name))
+    })
+    check(whole.every(Number.isInteger), `at ${at}, nothing is left half done (${whole})`)
   }
 }
 
@@ -161,17 +158,16 @@ async function swipes() {
   check(seen.join() === TITLES.join(), `a swipe left turns one card (${seen})`)
   await swipe(-150)
   check((await front(page)) === TITLES[2], 'a swipe past the last card stays on it')
-  await drag(30, 560, 0, -330, 8, 12)
-  check((await where(page)) > 378, `then one scroll leaves the cards (${await where(page)})`)
-  await drag(30, 200, 0, 330, 8, 12)
-  // The morning is whole a little way up too: a second flick leaves it.
-  if ((await where(page)) > 378) await drag(30, 200, 0, 330, 8, 12)
-  check((await where(page)) === 312, 'back up, the last card is there again')
-  await swipe(150)
-  await swipe(150)
-  check((await front(page)) === TITLES[0], 'and a swipe right goes back to the first')
-  await drag(30, 200, 0, 330, 8, 12)
-  check((await where(page)) < 82, `then one scroll up is the bar (${await where(page)})`)
+  const upDown = async (way) => drag(30, way > 0 ? 560 : 200, 0, way * -330, 8, 12)
+  await upDown(1)
+  check((await where(page)) > LAST, `then one scroll leaves the cards (${await where(page)})`)
+  await jump(page, RESTS[3])
+  for (const title of [TITLES[1], TITLES[0]]) {
+    await swipe(150)
+    check((await front(page)) === title, `a swipe right brings ${title}`)
+  }
+  await upDown(-1)
+  check((await where(page)) < 70, `then one scroll up is the bar (${await where(page)})`)
 }
 
 // ===== 3. Phones: everything fits, and no words over a face ==================
@@ -195,12 +191,12 @@ async function phones(width, height) {
       scene,
     )
   for (const [at, scene, last] of [
-    [60, 0, '[data-scene="0"] dd'],
-    [152, 1, '[data-live] [class*="dots"] button'],
-    [440, 2, '[data-scene="2"] li'],
+    [40, 0, '[data-scene="0"] dd'],
+    [97, 1, '[data-live] [class*="dots"] button'],
+    [275, 2, '[data-scene="2"] li'],
   ]) {
     await jump(page, at)
-    await page.waitForTimeout(500)
+    await page.waitForTimeout(1900)
     const [foot, top, bar] = [await low(last), await first(scene), await head()]
     check(
       foot <= height && top >= bar - 1,
@@ -231,7 +227,7 @@ async function strip() {
   })
   await page.reload()
   await page.locator('[data-live]').waitFor({ state: 'attached' })
-  for (const at of [60, 152, 440]) {
+  for (const at of [40, 97, 275]) {
     await jump(page, at)
     await page.waitForTimeout(400)
     const foot = await page.evaluate(() => {
@@ -242,7 +238,7 @@ async function strip() {
   }
 }
 
-await Promise.all([turns(), flicks(), swipes(), strip()])
+await Promise.all([turns(), free(), swipes(), strip()])
 await Promise.all([phones(320, 568), phones(360, 640), phones(390, 664), phones(390, 844)])
 check(errors.length === 0, `no errors (${errors.slice(0, 2).join(' | ')})`)
 

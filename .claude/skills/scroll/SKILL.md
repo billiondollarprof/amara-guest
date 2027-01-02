@@ -27,6 +27,12 @@ lines, over our limit, so we use our own two tools in `web/app/_home/motion.ts`.
 - `useScene` for what follows the finger, `useReveals` for what arrives once.
 - Move `transform`, `opacity` and `clip-path` only.
 
+- Nothing holds the page: no scroll snap, no code that scrolls. The page says
+  which scene it has reached and the scene changes by a transition of its own.
+- No `filter` on anything large that moves or is scrolled past, and no drawing
+  of a scene that is covered. Time the frames, old page against new, at tablet
+  size with the processor slowed 4 times.
+
 ## 3. What Anthony has sent back before
 
 - A scroll that needs two swipes for nothing. The page may stand still only
@@ -77,3 +83,9 @@ lines, over our limit, so we use our own two tools in `web/app/_home/motion.ts`.
   it. Cards a finger can turn must move the page itself, or they have to be
   scrolled through again. Gold text is cut where its box ends: leave room for
   the tail of a y, and look at a name that has one.
+- 2027-01-02, Anthony on his tablet and phone: "a little too sticky". Scroll
+  stops and a page that finished a wipe by itself felt like friction, and a
+  mouse or finger moving in small steps never got past the first stop. Both are
+  gone. The checks now use small steps too, and prove that the page stays where
+  the finger leaves it. A scene on its way out must let go of the finger at once
+  (`pointer-events: none`), or the cards under it miss a swipe.

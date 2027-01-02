@@ -1,22 +1,14 @@
 /* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
 /*
  * night.module.css: three full screens, each wiped over the last from below.
- * Night.tsx writes --one and --two (the two wipes), --fan, --bill and the
- * three lines at the top.
+ * Night.tsx says which scene and which card (--one, --two, --fan, --turn,
+ * --bill); each change takes its own time here.
  */
 
 /* 1. Without the wipe: one under the other, all of it there. */
 .night {
   position: relative;
   background: #040c09;
-}
-/* Straight after the first screen, it comes up into the space the walk leaves, as
-   ask.module.css does for a hotel. */
-@media (max-width: 999px) {
-  [id='top'] + .night {
-    z-index: 3;
-    margin-top: calc(-1 * max(0px, 62svh - 440px));
-  }
 }
 .mark {
   position: absolute;
@@ -39,7 +31,14 @@
 }
 .bar {
   background-image:
-    linear-gradient(180deg, #040c09, rgba(4, 12, 9, 0.74) 24% 62%, #040c09), url(/img/home/bar.webp);
+    linear-gradient(
+      180deg,
+      #040c09,
+      rgba(4, 12, 9, 0.9) 18% 44%,
+      rgba(4, 12, 9, 0.74) 62%,
+      #040c09
+    ),
+    url(/img/home/bar.webp);
 }
 .dinner {
   background-image:
@@ -116,16 +115,14 @@
 .shelf .words {
   grid-column: 1 / -1;
 }
-.edge,
 .where,
-.more,
-.stop {
+.more {
   display: none;
 }
 
 /* 2. With the wipe: the page stands, the scenes come up over each other. */
 .night[data-live] {
-  height: calc(440svh + 100lvh);
+  height: calc(300svh + 100lvh);
 }
 .night[data-live] .stage {
   position: sticky;
@@ -153,19 +150,46 @@
 .night[data-live] .day .in {
   height: auto;
 }
-/* A phone rests on each stop, one flick for each, and a finger can still pass. */
-@media (hover: none) and (pointer: coarse) {
-  html:has(.night[data-live]) {
-    scroll-snap-type: y proximity;
-  }
-  .night[data-live] .stop {
-    display: block;
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
-  }
+/* Night.tsx says 0 or 1; the way between is here. */
+@property --one {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+@property --two {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+.night[data-live] {
+  --one: 0;
+  --two: 0;
+  --fan: 0;
+  --bill: 0;
+  transition:
+    --one 0.8s cubic-bezier(0.5, 0, 0.15, 1),
+    --two 0.8s cubic-bezier(0.5, 0, 0.15, 1),
+    --fan 0.8s 0.25s var(--ease),
+    --turn 0.65s cubic-bezier(0.35, 0, 0.15, 1),
+    --bill 1.3s 0.45s linear;
+}
+.night[data-live]:not([data-now='0']) {
+  --one: 1;
+  --fan: 1;
+}
+.night[data-live][data-now='2'] {
+  --two: 1;
+  --bill: 1;
+}
+/* A finger has the cards. */
+.night[data-live][data-held] {
+  transition: none;
+}
+/* A scene that is covered, or not here yet, is not drawn at all. */
+.night[data-live] .scene:not([data-on]) {
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s 0.85s;
 }
 .night[data-live] .scene:nth-child(2) {
   clip-path: inset(calc((1 - var(--one, 0)) * 100%) 0 0);
@@ -183,42 +207,15 @@
 .night[data-live] .words > * {
   transition:
     opacity 0.9s var(--ease),
-    transform 1.1s var(--ease),
-    filter 0.9s;
+    transform 1.1s var(--ease);
 }
 .night[data-live] .words > p {
   transition-delay: 0.12s;
 }
 .night[data-live] .scene:not([data-on]) .words > * {
   opacity: 0;
-  filter: blur(8px);
   transform: translateY(34px);
 }
-/* The line of light the wipe is drawn with. */
-.night[data-live] .edge {
-  display: block;
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.edge::before,
-.edge::after {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, #ffe9ae 30% 70%, transparent);
-  box-shadow: 0 0 34px 7px rgba(243, 200, 100, 0.75);
-}
-.edge::before {
-  top: calc((1 - var(--one, 0)) * 100%);
-  opacity: calc(min(var(--one, 0), 1 - var(--one, 0)) * 14);
-}
-.edge::after {
-  top: calc((1 - var(--two, 0)) * 100%);
-  opacity: calc(min(var(--two, 0), 1 - var(--two, 0)) * 14);
-}
-
 /* 3. Where they are, right under the bar. */
 .night[data-live] .where {
   position: absolute;
@@ -233,7 +230,7 @@
   line-height: 1.3;
   transition: color 0.3s;
 }
-.night[data-day] .where {
+.night[data-now='2'] .where {
   color: #24352d;
 }
 .where .count {
@@ -248,7 +245,7 @@
   color: #f3d98c;
   animation: up 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.night[data-day] .count b {
+.night[data-now='2'] .count b {
   color: #80601a;
 }
 @keyframes up {
@@ -288,7 +285,7 @@
   opacity: 1;
   transform-origin: 0 50%;
 }
-.night[data-day] .lines i {
+.night[data-now='2'] .lines i {
   background: #96721f;
 }
 .night[data-live] .more {
@@ -309,7 +306,7 @@
 /* The dots stand there while the cards are shown, and the last scene is the
    last. */
 .night[data-live] .more[data-cards],
-.night[data-low] .more {
+.night[data-now='2'] .more {
   opacity: 0;
 }
 .more i {
@@ -345,7 +342,7 @@
   .bar {
     background-image:
       linear-gradient(180deg, #040c09, transparent 24% 74%, #040c09),
-      linear-gradient(90deg, #040c09 6%, rgba(4, 12, 9, 0.78) 46%, rgba(4, 12, 9, 0.7)),
+      linear-gradient(90deg, #040c09 6%, rgba(4, 12, 9, 0.78) 46%, rgba(4, 12, 9, 0.86)),
       url(/img/home/bar.webp);
     background-position: 20% 16%;
   }

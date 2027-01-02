@@ -3,7 +3,9 @@
  * _home/Hero.tsx: the visitor arrives. A welcome is typed on the doors of a
  * suite (Typed.tsx), they open, the lights
  * come up, two guests see their name on the TV and smile. Then the visitor can
- * check in and see their own, and as they scroll they walk up to that TV.
+ * check in and see their own. The button See their next stay walks them up to
+ * that TV, where they change the stay (Try.tsx). Nobody else is shown that:
+ * the next scroll is the next part of the page (Anthony, 2027-01-02).
  *
  * Planes that move apart: the room, the TV fixed to its wall, the guests in
  * front, the doors nearest. The TV is measured where the picture has one, so
@@ -12,7 +14,7 @@
  * Why: "before you're promising something, at least let there be a tip of an
  * iceberg" (Anthony, 2027-01-02). The page gives the experience it sells.
  *
- * Never: hold the scroll, make a sound nobody asked for, or hide the words from
+ * Never: hold the scroll, show the stays to somebody who did not ask, make a sound nobody asked for, or hide the words from
  * somebody with no scripts: the doors open by themselves in the styles.
  */
 'use client'
@@ -22,7 +24,7 @@ import { Air, City } from './Air'
 import { Board } from './Board'
 import { CheckIn } from './CheckIn'
 import { Guests } from './Guests'
-import { onScroll, still, wide, WIDE } from './motion'
+import { still, wide, WIDE } from './motion'
 import { usePlace } from './place'
 import { Name } from './Name'
 import { Screen } from './Screen'
@@ -34,7 +36,6 @@ import doorway from './doors.module.css'
 import frame from './frame.module.css'
 import styles from './hero.module.css'
 
-const ease = (p: number) => p * p * (3 - 2 * p)
 // From the press: shut by 560, the card beeps, the latch, then they swing.
 const SHUT = 560
 const SWING = 3300
@@ -44,7 +45,7 @@ export function Hero() {
   const [visit, setVisit] = useState(1)
   const [party, setParty] = useState(0)
   const [take, setTake] = useState(0)
-  const whole = useRef<HTMLElement>(null)
+  const [near, setNear] = useState(false)
   const stage = useRef<HTMLDivElement>(null)
   const world = useRef<HTMLDivElement>(null)
   const scene = useRef<HTMLDivElement>(null)
@@ -53,44 +54,53 @@ export function Hero() {
   const doors = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLDialogElement>(null)
 
-  // 1. The walk up to the TV, as they scroll.
+  // 1. The walk up to the TV, when its button is pressed. It takes its own time
+  // and no scroll. Once the first screen has gone by, it is as it was.
   useEffect(() => {
-    let opened = false
-    return onScroll(() => {
-      const [w, st, sc, t] = [whole.current, stage.current, scene.current, tv.current]
-      const far = sc?.parentElement
-      if (!w || !st || !sc || !t || !far) return
+    const [st, sc, t] = [stage.current, scene.current, tv.current]
+    const far = sc?.parentElement
+    if (!near || !st || !sc || !t || !far) return
+    const walk = () => {
       const beside = wide()
-      const gone = -w.getBoundingClientRect().top
-      if (gone > w.offsetHeight) return
-      const raw = Math.min(1, Math.max(0, gone / (innerHeight * 0.62)))
-      const p = still() ? (raw > 0.5 ? 1 : 0) : ease(raw)
       // Where the TV is, and where it has to be: across the phone, or on the
       // right of a computer beside the words.
       const x = far.offsetLeft + sc.offsetLeft + t.offsetLeft + t.offsetWidth / 2
       const y = sc.offsetTop + t.offsetTop + t.offsetHeight / 2
       // The part of the phone always in sight, whatever its own bar is doing.
       const h = say.current?.offsetHeight ?? st.offsetHeight
+      // A tablet held upright has the room for a larger TV (try.module.css).
+      const share = innerWidth >= 700 ? 0.46 : 0.38
+      const head = h > 700 ? 92 : 76
       const width = beside
         ? Math.min(innerWidth * 0.56, h * 1.16)
-        : Math.min(innerWidth - 24, (h * 0.38 - 84) / 0.535)
+        : Math.min(innerWidth - 24, (h * share - head - 8) / 0.535)
       const toX = beside ? innerWidth * 0.655 : innerWidth / 2
-      const toY = beside ? h * 0.52 : 76 + (width / t.offsetWidth) * (t.offsetHeight / 2)
-      const scale = 1 + p * (width / t.offsetWidth - 1)
+      const toY = beside ? h * 0.52 : head + (width / t.offsetWidth) * (t.offsetHeight / 2)
       sc.style.transformOrigin = `${t.offsetLeft + t.offsetWidth / 2}px ${t.offsetTop + t.offsetHeight / 2}px`
-      sc.style.transform = `translate(${p * (toX - x)}px, ${p * (toY - y)}px) scale(${scale})`
-      st.style.setProperty('--p', p.toFixed(4))
-      if (p > 0.96 && !opened) {
-        opened = true
-        setParty((n) => n + 1)
-      }
+      sc.style.transform = `translate(${toX - x}px, ${toY - y}px) scale(${width / t.offsetWidth})`
+    }
+    walk()
+    addEventListener('resize', walk)
+    const there = setTimeout(() => setParty((n) => n + 1), 1000)
+    const gone = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) return
+      setNear(false)
+      setVisit(1)
     })
-  }, [])
+    gone.observe(st)
+    return () => {
+      removeEventListener('resize', walk)
+      clearTimeout(there)
+      gone.disconnect()
+      sc.style.transform = ''
+    }
+  }, [near])
 
   // 2. They check in: the doors close, the name is put on, the doors open.
   const arrive = (name: string, run: Kind) => {
     scrollTo({ top: 0, behavior: 'instant' })
     setVisit(1)
+    setNear(false)
     if (still()) {
       setGuest(name)
       pick(run)
@@ -149,8 +159,8 @@ export function Hero() {
   // Checked in, the hotel's TV has their own name on it.
   const gold = kind === 'hotel' && guest ? 'your name.' : words.title[1]
   return (
-    <section ref={whole} className={styles.hero} id="top">
-      <div ref={stage} className={styles.stage} onPointerMove={lean}>
+    <section className={styles.hero} id="top">
+      <div ref={stage} className={styles.stage} data-near={near || undefined} onPointerMove={lean}>
         <div ref={world} className={styles.world}>
           <div className={styles.far}>
             <div ref={scene} className={styles.scene}>
@@ -183,7 +193,7 @@ export function Hero() {
           </div>
         </div>
         <span className={styles.floor} />
-        <div ref={say} className={styles.say}>
+        <div ref={say} className={styles.say} inert={near}>
           <h1 aria-label={`${words.title[0]} ${gold}`}>
             <span className={styles.rise} aria-hidden="true">
               {words.title[0].split(' ').map((word, i) => (
@@ -213,9 +223,16 @@ export function Hero() {
                 Contact us
               </a>
               {guest ? (
-                <a className={`${frame.button} ${frame.glass}`} href="#welcome">
+                <button
+                  type="button"
+                  className={`${frame.button} ${frame.glass}`}
+                  onClick={() => {
+                    scrollTo({ top: 0, behavior: 'instant' })
+                    setNear(true)
+                  }}
+                >
                   {typed.trim() ? words.nextLink : `Put ${words.put} on it`}
-                </a>
+                </button>
               ) : (
                 <button
                   type="button"
@@ -232,13 +249,13 @@ export function Hero() {
             </div>
           </div>
         </div>
+        {near && <Try visit={visit} setVisit={setVisit} cheer={() => setParty((n) => n + 1)} />}
         <div ref={doors} className={doorway.doors} aria-hidden="true">
           <span className={doorway.leaf} />
           <span className={doorway.leaf} />
           <Typed line={words.ready} />
         </div>
       </div>
-      <Try whole={whole} visit={visit} setVisit={setVisit} cheer={() => setParty((n) => n + 1)} />
       <CheckIn card={card} onArrive={arrive} />
     </section>
   )

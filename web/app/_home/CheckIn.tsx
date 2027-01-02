@@ -29,7 +29,7 @@ export function CheckIn({
   card: RefObject<HTMLDialogElement | null>
   onArrive: (name: string, kind: Kind) => void
 }) {
-  const { kind, typed: hotel, setTyped: setHotel, setKnown } = usePlace()
+  const { kind, typed: hotel, setTyped: setHotel } = usePlace()
   const [run, setRun] = useState<Kind | null>(null)
   const mine = run ?? kind
   const words = WORDS[mine]
@@ -60,7 +60,6 @@ export function CheckIn({
           if (!typed) return
           if (loud) playArrival(560)
           close()
-          setKnown(!!hotel.trim())
           onArrive(typed, mine)
         }}
       >

@@ -1,0 +1,31 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * edge.module.css: the line of light the wipes of Night.tsx are drawn with. It
+ * follows --one and --two (night.module.css).
+ */
+.edge {
+  display: none;
+}
+[data-live] .edge {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.edge::before,
+.edge::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #ffe9ae 30% 70%, transparent);
+  box-shadow: 0 0 34px 7px rgba(243, 200, 100, 0.75);
+}
+.edge::before {
+  top: calc((1 - var(--one, 0)) * 100%);
+  opacity: calc(min(var(--one, 0), 1 - var(--one, 0)) * 14);
+}
+.edge::after {
+  top: calc((1 - var(--two, 0)) * 100%);
+  opacity: calc(min(var(--two, 0), 1 - var(--two, 0)) * 14);
+}

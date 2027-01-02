@@ -18,7 +18,6 @@ const SHOTS = shotsFolder()
 // Four at a time.
 async function down(path, width, height) {
   const wide = await open({ width, height, path })
-  await wide.locator('#welcome input').fill('The Grand Palm Resort Abuja')
   const sideways = await wide.evaluate(async () => {
     const all = document.documentElement
     for (let y = 0; y < all.scrollHeight; y += innerHeight * 0.7) {
@@ -59,6 +58,42 @@ async function down(path, width, height) {
     `${path} ${width}: the first screen fits, words clear of the TV and the bar`,
   )
   await wide.screenshot({ path: `${SHOTS}/landing6-${path.replaceAll('/', '')}${width}.png` })
+  // They check in, and press the button that shows the stays.
+  await wide.waitForTimeout(3000)
+  await wide.getByRole('button', { name: /as a guest$/ }).click()
+  const card = wide.getByRole('dialog').first()
+  await card.getByLabel('Your name').fill('Ada')
+  await card.getByLabel(/^The name of your/).fill('The Grand Palm Resort Abuja')
+  await card.locator('button[type="submit"]').click()
+  await wide.waitForTimeout(4200)
+  await wide.getByRole('button', { name: /^(See their next stay|Change the)/ }).click()
+  await wide.waitForTimeout(2400)
+  const stays = await wide.evaluate(() => {
+    const box = (el) => el.getBoundingClientRect()
+    const tvBox = box(document.querySelector('#top [class*="screen"], #top [class*="board"]'))
+    const head = box(document.querySelector('#welcome h2'))
+    const parts = [
+      ...document.querySelectorAll('#welcome h2, #welcome p, #welcome a, #welcome button'),
+    ]
+    const foot = Math.max(...parts.map((el) => box(el).bottom))
+    return {
+      apart: head.top >= tvBox.bottom - 1 || head.right <= tvBox.left,
+      fits: foot <= innerHeight && tvBox.right <= innerWidth && tvBox.left >= 0,
+      room: Math.round(innerHeight - foot),
+    }
+  })
+  check(
+    stays.apart && stays.fits,
+    `${path} ${width}: the stays fit one screen, clear of the TV (${JSON.stringify(stays)})`,
+  )
+  const crooked = (await wrongRows(wide)).filter(
+    (fault) => !/Two more towels|Two grilled|A bottle of cognac/.test(fault),
+  )
+  check(
+    crooked.length === 0,
+    `${path} ${width}: the stays line up ${crooked.slice(0, 2).join(' | ')}`,
+  )
+  await wide.screenshot({ path: `${SHOTS}/landing7-${path.replaceAll('/', '')}${width}.png` })
   await wide.context().close()
 }
 const SIZES = [

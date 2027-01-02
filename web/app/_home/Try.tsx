@@ -1,7 +1,7 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
  * _home/Try.tsx: the words under the TV. The visitor types the name of their
- * hotel, and it is on the screen they have just walked up to. If they gave it
+ * hotel, and it is on the screen they have just walked up to (Hero.tsx). If they gave it
  * when they checked in, it is not asked again: they see it, and can change it.
  *
  * Why: nobody else in the trade lets a hotelier see their own hotel in the
@@ -10,29 +10,33 @@
  */
 'use client'
 
-import { useState, type CSSProperties, type RefObject } from 'react'
-import { wide } from './motion'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { NAME_LIMIT, usePlace } from './place'
+import frame from './frame.module.css'
 import styles from './try.module.css'
 
 export function Try({
-  whole,
   visit,
   setVisit,
   cheer,
 }: {
-  whole: RefObject<HTMLElement | null>
   visit: number
   setVisit: (visit: number) => void
   cheer: () => void
 }) {
-  const { words, typed, setTyped, known } = usePlace()
-  const [change, setChange] = useState(false)
-  const asked = known && !change && !!typed.trim()
+  const { words, typed, setTyped } = usePlace()
+  const [change, setChange] = useState(!typed.trim())
+  const asked = !change
+  const title = useRef<HTMLHeadingElement>(null)
+  // The button they pressed is gone, so the keyboard and a screen reader go on
+  // from here. A box to type in takes the cursor itself.
+  useEffect(() => {
+    if (!document.activeElement?.closest('#welcome')) title.current?.focus({ preventScroll: true })
+  }, [])
   return (
     <div className={styles.try} id="welcome">
       <div className={styles.tryIn}>
-        <h2 style={{ '--chars': words.put.length + 15 } as CSSProperties}>
+        <h2 ref={title} tabIndex={-1} style={{ '--chars': words.put.length + 15 } as CSSProperties}>
           {asked ? (
             <>
               {words.next[0]} <em>{words.next[1]}</em>
@@ -65,14 +69,6 @@ export function Try({
               spellCheck={false}
               enterKeyHint="done"
               onChange={(e) => setTyped(e.target.value)}
-              onFocus={() => {
-                // On a phone the keyboard takes half the screen: the TV goes
-                // to the top, so they see the name as they type it.
-                const w = whole.current
-                if (!w || wide()) return
-                const down = w.getBoundingClientRect().top + scrollY + innerHeight * 0.62
-                setTimeout(() => scrollTo({ top: down }), 320)
-              }}
               onKeyDown={(e) => {
                 if (e.key !== 'Enter') return
                 e.currentTarget.blur()
@@ -100,6 +96,9 @@ export function Try({
         <p className={styles.told} aria-live="polite">
           <b>{words.toldName}</b> {words.turns[visit - 1]?.[2]}
         </p>
+        <a className={`${frame.button} ${styles.ask}`} href="#contact">
+          Contact us
+        </a>
       </div>
     </div>
   )

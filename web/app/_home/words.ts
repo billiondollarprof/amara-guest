@@ -115,7 +115,6 @@ export const WORDS: Record<Kind, Words> = {
     empty: 'Your Hotel',
     path: '/',
     links: [
-      ['#welcome', 'The welcome'],
       ['#concierge', 'Concierge'],
       ['#system', 'The system'],
       ['#inventory', 'Inventory'],
@@ -249,7 +248,6 @@ export const WORDS: Record<Kind, Words> = {
     empty: 'Your Restaurant',
     path: '/restaurants/',
     links: [
-      ['#welcome', 'Your screens'],
       ['#inventory', 'Inventory'],
       ['#restaurants', 'Your menu'],
       ['#concierge', 'Orders'],
@@ -372,7 +370,6 @@ export const WORDS: Record<Kind, Words> = {
     empty: 'Your Lounge',
     path: '/lounges/',
     links: [
-      ['#welcome', 'Your screens'],
       ['#inventory', 'Inventory'],
       ['#restaurants', 'Your drinks'],
       ['#concierge', 'Orders'],

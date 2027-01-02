@@ -54,8 +54,6 @@ This replaces an older line of his about no menu button on a computer.
 - One way to reach us, Contact us: WhatsApp, a call, an email and a session to
   book, "no friction".
 - "We have to build it as if it's already a complete platform."
-- Later: a video of 60 to 90 seconds under the first screen, with a button to it,
-  in place of a demo. Its cost is told first.
 
 ### Restaurants, lounges, and the form (2027-01-02)
 
@@ -69,6 +67,25 @@ This replaces an older line of his about no menu button on a computer.
   `worker/src/contact.ts`, by Resend, at most 40 a day so the sign in codes keep
   their share of the 100 free ones. If it fails, WhatsApp opens, already written.
 - At most 2,000 ElevenLabs credits for the new pictures. 1,640 used.
+
+### Scrolling, the next stay, and the video (2027-01-02)
+
+- "The scrolling, it feels a little too sticky", on his tablet both ways round
+  and on his phone. So nothing holds the page or moves it: no stops, no page
+  that finishes a scroll by itself. The page goes as far as the finger takes it,
+  and the scenes change by themselves as it passes (`Night.tsx`).
+- "See their next stay" changes the first screen where it stands. "That would
+  only appear if the person clicks the button." Who scrolls goes straight on.
+- "The next thing that should come is that video": under the first screen, at
+  most 90 seconds, everything the page says, in a voice. It starts when it is
+  reached, and the button after it is Contact us.
+  - A browser plays sound only after a tap on the page, never after a scroll. So
+    it starts with sound for who has pressed something, and silent with the
+    words written on it and "Tap for sound" for everybody else.
+  - Our own files in our own Cloudflare storage (R2, no charge for views), sent
+    in pieces, a smaller one for phones. YouTube and Vimeo load a player first.
+  - Order of work: the script with him, voice samples, the cost, then the film.
+- After that he works on the words of the page with us.
 
 ## 2. The idea
 
@@ -89,8 +106,8 @@ press, and the card has a switch for it.
 
 | Part | What they should feel | What moves |
 |---|---|---|
-| The suite (`Hero`, `Guests`, `Air`, `CheckIn`) | I have arrived. They know my name | The doors open, the guests turn and smile, dust and city lights move, you walk up to the TV |
-| Your hotel on it (`Try`, `Screen`) | That is my hotel. The peak of the page | The name is written in gold, ribbons fall |
+| The suite (`Hero`, `Guests`, `Air`, `CheckIn`) | I have arrived. They know my name | The doors open, the guests turn and smile, dust and city lights move |
+| Your hotel on it (`Try`, `Screen`), only after "See their next stay" | That is my hotel. The peak of the page | You walk up to the TV, the name is written in gold, ribbons fall |
 | Concierge (`Ask`) | It runs without me | A gold bead carries the request, the picture opens from a circle |
 | The whole house (`House`) | It does everything | The app turns to face you, then each line lights |
 | One night (`Night`, `Bottle`, `Cards`) | That is where my money goes; it is for restaurants too; one bill | The page stands still while three scenes are wiped up from below: the bottle empties, three cards take turns, the light comes in and the bill is written |

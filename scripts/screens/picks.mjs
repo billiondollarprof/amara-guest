@@ -133,6 +133,21 @@ for (const [item, group, count] of [
     )
   }
 }
+
+// ===== 3. Beside another thing, a drop down goes back to buttons ==============
+// "A run of rooms" and "One room" stand beside the small i. Once the line was
+// too short for a moment, they stayed a drop down for good (2027-01-02).
+await page.setViewportSize({ width: 390, height: 844 })
+await page.goto(`${site.base}/rooms/`)
+const how = page.getByLabel('How many rooms')
+await how.waitFor()
+await page.setViewportSize({ width: 240, height: 844 })
+await page.waitForTimeout(400)
+check((await how.evaluate((e) => e.tagName)) === 'SELECT', 'two choices, no room: a drop down')
+await page.setViewportSize({ width: 390, height: 844 })
+await page.waitForTimeout(400)
+check((await how.getByRole('radio').count()) === 2, 'room again: two buttons on one line')
+
 await browser.close()
 site.close()
 finish('picks')

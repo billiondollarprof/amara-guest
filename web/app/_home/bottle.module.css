@@ -10,8 +10,17 @@
   aspect-ratio: 248 / 720;
   justify-self: center;
   container-type: inline-size;
-  filter: drop-shadow(0 30px 30px rgba(0, 0, 0, 0.75))
-    drop-shadow(0 0 60px rgba(226, 150, 46, 0.25));
+}
+/* Its glow and the shadow under it. Drawn once: a shadow worked out from the
+   photograph was the slowest thing on the page to scroll past. */
+.bottle::before {
+  content: '';
+  position: absolute;
+  inset: -12% -62% -9%;
+  background:
+    radial-gradient(ellipse 30% 4% at 50% 93%, rgba(0, 0, 0, 0.85), transparent),
+    radial-gradient(ellipse 50% 50% at 50% 56%, rgba(226, 150, 46, 0.24), transparent);
+  pointer-events: none;
 }
 .bottle img {
   position: absolute;

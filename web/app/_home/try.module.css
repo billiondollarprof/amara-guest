@@ -5,18 +5,18 @@
  */
 /* 1. The visitor's own name, under the TV on a phone. */
 .try {
-  position: relative;
+  position: absolute;
+  inset: 38svh 0 0;
   z-index: 2;
-  /* As long as the walk to the TV (Hero.tsx), so the TV has arrived, and is
-     whole, when these words stop under it. */
-  min-height: calc(62svh + 100lvh - 100svh);
-  /* The stage is as tall as the phone without its own bar; these words start
-     where the part always in sight ends. */
-  margin-top: calc(100svh - 100lvh);
   display: flex;
   align-items: flex-start;
-  background: linear-gradient(180deg, transparent, rgba(4, 12, 9, 0.9) 10%, #040c09 30%);
-  scroll-margin-top: 38svh;
+  animation: near 0.8s 0.55s var(--ease) both;
+}
+@keyframes near {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
 }
 .tryIn {
   width: 100%;
@@ -31,6 +31,10 @@
   /* 'your restaurant' is the longest of the three. */
   font-size: min(7.5vw, calc(187vw / var(--chars, 25)), 50px);
   white-space: nowrap;
+}
+/* It takes the keyboard's place, it is not a thing to press. */
+.try h2:focus {
+  outline: none;
 }
 .field {
   container-type: inline-size;
@@ -125,7 +129,7 @@
   color: #fffaf0;
 }
 .told {
-  min-height: 4.8em;
+  min-height: 3.2em;
   color: #c9c6b8;
 }
 .told b {
@@ -133,15 +137,23 @@
   font-weight: 600;
 }
 
+/* The first screen's own button is gone by now, so it stands here. */
+.ask {
+  justify-self: stretch;
+}
+
 /* 2. A computer: beside the TV. */
 @media (min-width: 1000px) and (orientation: landscape),
   (orientation: landscape) and (max-height: 540px) {
   .try {
-    min-height: 100lvh;
+    inset: 0;
+    height: 100svh;
     align-items: center;
-    background: none;
-    scroll-margin-top: 0;
     pointer-events: none;
+  }
+  .ask {
+    justify-self: start;
+    min-width: 200px;
   }
   .tryIn {
     margin: 0;
@@ -176,6 +188,19 @@
   .told {
     font-size: 15px;
     line-height: 1.4;
+  }
+}
+
+/* So short that there is no room: it is in the menu. */
+@media (orientation: landscape) and (max-height: 379px) {
+  .ask {
+    display: none;
+  }
+}
+/* A tablet held upright: the TV is larger (Hero.tsx). */
+@media (min-width: 700px) and (orientation: portrait) {
+  .try {
+    top: 46svh;
   }
 }
 

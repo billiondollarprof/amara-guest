@@ -81,7 +81,7 @@ export function Bar() {
         </a>
         <nav className={styles.links} aria-label="This page">
           <div ref={links} onPointerLeave={rest}>
-            {all.slice(1, -1).map(([href, label]) => (
+            {all.slice(0, -1).map(([href, label]) => (
               <a
                 key={href}
                 href={href}

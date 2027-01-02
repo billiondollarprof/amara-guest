@@ -121,6 +121,7 @@ async function card(kind) {
   const tall = () => dish.evaluate((el) => el.getBoundingClientRect().height)
   check((await tall()) > 8, `${kind.gone} is on the screen`)
   const turn = (name) => page.locator('#welcome').getByRole('button', { name, exact: true })
+  await page.getByRole('button', { name: /^Change the (menu|drinks)$/ }).click()
   await turn('Sold out').click()
   await page.waitForTimeout(2000)
   check((await tall()) < 1, `sold out, ${kind.gone} leaves it`)
@@ -147,7 +148,7 @@ async function card(kind) {
   check(
     new URL(page.url()).pathname === '/' &&
       (await page
-        .locator('#top [class*="stage"]')
+        .locator('#top [class*="screen"]')
         .getByText('The Velvet Room', { exact: true })
         .count()) === 1,
     'back to a hotel, with the same name',

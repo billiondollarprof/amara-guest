@@ -3,6 +3,22 @@
  * cards.module.css: what lies on the scenes of Night.tsx: the hand of three cards
  * in the restaurant, and the bill in the morning.
  */
+/* What Night.tsx says of them; night.module.css gives each its time. */
+@property --fan {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+@property --turn {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+@property --bill {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
 /* 0. The cards and the three dots under them. */
 .hand {
   display: grid;
@@ -86,7 +102,7 @@
   font-style: italic;
   font-weight: 600;
   line-height: 1.1;
-  white-space: nowrap;
+  text-wrap: nowrap !important;
   color: #eecb70;
 }
 .card ul,
@@ -120,7 +136,17 @@
   transform: translateX(calc(var(--lean) * 58%))
     translateZ(calc(var(--off) * var(--fan, 0) * -230px)) rotateY(calc(var(--lean) * -22deg))
     rotateZ(calc(var(--lean) * 7deg));
-  filter: brightness(calc(1 - var(--off) * 0.35));
+}
+/* The ones behind stand in less light. */
+[data-live] .card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: #000;
+  opacity: calc(var(--off) * 0.35);
+  pointer-events: none;
 }
 /* The one in front steps forward: see me. */
 [data-live] .card::after {
@@ -234,6 +260,12 @@
   }
   .card {
     padding: 30px 30px 20px;
+  }
+}
+/* A tablet held upright. */
+@media (min-width: 700px) and (orientation: portrait) {
+  .fan {
+    width: 360px;
   }
 }
 /* A short phone. */
