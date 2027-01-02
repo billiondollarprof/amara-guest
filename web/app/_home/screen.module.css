@@ -1,0 +1,116 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * screen.module.css: the TV's welcome in miniature, sized from its own width,
+ * with the colours of tv/welcome.module.css.
+ */
+.screen {
+  container-type: size;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #14100c;
+  color: #f6f1e7;
+  text-align: center;
+}
+.light,
+.ribbons {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.light {
+  background:
+    radial-gradient(ellipse 62% 78% at 50% 112%, rgba(214, 151, 48, 0.78), transparent 72%),
+    radial-gradient(ellipse 46% 46% at 50% 44%, rgba(201, 150, 66, 0.3), transparent 74%),
+    linear-gradient(
+      97deg,
+      transparent 6%,
+      rgba(214, 178, 108, 0.17) 19%,
+      transparent 33%,
+      transparent 64%,
+      rgba(214, 178, 108, 0.1) 79%,
+      transparent 92%
+    ),
+    linear-gradient(180deg, #17110b, #2b1d0c 62%, #4a3010);
+}
+.venue {
+  position: absolute;
+  inset: 8cqh 6cqw auto;
+  font-family: var(--tv-caps), serif;
+  font-size: min(4.1cqw, calc(108cqw / var(--long)));
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #f3e3b4;
+}
+.words {
+  position: absolute;
+  inset: 19cqh 4cqw 6cqh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.hello {
+  font-family: var(--tv-serif), serif;
+  font-size: 6.6cqw;
+  font-weight: 500;
+  line-height: 1;
+  animation: up 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.guest {
+  font-family: var(--tv-serif), serif;
+  font-size: 15.4cqw;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  padding: 0 0.1em 0.06em;
+  background: linear-gradient(172deg, #fbeab4 12%, #e9c25f 48%, #b98426 92%);
+  background-clip: text;
+  color: transparent;
+  animation: write 1.7s 0.25s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+.line {
+  /* One line always, smaller for a long name. */
+  font-size: min(3.1cqw, calc(178cqw / var(--said)));
+  white-space: nowrap;
+  margin-top: 2cqh;
+  color: #f2e9d6;
+  animation: up 1s 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.list {
+  margin-top: 4cqh;
+  padding: 1.4cqh 2.6cqw;
+  border: 1px solid rgba(243, 217, 140, 0.6);
+  border-radius: 99px;
+  font-size: 2.5cqw;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #f3d98c;
+  animation: up 1s 1.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+/* The third stay has one line more, so everything gives a little. */
+.screen[data-loyal] .words {
+  inset: 22cqh 4cqw 5cqh;
+}
+.screen[data-loyal] .guest {
+  font-size: 13cqw;
+}
+/* The name is written from the left, as a pen would. */
+@keyframes write {
+  from {
+    clip-path: inset(-10% 100% -10% 0);
+  }
+  to {
+    clip-path: inset(-10% -4% -10% -4%);
+  }
+}
+@keyframes up {
+  from {
+    opacity: 0;
+    transform: translateY(5cqh);
+  }
+}

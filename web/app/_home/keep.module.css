@@ -1,0 +1,90 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * keep.module.css: the mark's double ring, drawn closed around a lock.
+ */
+.keep {
+  position: relative;
+  padding: clamp(70px, 9vw, 140px) var(--side);
+  background: radial-gradient(90% 46% at 50% 14%, rgba(22, 84, 62, 0.55), transparent 72%), #040c09;
+  overflow: clip;
+  scroll-margin-top: 20px;
+}
+.in {
+  display: grid;
+  gap: 48px;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+.ring {
+  --t: clamp(0, (var(--p, 1) - 0.3) / 0.6, 1);
+  width: min(66vw, 280px);
+  justify-self: center;
+  filter: drop-shadow(0 40px 50px rgba(0, 0, 0, 0.8));
+}
+.outer,
+.inner {
+  fill: none;
+  stroke: url(#gold);
+  stroke-width: 7;
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc((1 - var(--t)) * 100);
+  transform-origin: 50% 50%;
+  transform: rotate(-90deg);
+}
+.inner {
+  stroke-width: 2.5;
+  transform: rotate(90deg) scaleX(-1);
+}
+.stone {
+  opacity: calc(0.35 + var(--t) * 0.65);
+}
+.hasp {
+  transform: translateY(calc((1 - clamp(0, (var(--t) - 0.75) * 4, 1)) * -20px));
+}
+.words {
+  display: grid;
+  gap: 34px;
+}
+.words dl {
+  display: grid;
+  gap: 26px;
+  margin: 0;
+}
+.words dt {
+  font-family: var(--font-serif), serif;
+  font-size: 25px;
+  line-height: 1.25;
+  color: var(--milk);
+}
+.words dd {
+  margin: 6px 0 0;
+  color: var(--soft);
+  max-width: 30em;
+}
+@media (min-width: 700px) {
+  .words dl {
+    grid-template-columns: 1fr 1fr;
+    gap: 40px 5vw;
+  }
+}
+@media (min-width: 1000px) {
+  .in {
+    grid-template-columns: 0.7fr 1.3fr;
+    align-items: center;
+    gap: 7vw;
+  }
+  .ring {
+    width: 100%;
+    max-width: 480px;
+  }
+  .words {
+    gap: 54px;
+  }
+  .words dt {
+    font-size: 29px;
+  }
+}
+.words p a {
+  color: var(--lit);
+  text-underline-offset: 5px;
+}

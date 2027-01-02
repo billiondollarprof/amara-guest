@@ -34,6 +34,14 @@ describe('worker routes', () => {
     const res = await worker.fetch(from('/api/health'), makeEnv())
     expect(await res.json()).toEqual({ ok: true })
   })
+  it('tells the landing page which country Cloudflare saw, and no more', async () => {
+    const at = async (country?: string) => {
+      const request = Object.assign(from('/api/country'), { cf: { country, city: 'Lagos' } })
+      return (await worker.fetch(request, makeEnv())).json()
+    }
+    expect(await at('NG')).toEqual({ country: 'NG' })
+    for (const odd of ['XX', 'T1', undefined]) expect(await at(odd)).toEqual({ country: null })
+  })
   it('refuses an unknown api route', async () => {
     const res = await worker.fetch(from('/api/nope'), makeEnv())
     expect(res.status).toBe(404)

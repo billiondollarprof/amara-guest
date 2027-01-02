@@ -13,16 +13,15 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { appAddress } from '@amara/shared'
-import styles from './page.module.css'
 
-export function SignInLink() {
+export function SignInLink({ className }: { className?: string }) {
   const [href, setHref] = useState('/sign-in/')
   useEffect(() => {
     const app = appAddress(location.origin)
     if (app !== location.origin) void Promise.resolve().then(() => setHref(`${app}/sign-in/`))
   }, [])
   return (
-    <Link className={styles.signIn} href={href} prefetch={false}>
+    <Link className={className} href={href} prefetch={false}>
       Sign in
     </Link>
   )
