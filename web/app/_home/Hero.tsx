@@ -1,183 +1,224 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * _home/Hero.tsx: two guests walk into their room and the TV knows them. As
- * the visitor scrolls they walk in too, up to that same TV, and put the name
- * of their own hotel on it.
+ * _home/Hero.tsx: the visitor arrives. The doors of a suite open, the lights
+ * come up, two guests see their name on the TV and smile. Then the visitor can
+ * check in and see their own, and as they scroll they walk up to that TV.
  *
- * Three planes that move apart: the room, the TV fixed to its wall, and the
- * guests in front. The TV is measured where the picture has one, so the live
- * screen sits exactly on it (the shares in SPOT, read off the two pictures).
+ * Planes that move apart: the room, the TV fixed to its wall, the guests in
+ * front, the doors nearest. The TV is measured where the picture has one, so
+ * the live screen sits exactly on it (the shares in hero.module.css).
  *
- * Why: nobody else in the trade lets a hotelier see their own hotel in the
- * product (Mews, Cloudbeds, Canary, Duve, Hoteza and Nonius, looked at
- * 2027-01-02). This is the one thing to remember.
+ * Why: "before you're promising something, at least let there be a tip of an
+ * iceberg" (Anthony, 2027-01-02). The page gives the experience it sells.
  *
- * Never: hold the scroll. The stage stands still only while the words under it
- * slide up over it.
+ * Never: hold the scroll, make a sound nobody asked for, or hide the words from
+ * somebody with no scripts: the doors open by themselves in the styles.
  */
 'use client'
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { onScroll, still } from './motion'
-import { NAME_LIMIT, usePlace } from './place'
+import { useEffect, useRef, useState } from 'react'
+import { Air, City } from './Air'
+import { CheckIn } from './CheckIn'
+import { Guests } from './Guests'
+import { onScroll, still, wide, WIDE } from './motion'
+import { usePlace } from './place'
 import { Screen } from './Screen'
+import { Try } from './Try'
+import air from './air.module.css'
+import doorway from './doors.module.css'
 import frame from './frame.module.css'
 import styles from './hero.module.css'
 
-const STAYS = [
-  [1, 'First'],
-  [2, 'Second'],
-  [3, 'Third'],
-] as const
-
-const TOLD: Record<number, string> = {
-  1: 'They have just checked in. Their name is on the screen before they unpack.',
-  2: 'They are back, and the TV says welcome back.',
-  3: 'From the third stay they are on your Gold List, and the TV welcomes them home.',
-}
-
 const ease = (p: number) => p * p * (3 - 2 * p)
+// From the press: shut by 560, the card beeps, the latch, then they swing.
+const SHUT = 560
+const SWING = 3300
 
 export function Hero() {
-  const { typed, setTyped } = usePlace()
+  const { guest, setGuest } = usePlace()
   const [visit, setVisit] = useState(1)
   const [party, setParty] = useState(0)
+  const [take, setTake] = useState(0)
   const whole = useRef<HTMLElement>(null)
   const stage = useRef<HTMLDivElement>(null)
+  const world = useRef<HTMLDivElement>(null)
   const scene = useRef<HTMLDivElement>(null)
   const tv = useRef<HTMLDivElement>(null)
+  const doors = useRef<HTMLDivElement>(null)
+  const card = useRef<HTMLDialogElement>(null)
 
+  // 1. The walk up to the TV, as they scroll.
   useEffect(() => {
     let opened = false
     return onScroll(() => {
       const [w, st, sc, t] = [whole.current, stage.current, scene.current, tv.current]
-      if (!w || !st || !sc || !t) return
-      const wide = innerWidth >= 1000 && innerWidth > innerHeight
+      const far = sc?.parentElement
+      if (!w || !st || !sc || !t || !far) return
+      const beside = wide()
       const gone = -w.getBoundingClientRect().top
       if (gone > w.offsetHeight) return
       const raw = Math.min(1, Math.max(0, gone / (innerHeight * 0.62)))
       const p = still() ? (raw > 0.5 ? 1 : 0) : ease(raw)
       // Where the TV is, and where it has to be: across the phone, or on the
       // right of a computer beside the words.
-      const x = sc.offsetLeft + t.offsetLeft + t.offsetWidth / 2
+      const x = far.offsetLeft + sc.offsetLeft + t.offsetLeft + t.offsetWidth / 2
       const y = sc.offsetTop + t.offsetTop + t.offsetHeight / 2
       const h = st.offsetHeight
-      const width = wide
+      const width = beside
         ? Math.min(innerWidth * 0.56, h * 1.16)
         : Math.min(innerWidth - 24, (h * 0.38 - 84) / 0.535)
-      const toX = wide ? innerWidth * 0.655 : innerWidth / 2
-      const toY = wide ? h * 0.52 : 76 + (width / t.offsetWidth) * (t.offsetHeight / 2)
+      const toX = beside ? innerWidth * 0.655 : innerWidth / 2
+      const toY = beside ? h * 0.52 : 76 + (width / t.offsetWidth) * (t.offsetHeight / 2)
       const scale = 1 + p * (width / t.offsetWidth - 1)
       sc.style.transformOrigin = `${t.offsetLeft + t.offsetWidth / 2}px ${t.offsetTop + t.offsetHeight / 2}px`
       sc.style.transform = `translate(${p * (toX - x)}px, ${p * (toY - y)}px) scale(${scale})`
       st.style.setProperty('--p', p.toFixed(4))
       if (p > 0.96 && !opened) {
         opened = true
-        setParty(1)
+        setParty((n) => n + 1)
       }
     })
   }, [])
 
+  // 2. They check in: the doors close, the name is put on, the doors open.
+  const arrive = (name: string) => {
+    scrollTo({ top: 0, behavior: 'instant' })
+    setVisit(1)
+    if (still()) {
+      setGuest(name)
+      return
+    }
+    const time = { duration: SWING, fill: 'both' as const }
+    const shut = SHUT / SWING
+    for (const [leaf, way] of [
+      [doors.current?.children[0], 1],
+      [doors.current?.children[1], -1],
+    ] as const)
+      leaf?.animate(
+        [
+          { transform: `rotateY(${way * 88}deg)`, opacity: 1, easing: 'cubic-bezier(.5,0,.3,1)' },
+          { transform: 'rotateY(0deg)', opacity: 1, offset: shut },
+          {
+            transform: 'rotateY(0deg)',
+            opacity: 1,
+            offset: shut + 0.13,
+            easing: 'cubic-bezier(.45,0,.15,1)',
+          },
+          { transform: `rotateY(${way * 88}deg)`, opacity: 1, offset: 0.97 },
+          { transform: `rotateY(${way * 90}deg)`, opacity: 0 },
+        ],
+        time,
+      )
+    world.current?.animate(
+      [
+        { transform: 'none', filter: 'brightness(1)' },
+        { transform: 'scale(1.16)', filter: 'brightness(.25)', offset: shut },
+        {
+          transform: 'scale(1.16)',
+          filter: 'brightness(.25)',
+          offset: shut + 0.2,
+          easing: 'cubic-bezier(.2,.6,.2,1)',
+        },
+        { transform: 'none', filter: 'brightness(1)' },
+      ],
+      { ...time, fill: 'none' },
+    )
+    setTimeout(() => {
+      setGuest(name)
+      setTake((n) => n + 1)
+    }, SHUT + 60)
+    setTimeout(() => setParty((n) => n + 1), SHUT + 1500)
+  }
+
+  // 3. On a computer the planes answer the pointer, a few pixels each.
+  const lean = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse') return
+    stage.current?.style.setProperty('--mx', (e.clientX / innerWidth - 0.5).toFixed(3))
+    stage.current?.style.setProperty('--my', (e.clientY / innerHeight - 0.5).toFixed(3))
+  }
+
   return (
     <section ref={whole} className={styles.hero} id="top">
-      <div ref={stage} className={styles.stage}>
-        <div ref={scene} className={styles.scene}>
-          <picture>
-            <source
-              media="(min-width: 1000px) and (orientation: landscape)"
-              srcSet="/img/home/room-wide.webp"
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              className={styles.room}
-              src="/img/home/room-tall.webp"
-              alt="A hotel suite at night, its TV lit with the guests' names"
-              fetchPriority="high"
-            />
-          </picture>
-          <span className={styles.dim} />
-          <div ref={tv} className={styles.tv}>
-            <Screen visit={visit} party={party} />
+      <div ref={stage} className={styles.stage} onPointerMove={lean}>
+        <div ref={world} className={styles.world}>
+          <div className={styles.far}>
+            <div ref={scene} className={styles.scene}>
+              <picture>
+                <source media={WIDE} srcSet="/img/home/room-wide.webp" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  className={styles.room}
+                  src="/img/home/room-tall.webp"
+                  alt="A hotel suite at night, its TV lit with the guests' names"
+                  fetchPriority="high"
+                />
+              </picture>
+              <span className={air.lamp} />
+              <City />
+              <span className={styles.dim} />
+              <span className={air.halo} />
+              <div ref={tv} className={styles.tv}>
+                <Screen visit={visit} party={party} />
+              </div>
+            </div>
+          </div>
+          <Air />
+          <div className={styles.near}>
+            <Guests take={take} wait={take ? 1500 : 2300} />
           </div>
         </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={styles.guests} src="/img/home/guests.webp" alt="" />
         <span className={styles.floor} />
         <div className={styles.say}>
-          <h1>
-            The room knows <em>their name.</em>
+          <h1 aria-label={guest ? 'The room knows your name.' : 'The room knows their name.'}>
+            <span className={styles.rise} aria-hidden="true">
+              {['The', 'room', 'knows'].map((word, i) => (
+                <span key={word}>
+                  <i style={{ animationDelay: `${1500 + i * 130}ms` }}>{word}</i>{' '}
+                </span>
+              ))}
+            </span>
+            <em key={guest} aria-hidden="true" data-again={!!guest || undefined}>
+              {guest ? 'your name.' : 'their name.'}
+            </em>
           </h1>
           <div className={styles.sell}>
             <p>
-              AmaraGuest is the AI powered system that runs your whole hotel or restaurant, and
-              welcomes each guest by name on the TV in their room.
+              {guest
+                ? `Welcome, ${guest}. This is what each of your guests walks into, with the name of your hotel above theirs.`
+                : 'AmaraGuest is the AI powered system that runs your whole hotel or restaurant, and welcomes each guest by name on the TV in their room.'}
             </p>
             <div className={styles.acts}>
               <a className={frame.button} href="#demo">
                 Book a private demo
               </a>
-              <a className={frame.quiet} href="#welcome">
-                Put your hotel on the TV
-              </a>
+              {guest ? (
+                <a className={`${frame.button} ${frame.glass}`} href="#welcome">
+                  Put your hotel on it
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  className={`${frame.button} ${frame.glass}`}
+                  onClick={() => card.current?.showModal()}
+                >
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <rect x="5" y="2.5" width="14" height="19" rx="2.6" />
+                    <path d="M8.6 12.5a3.4 3.4 0 0 1 6.8 0M10.6 12.9a1.4 1.4 0 0 1 2.8 0M9 17.5h6" />
+                  </svg>
+                  Check in as a guest
+                </button>
+              )}
             </div>
           </div>
         </div>
-      </div>
-
-      <div className={styles.try} id="welcome">
-        <div className={styles.tryIn}>
-          <h2>
-            Now put <em>your hotel</em> on it.
-          </h2>
-          <label
-            className={styles.field}
-            style={{ '--long': Math.max(typed.length, 12) } as CSSProperties}
-          >
-            <span>The name of your hotel</span>
-            <input
-              value={typed}
-              maxLength={NAME_LIMIT}
-              placeholder="Type it here"
-              autoComplete="off"
-              spellCheck={false}
-              enterKeyHint="done"
-              onChange={(e) => setTyped(e.target.value)}
-              onFocus={() => {
-                // On a phone the keyboard takes half the screen: the TV goes
-                // to the top, so they see the name as they type it.
-                const w = whole.current
-                if (!w || innerWidth >= 1000) return
-                const down = w.getBoundingClientRect().top + scrollY + innerHeight * 0.62
-                setTimeout(() => scrollTo({ top: down }), 320)
-              }}
-              onKeyDown={(e) => {
-                if (e.key !== 'Enter') return
-                e.currentTarget.blur()
-                setParty((n) => n + 1)
-              }}
-            />
-          </label>
-          <div className={styles.stays} role="group" aria-label="Which stay is it?">
-            {STAYS.map(([n, words]) => (
-              <button
-                key={n}
-                type="button"
-                aria-pressed={visit === n}
-                onClick={() => {
-                  setVisit(n)
-                  setParty((x) => x + 1)
-                }}
-              >
-                {words}
-                <span> stay</span>
-              </button>
-            ))}
-          </div>
-          <p className={styles.told} aria-live="polite">
-            <b>Signature Welcome.</b> {TOLD[visit]}
-          </p>
+        <div ref={doors} className={doorway.doors} aria-hidden="true">
+          <span className={doorway.leaf} />
+          <span className={doorway.leaf} />
+          <p>Your suite is ready</p>
         </div>
       </div>
+      <Try whole={whole} visit={visit} setVisit={setVisit} cheer={() => setParty((n) => n + 1)} />
+      <CheckIn card={card} onArrive={arrive} />
     </section>
   )
 }

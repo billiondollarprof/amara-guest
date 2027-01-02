@@ -41,7 +41,8 @@
   font-size: min(4.1cqw, calc(108cqw / var(--long)));
   letter-spacing: 0.17em;
   text-transform: uppercase;
-  white-space: nowrap;
+  line-height: 1.15;
+  text-wrap: balance;
   color: #f3e3b4;
 }
 .words {
@@ -61,12 +62,13 @@
 }
 .guest {
   font-family: var(--tv-serif), serif;
-  font-size: 15.4cqw;
+  /* A long name gets smaller; a very long one stands on two lines. */
+  font-size: min(15.4cqw, calc(178cqw / var(--who, 11)));
   font-style: italic;
   font-weight: 600;
   line-height: 1.04;
   letter-spacing: -0.01em;
-  white-space: nowrap;
+  text-wrap: balance;
   padding: 0 0.1em 0.06em;
   background: linear-gradient(172deg, #fbeab4 12%, #e9c25f 48%, #b98426 92%);
   background-clip: text;
@@ -74,9 +76,9 @@
   animation: write 1.7s 0.25s cubic-bezier(0.3, 0.7, 0.2, 1) both;
 }
 .line {
-  /* One line always, smaller for a long name. */
-  font-size: min(3.1cqw, calc(178cqw / var(--said)));
-  white-space: nowrap;
+  font-size: max(11px, 3.1cqw);
+  line-height: 1.25;
+  text-wrap: balance;
   margin-top: 2cqh;
   color: #f2e9d6;
   animation: up 1s 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -92,12 +94,32 @@
   color: #f3d98c;
   animation: up 1s 1.3s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+/* A hotel's name on two lines. */
+.screen[data-tall] .venue {
+  inset: 6cqh 6cqw auto;
+  font-size: min(3.3cqw, calc(100cqw / var(--long)));
+}
+.screen[data-tall] .words {
+  inset: 24cqh 4cqw 5cqh;
+}
 /* The third stay has one line more, so everything gives a little. */
 .screen[data-loyal] .words {
   inset: 22cqh 4cqw 5cqh;
 }
 .screen[data-loyal] .guest {
-  font-size: 13cqw;
+  font-size: min(13cqw, calc(150cqw / var(--who, 11)));
+}
+.screen[data-loyal][data-tall] .words {
+  inset: 23cqh 4cqw 3cqh;
+}
+.screen[data-loyal][data-tall] .line {
+  font-size: max(9.5px, 2.9cqw);
+}
+.screen[data-loyal][data-tall] .hello {
+  font-size: 5.6cqw;
+}
+.screen[data-loyal] .list {
+  margin-top: 2.6cqh;
 }
 /* The name is written from the left, as a pen would. */
 @keyframes write {

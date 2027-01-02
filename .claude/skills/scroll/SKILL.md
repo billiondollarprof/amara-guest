@@ -29,10 +29,15 @@ lines, over our limit, so we use our own two tools in `web/app/_home/motion.ts`.
 
 ## 3. What Anthony has sent back before
 
-- A scroll that needs two swipes. Nothing holds the page still while the
-  visitor waits; the stage may stand only while new words slide over it.
-- The same button in the bar and on the first screen. A menu button on a
-  computer. A fat button in the bar.
+- A scroll that needs two swipes for nothing. The page may stand still only
+  while something new arrives, for three scenes at most, with a count and a
+  line that fills so the visitor knows they are moving (his Olympus site).
+- The same button in the bar and on the first screen. A fat button in the bar.
+- A bar that is only words in a row. A menu that covers the whole page: it
+  slides from the side, slowly, and the page stays in sight.
+- Two buttons of two sizes, or on two midlines.
+- A first screen with no life in it. It gives the visitor a piece of what it
+  sells. Sound only after a press that says so.
 - Small words, faint words, plain white, blue glows.
 - Copy that could belong to any company. Say the name and say what it does.
 - A weak last part. The end asks for one thing and shows their own name.
@@ -54,3 +59,14 @@ lines, over our limit, so we use our own two tools in `web/app/_home/motion.ts`.
   what it changes above the phone's keyboard; the answer to a press must be on
   the screen with the button; a drawn object looks cheap beside photographs;
   always try the longest name.
+- 2027-01-02, later. Anthony wanted a first screen with attitude: doors, a film
+  of the guests, a check in of your own. Learned: Cloudflare's files answer no
+  request for a part, which Safari needs for a film, so fetch it whole; the
+  security headers must allow `blob:` for media (`worker/src/headers.ts`), and
+  only a check served with the real headers finds out; a fan of cards hides its
+  own words, so let each come to the front in turn.
+- 2027-01-02, the reviewer's round. Always look at a phone held sideways
+  (844 by 390, and 667 by 320): a layout that starts at 1000 wide left it with
+  a headline and nothing else. Try a double barrelled name and a five word
+  hotel. Cards behind the front one show their backs, never half their words.
+  One left edge for the bar and every section at 1920.

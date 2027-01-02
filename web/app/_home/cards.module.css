@@ -1,0 +1,214 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * cards.module.css: what lies on the scenes of Night.tsx: the hand of three cards
+ * in the restaurant, and the bill in the morning.
+ */
+/* 1. The cards, each coming to the front in turn. Without the wipe they stand
+   one under the other. */
+.fan {
+  display: grid;
+  gap: 14px;
+  width: min(72vw, 300px);
+}
+.card {
+  padding: 22px 22px 14px;
+  border: 1px solid rgba(243, 217, 140, 0.36);
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 120%, rgba(214, 151, 48, 0.62), transparent 72%), #17110b;
+  box-shadow: 0 40px 60px -22px rgba(0, 0, 0, 0.9);
+  color: #f6f1e7;
+}
+.card:nth-child(2) {
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 115%, rgba(190, 52, 52, 0.6), transparent 72%), #1c0b0d;
+}
+.card:nth-child(3) {
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 115%, rgba(66, 176, 128, 0.6), transparent 72%), #07271d;
+}
+.small {
+  font-family: var(--tv-caps), serif;
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #f3e3b4;
+}
+.title {
+  margin: 6px 0 10px !important;
+  font-family: var(--tv-serif), serif;
+  font-size: clamp(26px, 3.3svh, 36px);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: #eecb70;
+}
+.card ul,
+.receipt ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.card li {
+  padding: clamp(5px, 0.95svh, 11px) 0;
+  border-top: 1px solid rgba(243, 217, 140, 0.2);
+  font-size: 16px;
+}
+[data-live] .fan {
+  perspective: 1400px;
+}
+[data-live] .card {
+  /* How far this card is from the front: 0 there, 1 on either side. */
+  --far: calc(var(--i, 0) - var(--turn, 0));
+  --off: max(var(--far), -1 * var(--far));
+  --lean: calc(clamp(-1, var(--far), 1) * var(--fan, 0));
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: calc(10 - round(var(--off) * 4));
+  opacity: calc(2 - var(--off));
+  transform-origin: 50% 115%;
+  transform: translateX(calc(var(--lean) * 58%))
+    translateZ(calc(var(--off) * var(--fan, 0) * -150px)) rotateY(calc(var(--lean) * -22deg))
+    rotateZ(calc(var(--lean) * 7deg));
+  filter: brightness(calc(1 - var(--off) * 0.35));
+}
+[data-live] .card:nth-child(2) {
+  --i: 1;
+}
+[data-live] .card:nth-child(3) {
+  --i: 2;
+}
+/* A card behind shows its back, as in the hand: no word is read by half. */
+.back {
+  display: none;
+}
+[data-live] .back {
+  position: absolute;
+  inset: 9px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(243, 217, 140, 0.55);
+  border-radius: 11px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(243, 217, 140, 0.07) 0 1px,
+    transparent 1px 12px
+  );
+  opacity: calc(var(--off) * 1.2 - 0.2);
+  pointer-events: none;
+}
+.back svg {
+  position: absolute;
+  top: 50%;
+  left: calc(50% + var(--lean) * 30%);
+  transform: translate(-50%, -50%);
+}
+
+[data-live] .card > div {
+  opacity: calc(1 - var(--off) * 1.6);
+}
+
+/* 2. The bill, on paper. */
+.receipt {
+  width: min(78vw, 360px);
+  padding: 24px 26px 18px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #fffdf6, #fbf4e3);
+  box-shadow:
+    0 0 0 1px rgba(128, 96, 26, 0.16),
+    0 50px 70px -28px rgba(70, 48, 14, 0.7);
+  transform: translateY(calc((1 - var(--bill, 1)) * 26px)) rotate(calc((1 - var(--bill, 1)) * 4deg));
+}
+/* It is laid down only when the morning has the whole screen. */
+[data-live] .receipt {
+  opacity: calc((var(--two, 0) - 0.8) * 6);
+}
+.receipt .small,
+.card .small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.receipt .small {
+  color: #6b5117;
+}
+.who {
+  margin: 4px 0 12px !important;
+  font-family: var(--tv-serif), serif;
+  font-size: min(32px, calc(600px / var(--who, 11)));
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.15;
+  color: #14382c;
+}
+.receipt li {
+  /* Each line is written as the scroll reaches it. */
+  --there: clamp(0, calc(var(--bill, 1) * 6 - var(--n) - 1), 1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(7px, 1.1svh, 12px) 0;
+  border-top: 1px solid rgba(20, 56, 44, 0.16);
+  font-size: 16px;
+  opacity: calc(0.15 + var(--there) * 0.85);
+}
+.receipt svg {
+  flex: none;
+  fill: none;
+  stroke: #1a7a57;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 20;
+  stroke-dashoffset: calc((1 - var(--there)) * 20);
+}
+
+@media (min-width: 1000px), (orientation: landscape) and (max-height: 540px) {
+  .fan {
+    width: min(350px, 28vw);
+    margin-right: 7vw;
+  }
+  .card {
+    padding: 30px 30px 20px;
+  }
+}
+/* A short phone. */
+@media (max-width: 999px) and (max-height: 720px) and (orientation: portrait) {
+  [data-live] .receipt {
+    padding: 14px 20px 8px;
+  }
+  .receipt li {
+    padding: 5px 0;
+  }
+}
+/* A phone on its side. */
+@media (orientation: landscape) and (max-height: 540px) {
+  .fan {
+    width: 236px;
+  }
+  .card,
+  [data-live] .receipt {
+    width: 100%;
+    padding: 14px 18px 8px;
+  }
+  .title {
+    margin: 2px 0 6px !important;
+    font-size: 23px;
+  }
+  .small {
+    font-size: 13px;
+  }
+  .card li,
+  .receipt li {
+    padding: 5px 0;
+    font-size: 15px;
+  }
+  [data-live] .receipt {
+    padding: 12px 14px 6px;
+  }
+  .receipt li {
+    font-size: 14px;
+  }
+}

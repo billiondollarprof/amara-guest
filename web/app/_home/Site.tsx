@@ -11,7 +11,6 @@
 import { useRef } from 'react'
 import { Ask } from './Ask'
 import { Bar } from './Bar'
-import { Bottle } from './Bottle'
 import { Demo } from './Demo'
 import { pageFonts } from './fonts'
 import { Foot } from './Foot'
@@ -20,8 +19,8 @@ import { House } from './House'
 import { Keep } from './Keep'
 import { Listen } from './Listen'
 import { useReveals } from './motion'
+import { Night } from './Night'
 import { PlaceProvider } from './place'
-import { Table } from './Table'
 import frame from './frame.module.css'
 
 export function Site() {
@@ -35,9 +34,8 @@ export function Site() {
           <Hero />
           <Ask />
           <House />
-          <Bottle />
+          <Night />
           <Listen />
-          <Table />
           <Keep />
           <Demo />
         </main>

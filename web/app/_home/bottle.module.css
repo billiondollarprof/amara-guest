@@ -1,41 +1,12 @@
 /* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
 /*
- * bottle.module.css: the bar behind, the bottle in front, the count beside it.
+ * bottle.module.css: the bottle, and the count beside it.
  */
-.stock {
-  position: relative;
-  padding: clamp(80px, 9vw, 140px) 0 clamp(70px, 8vw, 120px);
-  overflow: clip;
-  scroll-margin-top: 20px;
-}
-.photo {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(180deg, #040c09, rgba(4, 12, 9, 0.72) 22% 60%, #040c09),
-    url(/img/home/bar.webp) 50% 30% / cover;
-}
-.in {
-  position: relative;
-  display: grid;
-  grid-template-columns: 44% 1fr;
-  gap: 40px 24px;
-  align-items: end;
-  padding: 0 var(--side);
-  max-width: 1500px;
-  margin: 0 auto;
-}
-.words {
-  grid-column: 1 / -1;
-  display: grid;
-  gap: 20px;
-}
 /* One photograph twice: empty glass, and the drink cut at its level. The paper
    label stands over both, with the visitor's own hotel on it. */
 .bottle {
   position: relative;
-  width: 100%;
-  max-width: 230px;
+  height: min(46svh, 480px);
   aspect-ratio: 248 / 720;
   justify-self: center;
   container-type: inline-size;
@@ -85,30 +56,31 @@
 .label b {
   max-width: 100%;
   font-family: var(--font-serif), serif;
-  font-size: 11cqw;
+  font-size: var(--name, 11cqw);
   font-weight: 500;
   line-height: 1.12;
-  overflow-wrap: anywhere;
+  text-wrap: balance;
+  overflow-wrap: break-word;
   color: #14382c;
 }
 .count {
   margin: 0;
   display: grid;
-  gap: 18px;
+  gap: clamp(10px, 3svh, 32px);
 }
 .count dt {
-  font-size: 16px;
+  font-size: clamp(16px, 1.2vw, 18px);
   color: #ddd8c8;
 }
 .count dd {
   margin: 0;
   font-family: var(--font-serif), serif;
-  font-size: clamp(58px, 7vw, 112px);
-  line-height: 0.98;
+  font-size: clamp(40px, min(15vw, 8.4svh), 104px);
+  line-height: 0.94;
   font-variant-numeric: lining-nums tabular-nums;
 }
 .gap {
-  padding-top: 18px;
+  padding-top: clamp(10px, 2.6svh, 28px);
   border-top: 1px solid var(--hair);
 }
 .gap dd {
@@ -118,33 +90,31 @@
   color: var(--lit);
   text-shadow: 0 0 44px rgba(243, 200, 100, 0.5);
 }
-.count p {
-  grid-column: 1 / -1;
-  color: #d5d0c0;
-}
-@media (max-width: 999px) {
-  .count p {
-    font-size: 16px;
-  }
-}
 @media (min-width: 1000px) {
-  .in {
-    grid-template-columns: 1.15fr 0.62fr 0.85fr;
-    gap: 5vw;
-    align-items: center;
-  }
-  .words {
-    grid-column: auto;
-  }
   .bottle {
-    max-width: none;
-    width: auto;
-    height: min(700px, 78svh);
+    height: min(660px, 70svh);
   }
-  .photo {
-    background:
-      linear-gradient(180deg, #040c09, transparent 24% 74%, #040c09),
-      linear-gradient(90deg, #040c09 6%, rgba(4, 12, 9, 0.78) 46%, rgba(4, 12, 9, 0.7)),
-      url(/img/home/bar.webp) 20% 16% / cover;
+}
+@media (max-width: 999px) and (max-height: 720px) and (orientation: portrait) {
+  .bottle {
+    height: 39svh;
+  }
+  .count dd {
+    font-size: 38px;
+  }
+}
+/* A phone on its side. */
+@media (orientation: landscape) and (max-height: 540px) {
+  .bottle {
+    height: 64svh;
+  }
+  .count {
+    gap: 8px;
+  }
+  .count dt {
+    font-size: 15px;
+  }
+  .count dd {
+    font-size: 32px;
   }
 }

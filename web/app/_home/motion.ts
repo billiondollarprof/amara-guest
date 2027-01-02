@@ -18,6 +18,11 @@
 
 import { useEffect, useRef, type RefObject } from 'react'
 
+// The first screen has two pictures: tall for a phone, wide for a computer and
+// for a phone on its side. The same words are in hero.module.css.
+export const WIDE =
+  '(min-width: 1000px) and (orientation: landscape), (orientation: landscape) and (max-height: 540px)'
+export const wide = () => matchMedia(WIDE).matches
 export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // 1. One listener for the page; every scene is asked once a frame.
@@ -86,7 +91,9 @@ export function useReveals(root: RefObject<HTMLElement | null>) {
           entry.target.setAttribute('data-in', '')
           seen.unobserve(entry.target)
         }),
-      { rootMargin: '0px 0px -12% 0px', threshold: 0.05 },
+      // All above the screen counts as reached, so a fast thumb leaves nothing
+      // hidden behind it.
+      { rootMargin: '100000px 0px -12% 0px', threshold: 0.05 },
     )
     page.querySelectorAll('[data-r]').forEach((el) => {
       // Already on the screen, or passed: never hidden first.
