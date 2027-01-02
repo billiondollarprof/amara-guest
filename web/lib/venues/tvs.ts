@@ -9,6 +9,7 @@
  * Never: read the TV table itself. Staff only ever see the room, the name,
  * paired time and last seen, through room_tvs.
  */
+import { appAddress, TV, tvAddressFor } from '@amara/shared'
 import { TVS_IN_AN_AREA, TVS_IN_A_ROOM } from '@amara/shared'
 import { NO_CONNECTION, noConnection } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
@@ -50,8 +51,10 @@ export function isOn(tv: RoomTv, asOf: number): boolean {
 }
 
 // What to type on the TV, and what the TV's QR code opens on the phone.
-export const tvAddress = () => `${location.host}/tv`
-export const pairAddress = (code: string) => `${location.origin}/tvs/?code=${code}`
+// Typed by hand on a TV: our own TV address opens on the right page by itself.
+export const tvAddress = () =>
+  tvAddressFor(location.origin) === TV ? new URL(TV).host : `${location.host}/tv`
+export const pairAddress = (code: string) => `${appAddress(location.origin)}/tvs/?code=${code}`
 
 type Answer<T> = { data: T; problem: null } | { data: null; problem: string }
 

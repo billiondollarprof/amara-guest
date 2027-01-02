@@ -26,20 +26,22 @@ import { readFileSync } from 'node:fs'
 const PROJECTS = {
   testing: {
     ref: 'nohdmnlvvadxcrfmyomi',
-    site: 'https://amaraguest-testing.stellaxafe.com',
+    site: 'https://testing.amaraguest.com',
+    before: 'https://amaraguest-testing.stellaxafe.com',
     // The first address keeps working: the paired TVs are on it.
     first: 'https://amara-guest-testing.billiondollarprof.workers.dev',
   },
   live: {
     ref: 'vsfrgbvcqcuhljdlwjze',
-    site: 'https://amaraguest.stellaxafe.com',
+    site: 'https://app.amaraguest.com',
+    before: 'https://amaraguest.stellaxafe.com',
     first: 'https://amara-guest.billiondollarprof.workers.dev',
   },
 }
 const target = process.argv[2]
 if (!(target in PROJECTS)) fail('Say testing or live.')
 if (target === 'live' && !process.argv.includes('--live')) fail('Live needs --live as well.')
-const { ref, site, first } = PROJECTS[target]
+const { ref, site, before, first } = PROJECTS[target]
 const TOKEN = process.env.SUPABASE_ACCESS_TOKEN || 'proxy-injected'
 
 function fail(message) {
@@ -51,7 +53,7 @@ function fail(message) {
 const email = readFileSync(new URL('../supabase/templates/code.html', import.meta.url), 'utf8')
 const settings = {
   site_url: site,
-  uri_allow_list: `${site}/**,${first}/**,http://localhost:3000/**`,
+  uri_allow_list: `${site}/**,${before}/**,${first}/**,http://localhost:3000/**`,
   mailer_otp_length: 6,
   mailer_otp_exp: 900,
   external_email_enabled: true,

@@ -10,6 +10,7 @@
  * Never: ask for key_hash (the database will not give it); keep a new key
  * anywhere but the screen that showed it.
  */
+import { APP, appAddress } from '@amara/shared'
 import { NO_CONNECTION, noConnection } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { pinDoor } from '@/lib/auth/pin-door'
@@ -35,12 +36,12 @@ type Answer<T> = { data: T; problem: null } | { data: null; problem: string }
 // Cloudflare's robot protection turns other companies' computers away (seen
 // with GitHub's, 2026-12-29), so they are given the workers.dev one.
 const FOR_MACHINES: Record<string, string> = {
-  'https://amaraguest.stellaxafe.com': 'https://amara-guest.billiondollarprof.workers.dev',
+  [APP]: 'https://amara-guest.billiondollarprof.workers.dev',
   'https://amaraguest-testing.stellaxafe.com':
     'https://amara-guest-testing.billiondollarprof.workers.dev',
 }
 export function hookAddress(origin = typeof location === 'undefined' ? '' : location.origin) {
-  return `${FOR_MACHINES[origin] ?? origin}/api/hooks/bookings`
+  return `${FOR_MACHINES[appAddress(origin)] ?? origin}/api/hooks/bookings`
 }
 
 function problem(error: { message?: string; code?: string }): string {
