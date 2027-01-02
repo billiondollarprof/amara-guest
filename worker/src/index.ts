@@ -11,6 +11,7 @@
  * Never: talk to Supabase with the service key before the caller is checked,
  * or send an error's details to the caller.
  */
+import { rightPlace } from '@amara/shared'
 import { withSecurityHeaders } from './headers'
 import { checkLimit, type LimitBindings } from './limits'
 import { conciergeRoute } from './concierge'
@@ -65,6 +66,10 @@ export function prefetchName(url: URL): URL | null {
 //    capped first. Any unexpected error becomes a plain 500 with no detail.
 async function route(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url)
+  // A page opened on the wrong one of our addresses goes to the right one
+  // (shared/src/addresses.ts). Not for good (302): the plan may still move.
+  const right = request.method === 'GET' ? rightPlace(url) : null
+  if (right) return new Response(null, { status: 302, headers: { Location: right } })
   const prefetch = prefetchName(url)
   if (prefetch) return env.ASSETS.fetch(new Request(prefetch, request))
   if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request)

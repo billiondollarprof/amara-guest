@@ -179,16 +179,33 @@ jobs:
               | grep -q '"result":"unknown_key"' || { echo "FAIL: the test booking system cannot reach the hook"; exit 1; }
           fi
           echo "Smoke test passed on $base"
-      - name: The site's own address answers
+      - name: The site's own addresses answer
         run: |
-          own=$([ "${{ inputs.target }}" = live ] && echo amaraguest || echo amaraguest-testing)
-          own="https://$own.stellaxafe.com"
-          for i in $(seq 1 12); do
-            code=$(curl -4 -s -o /tmp/health -w '%{http_code}' "$own/api/health" || true)
-            [ "$code" = 200 ] && grep -q '"ok":true' /tmp/health && { echo "$own answers"; exit 0; }
-            [ "$code" = 403 ] && {
-              echo "::warning title=Not checked from GitHub::Cloudflare turns GitHub's computers away from $own. Check it from another computer."
-              exit 0; }
-            sleep 10
+          if [ "${{ inputs.target }}" = live ]; then
+            all="amaraguest.com app.amaraguest.com tv.amaraguest.com amaraguest.stellaxafe.com"
+          else all="testing.amaraguest.com amaraguest-testing.stellaxafe.com"; fi
+          for own in $all; do
+            # A new address takes some minutes to get its certificate.
+            for i in $(seq 1 30); do
+              code=$(curl -4 -s -o /tmp/health -w '%{http_code}' "https://$own/api/health" || true)
+              [ "$code" = 200 ] && grep -q '"ok":true' /tmp/health && { echo "$own answers"; break; }
+              [ "$code" = 403 ] && {
+                echo "::warning title=Not checked from GitHub::Cloudflare turns GitHub's computers away from $own. Check it from another computer."
+                break; }
+              [ $i = 30 ] && { echo "FAIL: $own answered $code"; exit 1; }
+              sleep 10
+            done
           done
-          echo "FAIL: $own answered $code"; exit 1
+          [ "${{ inputs.target }}" = live ] || exit 0
+          # Each page opens on its own address (shared/src/addresses.ts).
+          goes() {
+            got=$(curl -4 -s -o /dev/null -w '%{http_code} %{redirect_url}' "$1")
+            case "$got" in
+              403*) echo "::warning title=Not checked from GitHub::$1" ;;
+              "302 $2") echo "$1 goes to $2" ;;
+              *) echo "FAIL: $1 answered $got"; exit 1 ;;
+            esac
+          }
+          goes https://amaraguest.com/sign-in/ https://app.amaraguest.com/sign-in/
+          goes https://app.amaraguest.com/ https://app.amaraguest.com/home/
+          goes https://tv.amaraguest.com/ https://tv.amaraguest.com/tv/

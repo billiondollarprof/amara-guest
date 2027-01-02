@@ -10,6 +10,8 @@
  * one, so only this app's own TV address counts.
  */
 
+import { sameSite } from './addresses'
+
 // Up to 6 TVs in a room (20261230100000_many_tvs.sql).
 export const TVS_IN_A_ROOM = 6
 
@@ -17,7 +19,7 @@ export const TVS_IN_A_ROOM = 6
 export const TV_NAMES = ['Bedroom', 'Sitting room', 'Dining room', 'Second bedroom']
 
 // The 6 letters in a TV's square code, or null for any other code.
-// origin: this app's own address, such as https://amaraguest.stellaxafe.com.
+// origin: this app's own address. A TV on any of our live addresses counts.
 export function lettersFromScan(scanned: string, origin: string): string | null {
   let address: URL
   try {
@@ -25,7 +27,7 @@ export function lettersFromScan(scanned: string, origin: string): string | null 
   } catch {
     return null
   }
-  if (address.origin !== origin || !/^\/tvs\/?$/.test(address.pathname)) return null
+  if (!sameSite(address.origin, origin) || !/^\/tvs\/?$/.test(address.pathname)) return null
   const code = address.searchParams.get('code') ?? ''
   return /^[A-Z]{6}$/.test(code) ? code : null
 }

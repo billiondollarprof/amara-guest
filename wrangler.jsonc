@@ -1,9 +1,9 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 // wrangler.jsonc: how Cloudflare runs Amara Guest. The top level is live; the
-// "testing" environment is the testing site. Each on its own
-// stellaxafe.com address (Anthony, 2026-12-29) and still on workers.dev, where
-// the TVs were paired, until amaraguest.com is bought. Rate limits are per address, per
-// minute, counted per Cloudflare location (worker/src/limits.ts).
+// "testing" environment is the testing site. What each live address shows is in
+// shared/src/addresses.ts. The first addresses (stellaxafe.com, workers.dev)
+// stay open: TVs were paired on them. Rate limits are per address, per minute,
+// counted per Cloudflare location (worker/src/limits.ts).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "amara-guest",
@@ -13,10 +13,41 @@
     "directory": "web/out",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*", "/*__next.*"],
+    // The pages the Worker may send to another of our addresses.
+    "run_worker_first": [
+      "/api/*",
+      "/*__next.*",
+      "/",
+      "/tv/",
+      "/o/",
+      "/admin/",
+      "/automations/",
+      "/check-ins/",
+      "/details/",
+      "/gold-list/",
+      "/history/",
+      "/home/",
+      "/in-house/",
+      "/inventory/",
+      "/menu/",
+      "/opinions/",
+      "/removed/",
+      "/requests/",
+      "/rooms/",
+      "/services/",
+      "/sign-in/",
+      "/team/",
+      "/tvs/",
+    ],
   },
   "workers_dev": true,
-  "routes": [{ "pattern": "amaraguest.stellaxafe.com", "custom_domain": true }],
+  "routes": [
+    { "pattern": "amaraguest.com", "custom_domain": true },
+    { "pattern": "www.amaraguest.com", "custom_domain": true },
+    { "pattern": "app.amaraguest.com", "custom_domain": true },
+    { "pattern": "tv.amaraguest.com", "custom_domain": true },
+    { "pattern": "amaraguest.stellaxafe.com", "custom_domain": true },
+  ],
   "observability": { "enabled": true },
   // The database the TV calls go to. The secret key is a Worker secret,
   // set by .github/workflows/deploy.yml, never here.
@@ -40,7 +71,10 @@
     "testing": {
       "name": "amara-guest-testing",
       "workers_dev": true,
-      "routes": [{ "pattern": "amaraguest-testing.stellaxafe.com", "custom_domain": true }],
+      "routes": [
+        { "pattern": "testing.amaraguest.com", "custom_domain": true },
+        { "pattern": "amaraguest-testing.stellaxafe.com", "custom_domain": true },
+      ],
       "observability": { "enabled": true },
       "vars": { "SUPABASE_URL": "https://nohdmnlvvadxcrfmyomi.supabase.co" },
       "r2_buckets": [{ "binding": "PICTURES", "bucket_name": "amara-guest-pictures-testing" }],
@@ -51,7 +85,32 @@
         "directory": "web/out",
         "binding": "ASSETS",
         "not_found_handling": "404-page",
-        "run_worker_first": ["/api/*", "/*__next.*"],
+        // The pages the Worker may send to another of our addresses.
+        "run_worker_first": [
+          "/api/*",
+          "/*__next.*",
+          "/",
+          "/tv/",
+          "/o/",
+          "/admin/",
+          "/automations/",
+          "/check-ins/",
+          "/details/",
+          "/gold-list/",
+          "/history/",
+          "/home/",
+          "/in-house/",
+          "/inventory/",
+          "/menu/",
+          "/opinions/",
+          "/removed/",
+          "/requests/",
+          "/rooms/",
+          "/services/",
+          "/sign-in/",
+          "/team/",
+          "/tvs/",
+        ],
       },
       "ratelimits": [
         {

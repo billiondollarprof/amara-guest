@@ -432,7 +432,7 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
 69. **2026-12-21. Role scoped places** (REVIEW J6): on testing.
 70. **2026-12-30. The Android TV app next, launcher and screensaver in one.** "The success of this project depends on it a lot." Built (`tv-app/`), download at amaraguest-testing.stellaxafe.com/tv.apk. He wants it with no Projectivy, and no Play Store account until a client pays: Exit app has Set as home, the switch Projectivy uses. Home screen, screensaver, restart and undo work on a pretend TV; our page inside it needs a real TV, which is next. `TV-APP.md` section 3. **Same day: a premium card for every code on the TV, and skill `premium`** (his words are in it).
 71. **2027-01-01. A late greeting on the TV** for a guest who first turns it on 24 hours or more after check in: `PLAN.md` section 3A. Recorded, not built.
-72. **2027-01-01. amaraguest.com is bought.** Its own Resend, its email accounts, the marketing page, app. and tv. addresses: `PLAN.md` section 3.
+72. **2027-01-01. amaraguest.com is bought, and live (2027-01-02).** Left: mail to hello@ and the others does not arrive, the marketing page, the policies: `PLAN.md` section 3.
 
 ## Waiting on Anthony
 

@@ -11,6 +11,7 @@
  * Never: decide who may change whom here. The database does
  * (20261215070000_team.sql); shared/access.ts only keeps the screen honest.
  */
+import { appAddress } from '@amara/shared'
 import { NO_CONNECTION, noConnection, within } from '@/lib/net'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { pinDoor } from '@/lib/auth/pin-door'
@@ -93,7 +94,7 @@ export function ticksOf(row: {
 // Typing the email by hand works the same (the invite waits for the email).
 export function inviteLink(email: string): string {
   const origin = typeof location === 'undefined' ? '' : location.origin
-  return `${origin}/sign-in/?email=${encodeURIComponent(email)}`
+  return `${appAddress(origin)}/sign-in/?email=${encodeURIComponent(email)}`
 }
 
 type Answer<T> = { data: T; problem: null } | { data: null; problem: string }

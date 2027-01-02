@@ -74,4 +74,10 @@ Moved here from OPEN.md on 2026-12-15, unchanged, to keep OPEN.md under
   TV, which has nobody signed in, can ask for a code and its room. It calls
   only `tv_start` and `tv_whoami`, the two functions granted to the
   Worker's role alone (2026-12-14).
-
+- amaraguest.com (2027-01-02): bought on his usual Cloudflare account. The
+  addresses and what each one opens are in `shared/src/addresses.ts`; the
+  Cloudflare side is in `wrangler.jsonc`. amaraguest.com is the front page and
+  the guest's phone pages, app. the staff app, tv. the TV, testing. the testing
+  site. The first addresses stay open. Sign in emails go out from
+  no-reply@amaraguest.com (GitHub secret `AMARAGUEST_RESEND_KEY`). The TV app
+  file is still on testing only: a live one waits for the permanent signing key.

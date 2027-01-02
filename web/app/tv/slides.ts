@@ -6,7 +6,7 @@
  * Never: claim something about the hotel over one of Amara's pictures (no "our
  * pool" over a pool it may not have), or put a price on one of our dishes.
  */
-import type { PictureLabel } from '@amara/shared'
+import { guestAddress, type PictureLabel } from '@amara/shared'
 
 export type TvPhoto = { key: string; title: string | null; label?: PictureLabel | null }
 export type Slide = { picture: string; eyebrow: string; title: string }
@@ -38,7 +38,8 @@ export const ownSlides = (photos: TvPhoto[]): Slide[] =>
 // section 3, BUILD 4.1), with this screen's or stay's code, so the opinion
 // reaches the right place. Without a code the page says the link closed.
 export const OPINIONS_PATH = '/o/'
-export function opinionsAddress(origin: string, code: string | null | undefined): string {
+export function opinionsAddress(here: string, code: string | null | undefined): string {
+  const origin = guestAddress(here)
   return code && /^[0-9a-f]{32}$/.test(code)
     ? `${origin}${OPINIONS_PATH}?c=${code}`
     : `${origin}${OPINIONS_PATH}`

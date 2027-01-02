@@ -10,6 +10,13 @@ describe('lettersFromScan', () => {
     expect(lettersFromScan(` ${HERE}/tvs?code=KMRTXH\n`, HERE)).toBe('KMRTXH')
   })
 
+  it('reads a TV on tv.amaraguest.com, and one on the first address, from the app', () => {
+    for (const tv of ['https://app.amaraguest.com', 'https://tv.amaraguest.com', HERE])
+      expect(lettersFromScan(`${tv}/tvs/?code=KMRTXH`, 'https://app.amaraguest.com')).toBe('KMRTXH')
+    const testing = 'https://amaraguest-testing.stellaxafe.com/tvs/?code=KMRTXH'
+    expect(lettersFromScan(testing, 'https://app.amaraguest.com')).toBeNull()
+  })
+
   it('takes nothing from any other code', () => {
     for (const other of [
       '',
