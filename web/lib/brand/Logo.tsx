@@ -1,13 +1,13 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * lib/brand/Logo.tsx: the AmaraGuest logo. The mark (Amara's two arcs and
+ * lib/brand/Logo.tsx: the amaraGUEST logo. The mark (Amara's two arcs and
  * two gold dots on a deep green disc, inside a double gold ring, thick
  * outside and fine inside)
  * goes alone almost everywhere. Where the name is called
  * for, it sits under the mark, as wide as the mark: "Amara" in ivory or
  * emerald and "Guest" in gold, in Playfair, as one word.
  *
- * Why: Anthony, 2026-12-15: the app is called AmaraGuest, one word with a
+ * Why: Anthony, 2026-12-15: the app is called amaraGUEST, one word with a
  * capital G, and the mark is Amara's, upgraded to look "more crisp and
  * more premium": the arcs shade from deep emerald to mint, the top dot is
  * polished gold. Then the double gold ring made it a mark of its own,
@@ -102,20 +102,20 @@ export function LogoMark({ size = 34, label }: { size?: number; label?: string }
 }
 
 // 2. The whole logo, for the few places that call for the name too: the
-//    mark on top and "AmaraGuest" under it, as wide as the mark's drawing
+//    mark on top and "amaraGUEST" under it, as wide as the mark's drawing
 //    and on the same centre (Anthony, 2026-12-15). Everywhere else the
 //    mark goes alone (LogoMark). "light" sits on a dark ground.
 type Props = { size?: number; tone?: 'light' | 'dark'; className?: string }
 export function Logo({ size = 64, tone = 'light', className }: Props) {
   return (
-    <span className={`${styles.logo} ${className ?? ''}`} role="img" aria-label="AmaraGuest">
+    <span className={`${styles.logo} ${className ?? ''}`} role="img" aria-label="amaraGUEST">
       <LogoMark size={size} />
       <span
         className={`${styles.name} ${tone === 'dark' ? styles.onLight : ''}`}
         style={{ fontSize: `${nameSize(size) / 16}rem` }}
         aria-hidden="true"
       >
-        Amara<em>Guest</em>
+        amara<em>GUEST</em>
       </span>
     </span>
   )

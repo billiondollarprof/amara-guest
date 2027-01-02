@@ -34,7 +34,7 @@ export default function SignInPage() {
       <SignInPhotos />
       <section className={styles.card} aria-busy={status === 'loading' || status === 'ready'}>
         <p className={styles.mark}>
-          <LogoMark size={80} label="AmaraGuest" />
+          <LogoMark size={80} label="amaraGUEST" />
         </p>
         <h1 className={styles.title}>{TITLES[status]}</h1>
         {status === 'not-configured' && (
@@ -54,7 +54,7 @@ export default function SignInPage() {
         {status === 'needs-pin' && <ChoosePin />}
         {status === 'locked' && <EnterPin />}
       </section>
-      <p className={styles.footer}>AmaraGuest, by StellaXafe Technologies Limited</p>
+      <p className={styles.footer}>amaraGUEST, by StellaXafe Technologies Limited</p>
     </main>
   )
 }

@@ -1,0 +1,217 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * frame.module.css: the landing page's own ground, colours, words and
+ * buttons. Dark first (Anthony, 2027-01-02: "our priority is dark mode").
+ *
+ * Gold is a line, a light or a name, never a filled block (skill premium).
+ * Never: a second accent, pure black, or a blue glow.
+ */
+
+/* 1. The ground and the colours. */
+.page {
+  --night: #040c09;
+  --deep: #082a20;
+  --milk: #f6efe0;
+  --soft: #c9c6b8;
+  --gold: #c9a84c;
+  --lit: #f3d98c;
+  --hair: rgba(243, 217, 140, 0.2);
+  --panel: linear-gradient(168deg, rgba(24, 66, 51, 0.92), rgba(6, 27, 20, 0.95) 62%);
+  --lift: 0 1px 0 rgba(255, 240, 200, 0.16) inset, 0 40px 80px -32px rgba(0, 0, 0, 0.9);
+  --side: clamp(22px, 5.6vw, 96px);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* How long the welcome is written and read before the doors open. */
+  --wait: 1.9s;
+  position: relative;
+  background: var(--night);
+  color: var(--milk);
+  font-size: 17px;
+  line-height: 1.6;
+  overflow-x: clip;
+}
+.page :global(::selection) {
+  background: var(--gold);
+  color: var(--night);
+}
+
+/* 2. The words. */
+.page h2 {
+  margin: 0;
+  font-size: clamp(38px, 5.4vw, 76px);
+  line-height: 1.04;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+.page h2 em,
+.page h1 em {
+  font-family: var(--font-slant), serif;
+  font-style: italic;
+  color: var(--lit);
+}
+.page p {
+  margin: 0;
+  text-wrap: pretty;
+}
+.lead {
+  color: var(--soft);
+  font-size: clamp(17px, 1.35vw, 20px);
+  max-width: 34em;
+}
+
+/* The name inside a sentence. */
+.name {
+  white-space: nowrap;
+}
+.name b {
+  font-weight: inherit;
+  font-size: 0.9em;
+  letter-spacing: 0.03em;
+  color: #e9ca74;
+}
+
+/* 3. The one button, emerald in a double line of gold as the mark has, and the
+   quiet link beside it. */
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 30px;
+  border: 1px solid rgba(243, 217, 140, 0.62);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #2b8462, #14573f 58%, #0e4432);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.28) inset,
+    0 18px 34px -16px rgba(20, 110, 78, 0.85);
+  color: #fffaf0;
+  font:
+    600 16px/1 var(--font-sans),
+    sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    filter 0.3s,
+    transform 0.5s var(--ease);
+}
+.button::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(243, 217, 140, 0.34);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.button:hover {
+  filter: brightness(1.14);
+}
+.button:active {
+  transform: scale(0.975);
+}
+/* The second button: the same size, in glass. */
+.glass {
+  gap: 10px;
+  border-color: rgba(243, 217, 140, 0.5);
+  background: linear-gradient(180deg, rgba(34, 66, 54, 0.72), rgba(8, 26, 19, 0.78));
+  backdrop-filter: blur(12px);
+  box-shadow: 0 1px 0 rgba(255, 244, 210, 0.2) inset;
+}
+.glass svg {
+  flex: none;
+  fill: none;
+  stroke: #f3d98c;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  color: var(--milk);
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: underline;
+  text-decoration-color: rgba(243, 217, 140, 0.55);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 7px;
+  white-space: nowrap;
+}
+.quiet:hover {
+  text-decoration-color: var(--lit);
+}
+
+/* 4. The name. */
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  font-family: var(--font-serif), serif;
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1;
+  color: var(--milk);
+  white-space: nowrap;
+}
+.wordmark em {
+  font-style: normal;
+  font-size: 0.84em;
+  letter-spacing: 0.055em;
+  margin-left: 0.05em;
+  color: #dcbb60;
+}
+
+/* 5. The cross that closes a card or the menu. The bar is bar.module.css. */
+.shut {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  margin-right: -12px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.shut span {
+  position: absolute;
+  top: 23px;
+  left: 11px;
+  width: 26px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: var(--milk, #f6efe0);
+  transform: rotate(45deg);
+}
+.shut span:last-child {
+  transform: rotate(-45deg);
+}
+
+/* 6. Arrivals: a line of words or a card rises once, as it is reached. */
+.page[data-awake] [data-r] {
+  transition:
+    opacity 1s var(--ease),
+    transform 1.1s var(--ease);
+  transition-delay: calc(var(--d, 0) * 90ms);
+}
+.page[data-awake] [data-r]:not([data-in]) {
+  opacity: 0;
+  transform: translateY(34px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page *,
+  .page *::before,
+  .page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Pictures further down: fetched once the first screen is there (motion.ts).
+   With no scripts they are simply there. */
+@media (scripting: enabled) {
+  .page:not([data-drawn]) [data-pic] {
+    background-image: none;
+  }
+}

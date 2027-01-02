@@ -1,0 +1,63 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * air.module.css: the small life of the room, over its picture.
+ */
+/* Small life: dust in the light, the lamp, the glow of the TV, the city. */
+.air {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.lamp {
+  position: absolute;
+  left: -4%;
+  top: 43%;
+  width: 34%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(255, 196, 92, 0.34), transparent 62%);
+  mix-blend-mode: screen;
+  animation: breathe 5.5s ease-in-out infinite;
+}
+.halo {
+  position: absolute;
+  left: 15.5%;
+  top: 23.2%;
+  width: 69.14%;
+  height: 20.88%;
+  box-shadow: 0 0 min(16vw, 130px) 4px rgba(243, 190, 84, 0.5);
+  animation: breathe 7s ease-in-out infinite;
+}
+.city {
+  display: none;
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (min-width: 1000px) and (orientation: landscape),
+  (orientation: landscape) and (max-height: 540px) {
+  .lamp {
+    left: 70.5%;
+    top: 41%;
+    width: 18%;
+  }
+  .halo {
+    left: 41.14%;
+    top: 23.92%;
+    width: 32.8%;
+    height: 30.98%;
+  }
+  .city {
+    display: block;
+  }
+  .city i {
+    position: absolute;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 226, 160, 0.95), transparent 68%);
+    animation: breathe 3.4s ease-in-out infinite;
+  }
+}

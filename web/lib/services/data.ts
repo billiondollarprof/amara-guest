@@ -26,7 +26,7 @@ export function servicesFor(kind: VenueKind): Service[] {
           {
             key: 'booking_website',
             title: 'Your booking website',
-            line: 'Guests choose a room and book online, and each booking comes straight into AmaraGuest.',
+            line: 'Guests choose a room and book online, and each booking comes straight into amaraGUEST.',
           },
           {
             key: 'hotel_website',

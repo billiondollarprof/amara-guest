@@ -205,7 +205,7 @@ export default function TvPage() {
     <main className={styles.screen}>
       {state.kind === 'starting' && <BootScreen />}
       <p className={styles.mark}>
-        <LogoMark size={64} label="AmaraGuest" />
+        <LogoMark size={64} label="amaraGUEST" />
       </p>
       {state.kind === 'offline' && (
         <p className={styles.quiet} role="status">
@@ -227,7 +227,7 @@ export default function TvPage() {
                 </span>
               ))}
             </p>
-            <p className={styles.scan}>Staff: open AmaraGuest, press Pair a TV, then Scan the TV</p>
+            <p className={styles.scan}>Staff: open amaraGUEST, press Pair a TV, then Scan the TV</p>
             <p className={styles.type}>Or type these letters there</p>
           </div>
         </section>

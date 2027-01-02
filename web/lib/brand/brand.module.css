@@ -28,7 +28,7 @@
   font-style: normal;
   color: var(--gold);
 }
-/* On ivory the bright gold is too faint, so "Guest" takes the darker gold. */
+/* On ivory the bright gold is too faint, so "GUEST" takes the darker gold. */
 .onLight {
   color: var(--title);
 }

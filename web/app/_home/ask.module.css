@@ -1,0 +1,236 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * ask.module.css: the Concierge. A tall photo of the department that answers,
+ * the guest's card over its foot, and the slip that arrives below it.
+ */
+.ask {
+  position: relative;
+  padding: clamp(36px, 6vw, 90px) 0 clamp(50px, 4vw, 60px);
+  scroll-margin-top: clamp(70px, 9vw, 112px);
+}
+/* Under 1000px the walk to the TV is longer than its words (hero.module.css,
+   .try), so this comes up into the space they leave. */
+@media (max-width: 999px) {
+  .ask {
+    z-index: 3;
+    margin-top: calc(-1 * max(0px, 62svh - 440px));
+  }
+}
+.words {
+  display: grid;
+  gap: 20px;
+  padding: 0 var(--side);
+  margin-bottom: clamp(34px, 5vw, 70px);
+}
+.words h2 em {
+  display: block;
+}
+.play {
+  position: relative;
+  display: grid;
+  padding: 0 var(--side);
+}
+.photos {
+  position: relative;
+  height: clamp(210px, 32svh, 330px);
+  margin: 0 calc(var(--side) * -1);
+  overflow: hidden;
+}
+.photo,
+.shade {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+}
+/* The next picture opens from a circle. */
+.fresh {
+  animation: open 1.3s cubic-bezier(0.5, 0, 0.1, 1) both;
+}
+@keyframes open {
+  from {
+    clip-path: circle(0% at 50% 82%);
+    transform: scale(1.12);
+  }
+  to {
+    clip-path: circle(120% at 50% 82%);
+  }
+}
+.shade {
+  background: linear-gradient(
+    180deg,
+    #040c09,
+    transparent 18% 48%,
+    rgba(4, 12, 9, 0.75) 84%,
+    #040c09
+  );
+}
+.room,
+.slip {
+  position: relative;
+  border: 1px solid var(--hair);
+  border-radius: 24px;
+  background: var(--panel);
+  box-shadow: var(--lift);
+}
+.room {
+  margin-top: -70px;
+  padding: 20px;
+  backdrop-filter: blur(16px);
+}
+.from {
+  margin: 0 0 14px !important;
+  font-family: var(--font-serif), serif;
+  font-size: 23px;
+  line-height: 1.2;
+}
+.from span {
+  color: var(--soft);
+  font:
+    400 16px/1 var(--font-sans),
+    sans-serif;
+}
+.asks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.asks button {
+  min-height: 62px;
+  padding: 8px 12px;
+  border: 1px solid rgba(246, 239, 224, 0.13);
+  border-radius: 14px;
+  background: rgba(3, 16, 11, 0.55);
+  color: var(--milk);
+  font:
+    500 16px/1.25 var(--font-sans),
+    sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.4s,
+    border-color 0.4s,
+    color 0.3s;
+}
+.asks button:hover {
+  border-color: rgba(243, 217, 140, 0.5);
+}
+.asks button[aria-pressed='true'] {
+  border-color: rgba(243, 217, 140, 0.75);
+  background: linear-gradient(180deg, #256e53, #114636);
+  color: #fffaf0;
+}
+/* The bead on its way. */
+.line {
+  position: relative;
+  justify-self: center;
+  width: 1px;
+  height: 26px;
+  background: linear-gradient(180deg, rgba(243, 217, 140, 0.7), rgba(243, 217, 140, 0.2));
+}
+.line i {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff6d8, #e9c25f 45%, #9a6c1b);
+  box-shadow: 0 0 22px 5px rgba(240, 196, 92, 0.55);
+  animation: carry 0.95s cubic-bezier(0.6, 0, 0.3, 1) both;
+}
+@keyframes carry {
+  to {
+    transform: translate(var(--run-x, 0), var(--run-y, 26px));
+  }
+}
+.slip {
+  min-height: 168px;
+  padding: 20px 22px;
+  overflow: hidden;
+}
+.slip > div {
+  animation: land 0.8s 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+.to {
+  font-family: var(--font-serif), serif;
+  font-size: 30px;
+  line-height: 1.15;
+  color: var(--lit);
+}
+.what {
+  margin: 8px 0 6px !important;
+  font-weight: 600;
+}
+.slip p:last-child {
+  color: var(--soft);
+}
+
+@media (min-width: 1000px) {
+  .words {
+    grid-template-columns: 1.25fr 1fr;
+    align-items: end;
+    gap: 6vw;
+  }
+  .play {
+    grid-template-columns: minmax(360px, 30vw) 1fr minmax(330px, 27vw);
+    align-items: end;
+    min-height: min(780px, 84svh);
+    padding-bottom: 60px;
+  }
+  .photos {
+    position: absolute;
+    inset: 0 12vw 0 20vw;
+    height: auto;
+    margin: 0;
+    border-radius: 28px;
+  }
+  .shade {
+    background: linear-gradient(
+      90deg,
+      rgba(4, 12, 9, 0.5),
+      transparent 30% 70%,
+      rgba(4, 12, 9, 0.5)
+    );
+  }
+  .room {
+    min-height: 270px;
+    margin: 0 0 50px;
+    padding: 28px;
+  }
+  .from {
+    font-size: 28px;
+  }
+  .line {
+    align-self: end;
+    justify-self: stretch;
+    width: auto;
+    height: 1px;
+    margin-bottom: 185px;
+    background: linear-gradient(90deg, rgba(243, 217, 140, 0.9), rgba(243, 217, 140, 0.35));
+  }
+  .line i {
+    animation-name: across;
+  }
+  @keyframes across {
+    from {
+      left: 0;
+    }
+    to {
+      left: 100%;
+    }
+  }
+  .slip {
+    min-height: 270px;
+    margin-bottom: 50px;
+    padding: 34px 32px;
+  }
+  .to {
+    font-size: 40px;
+  }
+}

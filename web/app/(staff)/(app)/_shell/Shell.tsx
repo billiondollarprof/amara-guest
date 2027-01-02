@@ -170,7 +170,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </button>
             )}
             <span className={styles.mark}>
-              <LogoMark size={38} label="AmaraGuest" />
+              <LogoMark size={38} label="amaraGUEST" />
             </span>
             <div className={styles.titles}>
               <span className={styles.venue}>{venue.name}</span>

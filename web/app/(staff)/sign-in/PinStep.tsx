@@ -55,7 +55,7 @@ export function ChoosePin() {
     <div className={styles.form}>
       <p className={`${styles.lead} ${styles.centred}`}>
         {first === null
-          ? 'Choose a 4 digit PIN. It opens AmaraGuest on this device.'
+          ? 'Choose a 4 digit PIN. It opens amaraGUEST on this device.'
           : 'Type the same PIN again.'}
       </p>
       <div className={styles.boxes}>

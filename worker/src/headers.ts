@@ -1,6 +1,6 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * headers.ts: the security headers every response from Amara Guest carries.
+ * headers.ts: the security headers every response from amaraGUEST carries.
  *
  * Why: a strict Content Security Policy stops injected scripts, HSTS keeps
  * every visit on HTTPS, and no other site may frame our pages (BUILD.md
@@ -13,11 +13,14 @@
 //    Turnstile for the bot check, and our own address for everything else.
 //    'wasm-unsafe-eval' lets our own picture converter run (web/lib/venues/
 //    webp.ts): it allows compiled WebAssembly, never code from words.
+//    Films are ours too; blob: because the landing page fetches its film whole
+//    first (web/app/_home/Guests.tsx), and it is still our own file.
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://challenges.cloudflare.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
+  "media-src 'self' blob:",
   "font-src 'self'",
   "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
   'frame-src https://challenges.cloudflare.com',

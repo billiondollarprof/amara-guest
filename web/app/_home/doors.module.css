@@ -1,0 +1,137 @@
+/* Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved. */
+/*
+ * doors.module.css: the two doors of the suite, the welcome typed on them, and
+ * how they open when the page arrives. Hero.tsx shuts them and opens them again when the visitor checks in.
+ */
+/* The doors. Each leaf is hinged on its own side and swings into the room. */
+.doors {
+  position: absolute;
+  inset: 0;
+  perspective: 1500px;
+  pointer-events: none;
+  animation: through 2.9s calc(0.95s + var(--wait)) both;
+}
+.leaf {
+  position: absolute;
+  inset: 0 50% 0 -1px;
+  background: #06241a url(/img/home/door.webp) 100% 34% / cover;
+  transform-origin: 0 50%;
+  animation: swing 2.5s calc(0.95s + var(--wait)) cubic-bezier(0.45, 0, 0.15, 1) both;
+}
+.leaf + .leaf {
+  inset: 0 -1px 0 50%;
+  background: none;
+  transform-origin: 100% 50%;
+  animation-name: swing-right;
+}
+/* The same picture, turned round. */
+.leaf + .leaf::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #06241a url(/img/home/door.webp) 100% 34% / cover;
+  transform: scaleX(-1);
+}
+/* The welcome: two lines, typed fast, then left long enough to read. Every
+   letter is there from the start, so nothing moves as they appear. */
+.typed {
+  position: absolute;
+  /* Clear of the two handles, which start a third of the way down. */
+  inset: 12svh 0 auto;
+  display: grid;
+  gap: 0.3em;
+  padding: 0 16px;
+  text-align: center;
+  color: #f6efe0;
+  text-shadow: 0 2px 26px rgba(0, 14, 8, 0.95);
+  animation: leave 0.4s calc(0.85s + var(--wait)) ease-in both;
+}
+.typed p {
+  font-family: var(--font-serif), serif;
+  font-size: min(8vw, 64px, 8.4svh);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  white-space: pre;
+}
+.typed p + p {
+  font-family: var(--font-slant), serif;
+  font-style: italic;
+  font-size: min(6.6vw, 46px, 6.6svh);
+  color: #f3d98c;
+}
+.typed b {
+  font-weight: inherit;
+  font-size: 0.86em;
+  letter-spacing: 0.04em;
+  color: #e9ca74;
+}
+.typed i {
+  position: relative;
+  font-style: inherit;
+  animation: key 1ms calc(var(--k) * 34ms + 200ms) both;
+}
+/* The line that writes it stands after the last letter typed. */
+.typed i::after {
+  content: '';
+  position: absolute;
+  right: -0.09em;
+  bottom: 0.06em;
+  width: 2px;
+  height: 0.95em;
+  background: #f3d98c;
+  opacity: 0;
+  animation: caret 34ms calc(var(--k) * 34ms + 200ms) steps(1);
+}
+.typed p:last-child i:last-child::after {
+  animation: caret 0.5s calc(var(--k) * 34ms + 200ms) steps(1) 2;
+}
+@keyframes key {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes caret {
+  0% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0;
+  }
+}
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+@keyframes swing {
+  96% {
+    opacity: 1;
+  }
+  to {
+    transform: rotateY(88deg);
+    opacity: 0;
+  }
+}
+@keyframes swing-right {
+  96% {
+    opacity: 1;
+  }
+  to {
+    transform: rotateY(-88deg);
+    opacity: 0;
+  }
+}
+/* The visitor steps through as they open. */
+@keyframes through {
+  to {
+    transform: scale(1.14);
+  }
+}
+
+/* With less motion the doors are already open. */
+@media (prefers-reduced-motion: reduce) {
+  .doors {
+    display: none;
+  }
+}

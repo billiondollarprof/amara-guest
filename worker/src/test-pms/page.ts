@@ -19,7 +19,7 @@ export const PAGE = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Test booking system, AmaraGuest testing</title>
+<title>Test booking system, amaraGUEST testing</title>
 <style>
   :root { --emerald:#0f3b2e; --deep:#0a2e23; --ivory:#f6f1e7; --ink:#1d2621; --gold:#a9822c; --line:#e2d9c6; }
   * { box-sizing:border-box; }
@@ -55,7 +55,7 @@ export const PAGE = `<!doctype html>
 <body>
 <header>
   <h1>Test booking system</h1>
-  <p>Sends bookings to AmaraGuest testing, the way a hotel’s own system would.</p>
+  <p>Sends bookings to amaraGUEST testing, the way a hotel’s own system would.</p>
 </header>
 <main>
   <section aria-labelledby="key-h">
@@ -115,7 +115,7 @@ export const PAGE = `<!doctype html>
 export const SCRIPT = `'use strict'
 var MEANING = {
   ok: 'Done.',
-  same: 'Nothing changed: AmaraGuest already had this.',
+  same: 'Nothing changed: amaraGUEST already had this.',
   already: 'Already done: a repeat is safe.',
   unknown_key: 'No such key, or it was stopped.',
   busy: 'Too many messages this minute. Wait and send again.',
@@ -135,7 +135,7 @@ var MEANING = {
   room_occupied: 'Someone is in that room now.',
   closed: 'This booking is already closed.',
   not_today: 'This booking is not for today.',
-  refused: 'AmaraGuest refused it.',
+  refused: 'amaraGUEST refused it.',
   bad_key: 'That is not a key: it starts agh_ and has 64 letters and numbers after.',
   bad_form: 'Fill in the event and the booking reference.',
   slow_down: 'Too many sends from here. Wait a minute.',

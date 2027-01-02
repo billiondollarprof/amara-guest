@@ -118,7 +118,7 @@ export function Sheet({ venue, sale, scope }: { venue: Venue; sale: Sale; scope:
           )}
         </p>
       )}
-      <footer className={own.foot}>Powered by AmaraGuest</footer>
+      <footer className={own.foot}>Powered by amaraGUEST</footer>
     </article>
   )
 }

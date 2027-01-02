@@ -50,8 +50,8 @@ same day, as one dated line in `docs/state/SESSIONS.md`.
     screensaver and opens when the TV wakes, so we do not depend on Projectivy
     or TV Bro. Samsung and LG later. Research first: "Do not just take my
     word for it." Findings: `docs/product/TV-APP.md`.
-15. **2026-12-13. Landing page later.** Scrollcraft, layers, 3D, generated
-    luxury images, video. Study the best image-led experience brands.
+15. **2027-01-02. amaraguest.com is the marketing page** (his words and every
+    rule for it: `docs/product/LANDING.md`). Live on his word, 2027-01-02.
 16. **2026-12-13. Record in the repository and in a Drive folder "Amara
     Guest"**, so any agent can pick it up.
 17. **2026-12-13. Privacy policy and every legal page** there from the start.

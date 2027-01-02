@@ -1,6 +1,6 @@
 // Copyright (c) 2026 StellaXafe Technologies Limited. All rights reserved.
 /*
- * index.ts: the Amara Guest Worker. It only routes: each route lives in its
+ * index.ts: the amaraGUEST Worker. It only routes: each route lives in its
  * own file (BUILD.md section 4).
  *
  * Why: one small program on Cloudflare handles everything a static page
@@ -11,7 +11,7 @@
  * Never: talk to Supabase with the service key before the caller is checked,
  * or send an error's details to the caller.
  */
-import { rightPlace } from '@amara/shared'
+import { countryCode, rightPlace } from '@amara/shared'
 import { withSecurityHeaders } from './headers'
 import { checkLimit, type LimitBindings } from './limits'
 import { conciergeRoute } from './concierge'
@@ -31,6 +31,12 @@ export interface Env extends LimitBindings, TvEnv, PhotosEnv, LiveEnv {
 async function api(request: Request, url: URL, env: Env): Promise<Response> {
   if (url.pathname === '/api/health') {
     return Response.json({ ok: true })
+  }
+  // Where the visitor is, as Cloudflare saw it, for the landing page's list of
+  // countries. Nothing is kept.
+  if (url.pathname === '/api/country') {
+    const country = countryCode(request.cf?.country)
+    return Response.json({ country }, { headers: { 'cache-control': 'private, no-store' } })
   }
   const tv = await tvRoute(request, url, env)
   if (tv) return tv

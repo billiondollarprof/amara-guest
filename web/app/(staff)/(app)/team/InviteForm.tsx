@@ -10,7 +10,7 @@
  * (his answer, 2026-12-23). Inviting someone taken off before says when and as what, then lets the admin keep the old job or use the
  * new one, in a floating window.
  *
- * Until Amara Guest sends its own email (RESEND key and the domain), the
+ * Until amaraGUEST sends its own email (RESEND key and the domain), the
  * admin tells the person; the Invitations list has Copy link for that.
  *
  * A manager gets a title and a supervisor areas (PositionPick, OPEN.md 48).

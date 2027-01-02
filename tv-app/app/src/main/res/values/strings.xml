@@ -11,8 +11,8 @@
     <string name="staff">For hotel staff</string>
     <string name="settings">TV settings</string>
     <string name="make_home">Set as home</string>
-    <string name="home_button">Amara Guest home screen</string>
-    <string name="home_button_about">Opens Amara Guest when Home is pressed. It cannot read the screen.</string>
+    <string name="home_button">amaraGUEST home screen</string>
+    <string name="home_button_about">Opens amaraGUEST when Home is pressed. It cannot read the screen.</string>
     <string name="refused">This TV did not open it. Please pick another, or press Input on the remote.</string>
     <style name="Way">
         <item name="android:background">@drawable/way</item>

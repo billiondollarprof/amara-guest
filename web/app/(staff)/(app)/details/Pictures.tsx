@@ -126,7 +126,7 @@ export function Pictures({ db, venue, canEdit }: Props) {
       <h2 className={styles.panelTitle}>Pictures on the TVs</h2>
       <p className={styles.quiet}>
         {list.length === 0
-          ? 'Until you add some, AmaraGuest’s pictures play.'
+          ? 'Until you add some, amaraGUEST’s pictures play.'
           : 'Each TV plays the ones for its place. A dish’s picture is added in the Menu.'}
       </p>
 

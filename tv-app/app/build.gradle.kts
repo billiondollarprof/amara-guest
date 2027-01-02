@@ -32,13 +32,13 @@ android {
         create("live") {
             dimension = "server"
             buildConfigField("String", "SITE", "\"https://amaraguest.stellaxafe.com\"")
-            resValue("string", "app_name", "Amara Guest")
+            resValue("string", "app_name", "amaraGUEST")
         }
         create("trial") {
             dimension = "server"
             applicationIdSuffix = ".testing"
             buildConfigField("String", "SITE", "\"https://amaraguest-testing.stellaxafe.com\"")
-            resValue("string", "app_name", "Amara Guest Testing")
+            resValue("string", "app_name", "amaraGUEST Testing")
         }
     }
 

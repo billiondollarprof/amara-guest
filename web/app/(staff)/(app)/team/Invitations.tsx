@@ -8,7 +8,7 @@
  * it has expired or been cancelled. Cancel asks first, in a floating window
  * that says what happens (Rhema's rule, 2026-12-02).
  *
- * Until Amara Guest sends its own email, Copy link is how the person gets
+ * Until amaraGUEST sends its own email, Copy link is how the person gets
  * the invitation: paste it in WhatsApp or an email. The link opens sign in
  * with their email typed in; typing it by hand works the same.
  *
@@ -63,7 +63,7 @@ export function Invitations({ db, venueId, venueName, myJob, canEdit, invites, r
   // ===== 1. Copy the link, or show it when this phone will not copy ========
   async function copy(i: Invite) {
     const text =
-      `Hello ${nameOf(i)}. You are invited to join ${venueName} on AmaraGuest. ` +
+      `Hello ${nameOf(i)}. You are invited to join ${venueName} on amaraGUEST. ` +
       `Sign in here with ${i.email}: ${inviteLink(i.email)} . A 6 digit code comes to ` +
       `that email. Then you choose a PIN, and you are in.`
     try {
