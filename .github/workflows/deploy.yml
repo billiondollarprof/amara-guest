@@ -159,7 +159,7 @@ jobs:
             [ $i = 6 ] && { echo "FAIL: $base/api/health did not answer"; exit 1; }
             sleep 10
           done
-          curl -fsS "$base/" | grep -q 'before they unpack' || { echo "FAIL: home page"; exit 1; }
+          curl -fsS "$base/" | grep -q 'every shot' || { echo "FAIL: home page"; exit 1; }
           curl -fsSI "$base/" | grep -qi 'content-security-policy' || { echo "FAIL: no CSP"; exit 1; }
           curl -fsS "$base/sign-in/" | grep -q 'aria-label="amaraGUEST"' || { echo "FAIL: sign in page"; exit 1; }
           # A TV can ask for a code: the Worker reaches the database with its key.
